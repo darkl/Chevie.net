@@ -1,24 +1,64 @@
 # Verification
 
-The .NET 10 milestone uses new public API tests, written before each layer's
-implementation. Initial runs failed on missing APIs; the implemented layers
-then passed the same tests. Generated parity outputs remain local in ignored
-`artifacts/`, and no upstream fixture collections are committed.
+The .NET 10 foundation uses new public API tests, written before each layer's
+implementation. Initial runs failed on missing APIs. The Coxeter resumption
+added exhaustive Bruhat subword tests and a failing null-factor regression,
+then fixed that public argument-validation failure.
 
-- Arithmetic milestone: 11 xUnit cases pass against the source project and the
-  installed `0.1.0-alpha.1` NuGet package. The package-only QuickStart runs.
-- Cyclotomic milestone: 27 xUnit cases pass against the source project and the
-  installed `0.1.0-alpha.2` package. The package-only QuickStart runs.
-- Live GAP3/CHEVIE check: all 126 powers E(n)^k, -n <= k <= n, for
-  n = 1, 2, 3, 4, 5, 6, 7, 8, 10, 12 agree exactly with installed-package outputs
-  at GAP3 revision `64365f30757f5374c86511b377d7d98eb15c1e02`.
+| Checkpoint | Verified behavior |
+| --- | --- |
+| `0.1.0-alpha.1` | 11 source/package tests; package-only arithmetic example |
+| `0.1.0-alpha.2` | 27 source/package tests; 126 exact live GAP3/CHEVIE root-of-unity powers |
+| `0.1.0-alpha.3` | 56 source/package tests; package-only arithmetic, cyclotomic, and B3 examples |
 
-Reproduce local and package checks with `bash eng/verify.sh`. For live parity,
-first run that script, then run `examples/ParityProbe` with the local artifacts
-folder as an additional NuGet source; capture its JSON stdout and pass it to
-`python3 eng/check-chevie.py /path/to/gap3-jm /path/to/probe.json`.
+Coxeter tests include all crystallographic families through E8, rank-zero and
+low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
+exact large orders, generator relations, enumeration limits, and immutable
+coordinates. Enumeration checks cover all elements of A3, B3, G2, and D4. Every
+Bruhat comparison in A3, B3, and G2 is checked against explicitly constructed
+subwords. Unsupported infinite Cartan matrices are rejected.
 
-GitHub Actions activation is blocked by the supplied token's missing `workflow`
-scope. The ready workflow is `eng/github-actions-ci.yml`; move it to
-`.github/workflows/ci.yml` using a credential permitted to manage workflows.
-No hosted CI run is claimed.
+Run `bash eng/verify.sh` for serial source tests, a fresh package installation,
+the same tests against that installed package, and a package-only consumer.
+The installed-package restore uses a new cache each run. CI uses the same script.
+
+## External exact parity
+
+`examples/CoxeterParity` consumes the installed package and the shared Julia
+owner's `rootdata-v1` results. It checks 23 finite groups: A0–A5, B1–B4, C1–C4,
+D2–D5, E6/E7/E8, F4, G2. Cartan matrices, complete root coordinates, reflection
+degrees, exact orders and all generator actions agree in 5,068 exact checks. A
+negative control confirms that changing an A1 Cartan entry is rejected. Coordinates identify
+roots across ordering conventions.
+
+The reference was produced by the shared warm Julia 1.11.7 process, with
+Chevie.jl pinned to `00aacd4d90da277a3ea1567802c254d94c052cc9`.
+The source NDJSON SHA-256 is
+`cee0a8d23081d53dded175cfe5661a5b39efc9f15a271fe7959507b0e5567a94`.
+These are existing verified reference results; this comparison did not start
+another Julia process or regenerate the reference.
+
+After package verification, reproduce this comparison with:
+
+```sh
+dotnet run --project examples/CoxeterParity -c Release \
+  -p:RestoreAdditionalProjectSources="$PWD/artifacts" \
+  -p:RestorePackagesPath="$PWD/artifacts/parity-packages" \
+  -- --rootdata /path/to/rootdata-v1.ndjson
+```
+
+A separate fixed job, `eng/oracles/coxeter-foundations.jl`, is prepared for the
+shared Julia owner to review and execute. It adds exact words, lengths, element
+orders, longest elements and full small-group Bruhat matrices. The corresponding
+consumer uses `--foundations /path/to/coxeter-foundations.ndjson`. Execution of
+that new job is pending; no live Julia element/Bruhat comparison is yet claimed.
+Generated outputs remain external or under ignored `artifacts/`.
+
+The previous GAP3 check used revision
+`64365f30757f5374c86511b377d7d98eb15c1e02` and all powers E(n)^k for
+-n ≤ k ≤ n, n = 1, 2, 3, 4, 5, 6, 7, 8, 10, 12. Its independent driver is
+`eng/check-chevie.py`, and `examples/ParityProbe` emits the installed-package
+values. No upstream fixture collection is redistributed.
+
+The CI configuration is restored at `.github/workflows/ci.yml`. A hosted run for
+this checkpoint remains pending publication with a working repository credential.

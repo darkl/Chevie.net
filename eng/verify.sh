@@ -4,11 +4,14 @@ cd "$(dirname "$0")/.."
 dotnet_command="${DOTNET:-dotnet}"
 artifacts_path="$PWD/artifacts"
 mkdir -p "$artifacts_path"
+package_cache=$(mktemp -d "$artifacts_path/package-test.XXXXXX")
+trap 'rm -rf -- "$package_cache"' EXIT
+export DOTNET_PROCESSOR_COUNT="${DOTNET_PROCESSOR_COUNT:-1}"
 "$dotnet_command" test tests/Chevie.Tests -c Release -m:1 -nr:false -p:UseSharedCompilation=false
 "$dotnet_command" pack src/Chevie -c Release --no-restore -o "$artifacts_path" -m:1 -nr:false -p:UseSharedCompilation=false
 "$dotnet_command" test tests/Chevie.Tests -c Release -m:1 -nr:false -p:UseSharedCompilation=false \
   -p:UsePackedChevie=true -p:RestoreAdditionalProjectSources="$artifacts_path" \
-  -p:RestorePackagesPath="$artifacts_path/packages"
+  -p:RestorePackagesPath="$package_cache"
 "$dotnet_command" run --project examples/QuickStart -c Release \
-  -p:RestoreAdditionalProjectSources="$artifacts_path" -p:RestorePackagesPath="$artifacts_path/packages" \
+  -p:RestoreAdditionalProjectSources="$artifacts_path" -p:RestorePackagesPath="$package_cache" \
   -p:UseSharedCompilation=false

@@ -9,3 +9,10 @@ var e3 = Cyclotomic.RootOfUnity(3);
 if (e3 + e3.Conjugate() != -1 || e3 * e3.Inverse() != 1)
     throw new InvalidOperationException("Installed package cyclotomic check failed.");
 Console.WriteLine("Cyclotomics: E(3) + conjugate(E(3)) = -1.");
+var group = CoxeterGroup.B(3);
+var element = group.FromWord(0, 1, 2);
+if (group.Order != 48 || group.PositiveRootCount != 9 || group.LongestElement.Length != 9 ||
+    element.Length != 3 || element * element.Inverse() != group.Identity ||
+    !element.IsBruhatLessThanOrEqualTo(group.LongestElement))
+    throw new InvalidOperationException("Installed package Coxeter check failed.");
+Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount} positive roots; word [0, 1, 2] has length {element.Length}.");
