@@ -6,7 +6,7 @@ A new C# implementation of CHEVIE foundations. Requires the .NET 10 SDK.
 bash eng/verify.sh # source tests, packed-package tests, and a package-only example
 dotnet pack src/Chevie -c Release -o artifacts
 # In a consuming project:
-dotnet add package Chevie.Net --version 0.1.0-alpha.1 --source /absolute/path/to/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.2 --source /absolute/path/to/artifacts
 ```
 
 The package is built locally; no NuGet.org release has been published.
@@ -20,10 +20,13 @@ using Chevie;
 var half = new Rational(1, 2);
 var q = LaurentPolynomial.Variable;
 Console.WriteLine(((q - 1) * (q + 1)).Evaluate(3)); // 8
+var e3 = Cyclotomic.RootOfUnity(3);
+Console.WriteLine(e3 + e3.Conjugate()); // -1
 ```
 
-Coverage starts with exact rational and rational polynomial arithmetic. Coxeter and
-cyclotomic layers follow in dependency order. This is an early foundation, not a
+Coverage includes arbitrary precision rationals, rational polynomials and Laurent
+polynomials, and cyclotomic fields (mixed conductors, inverses, conjugation, and
+canonical equality). Coxeter foundations follow in dependency order. This is an early foundation, not a
 complete CHEVIE port.
 
 Credits: Elad Zelingher for the TypeScript/Python reference and authorization to
