@@ -15,6 +15,7 @@ internal static class BCReference
     internal static readonly Green[] EvenOrthogonal = Load<Green>("so-plus-green.json");
     internal static readonly Green[] EvenOrthogonalCharacteristicTwo = Load<Green>("so-plus-green-p2.json");
     internal static readonly Green[] OddOrthogonal = Load<Green>("so-odd-green.json");
+    internal static readonly Green[] SpinOdd = Load<Green>("spin-odd-green.json");
     internal static readonly Green[] Tables = Load<Green>("sp-green.json");
     internal static readonly Green[] Similitudes = Load<Green>("gsp-green.json");
     internal static readonly Green[] CharacteristicTwo = Load<Green>("sp-green-p2.json");
@@ -90,7 +91,7 @@ internal static class BCReference
         CheckValues(columns, names, rows.Values, value);
     }
 
-    // The caller selects InV for odd-characteristic Sp Green values and q everywhere else.
+    // The caller selects InV for odd-characteristic Sp and Spin Green values and q everywhere else.
     internal static void CheckValues(Green columns, IReadOnlyList<string> names, JsonElement[][] values,
         Func<int, int, LaurentPolynomial> value)
     {

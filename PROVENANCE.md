@@ -152,6 +152,22 @@ use the following additional sources.
   and contributors (2025) and credit Jean Michel and Goetz Pfeiffer
   (1994–2012) for the B/C source.
 
+## Odd-dimensional Spin Green tables in odd characteristic
+
+- The component cover and faithful partition correspondence follow
+  G. Lusztig, *Character sheaves on disconnected groups, II*, §§14.1–14.5,
+  as implemented in the pinned TsChevie `src/unipotent/classical/`
+  sources `isogeny/{SpinBComponents,CliffordComponents,SpinValues}.ts`
+  and `springer/SpinSpringer.ts`. The quotient uses the type B
+  correspondence cited above. Spin(3) uses the Sp(2) conventions.
+- `tests/Chevie.Tests/Fixtures/spin-odd-green.json` records the public
+  TsChevie `spin` Green tables. The generator compares dimensions 5 through
+  15 with the aligned Chevie.jl coefficients in TsChevie’s
+  `test/fixtures/oracles/spin-b-values.json` (Chevie.jl revision
+  `a0a6890387c924be4e12cf6857c9ede87456be10`). The B/C conventions credit
+  Jean Michel and Goetz Pfeiffer (1994–2012). See the
+  [MIT notice](LICENSES/Chevie.jl.txt) for Jean Michel and contributors (2025).
+
 ## Odd-dimensional special orthogonal tables in characteristic two
 
 - The shared XSP(4,2) correspondence for types B and C and the marked

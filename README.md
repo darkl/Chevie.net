@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.33 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.34 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -55,6 +55,7 @@ and memory.
 | `GreenTable.GL(n)`, `GreenTable.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `UnipotentValues.GL(n)`, `UnipotentValues.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `GreenTable.SO(2 * n + 1)`, `UnipotentValues.SO(2 * n + 1)` | [Split SO(2n + 1, q)](#odd-dimensional-so-in-odd-characteristic), n ≥ 1 and q odd | q | ranks 1–6, dimensions 3–13 |
+| `GreenTable.Spin(2 * n + 1)` | [Split Spin(2n + 1, q)](#odd-dimensional-spin-in-odd-characteristic), n ≥ 1 and q odd | v = √q | ranks 1–7, dimensions 3–15 |
 | `GreenTable.SOCharacteristicTwo(2 * n + 1)`, `UnipotentValues.SOCharacteristicTwo(2 * n + 1)` | [Split SO(2n + 1, q)](#odd-dimensional-so-in-characteristic-two), n ≥ 1 and q even | q | ranks 1–6, dimensions 3–13 |
 | `GreenTable.SOPlus(2 * n)`, `UnipotentValues.SOPlus(2 * n)` | [Split SO⁺(2n, q)](#split-even-dimensional-so-in-odd-characteristic), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
 | `GreenTable.SOPlusCharacteristicTwo(2 * n)`, `UnipotentValues.SOPlusCharacteristicTwo(2 * n)` | [Split SO⁺(2n, q)](#split-even-dimensional-so-in-characteristic-two), n ≥ 2 and q even | q | ranks 2–6, dimensions 4–12 |
@@ -184,6 +185,38 @@ SO(3) follows TsChevie’s type A₁ convention. Both axes use the labels
 `11` and `2` and the corresponding partitions of two. Use `RowPartitions`
 for both tables in this rank. The Steinberg character precedes the
 trivial character.
+
+### Odd-dimensional Spin in odd characteristic
+
+Use `GreenTable.Spin(2 * n + 1)` for the simply connected group of type B.
+Spin(3) uses the A₁ labels of Sp(2). From rank two, rows inflated from
+SO come first, followed by the faithful series labeled `spin[-1]`.
+A Jordan partition with distinct odd parts retains the covering
+involution z. The identity component class splits into two lifts
+`(1)` and `(z)` of equal size. Each noncentral lift keeps its SO class
+size. Faithful rows have opposite values on the two central lifts
+and vanish on the noncentral lifts.
+
+Green entries use v = √q and class sizes use q. For Spin(5, 9) the
+following example evaluates v⁵ + v³ and its negative at v = 3.
+
+```csharp
+using System;
+using System.Linq;
+using Chevie;
+
+var table = GreenTable.Spin(5);
+var row = table.RowNames.ToList().IndexOf("spin[-1]:B1:1|");
+foreach (var name in new[] { "221(1)", "221(z)" })
+{
+    var column = table.ColumnNames.ToList().IndexOf(name);
+    var size = table.ClassSizes[column].Evaluate(9);
+    var value = table[row, column].InV.Evaluate(3);
+    Console.WriteLine($"{name} has size {size} and Green value {value}");
+}
+// 221(1) has size 3280 and Green value 270
+// 221(z) has size 3280 and Green value -270
+```
 
 ### Odd-dimensional SO in characteristic two
 

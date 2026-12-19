@@ -14,6 +14,7 @@ internal sealed class BCTableData
     internal int Rank { get; }
     internal bool TwistedD => Series[0].Basis.Kind == SignedBasisKind.TwistedD;
     private Series[] Series { get; }
+    internal IReadOnlyList<Support> Supports { get; }
     internal SignedCharacters Weyl { get; } = new();
     internal IReadOnlyList<(int Geometric, int Component)> Classes { get; }
     internal IReadOnlyList<IReadOnlyList<int>> ColumnPartitions { get; }
@@ -42,6 +43,7 @@ internal sealed class BCTableData
         CharacteristicTwo = IsCharacteristicTwo(family);
         Rank = dimension / 2;
         (Series, var supports) = Build(Rank, Weyl, springerFamily);
+        Supports = supports;
         var classes = supports.SelectMany((s, i) =>
             Enumerable.Range(0, s.Order).Select(j => (Geometric: i, Component: j))).ToArray();
         Classes = Array.AsReadOnly(classes);
@@ -161,17 +163,24 @@ internal sealed class BCTableData
         return result.ToArray();
     }
 
+    /// <summary>Factor one Springer series before expanding its component characters.</summary>
+    internal (LaurentPolynomial[,] Rows, LaurentPolynomial[,] Y) LocalRows(
+        SignedBasis basis, Support[] supports, bool green)
+    {
+        var shift = Rank - basis.Rank;
+        var positiveRoots = checked(Rank * (type == 'D' ? Rank - 1 : Rank));
+        var (characters, pairing) = Weyl.Pairing(basis, positiveRoots - shift);
+        var (x, y) = GreenKernel.Factor(pairing, supports.Select(s => s.Dimension).ToArray(),
+            supports.Select(s => s.Offset).ToArray());
+        return (green ? GreenKernel.Transform(characters, x) : x, y);
+    }
+
     // The Green basis uses the relative Weyl transform. Almost characters
     // use X directly. Expand both in the same rational class order.
     private LaurentPolynomial[][] Expand(Series block, bool green)
     {
         var systems = block.Systems;
-        var shift = Rank - block.Rank;
-        var positiveRoots = checked(Rank * (type == 'D' ? Rank - 1 : Rank));
-        var (characters, pairing) = Weyl.Pairing(block.Basis, positiveRoots - shift);
-        var (x, y) = GreenKernel.Factor(pairing, systems.Select(s => s.Support.Dimension).ToArray(),
-            systems.Select(s => s.Support.Offset).ToArray());
-        var source = green ? GreenKernel.Transform(characters, x) : x;
+        var (source, y) = LocalRows(block.Basis, systems.Select(s => s.Support).ToArray(), green);
         var rows = new LaurentPolynomial[systems.Length][];
 
         // Component characters expand local systems into rational classes.

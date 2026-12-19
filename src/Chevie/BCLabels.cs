@@ -45,10 +45,14 @@ internal static class BCLabels
 
     internal static string ClassName(string name, int order, int component)
     {
-        if (order == 1) return name;
+        return order == 1 ? name : name + "(" + ComponentName(order, component) + ")";
+    }
+
+    internal static string ComponentName(int order, int component)
+    {
         var bits = BitOperations.Log2((uint)order);
         var labels = Enumerable.Range(0, bits).Reverse().Select(i => ((component >> i) & 1) == 0 ? "11" : "2");
-        return name + "(" + string.Join(",", labels) + ")";
+        return string.Join(",", labels);
     }
 
     internal static string GreenRowName(char type, int rank, Bipartition cycles) =>

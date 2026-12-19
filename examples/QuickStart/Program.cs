@@ -46,6 +46,15 @@ if (so[torus, form].Evaluate(3) != 4 || so.ClassSizes[form].Evaluate(3) != 240)
     throw new InvalidOperationException("Installed package SO(5, 3) Green function check failed.");
 Console.WriteLine($"SO(5, 3) has Green value {so[torus, form].Evaluate(3)} on class 311(2).");
 
+var spin = GreenTable.Spin(5);
+var faithful = spin.RowNames.ToList().IndexOf("spin[-1]:B1:1|");
+var lift = spin.ColumnNames.ToList().IndexOf("221(1)");
+var central = spin.ColumnNames.ToList().IndexOf("221(z)");
+if (spin[faithful, lift].InV.Evaluate(3) != 270 || spin[faithful, central].InV.Evaluate(3) != -270 ||
+    spin.ClassSizes[central].Evaluate(9) != 3280)
+    throw new InvalidOperationException("Installed package Spin(5, 9) Green function check failed.");
+Console.WriteLine($"Spin(5, 9) gives {spin[faithful, lift].InV.Evaluate(3)} on 221(1) and {spin[faithful, central].InV.Evaluate(3)} on 221(z).");
+
 var soEvenField = GreenTable.SOCharacteristicTwo(5);
 var soRow = soEvenField.RowNames.ToList().IndexOf("B2:1,1|");
 var soMarked = soEvenField.ColumnNames.ToList().IndexOf("(22)");

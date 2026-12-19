@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { greenTable, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
 
-// Sparse ascending terms in v for odd-characteristic Sp Green entries and q otherwise.
+// Sparse ascending terms in v for odd-characteristic Sp and Spin Green entries and q otherwise.
 export function terms(p, step) {
   assert(p.valuation >= 0);
   const result = [];

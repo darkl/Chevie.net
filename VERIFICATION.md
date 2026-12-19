@@ -40,6 +40,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.31` | 368 source/package tests including odd-dimensional SO character values in characteristic two and an SO(5, 4) cuspidal example |
 | `0.1.0-alpha.32` | 382 source/package tests including split even-dimensional SO Green tables in characteristic two and an SO⁺(8, 2) example |
 | `0.1.0-alpha.33` | 396 source/package tests including split even-dimensional SO character values in characteristic two and an SO⁺(8, 2) character pair |
+| `0.1.0-alpha.34` | 411 source/package tests including odd-dimensional Spin Green tables and a Spin(5, 9) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -118,6 +119,24 @@ With the pinned checkout built as above, regenerate both fixtures using
 ```sh
 node eng/oracles/so-green.mjs ../ts-green
 git diff --exit-code -- 'tests/Chevie.Tests/Fixtures/so-odd-*.json'
+```
+
+## Odd-dimensional Spin coefficient parity in odd characteristic
+
+`SpinGreenTests` compares 26,288 Green polynomials in v = √q and 302
+class sizes in q across ranks 1–7. Each comparison includes the ordered
+row and column labels, partitions, signed cycle parameters and component
+indices. The sizes sum to q^(2n²) in each rank. Spin(9) checks the five
+component classes above (5,3,1). Spin(15) checks the additional faithful
+cuspidal series with values ±2v¹³ on the two central lifts of (9,5,1).
+
+The generator uses the public TsChevie `spin` datum and checks the
+Chevie.jl coefficients for ranks 2–7, including the characteristic 3
+and 5 cases in dimensions 7 and 9 respectively. Regenerate with
+
+```sh
+node eng/oracles/spin-odd-green.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/spin-odd-green.json
 ```
 
 ## Odd-dimensional SO coefficient parity in characteristic two

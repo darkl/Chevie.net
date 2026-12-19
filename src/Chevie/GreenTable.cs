@@ -2,8 +2,8 @@ namespace Chevie;
 
 /// <summary>Ordinary Green functions for GL and GU, with factories for generalized tables of types B, C and D.</summary>
 /// <remarks>
-/// GL, GU and SO return polynomials in q. For split Sp in odd characteristic,
-/// <see cref="Sp"/> returns a <see cref="SymplecticGreenTable"/> in v = √q.
+/// GL, GU and SO return polynomials in q. In odd characteristic,
+/// <see cref="Sp"/> and <see cref="Spin"/> return Green entries in v = √q.
 /// For odd q, <see cref="GSp"/> and <see cref="PSp"/> share the rational unipotent
 /// classes of GSp and PGSp. In characteristic two all three symplectic factories
 /// use the classes of <see cref="SpCharacteristicTwo"/>. These tables use powers of q.
@@ -92,6 +92,16 @@ public sealed class GreenTable : UnipotentClassTable
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static CharacteristicTwoSymplecticGreenTable PSpCharacteristicTwo(int dimension) =>
         SpCharacteristicTwo(dimension);
+
+    /// <summary>Computes the generalized Green table of split Spin(2n + 1, q) for odd q.</summary>
+    /// <remarks>
+    /// Includes both the series inflated from SO and the series on which the covering
+    /// involution acts by −1. Spin(3) uses the simply connected A₁ labels of Sp(2).
+    /// Evaluate entries in v = √q via <see cref="SquareRootPolynomial.InV"/> and class sizes in q.
+    /// </remarks>
+    /// <param name="dimension">Odd dimension 2n + 1 of the underlying quadratic space.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is even or less than three.</exception>
+    public static SpinGreenTable Spin(int dimension) => new(dimension);
 
     /// <summary>Computes the generalized Green table of split SO(dimension, q) for odd dimension and odd q.</summary>
     /// <remarks>
