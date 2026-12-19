@@ -41,6 +41,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.32` | 382 source/package tests including split even-dimensional SO Green tables in characteristic two and an SO⁺(8, 2) example |
 | `0.1.0-alpha.33` | 396 source/package tests including split even-dimensional SO character values in characteristic two and an SO⁺(8, 2) character pair |
 | `0.1.0-alpha.34` | 411 source/package tests including odd-dimensional Spin Green tables and a Spin(5, 9) example |
+| `0.1.0-alpha.35` | 426 source/package tests including odd-dimensional Spin character values and the Spin(5, 9) cuspidal character |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -130,13 +131,21 @@ indices. The sizes sum to q^(2n²) in each rank. Spin(9) checks the five
 component classes above (5,3,1). Spin(15) checks the additional faithful
 cuspidal series with values ±2v¹³ on the two central lifts of (9,5,1).
 
+`SpinUnipotentTests` compares 29,088 character polynomials in q across
+the same ranks. It checks symbol order, the two rank-one characters and
+the 302 shared class sizes. The Spin(5) cuspidal character agrees on the
+two lifts of (2,2,1) where a faithful Green row changes sign. Spin(9)
+checks every character on the five classes above (5,3,1) against SO(9).
+
 The generator uses the public TsChevie `spin` datum and checks the
 Chevie.jl coefficients for ranks 2–7, including the characteristic 3
-and 5 cases in dimensions 7 and 9 respectively. Regenerate with
+and 5 cases in dimensions 7 and 9 respectively. It also checks every
+character row against SO using the class fusion in the reference.
+Regenerate both fixtures with
 
 ```sh
 node eng/oracles/spin-odd-green.mjs ../ts-green
-git diff --exit-code -- tests/Chevie.Tests/Fixtures/spin-odd-green.json
+git diff --exit-code -- 'tests/Chevie.Tests/Fixtures/spin-odd-*.json'
 ```
 
 ## Odd-dimensional SO coefficient parity in characteristic two

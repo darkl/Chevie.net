@@ -92,6 +92,17 @@ public sealed class UnipotentValues : UnipotentClassTable
     public static SymplecticUnipotentValues PSpCharacteristicTwo(int dimension) =>
         SpCharacteristicTwo(dimension);
 
+    /// <summary>Computes unipotent character values on unipotent classes of split Spin(2n + 1, q) for odd q.</summary>
+    /// <remarks>
+    /// Character rows follow <see cref="SO"/>. Columns and class sizes follow <see cref="GreenTable.Spin"/>.
+    /// Spin(3) has the Steinberg and trivial characters in that order. In higher ranks all
+    /// odd-defect symbols occur, with equal values on the two central lifts of a class.
+    /// Evaluate entries and class sizes at an odd prime power q.
+    /// </remarks>
+    /// <param name="dimension">Odd dimension 2n + 1 of the underlying quadratic space.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is even or less than three.</exception>
+    public static SpinUnipotentValues Spin(int dimension) => new(dimension);
+
     /// <summary>Computes unipotent character values of split SO(dimension, q) for odd dimension and odd q.</summary>
     /// <remarks>
     /// Columns and class sizes follow <see cref="GreenTable.SO"/>. Rows include all positive

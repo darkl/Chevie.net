@@ -55,6 +55,13 @@ if (spin[faithful, lift].InV.Evaluate(3) != 270 || spin[faithful, central].InV.E
     throw new InvalidOperationException("Installed package Spin(5, 9) Green function check failed.");
 Console.WriteLine($"Spin(5, 9) gives {spin[faithful, lift].InV.Evaluate(3)} on 221(1) and {spin[faithful, central].InV.Evaluate(3)} on 221(z).");
 
+var spinCharacters = UnipotentValues.Spin(5);
+var spinCuspidal = spinCharacters.RowNames.ToList().IndexOf("(0,1,2|)");
+if (spinCharacters[spinCuspidal, lift].Evaluate(9) != -36 ||
+    spinCharacters[spinCuspidal, lift] != spinCharacters[spinCuspidal, central])
+    throw new InvalidOperationException("Installed package Spin(5, 9) character check failed.");
+Console.WriteLine($"Spin(5, 9) has cuspidal value {spinCharacters[spinCuspidal, lift].Evaluate(9)} on both lifts of 221.");
+
 var soEvenField = GreenTable.SOCharacteristicTwo(5);
 var soRow = soEvenField.RowNames.ToList().IndexOf("B2:1,1|");
 var soMarked = soEvenField.ColumnNames.ToList().IndexOf("(22)");

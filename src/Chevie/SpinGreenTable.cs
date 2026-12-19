@@ -33,52 +33,43 @@ public sealed class SpinGreenTable
 
     internal SpinGreenTable(int dimension)
     {
-        // Simply connected A₁ uses the same classes and cuspidal row as Sp(2).
-        if (dimension == 3)
+        var data = SpinBColumns.BaseData(dimension);
+        var (names, partitions, pairs) = data.GreenRowLabels();
+        var initial = data.GreenValues((p, shift) => new SquareRootPolynomial(p, shift));
+        var columns = new SpinBColumns(data);
+        ColumnNames = columns.Names;
+        Classes = columns.Classes;
+        ColumnPartitions = columns.Partitions;
+        ClassSizes = columns.Sizes;
+        if (data.Rank == 1)
         {
-            var rankOne = new BCTableData(2);
-            (RowNames, RowPartitions, RowBipartitions) = rankOne.GreenRowLabels();
-            ColumnNames = rankOne.ColumnNames;
-            Classes = rankOne.Classes;
-            ColumnPartitions = rankOne.ColumnPartitions;
-            values = rankOne.GreenValues((p, shift) => new SquareRootPolynomial(p, shift));
-            ClassSizes = rankOne.CheckedSizes();
+            (RowNames, RowPartitions, RowBipartitions) = (names, partitions, pairs);
+            values = initial;
             return;
         }
 
-        var quotient = new BCTableData(dimension, BCFamily.SOOdd);
-        var (columns, systems) = SpinBSpringer.Lift(quotient);
-        var (names, _, pairs) = quotient.GreenRowLabels();
+        // Inflate the SO rows, repeating the identity point on the two central lifts.
         var rows = names.ToList();
         var cycles = pairs.ToList();
-        ColumnNames = Array.AsReadOnly(columns.Select(c => c.Name).ToArray());
-        Classes = Array.AsReadOnly(columns.Select(c => (c.Geometric, c.Component)).ToArray());
-        ColumnPartitions = Array.AsReadOnly(columns.Select(c => quotient.ColumnPartitions[c.Source]).ToArray());
-
-        // Inflate the SO rows, repeating the identity point on the two central lifts.
-        var initial = quotient.GreenValues((p, shift) => new SquareRootPolynomial(p, shift));
-        var sizes = quotient.CheckedSizes();
-        ClassSizes = Array.AsReadOnly(columns.Select(c => c.HalfSize
-            ? new Rational(1, 2) * sizes[c.Source] : sizes[c.Source]).ToArray());
-        values = new SquareRootPolynomial[columns.Length, columns.Length];
+        values = new SquareRootPolynomial[Classes.Count, Classes.Count];
         for (var i = 0; i < names.Count; i++)
-            for (var j = 0; j < columns.Length; j++)
-                values[i, j] = initial[i, columns[j].Source];
+            for (var j = 0; j < Classes.Count; j++)
+                values[i, j] = initial[i, columns.Sources[j]];
 
         // One faithful component character per covered support, with opposite
         // values on 1 and z. Apply the cuspidal shift in v after expansion.
         var zero = new SquareRootPolynomial(LaurentPolynomial.Zero, 0);
-        foreach (var (basis, ordered) in SpinBSpringer.Series(quotient.Weyl, systems))
+        foreach (var (basis, ordered) in SpinBSpringer.Series(data.Weyl, columns.Systems))
         {
-            var (local, _) = quotient.LocalRows(basis, ordered.Select(s => s.Support).ToArray(), green: true);
-            var shift = quotient.Rank - basis.Rank;
+            var (local, _) = data.LocalRows(basis, ordered.Select(s => s.Support).ToArray(), green: true);
+            var shift = data.Rank - basis.Rank;
             for (var i = 0; i < basis.Cycles.Length; i++)
             {
                 var row = rows.Count;
                 var pair = basis.Cycles[i].Pair;
                 rows.Add("spin[-1]:" + GreenRowName('B', basis.Rank, pair));
                 cycles.Add((Freeze(pair.Positive), Freeze(pair.Negative)));
-                for (var j = 0; j < columns.Length; j++) values[row, j] = zero;
+                for (var j = 0; j < Classes.Count; j++) values[row, j] = zero;
                 for (var k = 0; k < ordered.Length; k++)
                 {
                     if (local[i, k].IsZero) continue;
