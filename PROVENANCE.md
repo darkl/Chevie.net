@@ -55,6 +55,16 @@ supplied dual exponents follow `irreducible/type-a/LinearCharacterDomain.ts`.
 The generator `eng/oracles/pgl-ordinary.mjs` uses the projective API
 and the PGL(2, 3) example from `test/type-a-ordinary-descent.test.ts`.
 
+The SL restriction follows `SpecialLinearCharacterExpression` in
+`irreducible/type-a/LinearCharacterDescent.ts` and the same dual domain.
+The determinant and relative labels follow `catalogs/DeterminantClassLabels.ts`,
+`catalogs/DeterminantJordanCounts.ts` and `symbolic/signed-cycles/TypeACycles.ts`.
+The stabilizer test adapts `catalogs/projective/ScalarStabilizer.ts`
+to rational determinant twists, which preserve Frobenius periods.
+The prime power check follows `src/algebra/FiniteField.ts`.
+The generator `eng/oracles/sl-ordinary.mjs` includes the SL(2) and SL(4)
+cases from `test/type-a-ordinary-descent.test.ts` at the pinned revision.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

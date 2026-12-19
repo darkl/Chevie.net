@@ -7,7 +7,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.42 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.43 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -51,6 +51,7 @@ to each calculation below.
 | One Deligne–Lusztig value | [`GLDeligneLusztigExpression`](#formal-delignelusztig-values-for-gl) | Weyl word and one character name per cycle |
 | One ordinary GL character value | [`GLCharacterExpression`](#ordinary-irreducible-characters-on-a-supplied-gl-class) | Ordered dual orbit labels and partitions |
 | One ordinary PGL character value | [`PGLCharacterExpression`](#ordinary-pgl-characters-by-descent) | Dual row trivial on the center and the scalar stabilizer order of the GL lift |
+| One irreducible restriction to SL | [`SLCharacterExpression`](#irreducible-restrictions-to-sl) | Dual row, relative class label and supplied phases and exponents at q |
 
 Supply one name per Frobenius orbit of nonzero eigenvalues. Each
 `GLPrimary` takes the name, the exact orbit length and the Jordan block
@@ -239,6 +240,52 @@ example accepts exponent 2 at q = 3. Exponent 1 fails the central
 condition. The method assumes q is a prime power and leaves the
 expression symbolic. The class orbit conditions and the actual scalar
 stabilizer of the lift remain the caller’s responsibility.
+
+### Irreducible restrictions to SL
+
+Use `SLCharacterExpression` for a GL character that remains irreducible
+on SL(n, q). Start with the GL class and dual row. The optional
+`labelPower` selects an SL class relative to the chosen GL representative.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GLJordanClass(2, new GLPrimary("x", 1, 2));
+var sl = new SLCharacterExpression(label, [new("eta", 2, 1)], labelPower: 1);
+Console.WriteLine(sl.ClassSplittingIndex(3));
+Console.WriteLine(sl.RestrictionIndex(3, [1]));
+Console.WriteLine(sl.RestrictionIndex(3, [2]));
+var value = sl.IrreducibleValue(3, phases: [0], exponents: [1]);
+Console.WriteLine(value.Degree);
+Console.WriteLine(value.Terms[0].Coefficient);
+// 2
+// 1
+// 2
+// q - 1
+// -1
+```
+
+Here the regular unipotent GL class contains two SL classes. In general
+`ClassSplittingIndex(q)` is the gcd of q − 1 and all Jordan block sizes.
+Valid label powers start at zero and are strictly below this index.
+
+Supply one rational phase modulo one per primary in class order, and one
+integer exponent per dual factor in row order. Phase zero denotes the
+identity. For a degree-d orbit with phase a, Frobenius sends a to qa
+modulo one. Its norm has phase (1 + q + ⋯ + qᵈ⁻¹)a. The sum of the norm
+phases weighted by the primary multiplicities must be integral.
+
+`RestrictionIndex` counts the determinant twists that preserve the dual
+orbits and their full partitions. Adding a common integer multiple of
+`DeterminantTwist` to the exponent vector leaves the restriction unchanged.
+In the example, exponent 1 gives one character with value −1 on both
+classes. Exponent 2 gives two constituents. `IrreducibleValue` throws
+`NotSupportedException` for such a split, even if the sum in `Lift` vanishes.
+
+These checks use a supplied prime power q from 2 through 2^53 − 1 and
+verify the declared periods and disjointness on both sides. The returned
+degree and terms retain symbolic q and the formal character arguments.
 
 ## Tables on unipotent classes
 

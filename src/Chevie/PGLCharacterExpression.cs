@@ -67,30 +67,8 @@ public sealed class PGLCharacterExpression
     /// is short or overlaps another, or the weighted sum is nonzero modulo q − 1.</exception>
     public void ValidateCharacterExponents(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(fieldSize, new BigInteger(2));
-        ArgumentNullException.ThrowIfNull(exponents);
-        if (exponents.Count != Lift.Factors.Count)
-            throw new ArgumentException("Supply one exponent per dual orbit.", nameof(exponents));
-
-        // LinearCharacterDomain.ts (MIT, see PROVENANCE.md). Multiplication by q permutes
-        // the supplied exponents modulo q^d - 1. A repeat detects a short or overlapping orbit.
-        var seen = new HashSet<(int Degree, BigInteger Residue)>();
-        var central = BigInteger.Zero;
-        for (var i = 0; i < exponents.Count; i++)
-        {
-            var degree = Lift.Factors[i].Degree;
-            var modulus = BigInteger.Pow(fieldSize, degree) - 1;
-            var residue = exponents[i] % modulus;
-            if (residue.Sign < 0) residue += modulus;
-            central += ScalarWeights[i] * residue;
-            for (var j = 0; j < degree; j++)
-            {
-                if (!seen.Add((degree, residue)))
-                    throw new ArgumentException("Dual orbits must have their full periods and be disjoint.", nameof(exponents));
-                residue = residue * fieldSize % modulus;
-            }
-        }
-        if (central % (fieldSize - 1) != 0)
+        var spectrum = new GLCharacterSpectrum(Lift.Factors, fieldSize, exponents);
+        if (spectrum.CentralExponent % (fieldSize - 1) != 0)
             throw new ArgumentException("The GL character must be trivial on the center to descend to PGL.", nameof(exponents));
     }
 }

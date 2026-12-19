@@ -49,6 +49,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.40` | 544 source/package tests including GL ordinary character expressions and a GL(3) example |
 | `0.1.0-alpha.41` | 558 source/package tests including symbolic PGL descent and a PGL(2) cuspidal example |
 | `0.1.0-alpha.42` | 558 source/package tests with shared GL orbit validation and torus matching, plus strict API compatibility with alpha.41 |
+| `0.1.0-alpha.43` | 578 source/package tests including irreducible SL restrictions and split guards |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -177,6 +178,22 @@ phases 1/4 and 3/4 yield the same cuspidal value 2 in PGL(2, 3).
 ```sh
 node eng/oracles/pgl-ordinary.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/pgl-ordinary.json
+```
+
+### Irreducible restrictions to SL
+
+`SLCharacterExpressionTests` compares 17 marked expressions in
+dimensions 1–6 with TsChevie, including 37 ordered terms, their exact
+coefficients and arguments, character degrees and determinant twists.
+The tests cover 24 irreducible restrictions and 11 split restrictions
+of index two or three. They reject 13 invalid phase lists, nine invalid
+dual rows and the first out-of-range class label in every example.
+The implementation uses the ambient GL expression in any positive
+dimension, subject to its term limits.
+
+```sh
+node eng/oracles/sl-ordinary.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/sl-ordinary.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

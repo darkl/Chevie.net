@@ -53,6 +53,14 @@ if (pgl.Degree != q - 1 || pgl.Terms.Count != 2 || pgl.Terms.Any(t => t.Coeffici
     throw new InvalidOperationException("Installed package PGL(2) character descent check failed.");
 Console.WriteLine($"PGL(2) cuspidal character of degree {pgl.Degree} has {pgl.Terms.Count} terms.");
 
+var sl = new SLCharacterExpression(new GLJordanClass(2, new GLPrimary("x", 1, 2)),
+    [new("eta", 2, 1)], labelPower: 1);
+var restriction = sl.IrreducibleValue(3, phases: [0], exponents: [1]);
+if (sl.ClassSplittingIndex(3) != 2 || sl.RestrictionIndex(3, [2]) != 2 ||
+    restriction.Degree != q - 1 || restriction.Terms.Single().Coefficient != -1)
+    throw new InvalidOperationException("Installed package SL(2) restriction check failed.");
+Console.WriteLine($"The irreducible SL(2, 3) restriction has value {restriction.Terms[0].Coefficient} on both regular unipotent classes.");
+
 var green = GreenTable.GL(3);
 var value = green[1, 0];
 if (value != 1 - q.Pow(3) || value.Evaluate(2) != -7)

@@ -1,0 +1,150 @@
+using System.Numerics;
+
+namespace Chevie;
+
+// Adapted from TsChevie's LinearCharacterDescent.ts and DeterminantClassLabels.ts
+// (MIT, see PROVENANCE.md).
+/// <summary>A symbolic GL(n, q) character restricted to a marked determinant-one class in SL(n, q).</summary>
+/// <remarks>
+/// Use <see cref="IrreducibleValue"/> for an individual SL character. The GL restriction
+/// is irreducible precisely when no nonidentity determinant twist preserves the dual row.
+/// Independently, the same ambient class may contain several SL classes.
+/// </remarks>
+public sealed class SLCharacterExpression
+{
+    /// <summary>The ambient GL expression. For a split restriction this gives the sum of all constituents.</summary>
+    public GLCharacterExpression Lift { get; }
+
+    /// <summary>Power of the determinant generator relative to the chosen ambient class representative.</summary>
+    public int LabelPower { get; }
+
+    /// <summary>
+    /// Entries (q^d − 1)/(q − 1) in dual factor order. Adding any common integer multiple
+    /// of this vector to the exponents gives the same restricted character.
+    /// </summary>
+    public IReadOnlyList<LaurentPolynomial> DeterminantTwist { get; }
+
+    /// <summary>Constructs the ambient expression and retains a relative SL class label.</summary>
+    /// <param name="label">A GL Jordan label subject to the determinant-one condition.</param>
+    /// <param name="factors">Dual orbit labels in argument order.</param>
+    /// <param name="labelPower">Nonnegative class label, checked against the splitting index at the supplied q.</param>
+    /// <param name="maximumTerms">Bound on torus choices and on matched points before collection.</param>
+    /// <exception cref="ArgumentNullException">The class, factor list or a factor is null.</exception>
+    /// <exception cref="ArgumentException">The dual names repeat or the dimensions disagree.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The label is negative or the term bound is nonpositive.</exception>
+    /// <exception cref="InvalidOperationException">The GL expansion exceeds the term bound.</exception>
+    public SLCharacterExpression(GLJordanClass label, IReadOnlyList<GLCharacterFactor> factors,
+        int labelPower = 0, int maximumTerms = 100_000)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(labelPower);
+        LabelPower = labelPower;
+        Lift = new GLCharacterExpression(label, factors, maximumTerms);
+        var modulus = LaurentPolynomial.Variable - 1;
+        DeterminantTwist = Array.AsReadOnly(Lift.Factors.Select(f => f.Modulus.DivideExact(modulus)).ToArray());
+    }
+
+    /// <summary>Number of SL classes in the ambient class when its determinant is one.</summary>
+    /// <param name="fieldSize">A prime power q in the range 2 through 2^53 − 1.</param>
+    /// <returns>The greatest common divisor of q − 1 and all individual Jordan block sizes.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The field size is outside the domain.</exception>
+    public int ClassSplittingIndex(BigInteger fieldSize)
+    {
+        ValidateFieldSize(fieldSize);
+        var order = fieldSize - 1;
+        foreach (var p in Lift.Class.Primary)
+            foreach (var size in p.Partition)
+                order = BigInteger.GreatestCommonDivisor(order, size);
+        return (int)order;
+    }
+
+    /// <summary>Counts the irreducible constituents of the GL restriction independently of the class.</summary>
+    /// <param name="fieldSize">A prime power q in the range 2 through 2^53 − 1.</param>
+    /// <param name="exponents">One exponent per dual factor of degree d, taken modulo q^d − 1.</param>
+    /// <returns>The order of the determinant twists preserving the dual orbits with their partitions.</returns>
+    /// <exception cref="ArgumentNullException">The exponent list is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The field size is outside the domain.</exception>
+    /// <exception cref="ArgumentException">The exponent count is wrong or the dual orbits are short or overlap.</exception>
+    public int RestrictionIndex(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents)
+    {
+        ValidateFieldSize(fieldSize);
+        return new GLCharacterSpectrum(Lift.Factors, fieldSize, exponents).RestrictionIndex();
+    }
+
+    /// <summary>Checks the supplied labels and returns the symbolic degree and ordered terms of one SL character.</summary>
+    /// <param name="fieldSize">A prime power q in the range 2 through 2^53 − 1.</param>
+    /// <param name="phases">One rational phase modulo one per orbit in <see cref="GLJordanClass.Primary"/> order.</param>
+    /// <param name="exponents">One integer exponent per factor in <see cref="GLCharacterExpression.Factors"/> order.</param>
+    /// <returns>The GL degree and terms, still formal in q and the orbit names.</returns>
+    /// <remarks>
+    /// The product of the primary norms, each raised to its multiplicity, must be one.
+    /// An irreducible restriction takes the same value on every valid relative class label.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">Either list is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The field size is invalid or the class label is outside its fibre.</exception>
+    /// <exception cref="ArgumentException">A count, orbit condition or the determinant equation fails.</exception>
+    /// <exception cref="NotSupportedException">The restriction splits and requires an individual constituent formula.</exception>
+    public (LaurentPolynomial Degree, IReadOnlyList<GLCharacterTerm> Terms) IrreducibleValue(
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
+    {
+        var order = ClassSplittingIndex(fieldSize);
+        ValidateClass(fieldSize, phases);
+        if (LabelPower >= order)
+            throw new ArgumentOutOfRangeException(nameof(LabelPower), "The label is outside the rational class fibre.");
+        if (new GLCharacterSpectrum(Lift.Factors, fieldSize, exponents).RestrictionIndex() != 1)
+            throw new NotSupportedException("The restriction splits. An individual SL constituent formula is required.");
+        return (Lift.Degree, Lift.Terms);
+    }
+
+    // SpecialLinearSpectrum in TypeACycles.ts. In Q/Z the norm is the sum of the
+    // Frobenius conjugates. A single determinant equation links all primary factors.
+    private void ValidateClass(BigInteger fieldSize, IReadOnlyList<Rational> phases)
+    {
+        ArgumentNullException.ThrowIfNull(phases);
+        var primary = Lift.Class.Primary;
+        if (phases.Count != primary.Count)
+            throw new ArgumentException("Supply one phase per primary orbit.", nameof(phases));
+
+        var seen = new HashSet<Rational>();
+        var determinant = Rational.Zero;
+        for (var i = 0; i < primary.Count; i++)
+        {
+            var p = primary[i];
+            var start = ModuloOne(phases[i]);
+            var phase = start;
+            for (var j = 0; j < p.Degree; j++)
+            {
+                if (!seen.Add(phase))
+                    throw new ArgumentException("Primary orbits must have full periods and be disjoint.", nameof(phases));
+                determinant += p.Multiplicity * phase;
+                phase = ModuloOne(fieldSize * phase);
+            }
+            if (phase != start)
+                throw new ArgumentException("The phase is outside its declared field.", nameof(phases));
+        }
+        if (!determinant.IsInteger)
+            throw new ArgumentException("The product of the weighted norms must be one.", nameof(phases));
+
+        static Rational ModuloOne(Rational x)
+        {
+            var residue = x.Numerator % x.Denominator;
+            return new Rational(residue.Sign < 0 ? residue + x.Denominator : residue, x.Denominator);
+        }
+    }
+
+    // Match the exact integer domain of TsChevie's algebra/FiniteField.ts.
+    private static void ValidateFieldSize(BigInteger fieldSize)
+    {
+        if (fieldSize < 2 || fieldSize > (BigInteger.One << 53) - 1)
+            throw new ArgumentOutOfRangeException(nameof(fieldSize));
+        var q = (long)fieldSize;
+        long p = 2;
+        if (q % 2 != 0)
+        {
+            p = 3;
+            while (p * p <= q && q % p != 0) p += 2;
+            if (p * p > q) return;
+        }
+        while (q % p == 0) q /= p;
+        if (q != 1) throw new ArgumentOutOfRangeException(nameof(fieldSize), "A prime power is required.");
+    }
+}
