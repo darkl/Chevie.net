@@ -1,7 +1,8 @@
 // Split SO(2n+1) in odd characteristic. See PROVENANCE.md for sources and licenses.
 import assert from 'node:assert/strict';
-import { terms, fromOracle, save } from './bc-fixtures.mjs';
-import { greenTable, oracle, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
+import { fromOracle, save } from './bc-fixtures.mjs';
+import { orthogonalTables } from './so-fixtures.mjs';
+import { greenTable, oracle, rootdatum, unipotentValues } from './ts-reference.mjs';
 
 // Odd-dimensional SO has trivial center. Chevie.jl calls its adjoint datum pso.
 const lower = oracle('classical-bc'), higher = oracle('classical-bc-higher');
@@ -22,34 +23,21 @@ function signedCycles(factors) {
 
 const tables = [], characters = [];
 for (let dimension = 3; dimension <= 13; dimension += 2) {
-  const classes = unipotentClasses(rootdatum('so', dimension), 3);
-  const t = greenTable(classes);
-  const { rowNames, columnNames, rowPartitions, columnPartitions } = t;
-  const rowBipartitions = t.rowBipartitions ?? [];
-  const classSizes = t.cardClass.map(p => terms(p, 1));
-  const values = t.scalar.map(row => row.map(p => terms(p, 1)));
-  const u = unipotentValues(classes);
-  const rowSymbols = u.rowSymbols?.map(s => s.rows) ?? [];
-  const restrictions = u.scalar.map(row => row.map(p => terms(p, 1)));
-  // Store the rational columns once, after checking both ordered tables.
-  assert.deepEqual(u.columnNames, columnNames);
-  assert.deepEqual(u.columnPartitions, columnPartitions);
-  assert.deepEqual(u.classes, t.classes);
-  assert.deepEqual(u.cardClass.map(p => terms(p, 1)), classSizes);
+  const { data, green: t, characters: u } = orthogonalTables('so', dimension);
   for (const c of references.filter(c => c.dimension === dimension)) {
-    assert.equal(rowNames.length, c.greenRows);
+    assert.equal(t.rowNames.length, c.greenRows);
     assert.equal(u.rowNames.length, c.unipotentRows);
-    assert.deepEqual(rowSymbols, c.unipotentSymbols);
-    assert.deepEqual(rowBipartitions, c.torusBipartitions.flatMap(series => series.map(signedCycles)));
-    assert.deepEqual(columnNames, c.columnNames);
+    assert.deepEqual(u.rowSymbols, c.unipotentSymbols);
+    assert.deepEqual(t.rowBipartitions, c.torusBipartitions.flatMap(series => series.map(signedCycles)));
+    assert.deepEqual(t.columnNames, c.columnNames);
     assert.deepEqual(t.classes, c.rationalClasses);
-    assert.deepEqual(columnPartitions, c.rationalClasses.map(([i]) => c.classPartitions[i]));
-    assert.deepEqual(classes.classes.map(x => x.dimBu), c.dimBu);
-    assert.deepEqual(classes.classes.map(x => x.componentGroupOrder), c.componentGroupOrders);
+    assert.deepEqual(t.columnPartitions, c.rationalClasses.map(([i]) => c.classPartitions[i]));
+    assert.deepEqual(data.classes.map(x => x.dimBu), c.dimBu);
+    assert.deepEqual(data.classes.map(x => x.componentGroupOrder), c.componentGroupOrders);
     if (c.fieldSize === 'symbolic') {
-      assert.deepEqual(classSizes, c.classSizes.map(p => fromOracle(p, 1)));
-      assert.deepEqual(values, c.green.map(row => row.map(p => fromOracle(p, 1))));
-      assert.deepEqual(restrictions, c.unipotent.map(row => row.map(p => fromOracle(p, 1))));
+      assert.deepEqual(t.classSizes, c.classSizes.map(p => fromOracle(p, 1)));
+      assert.deepEqual(t.values, c.green.map(row => row.map(p => fromOracle(p, 1))));
+      assert.deepEqual(u.values, c.unipotent.map(row => row.map(p => fromOracle(p, 1))));
     } else {
       const group = rootdatum('so', dimension);
       const sample = greenTable(group, Number(c.fieldSize));
@@ -60,11 +48,9 @@ for (let dimension = 3; dimension <= 13; dimension += 2) {
       assert.deepEqual(sample.cardClass.map(String), c.classSizes);
     }
   }
-  console.log('SO', dimension, rowNames.length, u.rowNames.length, columnNames.length);
-  characters.push({ dimension, rowNames: u.rowNames, rowPartitions: u.rowPartitions,
-    rowSymbols, values: restrictions });
-  tables.push({ dimension, rowNames, columnNames, rowPartitions, rowBipartitions, columnPartitions,
-    classes: t.classes, classSizes, values });
+  console.log('SO', dimension, t.rowNames.length, u.rowNames.length, t.columnNames.length);
+  characters.push(u);
+  tables.push(t);
 }
 save('so-odd-green.json', tables);
 save('so-odd-unipotent.json', characters);

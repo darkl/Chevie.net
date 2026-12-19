@@ -13,7 +13,11 @@ public sealed class EvenOrthogonalUnipotentValues
     /// <summary>The two increasing beta sets for each character. SO⁻(4) and both forms in dimension six use RowPartitions instead.</summary>
     public IReadOnlyList<(IReadOnlyList<int> Upper, IReadOnlyList<int> Lower)> RowSymbols { get; }
 
-    /// <summary>Constituent 0 or 1 for equal beta sets, null for other symbols. Empty for SO⁺(6) and all nonsplit tables.</summary>
+    /// <summary>Constituent 0 or 1 for equal beta sets, null for other symbols.</summary>
+    /// <remarks>
+    /// Empty for SO⁺(6) and all nonsplit tables. SO⁺(4) retains both constituent
+    /// indices even though its row names use the two A₁ factors.
+    /// </remarks>
     public IReadOnlyList<int?> RowDegeneracies { get; }
 
     /// <summary>Type A character partitions for SO⁻(4) and both forms in dimension six, empty partitions otherwise.</summary>

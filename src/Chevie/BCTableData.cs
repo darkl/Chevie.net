@@ -130,14 +130,8 @@ internal sealed class BCTableData
     }
 
     /// <summary>Transform the principal type D series before translating the low-rank axes.</summary>
-    internal (BCCharacters.Symbol[] Symbols, LaurentPolynomial[][] Values) TypeDCharacterRows()
-    {
-        var principal = Series[0].Basis;
-        var almost = AlmostCharacters();
-        if (TwistedD) return BCCharacters.TwistedDRows(principal, Weyl, almost);
-        var symbols = BCCharacters.TypeDSymbols(principal, Weyl);
-        return (symbols, BCCharacters.Transform(symbols, almost));
-    }
+    internal (BCCharacters.Symbol[] Symbols, LaurentPolynomial[][] Values) TypeDCharacterRows() =>
+        BCCharacters.TypeDRows(Series[0].Basis, Weyl, AlmostCharacters());
 
     /// <summary>Compute the almost characters in the source order of the family Fourier transform.</summary>
     private LaurentPolynomial[][] AlmostCharacters()

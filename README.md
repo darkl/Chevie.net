@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.28 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.29 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -54,9 +54,9 @@ and memory.
 | --- | --- | --- | --- |
 | `GreenTable.GL(n)`, `GreenTable.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `UnipotentValues.GL(n)`, `UnipotentValues.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
-| `GreenTable.SO(2 * n + 1)`, `UnipotentValues.SO(2 * n + 1)` | Split SO(2n + 1, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 3–13 |
-| `GreenTable.SOPlus(2 * n)`, `UnipotentValues.SOPlus(2 * n)` | Split SO⁺(2n, q), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
-| `GreenTable.SOMinus(2 * n)`, `UnipotentValues.SOMinus(2 * n)` | Nonsplit SO⁻(2n, q), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
+| `GreenTable.SO(2 * n + 1)`, `UnipotentValues.SO(2 * n + 1)` | [Split SO(2n + 1, q)](#odd-dimensional-so-in-odd-characteristic), n ≥ 1 and q odd | q | ranks 1–6, dimensions 3–13 |
+| `GreenTable.SOPlus(2 * n)`, `UnipotentValues.SOPlus(2 * n)` | [Split SO⁺(2n, q)](#split-even-dimensional-so-in-odd-characteristic), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
+| `GreenTable.SOMinus(2 * n)`, `UnipotentValues.SOMinus(2 * n)` | [Nonsplit SO⁻(2n, q)](#nonsplit-even-dimensional-so-in-odd-characteristic), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.GSp(2 * n)`, `UnipotentValues.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
@@ -134,11 +134,17 @@ both Green polynomials and class sizes. A unitary class label with a
 multi-digit part uses parentheses, so (10, 1) has Green row label `101` and
 column label `(10,1)`.
 
-## Odd-dimensional SO in odd characteristic
+## Orthogonal tables
+
+For each form and dimension, the Green and character tables share
+`ColumnNames`, `ColumnPartitions`, `Classes` and `ClassSizes` in the same
+order. Look up a column once and use its index in both tables. Select
+rows separately because the two bases can have different sizes.
+Evaluate entries and class sizes at an odd prime power q.
+
+### Odd-dimensional SO in odd characteristic
 
 Pass the dimension 2n + 1 to `GreenTable.SO` and `UnipotentValues.SO`.
-The two tables share their ordered rational unipotent classes and class
-sizes. Evaluate their polynomial entries at an odd prime power q.
 
 ```csharp
 using System;
@@ -177,14 +183,13 @@ SO(3) follows TsChevie’s type A₁ convention. Both axes use the labels
 for both tables in this rank. The Steinberg character precedes the
 trivial character.
 
-## Split even-dimensional SO in odd characteristic
+### Split even-dimensional SO in odd characteristic
 
 Use `GreenTable.SOPlus(2 * n)` and `UnipotentValues.SOPlus(2 * n)` for
 the split quadratic space in dimension 2n, starting at dimension four.
-The two tables share the same rational class order and class sizes.
-The Green table includes every generalized Springer series. In ranks
-four and higher the principal rows have prefix
-`D` and the remaining rows have prefix `B` with the relative rank.
+The Green table includes every generalized Springer series. From rank
+four, principal rows have prefix `D` and an even number of negative
+cycles. The other rows have prefix `B` with the relative rank.
 
 A very-even Jordan partition has only even parts, each of even multiplicity.
 It gives two geometric classes with equal sizes. Their labels end in
@@ -192,7 +197,9 @@ It gives two geometric classes with equal sizes. Their labels end in
 two Weyl classes for an all-positive cycle type with only even lengths.
 `RowDegeneracies` records these indices. The following example shows how
 a split Green row and a pair of unipotent characters distinguish the two
-classes with partition (4,4).
+classes with partition (4,4). The constituent taking a nonzero value
+on the `+` class can change with rank, so select rows and columns by
+their full labels.
 
 Character rows use symbols of defect divisible by four. When both beta
 sets agree, `RowSymbols` gives the same pair for two characters. Use
@@ -229,12 +236,11 @@ dimension. In other dimensions use `RowBipartitions` for Green rows
 and `RowSymbols` with `RowDegeneracies` for characters.
 The dimension-two torus lies outside this factory's domain.
 
-## Nonsplit even-dimensional SO in odd characteristic
+### Nonsplit even-dimensional SO in odd characteristic
 
 Use `GreenTable.SOMinus(2 * n)` and `UnipotentValues.SOMinus(2 * n)` for
 the nonsplit quadratic space of dimension 2n, starting at dimension four.
-The two tables share their rational classes and class sizes. In ranks
-four and higher, the principal Green rows have prefix `2D` and an odd
+From rank four, principal Green rows have prefix `2D` and an odd
 number of negative cycles. The other series use prefix `B` and the relative rank.
 Frobenius exchanges the two geometric classes of each very-even
 partition. Neither class occurs in the rational table, and

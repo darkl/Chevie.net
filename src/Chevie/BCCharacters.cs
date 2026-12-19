@@ -30,48 +30,34 @@ internal static class BCCharacters
         return symbols.ToArray();
     }
 
-    // Split type D uses defects divisible by four. Its defect-zero symbols
-    // start in the exact order of the principal Springer correspondence.
-    internal static Symbol[] TypeDSymbols(SignedBasis principal, SignedCharacters weyl)
-    {
-        var symbols = new List<Symbol>();
-        foreach (var parameter in principal.Characters)
-        {
-            var (upper, lower) = parameter.Pair.SymbolRows(0, step: 1, lowerShift: 0);
-            symbols.Add(new(upper, lower, parameter.Constituent));
-        }
-        for (var k = 1; 4 * k * k <= principal.Rank; k++)
-            foreach (var pair in weyl.Bipartitions(principal.Rank - 4 * k * k))
-            {
-                var (upper, lower) = pair.SymbolRows(4 * k, step: 1, lowerShift: 0);
-                symbols.Add(new(upper, lower));
-            }
-        return symbols.ToArray();
-    }
-
-    // TsChevie TwistedDSymbols.ts and Chevie.jl weyl2d.jl (Frank Luebeck,
-    // 1994–2001). In odd characteristic only the preferred defect-zero
-    // extensions contribute. Actual characters have defect 2 modulo 4.
-    internal static (Symbol[] Symbols, LaurentPolynomial[][] Values) TwistedDRows(
+    // See TsChevie TwistedDSymbols.ts and Chevie.jl weyl2d.jl (Frank Luebeck, 1994–2001).
+    /// <summary>Pair the principal type D almost characters with the symbols of the rational form.</summary>
+    internal static (Symbol[] Symbols, LaurentPolynomial[][] Values) TypeDRows(
         SignedBasis principal, SignedCharacters weyl, LaurentPolynomial[][] almost)
     {
-        var actual = new List<Symbol>();
-        for (var k = 1; k * k <= principal.Rank; k += 2)
+        // Keep the Springer order, including both constituents of a split
+        // periodic symbol or the preferred orientation of a twisted extension.
+        var defectZero = principal.Characters.Select(parameter =>
+        {
+            var (upper, lower) = parameter.Pair.SymbolRows(0, step: 1, lowerShift: 0);
+            return new Symbol(upper, lower, parameter.Constituent);
+        }).ToArray();
+
+        // Defect 2k leaves relative rank n − k². Split characters have even k
+        // starting at zero. In the twisted form k is odd, so the defect-zero
+        // symbols occur only on the source axis of the Fourier transform.
+        var twisted = principal.Kind == SignedBasisKind.TwistedD;
+        var characters = new List<Symbol>();
+        if (!twisted) characters.AddRange(defectZero);
+        for (var k = twisted ? 1 : 2; k * k <= principal.Rank; k += 2)
             foreach (var pair in weyl.Bipartitions(principal.Rank - k * k))
             {
                 var (upper, lower) = pair.SymbolRows(2 * k, step: 1, lowerShift: 0);
-                actual.Add(new(upper, lower));
+                characters.Add(new(upper, lower));
             }
 
-        // Moving the least unpaired entry between rows preserves the multiset.
-        // Pair directly in Springer order, keeping the preferred orientation.
-        var preferred = principal.Characters.Select(p =>
-        {
-            var (upper, lower) = p.Pair.SymbolRows(0, step: 1, lowerShift: 0);
-            return new Symbol(upper, lower);
-        }).ToArray();
-        var symbols = actual.ToArray();
-        return (symbols, Transform(symbols, almost, preferred));
+        var symbols = characters.ToArray();
+        return (symbols, Transform(symbols, almost, preferred: twisted ? defectZero : null));
     }
 
     // A periodic symbol has two singleton families, one per constituent.

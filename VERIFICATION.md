@@ -35,6 +35,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.26` | 310 source/package tests including split even-dimensional SO character values and a package-only SO⁺(8, 3) example |
 | `0.1.0-alpha.27` | 326 source/package tests including nonsplit even-dimensional SO Green functions and a package-only SO⁻(8, 3) example |
 | `0.1.0-alpha.28` | 340 source/package tests including nonsplit even-dimensional SO character values and the first defect-six character |
+| `0.1.0-alpha.29` | 340 source/package tests with shared type D symbol construction and unchanged orthogonal fixtures |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,

@@ -14,10 +14,15 @@ public sealed class EvenOrthogonalGreenTable
     /// <summary>Signed cycle types in row order. SO⁻(4) and both forms in dimension six use RowPartitions instead.</summary>
     public IReadOnlyList<(IReadOnlyList<int> Positive, IReadOnlyList<int> Negative)> RowBipartitions { get; }
 
-    /// <summary>Split Weyl class index 0 or 1, null for unsplit rows. Empty for SO⁺(6) and all nonsplit tables.</summary>
+    /// <summary>Weyl class index 0 or 1 for a split cycle type, null for other rows.</summary>
+    /// <remarks>
+    /// Empty for SO⁺(6) and all nonsplit tables. The indices distinguish rows.
+    /// The + and − suffixes on very-even class names distinguish geometric columns independently.
+    /// </remarks>
     public IReadOnlyList<int?> RowDegeneracies { get; }
 
-    /// <summary>Type A cycle partitions for SO⁻(4) and both forms in dimension six, empty partitions otherwise.</summary>
+    /// <summary>Type A cycle partitions for SO⁻(4) and both forms in dimension six.</summary>
+    /// <remarks>The cuspidal row of SO⁻(4) and all rows labeled by signed cycles have empty partitions.</remarks>
     public IReadOnlyList<IReadOnlyList<int>> RowPartitions { get; }
 
     /// <summary>Rational unipotent classes, including distinct labels for very-even supports in the split form.</summary>
