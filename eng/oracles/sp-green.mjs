@@ -1,4 +1,4 @@
-// Sp and GSp tables and odd-characteristic adjoint PSp Green functions. See PROVENANCE.md.
+// Sp and GSp tables and odd-characteristic adjoint PSp tables. See PROVENANCE.md.
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { greenTable, oracle, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
@@ -188,10 +188,31 @@ function connectedGreen(dimension, classes, references) {
     columnPartitions, classes: t.classes, classSizes, values };
 }
 
+function connectedCharacters(dimension, classes, t, references) {
+  const u = unipotentValues(classes);
+  const rowSymbols = u.rowSymbols?.map(s => s.rows) ?? [];
+  const restrictions = u.scalar.map(row => row.map(p => terms(p, 1)));
+  assert.deepEqual(u.columnNames, t.columnNames);
+  assert.deepEqual(u.columnPartitions, t.columnPartitions);
+  assert.deepEqual(u.classes, t.classes);
+  assert.deepEqual(u.cardClass.map(p => terms(p, 1)), t.classSizes);
+  for (const c of references.filter(c => c.dimension === dimension)) {
+    assert.deepEqual(u.rowNames, c.unipotentRowNames);
+    assert.deepEqual(rowSymbols, c.unipotentSymbols);
+    assert.deepEqual(restrictions, c.unipotent.map(row => row.map(p => fromOracle(p, 2))));
+    for (const sample of c.specializations) {
+      const specialized = unipotentValues(rootdatum(c.family, dimension), Number(sample.fieldSize));
+      assert.deepEqual(specialized.scalar, integerMatrix(sample.unipotent));
+      assert.deepEqual(specialized.cardClass.map(String), sample.classSizes);
+    }
+  }
+  return { dimension, rowNames: u.rowNames, rowPartitions: u.rowPartitions, rowSymbols,
+    values: restrictions };
+}
+
 const gspTables = [], gspCharacters = [];
 for (let dimension = 2; dimension <= 12; dimension += 2) {
-  const group = rootdatum('csp', dimension);
-  const classes = unipotentClasses(group, 3);
+  const classes = unipotentClasses(rootdatum('csp', dimension), 3);
   const t = connectedGreen(dimension, classes, similitudes);
   const projective = unipotentClasses(rootdatum('psp', dimension), 3);
   const sp = unipotentClasses(rootdatum('sp', dimension), 3);
@@ -201,28 +222,11 @@ for (let dimension = 2; dimension <= 12; dimension += 2) {
   assert.deepEqual(projective.springerSeries.map(series), retained.map(series));
   // Compare the full ordered adjoint and similitude tables before sharing a fixture.
   assert.deepEqual(connectedGreen(dimension, projective, adjoint), t);
-  gspTables.push(t);
-
-  const u = unipotentValues(classes);
-  const rowSymbols = u.rowSymbols?.map(s => s.rows) ?? [];
-  const restrictions = u.scalar.map(row => row.map(p => terms(p, 1)));
-  assert.deepEqual(u.columnNames, t.columnNames);
-  assert.deepEqual(u.columnPartitions, t.columnPartitions);
-  assert.deepEqual(u.classes, t.classes);
-  assert.deepEqual(u.cardClass.map(p => terms(p, 1)), t.classSizes);
-  for (const c of similitudes.filter(c => c.dimension === dimension)) {
-    assert.deepEqual(u.rowNames, c.unipotentRowNames);
-    assert.deepEqual(rowSymbols, c.unipotentSymbols);
-    assert.deepEqual(restrictions, c.unipotent.map(row => row.map(p => fromOracle(p, 2))));
-    for (const sample of c.specializations) {
-      const specialized = unipotentValues(group, Number(sample.fieldSize));
-      assert.deepEqual(specialized.scalar, integerMatrix(sample.unipotent));
-      assert.deepEqual(specialized.cardClass.map(String), sample.classSizes);
-    }
-  }
+  const u = connectedCharacters(dimension, classes, t, similitudes);
+  assert.deepEqual(connectedCharacters(dimension, projective, t, adjoint), u);
   console.log('GSp and adjoint PSp', dimension, t.rowNames.length, u.rowNames.length, t.columnNames.length);
-  gspCharacters.push({ dimension, rowNames: u.rowNames, rowPartitions: u.rowPartitions, rowSymbols,
-    values: restrictions });
+  gspTables.push(t);
+  gspCharacters.push(u);
 }
 save('gsp-green.json', gspTables);
 save('gsp-unipotent.json', gspCharacters);

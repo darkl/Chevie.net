@@ -71,6 +71,12 @@ if (gspCharacters.RowNames[5] != "(0,1,2|)" || gspCharacters.ColumnNames[3] != "
     throw new InvalidOperationException("Installed package GSp(4) cuspidal character check failed.");
 Console.WriteLine($"GSp(4) at q = 3 has cuspidal value {gspCharacters[5, 3].Evaluate(3)} on class 211.");
 
+var adjointCharacters = UnipotentValues.PSp(4);
+if (adjointCharacters.RowNames[5] != "(0,1,2|)" || adjointCharacters.ColumnNames[3] != "211" ||
+    adjointCharacters[5, 3] != half * (q - q.Pow(2)) || adjointCharacters.ClassSizes[3].Evaluate(3) != 80)
+    throw new InvalidOperationException("Installed package PGSp(4) cuspidal character check failed.");
+Console.WriteLine($"PGSp(4, 3) has cuspidal value {adjointCharacters[5, 3].Evaluate(3)} on class 211.");
+
 var even = GreenTable.SpCharacteristicTwo(4);
 if (even.ColumnNames[1] != "22" || even.ColumnNames[2] != "(22)" ||
     even.EpsilonZeroParts[2].Single() != 2 || even.RowNames[5] != "C0:|" ||

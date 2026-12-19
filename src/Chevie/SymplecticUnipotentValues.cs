@@ -2,7 +2,7 @@ using static Chevie.SymplecticLabels;
 
 namespace Chevie;
 
-/// <summary>Unipotent characters of split Sp and GSp on rational unipotent classes.</summary>
+/// <summary>Unipotent characters of split Sp, GSp and odd-characteristic PGSp on rational unipotent classes.</summary>
 /// <remarks>
 /// Entries and class sizes are polynomials in q. Column order matches the Green table
 /// for the same group, dimension and characteristic.

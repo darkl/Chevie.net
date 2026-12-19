@@ -29,12 +29,36 @@ public class SymplecticUnipotentTests
 
     [Theory]
     [InlineData(2)] [InlineData(4)] [InlineData(6)] [InlineData(8)] [InlineData(10)] [InlineData(12)]
-    public void GSpMatchesEverySymbolAndRationalClass(int dimension)
-    {
-        var table = UnipotentValues.GSp(dimension);
+    public void GSpMatchesEverySymbolAndRationalClass(int dimension) =>
+        CheckConnectedCenter(dimension, UnipotentValues.GSp(dimension));
+
+    [Theory]
+    [InlineData(2)] [InlineData(4)] [InlineData(6)] [InlineData(8)] [InlineData(10)] [InlineData(12)]
+    public void AdjointPSpMatchesEverySymbolAndRationalClass(int dimension) =>
+        CheckConnectedCenter(dimension, UnipotentValues.PSp(dimension));
+
+    private static void CheckConnectedCenter(int dimension, SymplecticUnipotentValues table) =>
         CheckTable(SimilitudeRestrictions.Single(t => t.Dimension == dimension),
             Similitudes.Single(t => t.Dimension == dimension), table);
+
+    [Fact]
+    public void AdjointCuspidalCharacterUsesTheFullRationalGroup()
+    {
+        var table = UnipotentValues.PSp(4);
+        var green = GreenTable.PSp(4);
+        Assert.Equal(green.Classes, table.Classes);
+        Assert.Equal(green.ClassSizes, table.ClassSizes);
+        Assert.Equal(new[] { "22(11)", "22(2)", "1111", "211", "4" }, table.ColumnNames);
+        Assert.Equal("(0,1,2|)", table.RowNames[5]);
+        Assert.Equal(new Rational[] { 0, 3, 6, -3, 0 },
+            Enumerable.Range(0, 5).Select(j => table[5, j].Evaluate(3)));
+        Assert.Equal(new Rational(80), table.ClassSizes[3].Evaluate(3));
     }
+
+    [Theory]
+    [InlineData(-2)] [InlineData(0)] [InlineData(1)] [InlineData(5)]
+    public void AdjointPSpRequiresPositiveEvenDimension(int dimension) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => UnipotentValues.PSp(dimension));
 
     [Fact]
     public void GSpFusionPreservesCharacterValuesAndAddsClassSizes()

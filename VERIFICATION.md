@@ -25,6 +25,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.16` | 197 source/package tests including characteristic-two GSp Green tables and a package-only GSp(4) example |
 | `0.1.0-alpha.17` | 208 source/package tests including characteristic-two GSp character values and a package-only GSp(4) example |
 | `0.1.0-alpha.18` | 220 source/package tests including odd-characteristic adjoint PSp Green tables and a package-only rank-one example |
+| `0.1.0-alpha.19` | 231 source/package tests including odd-characteristic adjoint PSp character values and a package-only PGSp(4, 3) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -139,12 +140,14 @@ checks at q = 3, 5, 9, 25, 27 and 125. The rank-one test checks the
 regular class fusion in the full adjoint group.
 
 `SymplecticUnipotentTests` compares all 7,986 character values through
-GSp(12), with ordered symbols, rank-one partitions and the rational
-classes and sizes from the GSp Green fixture. GSp(4) checks every
-character on both pairs of fused classes. The generator calls
-`greenTable` and `unipotentValues` on the `csp` datum and compares
-both tables against Chevie.jl in dimensions 4, 6, 8 and 12 symbolically
-and at q = 3, 5, 9, 25, 27 and 125.
+rank 6 for each of GSp and PGSp, with ordered symbols, rank-one
+partitions and the rational classes and sizes from the GSp Green fixture.
+The GSp(4) test checks every character on both pairs of fused classes.
+The PGSp(4, 3) test checks the entire cuspidal row and the size of
+class 211. The generator requires identical
+ordered Green and character tables for the `csp` and `psp` data before
+sharing fixtures. It compares both groups against Chevie.jl in dimensions
+4, 6, 8 and 12 symbolically and at q = 3, 5, 9, 25, 27 and 125.
 
 With the pinned checkout built as above, regenerate the symplectic data using
 

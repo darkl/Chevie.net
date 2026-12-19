@@ -46,6 +46,18 @@ public sealed class UnipotentValues : UnipotentClassTable
     public static SymplecticUnipotentValues GSp(int dimension) =>
         new(dimension, SymplecticFamily.GSpOdd);
 
+    /// <summary>Computes unipotent character values for the split adjoint PSp datum in odd characteristic.</summary>
+    /// <remarks>
+    /// As in <see cref="GreenTable.PSp"/>, columns index unipotent classes of the full
+    /// rational group PGSp(dimension, q). The index-two image Sp(dimension, q)/{±I}
+    /// can have more classes and is outside the scope of this table.
+    /// Unipotent characters of <see cref="GSp"/> are trivial on scalar matrices,
+    /// so their values descend unchanged to PGSp. Evaluate entries and class sizes at q.
+    /// </remarks>
+    /// <param name="dimension">Positive even dimension of the covering symplectic space, twice the rank.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
+    public static SymplecticUnipotentValues PSp(int dimension) => GSp(dimension);
+
     /// <summary>Computes unipotent character values for split Sp(dimension, q) in characteristic two.</summary>
     /// <remarks>
     /// All Springer series contribute. Columns match <see cref="GreenTable.SpCharacteristicTwo"/>.
