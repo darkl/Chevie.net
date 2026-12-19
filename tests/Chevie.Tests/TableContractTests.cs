@@ -24,6 +24,26 @@ public class TableContractTests
     }
 
     [Fact]
+    public void OnlyTheOddSpGreenTableAddsACuspidalRowInRankOne()
+    {
+        var odd = GreenTable.Sp(2);
+        Assert.Equal(new[] { "11", "2", "cuspidal" }, odd.RowNames);
+        Assert.Empty(odd.RowPartitions[2]);
+        var names = new[] { "11", "2" };
+        Assert.Equal(names, GreenTable.SpCharacteristicTwo(2).RowNames);
+        Assert.Equal(names, GreenTable.GSp(2).RowNames);
+        var characters = new[] { UnipotentValues.Sp(2), UnipotentValues.SpCharacteristicTwo(2), UnipotentValues.GSp(2) };
+        foreach (var table in characters)
+        {
+            Assert.Equal(names, table.RowNames);
+            Assert.Empty(table.RowSymbols);
+            Assert.Equal(odd.RowPartitions[0], table.RowPartitions[0]);
+            Assert.Equal(odd.RowPartitions[1], table.RowPartitions[1]);
+            Assert.Throws<NotSupportedException>(() => ((IList<int>)table.RowPartitions[0])[0] = 9);
+        }
+    }
+
+    [Fact]
     public void SymplecticClassAndSignedCycleLabelsAreReadOnly()
     {
         var table = GreenTable.Sp(4);

@@ -11,7 +11,7 @@ public sealed class SymplecticGreenTable
     /// <summary>Signed cycle types. Sp(2) uses the type A labels in RowPartitions instead.</summary>
     public IReadOnlyList<(IReadOnlyList<int> Positive, IReadOnlyList<int> Negative)> RowBipartitions { get; }
 
-    /// <summary>Type A cycle partitions for Sp(2), empty partitions in higher ranks.</summary>
+    /// <summary>Type A cycle partitions for Sp(2). The cuspidal row and all higher-rank rows have empty partitions.</summary>
     public IReadOnlyList<IReadOnlyList<int>> RowPartitions { get; }
 
     /// <summary>Rational class labels, including component-group conjugacy classes.</summary>

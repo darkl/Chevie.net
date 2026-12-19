@@ -1,4 +1,5 @@
 using System.Numerics;
+using static Chevie.SymplecticLabels;
 using static Chevie.SymplecticSpringer;
 
 namespace Chevie;
@@ -32,33 +33,10 @@ internal sealed class SymplecticTableData
         ColumnPartitions = Array.AsReadOnly(classes.Select(c => Freeze(supports[c.Geometric].Partition)).ToArray());
         EpsilonZeroParts = characteristicTwo ? Array.AsReadOnly(classes
             .Select(c => Freeze(supports[c.Geometric].EpsilonZeroParts)).ToArray()) : [];
-        var names = supports.Select(s => characteristicTwo
-            ? MarkedName(s) : PartitionLabels.Name(s.Partition)).ToArray();
-        ColumnNames = Array.AsReadOnly(classes.Select(c =>
-            ClassName(names[c.Geometric], supports[c.Geometric].Order, c.Component)).ToArray());
+        ColumnNames = RationalClassNames(supports, Classes, characteristicTwo);
     }
 
-    internal static IReadOnlyList<int> Freeze(int[] parts) => Array.AsReadOnly(parts);
-
-    private static string MarkedName(Support support) =>
-        string.Concat(support.Partition.GroupBy(x => x).Select(block =>
-        {
-            var parts = block.ToArray();
-            var label = block.Key >= 10 ? "[" + PartitionLabels.Cycles(parts) + "]" : PartitionLabels.Compact(parts);
-            return support.EpsilonZeroParts.Contains(block.Key) ? "(" + label + ")" : label;
-        }));
-
-    private static string ClassName(string name, int order, int component)
-    {
-        if (order == 1) return name;
-        var bits = BitOperations.Log2((uint)order);
-        var labels = Enumerable.Range(0, bits).Reverse().Select(i => ((component >> i) & 1) == 0 ? "11" : "2");
-        return name + "(" + string.Join(",", labels) + ")";
-    }
-
-    private static int Sign(int mask, int component) =>
-        BitOperations.PopCount((uint)(mask & component)) % 2 == 0 ? 1 : -1;
-
+    /// <summary>Return the class sizes after all trivial local systems have contributed.</summary>
     internal IReadOnlyList<LaurentPolynomial> CheckedSizes()
     {
         if (sizes.Any(size => size is null)) throw new ArithmeticException("Missing trivial component character.");
@@ -70,23 +48,17 @@ internal sealed class SymplecticTableData
     {
         if (Rank == 1)
         {
-            // The extra rank-zero Springer block occurs only for Sp in odd characteristic.
-            string[] names = Series.Length == 1 ? ["11", "2"] : ["11", "2", "cuspidal"];
-            var partitions = new[] { Freeze([1, 1]), Freeze([2]), Freeze([]) };
-            return (Array.AsReadOnly(names), Array.AsReadOnly(partitions[..names.Length]), []);
+            var (names, partitions) = RankOne(includeCuspidal: Series.Length > 1);
+            return (names, partitions, []);
         }
 
         var labels = Series.SelectMany(s => s.Labels.Select(p => (s.Rank, Pair: p))).ToArray();
-        return (Array.AsReadOnly(labels.Select(x => RowName(x.Rank, x.Pair)).ToArray()),
-            Array.AsReadOnly(Enumerable.Repeat(Freeze([]), labels.Length).ToArray()),
+        return (Array.AsReadOnly(labels.Select(x => GreenRowName(x.Rank, x.Pair)).ToArray()),
+            EmptyPartitions(labels.Length),
             Array.AsReadOnly(labels.Select(x => (Freeze(x.Pair.Positive), Freeze(x.Pair.Negative))).ToArray()));
     }
 
-    private static string RowName(int rank, Bipartition cycles) =>
-        FormattableString.Invariant($"C{rank}:{PartitionLabels.Cycles(cycles.Positive)}|{PartitionLabels.Cycles(cycles.Negative)}");
-
-    // The cuspidal normalization is q^((rank - relative rank)/2).
-    // Only the final scalar conversion depends on the choice of variable.
+    /// <summary>Concatenate Green blocks in Springer order, applying q^((rank − relative rank)/2) in q or √q.</summary>
     internal T[,] GreenValues<T>(Func<LaurentPolynomial, int, T> normalize)
     {
         var values = new T[Classes.Count, Classes.Count];
@@ -108,6 +80,7 @@ internal sealed class SymplecticTableData
         return shift == 0 || value.IsZero ? value : value * LaurentPolynomial.Variable.Pow(shift / 2);
     }
 
+    /// <summary>Compute the almost characters in the source order of the family Fourier transform.</summary>
     internal LaurentPolynomial[][] AlmostCharacters()
     {
         // In odd characteristic only the principal Springer series contributes.
@@ -149,28 +122,41 @@ internal sealed class SymplecticTableData
             for (var k = 0; k < systems.Length; k++)
             {
                 var (support, mask) = systems[k];
-                if (source[i, k].IsZero) continue;
-                for (var j = 0; j < support.Order; j++)
-                    row[support.Offset + j] += Sign(mask, j) * source[i, k];
+                AddComponents(row.AsSpan(support.Offset, support.Order), mask, source[i, k]);
             }
             rows[i] = row;
         }
 
-        // Invert the elementary abelian character transform on the trivial
-        // local system's row of Y to get the individual rational class sizes.
+        ComputeClassSizes(systems, y);
+        return rows;
+    }
+
+    // The component character table is symmetric, with inverse equal to
+    // the same table divided by the group order. Only the trivial local
+    // system's row of Y gives sizes, and only on its own support.
+    private void ComputeClassSizes(LocalSystem[] systems, LaurentPolynomial[,] y)
+    {
         for (var i = 0; i < systems.Length; i++)
         {
             var (support, mask) = systems[i];
             if (mask != 0) continue;
-            for (var j = 0; j < support.Order; j++)
-            {
-                var size = LaurentPolynomial.Zero;
-                for (var k = 0; k < systems.Length; k++)
-                    if (systems[k].Support == support)
-                        size += new Rational(Sign(systems[k].Mask, j), support.Order) * y[i, k];
-                sizes[support.Offset + j] = size;
-            }
+            var block = sizes.AsSpan(support.Offset, support.Order);
+            block.Fill(LaurentPolynomial.Zero);
+            var scale = new Rational(1, support.Order);
+            for (var k = 0; k < systems.Length; k++)
+                if (systems[k].Support == support)
+                    AddComponents(block, systems[k].Mask, scale * y[i, k]);
         }
-        return rows;
+    }
+
+    /// <summary>Add a local system's coefficient times its binary character to one support's rational columns.</summary>
+    private static void AddComponents(Span<LaurentPolynomial> block, int mask, LaurentPolynomial coefficient)
+    {
+        if (coefficient.IsZero) return;
+        for (var j = 0; j < block.Length; j++)
+        {
+            var negative = BitOperations.PopCount((uint)(mask & j)) % 2 != 0;
+            block[j] += negative ? -coefficient : coefficient;
+        }
     }
 }

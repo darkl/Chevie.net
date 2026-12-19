@@ -1,0 +1,56 @@
+using System.Numerics;
+using static Chevie.SymplecticSpringer;
+
+namespace Chevie;
+
+// Row and rational class conventions follow TsChevie's ClassicalFamily.ts
+// and ClassicalBCData.ts (MIT, see PROVENANCE.md).
+internal static class SymplecticLabels
+{
+    internal static IReadOnlyList<int> Freeze(int[] parts) => Array.AsReadOnly(parts);
+
+    /// <summary>Higher ranks label rows by signed cycles or symbols, leaving one empty partition per row.</summary>
+    internal static IReadOnlyList<IReadOnlyList<int>> EmptyPartitions(int count) =>
+        Array.AsReadOnly(Enumerable.Repeat(Freeze([]), count).ToArray());
+
+    /// <summary>Rank one uses type A labels. Only the odd-characteristic Sp Green table adds a cuspidal row.</summary>
+    internal static (IReadOnlyList<string> Names, IReadOnlyList<IReadOnlyList<int>> Partitions)
+        RankOne(bool includeCuspidal)
+    {
+        string[] names = includeCuspidal ? ["11", "2", "cuspidal"] : ["11", "2"];
+        var partitions = new List<IReadOnlyList<int>> { Freeze([1, 1]), Freeze([2]) };
+        if (includeCuspidal) partitions.Add(Freeze([]));
+        return (Array.AsReadOnly(names), partitions.AsReadOnly());
+    }
+
+    /// <summary>Expand supports in the same component order used for the Green and character matrices.</summary>
+    internal static IReadOnlyList<string> RationalClassNames(Support[] supports,
+        IReadOnlyList<(int Geometric, int Component)> classes, bool characteristicTwo)
+    {
+        var names = supports.Select(s => characteristicTwo
+            ? MarkedName(s) : PartitionLabels.Name(s.Partition)).ToArray();
+        return Array.AsReadOnly(classes.Select(c =>
+            ClassName(names[c.Geometric], supports[c.Geometric].Order, c.Component)).ToArray());
+    }
+
+    // Parentheses around a block mark epsilon zero. A suffix after the
+    // entire partition instead records a component class.
+    private static string MarkedName(Support support) =>
+        string.Concat(support.Partition.GroupBy(x => x).Select(block =>
+        {
+            var parts = block.ToArray();
+            var label = block.Key >= 10 ? "[" + PartitionLabels.Cycles(parts) + "]" : PartitionLabels.Compact(parts);
+            return support.EpsilonZeroParts.Contains(block.Key) ? "(" + label + ")" : label;
+        }));
+
+    private static string ClassName(string name, int order, int component)
+    {
+        if (order == 1) return name;
+        var bits = BitOperations.Log2((uint)order);
+        var labels = Enumerable.Range(0, bits).Reverse().Select(i => ((component >> i) & 1) == 0 ? "11" : "2");
+        return name + "(" + string.Join(",", labels) + ")";
+    }
+
+    internal static string GreenRowName(int rank, Bipartition cycles) =>
+        FormattableString.Invariant($"C{rank}:{PartitionLabels.Cycles(cycles.Positive)}|{PartitionLabels.Cycles(cycles.Negative)}");
+}

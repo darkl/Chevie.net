@@ -22,7 +22,66 @@ internal static class SymplecticReference
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", file)),
         new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
 
-    internal static LaurentPolynomial Decode(JsonElement terms)
+    // Both kinds of table use the rational columns recorded in the Green fixture.
+    internal static void CheckColumns(Green expected, IReadOnlyList<string> names,
+        IReadOnlyList<IReadOnlyList<int>> partitions, IReadOnlyList<(int Geometric, int Component)> classes,
+        IReadOnlyList<LaurentPolynomial> sizes, IReadOnlyList<IReadOnlyList<int>>? epsilonZeroParts = null)
+    {
+        Assert.Equal(expected.ColumnNames, names);
+        Assert.Equal(expected.ClassSizes.Select(Decode), sizes);
+        Assert.Equal(expected.Classes.Length, classes.Count);
+        Assert.Equal(expected.ColumnPartitions.Length, partitions.Count);
+        Assert.Equal(expected.EpsilonZeroParts?.Length ?? 0, epsilonZeroParts?.Count ?? 0);
+        for (var j = 0; j < expected.Classes.Length; j++)
+        {
+            var pair = expected.Classes[j];
+            Assert.Equal((pair[0], pair[1]), classes[j]);
+            Assert.Equal(expected.ColumnPartitions[j], partitions[j]);
+            if (expected.EpsilonZeroParts is not null)
+                Assert.Equal(expected.EpsilonZeroParts[j], epsilonZeroParts![j]);
+        }
+        var dimension = expected.Dimension;
+        Assert.Equal(LaurentPolynomial.Variable.Pow(dimension * (dimension / 2)),
+            sizes.Aggregate(LaurentPolynomial.Zero, (sum, p) => sum + p));
+    }
+
+    internal static void CheckGreenRows(Green expected, IReadOnlyList<string> names,
+        IReadOnlyList<IReadOnlyList<int>> partitions,
+        IReadOnlyList<(IReadOnlyList<int> Positive, IReadOnlyList<int> Negative)> bipartitions,
+        Func<int, int, LaurentPolynomial> value)
+    {
+        Assert.Equal(expected.RowNames, names);
+        Assert.Equal(expected.RowPartitions.Length, partitions.Count);
+        Assert.Equal(expected.RowBipartitions.Length, bipartitions.Count);
+        for (var i = 0; i < names.Count; i++)
+        {
+            Assert.Equal(expected.RowPartitions[i], partitions[i]);
+            if (expected.Dimension == 2) continue;
+            Assert.Equal(expected.RowBipartitions[i][0], bipartitions[i].Positive);
+            Assert.Equal(expected.RowBipartitions[i][1], bipartitions[i].Negative);
+        }
+        CheckValues(expected, names, expected.Values, value);
+    }
+
+    // The caller selects InV for odd-characteristic Sp Green values and q everywhere else.
+    internal static void CheckValues(Green columns, IReadOnlyList<string> names, JsonElement[][] values,
+        Func<int, int, LaurentPolynomial> value)
+    {
+        Assert.Equal(names.Count, values.Length);
+        for (var i = 0; i < names.Count; i++)
+        {
+            Assert.Equal(columns.ColumnNames.Length, values[i].Length);
+            for (var j = 0; j < values[i].Length; j++)
+            {
+                var expected = Decode(values[i][j]);
+                var actual = value(i, j);
+                Assert.True(expected == actual,
+                    $"Dimension {columns.Dimension}, {names[i]} on {columns.ColumnNames[j]} expected {expected}, got {actual}");
+            }
+        }
+    }
+
+    private static LaurentPolynomial Decode(JsonElement terms)
     {
         var n = terms.GetArrayLength();
         if (n == 0) return LaurentPolynomial.Zero;

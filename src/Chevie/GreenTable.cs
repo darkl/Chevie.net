@@ -28,26 +28,31 @@ public sealed class GreenTable : UnipotentClassTable
 
     /// <summary>Computes the generalized Green table for split Sp(dimension, q) in odd characteristic.</summary>
     /// <remarks>
-    /// Supply the even dimension of the natural space, twice the rank. Entries are exact
-    /// polynomials in v = √q. Class sizes use q. All generalized Springer series are included.
+    /// All generalized Springer series are included. To specialize an entry at q = 9,
+    /// use <c>table[i, j].InV.Evaluate(3)</c>. Class sizes take q directly.
+    /// Column indices match <see cref="UnipotentValues.Sp"/>.
     /// </remarks>
+    /// <param name="dimension">Positive even dimension of the natural space, twice the symplectic rank.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static SymplecticGreenTable Sp(int dimension) => new(dimension);
 
     /// <summary>Computes the generalized Green table for split Sp(dimension, q) in characteristic two.</summary>
     /// <remarks>
-    /// The argument is the even natural dimension, twice the rank. Entries and class sizes
-    /// are polynomials in q. Parentheses around Jordan blocks mark epsilon-zero parts.
+    /// Entries and class sizes use q. Parentheses around Jordan blocks mark epsilon-zero
+    /// parts. Use <see cref="CharacteristicTwoSymplecticGreenTable.EpsilonZeroParts"/>
+    /// to distinguish marked partitions in the columns shared with <see cref="UnipotentValues.SpCharacteristicTwo"/>.
     /// </remarks>
+    /// <param name="dimension">Positive even dimension of the natural space, twice the symplectic rank.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static CharacteristicTwoSymplecticGreenTable SpCharacteristicTwo(int dimension) => new(dimension);
 
     /// <summary>Computes the generalized Green table for split GSp(dimension, q) in odd characteristic.</summary>
     /// <remarks>
-    /// Supply the positive even dimension of the natural space. Symplectic similitudes
-    /// have connected center, so only Springer series trivial on the Sp center occur.
+    /// Symplectic similitudes have connected center, so only Springer series trivial on
+    /// the Sp center occur. Columns follow the fused classes of <see cref="UnipotentValues.GSp"/>.
     /// Entries and rational class sizes are polynomials in q.
     /// </remarks>
+    /// <param name="dimension">Positive even dimension of the natural space, twice the symplectic rank.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static GSpGreenTable GSp(int dimension) => new(dimension);
 

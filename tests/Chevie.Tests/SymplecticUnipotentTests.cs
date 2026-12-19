@@ -9,7 +9,6 @@ public class SymplecticUnipotentTests
     public void MatchesEverySymbolAndRestrictionInReferenceOrder(int dimension)
     {
         var table = UnipotentValues.Sp(dimension);
-        Assert.Empty(table.EpsilonZeroParts);
         CheckTable(Restrictions.Single(t => t.Dimension == dimension),
             Tables.Single(t => t.Dimension == dimension), table);
     }
@@ -21,9 +20,6 @@ public class SymplecticUnipotentTests
         var rows = CharacteristicTwoRestrictions.Single(t => t.Dimension == dimension);
         var columns = CharacteristicTwo.Single(t => t.Dimension == dimension);
         var table = UnipotentValues.SpCharacteristicTwo(dimension);
-        Assert.Equal(columns.Classes.Length, table.EpsilonZeroParts.Count);
-        for (var j = 0; j < columns.Classes.Length; j++)
-            Assert.Equal(columns.EpsilonZeroParts![j], table.EpsilonZeroParts[j]);
         CheckTable(rows, columns, table);
     }
 
@@ -32,9 +28,8 @@ public class SymplecticUnipotentTests
     public void GSpMatchesEverySymbolAndRationalClass(int dimension)
     {
         var table = UnipotentValues.GSp(dimension);
-        Assert.Empty(table.EpsilonZeroParts);
         CheckTable(SimilitudeRestrictions.Single(t => t.Dimension == dimension),
-            Similitudes.Single(t => t.Dimension == dimension), table, "GSp");
+            Similitudes.Single(t => t.Dimension == dimension), table);
     }
 
     [Fact]
@@ -65,39 +60,22 @@ public class SymplecticUnipotentTests
     public void GSpRequiresPositiveEvenDimension(int dimension) =>
         Assert.Throws<ArgumentOutOfRangeException>(() => UnipotentValues.GSp(dimension));
 
-    private static void CheckTable(Characters rows, Green columns, SymplecticUnipotentValues table,
-        string group = "Sp")
+    private static void CheckTable(Characters rows, Green columns, SymplecticUnipotentValues table)
     {
         var dimension = rows.Dimension;
-        Assert.Equal(rows.RowNames.Length, rows.Values.Length);
         Assert.Equal(rows.RowNames, table.RowNames);
         Assert.Equal(rows.RowSymbols.Length, table.RowSymbols.Count);
         Assert.Equal(rows.RowPartitions.Length, table.RowPartitions.Count);
-        Assert.Equal(columns.ColumnNames, table.ColumnNames);
-        Assert.Equal(columns.ClassSizes.Select(Decode), table.ClassSizes);
-        Assert.Equal(columns.Classes.Length, table.Classes.Count);
-        Assert.Equal(columns.ColumnPartitions.Length, table.ColumnPartitions.Count);
-        for (var j = 0; j < columns.Classes.Length; j++)
-        {
-            Assert.Equal((columns.Classes[j][0], columns.Classes[j][1]), table.Classes[j]);
-            Assert.Equal(columns.ColumnPartitions[j], table.ColumnPartitions[j]);
-        }
-        for (var i = 0; i < rows.Values.Length; i++)
+        CheckColumns(columns, table.ColumnNames, table.ColumnPartitions, table.Classes, table.ClassSizes,
+            table.EpsilonZeroParts);
+        for (var i = 0; i < rows.RowNames.Length; i++)
         {
             Assert.Equal(rows.RowPartitions[i], table.RowPartitions[i]);
-            if (dimension > 2)
-            {
-                Assert.Equal(rows.RowSymbols[i][0], table.RowSymbols[i].Upper);
-                Assert.Equal(rows.RowSymbols[i][1], table.RowSymbols[i].Lower);
-            }
-            Assert.Equal(columns.Classes.Length, rows.Values[i].Length);
-            for (var j = 0; j < rows.Values[i].Length; j++)
-            {
-                var expected = Decode(rows.Values[i][j]);
-                var actual = table[i, j];
-                Assert.True(expected == actual, $"{group}({dimension}) {table.RowNames[i]} on {table.ColumnNames[j]} expected {expected}, got {actual}");
-            }
+            if (dimension == 2) continue;
+            Assert.Equal(rows.RowSymbols[i][0], table.RowSymbols[i].Upper);
+            Assert.Equal(rows.RowSymbols[i][1], table.RowSymbols[i].Lower);
         }
+        CheckValues(columns, table.RowNames, rows.Values, (i, j) => table[i, j]);
     }
 
     [Fact]

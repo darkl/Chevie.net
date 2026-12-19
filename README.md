@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.14 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.15 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -125,139 +125,102 @@ both Green polynomials and class sizes. A unitary class label with a
 multi-digit part uses parentheses, so (10, 1) has Green row label `101` and
 column label `(10,1)`.
 
-## Symplectic Green functions in odd characteristic
+## Symplectic tables
+
+Pass the natural dimension 2n. Choose the group and characteristic before
+evaluating any entries. Each pair of Green and character tables shares
+the same rational columns, including class sizes and Jordan partitions.
+The row indices belong to different bases. The examples below look up
+rows and columns by their labels and run independently.
+
+### Sp in odd characteristic
 
 ```csharp
+using System;
+using System.Linq;
 using Chevie;
 
-var sp = GreenTable.Sp(4);
-Console.WriteLine(sp.ColumnNames[5]);        // 4(11)
-Console.WriteLine(sp.ColumnNames[6]);        // 4(2)
-Console.WriteLine(sp[5, 5]);                 // v
-Console.WriteLine(sp[5, 6]);                 // -v
-Console.WriteLine(sp[5, 5].InV.Evaluate(3)); // 3 at q = 9
+var green = GreenTable.Sp(4);
+var characters = UnipotentValues.Sp(4);
+var row = green.RowNames.ToList().IndexOf("C1:1|");
+var regular = green.ColumnNames.ToList().IndexOf("4(11)");
+Console.WriteLine(green[row, regular]);                 // v
+Console.WriteLine(green[row, regular].InV.Evaluate(3)); // 3
+
+var cuspidal = characters.RowNames.ToList().IndexOf("(0,1,2|)");
+var identity = Enumerable.Range(0, characters.ColumnNames.Count)
+    .Single(j => characters.ColumnPartitions[j].All(part => part == 1));
+Console.WriteLine(characters[cuspidal, identity].Evaluate(9)); // 288
 ```
 
-Pass the positive even dimension of the natural symplectic space. The
-result includes generalized Green functions with half-integral powers of
-q. Each entry exposes its exact polynomial in v = √q through `InV`.
-For example, `sp[5, 3].InV[5]` is the coefficient of q^(5/2). Calling `InV.Evaluate(3)`
-sets v = 3, so the corresponding field has order 9.
+Both evaluations use the field of order 9. Green entries use v = √q,
+so `InV.Evaluate(3)` sets v = 3. The coefficient `InV[k]` multiplies
+q^(k/2). Character values and class sizes take q directly. The Sp(4)
+cuspidal degree is q(q − 1)²/2. The identity is at column 2 here, and
+its position can change with dimension.
 
-Rows are grouped by generalized Springer series. `RowBipartitions` gives
-the positive and negative cycle lengths in the relative Weyl group.
-Sp(2) retains the rank-one labels `11`, `2` and `cuspidal` in `RowNames`
-and exposes their partitions in `RowPartitions`. Columns distinguish the
-rational forms of each Jordan type. In the example, columns 5 and 6
-represent the two regular classes of Jordan type (4). `Classes` gives
-the geometric and component class indices in column order.
+Green rows follow generalized Springer series order. `RowBipartitions`
+gives the positive and negative cycle lengths in each relative Weyl
+group. For characters, only the principal series supplies the almost
+characters. The family Fourier transform produces all character rows,
+including cuspidal ones. `RowSymbols` gives their two increasing sets
+of entries in order of positive odd defect.
 
-The calculation enumerates signed cycle types and Springer symbols for
-the requested rank. The number of local systems and the cost of exact
-block elimination grow rapidly with rank.
+In rank one the tables use type A labels `11` and `2` and expose their
+partitions in `RowPartitions`. The odd-characteristic Sp(2) Green table
+also has a `cuspidal` row with an empty partition.
 
-## Symplectic similitudes in odd characteristic
+### GSp in odd characteristic
 
 ```csharp
+using System;
+using System.Linq;
 using Chevie;
 
-var gsp = GreenTable.GSp(4);
-Console.WriteLine(string.Join(", ", gsp.ColumnNames)); // 22(11), 22(2), 1111, 211, 4
-Console.WriteLine(gsp[0, 3].Evaluate(3));              // 16
-Console.WriteLine(gsp.ClassSizes[4].Evaluate(3));      // 5760
+var green = GreenTable.GSp(4);
+var characters = UnipotentValues.GSp(4);
+var column = green.ColumnNames.ToList().IndexOf("211");
+var cuspidal = characters.RowNames.ToList().IndexOf("(0,1,2|)");
+Console.WriteLine(string.Join(", ", green.ColumnNames)); // 22(11), 22(2), 1111, 211, 4
+Console.WriteLine(green.ClassSizes[column].Evaluate(3)); // 80
+Console.WriteLine(characters[cuspidal, column].Evaluate(3)); // -3
 ```
 
-GSp(2n, q) has connected center. Only the Springer series on which the
-center of Sp acts trivially descend to GSp. Their Green functions have
-integral powers of q. The quotient can fuse rational forms of a Jordan
-type. In GSp(4), both regular Sp classes form one class of size
-q⁸ − q⁶ − q⁴ + q², while the two forms of (2,2) remain distinct.
-GSp(2) is GL(2) and uses its cycle partitions in `RowPartitions`.
+Only Springer series on which the Sp center acts trivially descend to
+GSp. All entries use integral powers of q. The character labels agree
+with Sp in the same dimension. The two Sp(4) classes of type (2,1,1)
+fuse into one GSp(4) class of size q⁴ − 1, with cuspidal value (q − q²)/2.
+The two regular classes also fuse, while the two forms of (2,2) remain
+distinct. GSp(2) is GL(2).
 
-## Symplectic Green functions in characteristic two
+### Sp in characteristic two
 
 ```csharp
+using System;
+using System.Linq;
 using Chevie;
 
-var even = GreenTable.SpCharacteristicTwo(4);
-Console.WriteLine(string.Join(", ", even.ColumnNames)); // 1111, 22, (22), 211, 4(11), 4(2)
-Console.WriteLine(even.RowNames[5]);                    // C0:|
-Console.WriteLine(even[5, 4]);                          // q
-Console.WriteLine(even[5, 5].Evaluate(4));              // -4
+var green = GreenTable.SpCharacteristicTwo(4);
+var characters = UnipotentValues.SpCharacteristicTwo(4);
+var cuspidal = characters.RowNames.ToList().IndexOf("(0,1,2|)");
+foreach (var j in Enumerable.Range(0, green.ColumnNames.Count))
+{
+    if (!green.ColumnPartitions[j].SequenceEqual(new[] { 2, 2 })) continue;
+    Console.WriteLine($"{green.ColumnNames[j]} gives {characters[cuspidal, j].Evaluate(4)}");
+}
+// 22 gives 2
+// (22) gives -6
 ```
 
-Choose the characteristic when constructing the table. In characteristic
-two the classes `22` and `(22)` have the same Jordan partition and distinct
-geometric class indices. Parentheses around a block mark epsilon zero.
-`EpsilonZeroParts` records the marked size once per pair in each column.
-The suffixes in `4(11)` and `4(2)` distinguish two rational classes of a
-single geometric class.
+Here `22` and `(22)` have different geometric indices in `Classes`.
+Parentheses around a block mark epsilon zero. `EpsilonZeroParts` lists
+each marked size once per pair. The suffixes in `4(11)`
+and `4(2)` distinguish rational forms of one geometric class.
 
-All entries and class sizes are polynomials in q. To specialize them, pass
-a power of two to `Evaluate`. In dimension two both axes have labels `11`
-and `2`. The one-argument `GreenTable.Sp` retains the odd-characteristic
-conventions.
-
-## Symplectic unipotent characters in odd characteristic
-
-```csharp
-using Chevie;
-
-var cuspidal = UnipotentValues.Sp(4);
-Console.WriteLine(cuspidal.RowNames[5]);          // (0,1,2|)
-Console.WriteLine(cuspidal.ColumnNames[2]);       // 1111
-Console.WriteLine(cuspidal[5, 2].Evaluate(3));    // 6
-Console.WriteLine(cuspidal[5, 3].Evaluate(3));    // -3
-```
-
-The Sp(4) cuspidal character has degree q(q − 1)²/2. Its value on both
-rational forms of (2,1,1) is (q − q²)/2. The columns follow the Green
-table, so the identity class in this example is column 2. Find it in
-other dimensions by looking for the all-ones partition in `ColumnPartitions`.
-
-`RowSymbols` gives the two increasing rows of each symbol in order of
-positive odd defect. For Sp(2), `RowPartitions` gives the type A labels
-(1,1) and (2). Only the principal Springer series contributes to the
-almost characters on these classes. The family Fourier transform produces
-all character rows, including cuspidal ones, as rational polynomials in q.
-Half powers of q occur in the generalized Green table.
-
-## Unipotent characters of symplectic similitudes in odd characteristic
-
-```csharp
-using Chevie;
-
-var values = UnipotentValues.GSp(4);
-Console.WriteLine(values.RowNames[5]);       // (0,1,2|)
-Console.WriteLine(values.ColumnNames[3]);    // 211
-Console.WriteLine(values[5, 3].Evaluate(3)); // -3
-Console.WriteLine(values.ClassSizes[3].Evaluate(3)); // 80
-```
-
-The character labels agree with `UnipotentValues.Sp` in the same dimension.
-The columns and class sizes follow `GreenTable.GSp`. For example, in
-GSp(4) the two Sp classes of type (2,1,1) fuse into a single class of size
-q⁴ − 1. The cuspidal character takes the value (q − q²)/2 on this class.
-It distinguishes the two forms of (2,2), taking values 0 and q in column order.
-
-## Symplectic unipotent characters in characteristic two
-
-```csharp
-using Chevie;
-
-var values = UnipotentValues.SpCharacteristicTwo(4);
-Console.WriteLine(values.RowNames[5]);       // (0,1,2|)
-Console.WriteLine(values.ColumnNames[2]);    // (22)
-Console.WriteLine(values[5, 1].Evaluate(4)); // 2
-Console.WriteLine(values[5, 2].Evaluate(4)); // -6
-```
-
-The Sp(4) cuspidal row has value q/2 on `22` and (q − q²)/2 on `(22)`.
-`EpsilonZeroParts[2]` contains the marked block size 2. Columns and class
-sizes follow `GreenTable.SpCharacteristicTwo`. All Springer series
-contribute to the character values. Each receives its power of q before
-the family Fourier transform. Use `Evaluate` with a power of two to
-specialize an entry.
+Every Springer series contributes to the character calculation.
+Each receives its power of q before the family Fourier transform.
+The cuspidal row takes values q/2 on `22` and (q − q²)/2 on `(22)`.
+Use a power of two for q when evaluating entries or class sizes.
 
 ## Coxeter conventions
 

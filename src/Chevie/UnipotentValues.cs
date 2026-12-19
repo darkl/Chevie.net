@@ -25,31 +25,34 @@ public sealed class UnipotentValues : UnipotentClassTable
 
     /// <summary>Computes unipotent character values for split Sp(dimension, q) in odd characteristic.</summary>
     /// <remarks>
-    /// Supply the positive even dimension of the natural space, twice the rank.
-    /// Character rows include all positive odd defects. The entries are rational
-    /// polynomials in q, including on classes with nontrivial component groups.
+    /// Character rows include all positive odd defects. Columns match <see cref="GreenTable.Sp"/>.
+    /// Evaluate entries and class sizes at q. The all-ones Jordan partition gives the
+    /// character degrees, and its column index depends on the dimension.
     /// </remarks>
+    /// <param name="dimension">Positive even dimension of the natural space, twice the symplectic rank.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static SymplecticUnipotentValues Sp(int dimension) =>
         new(dimension, SymplecticFamily.SpOdd);
 
     /// <summary>Computes unipotent character values for split GSp(dimension, q) in odd characteristic.</summary>
     /// <remarks>
-    /// Supply the positive even dimension of the natural space. The character labels
-    /// agree with <see cref="Sp"/>. Columns and class sizes follow <see cref="GreenTable.GSp"/>,
+    /// The character labels agree with <see cref="Sp"/>.
+    /// Columns and class sizes follow <see cref="GreenTable.GSp"/>,
     /// including rational classes that fuse under symplectic similitudes.
     /// Entries are exact polynomials in q with rational coefficients.
     /// </remarks>
+    /// <param name="dimension">Positive even dimension of the natural space, twice the symplectic rank.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static SymplecticUnipotentValues GSp(int dimension) =>
         new(dimension, SymplecticFamily.GSpOdd);
 
     /// <summary>Computes unipotent character values for split Sp(dimension, q) in characteristic two.</summary>
     /// <remarks>
-    /// Supply the positive even dimension of the natural space. All Springer series
-    /// contribute to the restrictions. The columns match <see cref="GreenTable.SpCharacteristicTwo"/>.
-    /// Entries and class sizes use the variable q.
+    /// All Springer series contribute. Columns match <see cref="GreenTable.SpCharacteristicTwo"/>.
+    /// Use <see cref="SymplecticUnipotentValues.EpsilonZeroParts"/> to identify marked
+    /// Jordan blocks. Evaluate entries and class sizes at a power of two.
     /// </remarks>
+    /// <param name="dimension">Positive even dimension of the natural space, twice the symplectic rank.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static SymplecticUnipotentValues SpCharacteristicTwo(int dimension) =>
         new(dimension, SymplecticFamily.SpCharacteristicTwo);

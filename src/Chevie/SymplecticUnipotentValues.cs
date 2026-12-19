@@ -1,4 +1,4 @@
-using static Chevie.SymplecticTableData;
+using static Chevie.SymplecticLabels;
 
 namespace Chevie;
 
@@ -56,8 +56,7 @@ public sealed class SymplecticUnipotentValues
         if (data.Rank == 1)
         {
             // In type A₁ the Steinberg row precedes the trivial row.
-            RowNames = Array.AsReadOnly(["11", "2"]);
-            RowPartitions = Array.AsReadOnly(new[] { Freeze([1, 1]), Freeze([2]) });
+            (RowNames, RowPartitions) = RankOne(includeCuspidal: false);
             RowSymbols = [];
             values = [almost[1], almost[0]];
             return;
@@ -66,7 +65,7 @@ public sealed class SymplecticUnipotentValues
         var symbols = SymplecticCharacters.Symbols(data.Rank, data.Weyl);
         RowNames = Array.AsReadOnly(symbols.Select(s => s.Name).ToArray());
         RowSymbols = Array.AsReadOnly(symbols.Select(s => (Freeze(s.Upper), Freeze(s.Lower))).ToArray());
-        RowPartitions = Array.AsReadOnly(Enumerable.Repeat(Freeze([]), symbols.Length).ToArray());
+        RowPartitions = EmptyPartitions(symbols.Length);
         if (family == SymplecticFamily.SpCharacteristicTwo && almost.Length != symbols.Length)
             throw new ArithmeticException("The characteristic-two series must cover every symbol.");
         values = SymplecticCharacters.Transform(symbols, almost);

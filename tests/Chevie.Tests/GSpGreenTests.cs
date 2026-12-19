@@ -10,37 +10,9 @@ public class GSpGreenTests
     {
         var reference = Similitudes.Single(t => t.Dimension == dimension);
         var table = GreenTable.GSp(dimension);
-        Assert.Equal(reference.RowNames, table.RowNames);
-        Assert.Equal(reference.ColumnNames, table.ColumnNames);
-        Assert.Equal(reference.RowBipartitions.Length, table.RowBipartitions.Count);
-        Assert.Equal(reference.RowPartitions.Length, table.RowPartitions.Count);
-        Assert.Equal(reference.Classes.Length, table.Classes.Count);
-        Assert.Equal(reference.Classes.Length, table.ColumnPartitions.Count);
-        Assert.Equal(reference.ClassSizes.Select(Decode), table.ClassSizes);
-        for (var j = 0; j < reference.Classes.Length; j++)
-        {
-            var pair = reference.Classes[j];
-            Assert.Equal((pair[0], pair[1]), table.Classes[j]);
-            Assert.Equal(reference.ColumnPartitions[j], table.ColumnPartitions[j]);
-        }
-        for (var i = 0; i < reference.Values.Length; i++)
-        {
-            Assert.Equal(reference.RowPartitions[i], table.RowPartitions[i]);
-            if (dimension > 2)
-            {
-                Assert.Equal(reference.RowBipartitions[i][0], table.RowBipartitions[i].Positive);
-                Assert.Equal(reference.RowBipartitions[i][1], table.RowBipartitions[i].Negative);
-            }
-            Assert.Equal(table.ColumnNames.Count, reference.Values[i].Length);
-            for (var j = 0; j < reference.Values[i].Length; j++)
-            {
-                var expected = Decode(reference.Values[i][j]);
-                var actual = table[i, j];
-                Assert.True(expected == actual, $"GSp({dimension}) {table.RowNames[i]} on {table.ColumnNames[j]} expected {expected}, got {actual}");
-            }
-        }
-        Assert.Equal(LaurentPolynomial.Variable.Pow(dimension * (dimension / 2)),
-            table.ClassSizes.Aggregate(LaurentPolynomial.Zero, (sum, p) => sum + p));
+        CheckColumns(reference, table.ColumnNames, table.ColumnPartitions, table.Classes, table.ClassSizes);
+        CheckGreenRows(reference, table.RowNames, table.RowPartitions, table.RowBipartitions,
+            (i, j) => table[i, j]);
     }
 
     [Fact]

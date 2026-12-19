@@ -21,6 +21,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.12` | 162 source/package tests including characteristic-two Sp character values and a package-only cuspidal Sp(4) example |
 | `0.1.0-alpha.13` | 174 source/package tests including odd-characteristic GSp Green tables and a package-only GSp(4) example |
 | `0.1.0-alpha.14` | 185 source/package tests including odd-characteristic GSp character values and a package-only GSp(4) example |
+| `0.1.0-alpha.15` | 186 source/package tests including shared symplectic class checks and rank-one label conventions |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
