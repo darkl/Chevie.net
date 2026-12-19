@@ -1,4 +1,4 @@
-using System.Text.Json;
+using static Chevie.Tests.SymbolicFixture;
 
 namespace Chevie.Tests;
 
@@ -11,18 +11,14 @@ public class SpJordanClassTests
     private sealed record Sample(int Dimension, string TypeName, Factor[] Primary, RootBlock[] SelfDual,
         Capacity[] Capacities, string[] ClassMultiplicity, string[] CentralizerOrder, string[] ClassSize);
 
-    private static readonly Sample[] Samples = JsonSerializer.Deserialize<Sample[]>(
-        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sp-jordan.json")),
-        new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
+    private static readonly Sample[] Samples = Read<Sample>("sp-jordan.json");
 
     public static TheoryData<int> Cases => new(Enumerable.Range(0, Samples.Length));
 
     // Reverse both lists and each partition to exercise the canonical order independently.
     private static SpJordanClass Label(Sample s) => new(s.Dimension,
         s.Primary.Reverse().Select(p => new SpPrimary(p.Degree, p.Sign, p.Partition.Reverse().ToArray())).ToArray(),
-        s.SelfDual.Reverse().Select(b => new SpSelfDualBlock(b.Root == "plus" ? 1 : -1, b.Rank, b.UnipotentLabel)).ToArray());
-
-    private static LaurentPolynomial Polynomial(string[] coefficients) => new(coefficients.Select(Rational.Parse));
+        s.SelfDual.Reverse().Select(b => new SpSelfDualBlock(SpRoot(b.Root), b.Rank, b.UnipotentLabel)).ToArray());
 
     [Theory]
     [MemberData(nameof(Cases))]
@@ -47,7 +43,7 @@ public class SpJordanClassTests
         {
             var p = s.SelfDual[i];
             var actual = label.SelfDual[i];
-            Assert.Equal((p.Root == "plus" ? 1 : -1, p.Rank, p.UnipotentLabel),
+            Assert.Equal((SpRoot(p.Root), p.Rank, p.UnipotentLabel),
                 (actual.Root, actual.Rank, actual.UnipotentLabel));
             Assert.Equal(p.Partition, actual.Partition);
             Assert.Equal((p.GeometricClassIndex, p.ComponentRepresentative, p.SimilitudePartner),

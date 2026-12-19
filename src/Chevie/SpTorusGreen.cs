@@ -4,7 +4,7 @@ namespace Chevie;
 // SymplecticBlockGreen.ts and SymplecticGreen.ts (MIT, see PROVENANCE.md).
 internal sealed class SpTorusGreen
 {
-    private readonly TypeAPrimaryGreen linear = new(unitary: false);
+    private readonly TypeAPrimaryGreen linear = new();
     private readonly Dictionary<int, SortedDictionary<int[], LaurentPolynomial[]>> symplectic = [];
 
     // Relative cycles are signed lengths. A linear factor uses the absolute
@@ -14,12 +14,7 @@ internal sealed class SpTorusGreen
         if (block.Partition[0] == 1)
             return cycles => IdentityDegree(block.Multiplicity, block.Degree, block.Sign, cycles);
 
-        IReadOnlyDictionary<int[], LaurentPolynomial>? column = null;
-        return cycles =>
-        {
-            column ??= linear.Column(block.Degree, block.Partition, twisted: block.Sign == -1);
-            return column[cycles.Select(Math.Abs).OrderDescending().ToArray()];
-        };
+        return cycles => linear.Column(block)[cycles.Select(Math.Abs).OrderDescending().ToArray()];
     }
 
     internal Func<int[], LaurentPolynomial> SelfDual(SpSelfDualBlock block)

@@ -44,11 +44,11 @@ internal static class TypeAUnipotentColumn
     {
         var order = TypeAPrimaryGreen.CycleOrder;
         var terms = new SortedDictionary<int[], LaurentPolynomial>(order) { [Array.Empty<int>()] = 1 };
-        var green = new TypeAPrimaryGreen(label.Unitary);
+        var green = new TypeAPrimaryGreen();
         foreach (var p in label.Primary)
         {
             var next = new SortedDictionary<int[], LaurentPolynomial>(order);
-            foreach (var (local, weight) in PrimaryTerms(p, green))
+            foreach (var (local, weight) in PrimaryTerms(p.Degree, green.Column(label, p)))
                 foreach (var (previous, coefficient) in terms)
                 {
                     var cycles = previous.Concat(local).OrderDescending().ToArray();
@@ -61,13 +61,13 @@ internal static class TypeAUnipotentColumn
 
     // A partition rho of the multiplicity contributes the local Green value divided by z_rho at cycle type d*rho.
     private static IEnumerable<(int[] Cycles, LaurentPolynomial Weight)> PrimaryTerms(
-        TypeAPrimary p, TypeAPrimaryGreen green)
+        int degree, IReadOnlyDictionary<int[], LaurentPolynomial> column)
     {
-        foreach (var (relative, value) in green.Column(p))
+        foreach (var (relative, value) in column)
         {
             if (value.IsZero) continue;
             var weight = new Rational(1, SymmetricCharacters.Centralizer(relative));
-            yield return (relative.Select(r => p.Degree * r).ToArray(), value * weight);
+            yield return (relative.Select(r => degree * r).ToArray(), value * weight);
         }
     }
 }

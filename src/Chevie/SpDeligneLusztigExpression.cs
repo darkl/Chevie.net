@@ -7,7 +7,8 @@ namespace Chevie;
 /// <param name="Orbit">Formal eigenvalue name xᵢ for a trace orbit, or null at a self-dual root.</param>
 /// <param name="FieldDegree">Degree of the field containing xᵢ, or one for a constant.</param>
 /// <param name="FrobeniusPower">Number of q-Frobenius steps applied to xᵢ, zero at a constant.</param>
-/// <param name="Inverted">Whether to take the reciprocal after Frobenius.</param>
+/// <param name="Inverted">Whether to take the reciprocal after Frobenius. Each trace orbit
+/// admits both choices at every power. Constants always have false here.</param>
 /// <param name="Root">The constant +1 or −1 for a self-dual factor, or null for a trace orbit.</param>
 public readonly record struct SpTorusCharacterAtom(
     string Character, int TorusDegree, int TorusSign, string? Orbit, long FieldDegree,
@@ -47,10 +48,12 @@ public sealed class SpDeligneLusztigExpression
     /// <summary>Lengths of the cycles in increasing order of their least indices.</summary>
     public IReadOnlyList<int> TorusDegrees { get; }
 
-    /// <summary>Return signs of the cycles, +1 for split and −1 for nonsplit.</summary>
+    /// <summary>Return signs ε in cycle order. For a cycle covering k copies of
+    /// a trace orbit, ε is the k-th power of <see cref="SpPrimary.Sign"/>.</summary>
     public IReadOnlyList<int> TorusSigns { get; }
 
-    /// <summary>Formal character names in cycle order.</summary>
+    /// <summary>Formal character names in cycle order. The name at index i labels
+    /// atom i in every <see cref="SpDeligneLusztigTerm.Atoms"/> list.</summary>
     public IReadOnlyList<string> Characters { get; }
 
     /// <summary>Character parameter moduli q^L − ε in cycle order.</summary>
@@ -82,46 +85,13 @@ public sealed class SpDeligneLusztigExpression
         ArgumentNullException.ThrowIfNull(characters);
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
         Class = label;
-        (TorusCycles, TorusSigns) = Cycles(label.Dimension / 2, word);
-        TorusDegrees = Array.AsReadOnly(TorusCycles.Select(c => c.Count).ToArray());
-        Characters = TorusCharacterLabels.Copy(characters, TorusCycles.Count, independent: true);
-        CharacterModuli = Array.AsReadOnly(TorusDegrees.Select((d, i) =>
-            LaurentPolynomial.Variable.Pow(d) - TorusSigns[i]).ToArray());
-        Terms = SpTorusPoints.Match(this, maximumTerms);
+        var chart = TorusChart.Symplectic(label.Dimension / 2, word, characters);
+        TorusCycles = chart.Cycles;
+        TorusSigns = chart.Signs;
+        TorusDegrees = chart.Degrees;
+        Characters = chart.Characters;
+        CharacterModuli = chart.CharacterModuli();
+        Terms = SpTorusPoints.Match(label, chart, maximumTerms);
         TrivialCharacterValue = Terms.Aggregate(LaurentPolynomial.Zero, (sum, term) => sum + term.Coefficient);
-    }
-
-    private static (IReadOnlyList<IReadOnlyList<int>>, IReadOnlyList<int>) Cycles(int rank, IReadOnlyList<int> word)
-    {
-        // Rows of the torus action give successors. Swap rows in reverse word
-        // order, encoding a signed target j as ±(j+1) so index zero has a sign.
-        var image = Enumerable.Range(1, rank).ToArray();
-        for (var k = word.Count - 1; k >= 0; k--)
-        {
-            var i = word[k];
-            if (i < 0 || i >= rank)
-                throw new ArgumentOutOfRangeException(nameof(word), i, "Invalid type C generator.");
-            if (i == 0) image[0] = -image[0];
-            else (image[i - 1], image[i]) = (image[i], image[i - 1]);
-        }
-
-        var cycles = new List<IReadOnlyList<int>>();
-        var signs = new List<int>();
-        var seen = new bool[rank];
-        for (var first = 0; first < rank; first++)
-        {
-            if (seen[first]) continue;
-            var cycle = new List<int>();
-            var sign = 1;
-            for (var j = first; !seen[j]; j = Math.Abs(image[j]) - 1)
-            {
-                seen[j] = true;
-                cycle.Add(j);
-                sign *= Math.Sign(image[j]);
-            }
-            cycles.Add(cycle.AsReadOnly());
-            signs.Add(sign);
-        }
-        return (cycles.AsReadOnly(), signs.AsReadOnly());
     }
 }

@@ -63,9 +63,12 @@ internal sealed class TypeAJordanData
         }
     }
 
+    // On a GU orbit the d-th return is unitary exactly for odd d.
+    internal bool UnitaryReturn(int degree) => unitary && degree % 2 != 0;
+
     // The e-th iterate fixes q^e − s^e nonzero elements, with s = −1 in GU and +1 in GL.
     internal LaurentPolynomial FixedPoints(int e) =>
-        LaurentPolynomial.Variable.Pow(e) - (unitary && e % 2 != 0 ? -1 : 1);
+        LaurentPolynomial.Variable.Pow(e) - (UnitaryReturn(e) ? -1 : 1);
 
     private LaurentPolynomial GroupOrder(int n)
     {
@@ -79,7 +82,7 @@ internal sealed class TypeAJordanData
     {
         var result = LaurentPolynomial.One;
         foreach (var p in primary)
-            result *= PrimaryCentralizer(p.Partition, p.Degree, unitary && p.Degree % 2 != 0);
+            result *= PrimaryCentralizer(p.Partition, p.Degree, UnitaryReturn(p.Degree));
         return result;
     }
 

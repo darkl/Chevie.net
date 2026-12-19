@@ -66,6 +66,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.57` | 942 source/package tests including ordered PSU descent and Hermitian origin changes |
 | `0.1.0-alpha.58` | 1010 source/package tests including odd-characteristic Sp Jordan profiles and class invariants |
 | `0.1.0-alpha.59` | 1074 source/package tests including signed Sp torus expressions and rational Green factors |
+| `0.1.0-alpha.60` | 1074 source/package tests and API compatibility with alpha.59 after consolidating signed torus charts |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -77,6 +78,25 @@ subwords. Unsupported infinite Cartan matrices are rejected.
 The ranges below describe the reference data. The table algorithms
 generate partitions and symbols from the input dimension and have no
 fixture-based rank limit.
+
+## Reading symbolic fixtures
+
+The symbolic class and character tests use zero-based case indices. To
+inspect one case from the repository root, for example the two signed
+torus coordinates of Sp(6) in case 43, run
+
+```sh
+node -e 'const s = require("./tests/Chevie.Tests/Fixtures/sp-deligne-lusztig.json")[43]; console.dir(s, {depth: null})'
+```
+
+Polynomial arrays list coefficients in ascending powers of q. An empty
+array represents zero. A cyclotomic value stores its root of unity order in
+`order` and coefficients in ascending powers of the corresponding root
+of unity. The entries in `ordered-psu.json` use the same indices as
+`ordered-su.json`, so the original and transported column marks can be
+compared with the same ordered rows. In the Sp fixtures, `plus` and
+`minus` specify the self-dual eigenvalues. The numerical signs on trace
+orbits and torus cycles record their respective Frobenius returns.
 
 ## GL and GU coefficient parity
 

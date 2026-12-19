@@ -46,19 +46,19 @@ internal static class SpTorusPoints
         }
     }
 
-    internal static IReadOnlyList<SpDeligneLusztigTerm> Match(SpDeligneLusztigExpression expression, int maximumTerms)
+    internal static IReadOnlyList<SpDeligneLusztigTerm> Match(SpJordanClass label, TorusChart chart, int maximumTerms)
     {
         var green = new SpTorusGreen();
         var blocks = new List<Block>();
-        foreach (var (orbit, p) in expression.Class.Primary)
+        foreach (var (orbit, p) in label.Primary)
             blocks.Add(new(p.Multiplicity, p.Degree, p.Sign, orbit, null, green.Linear(p)));
-        foreach (var b in expression.Class.SelfDual)
+        foreach (var b in label.SelfDual)
             blocks.Add(new(b.Rank, 1, null, null, b.Root, green.SelfDual(b)));
 
         var terms = new List<SpDeligneLusztigTerm>();
-        var atoms = new SpTorusCharacterAtom[expression.TorusCycles.Count];
+        var atoms = new SpTorusCharacterAtom[chart.Cycles.Count];
         for (var i = 0; i < atoms.Length; i++)
-            if (!blocks.Any(b => b.Accepts(expression.TorusDegrees[i], expression.TorusSigns[i])))
+            if (!blocks.Any(b => b.Accepts(chart.Degrees[i], chart.Signs[i])))
                 return Array.Empty<SpDeligneLusztigTerm>();
 
         void Assign(int position)
@@ -74,15 +74,15 @@ internal static class SpTorusPoints
                 return;
             }
 
-            var length = expression.TorusDegrees[position];
-            var sign = expression.TorusSigns[position];
+            var length = chart.Degrees[position];
+            var sign = chart.Signs[position];
             foreach (var block in blocks)
             {
                 if (!block.Accepts(length, sign)) continue;
                 block.Add(length, sign);
                 for (var phase = 0; phase < block.Phases; phase++)
                 {
-                    atoms[position] = block.Atom(expression.Characters[position], length, sign, phase);
+                    atoms[position] = block.Atom(chart.Characters[position], length, sign, phase);
                     var before = terms.Count;
                     Assign(position + 1);
                     // Feasibility depends on remaining capacities, never the chosen phase.

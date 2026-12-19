@@ -90,9 +90,11 @@ var psuOriginal = new SUCharacterExpression(psuMixed, psuFactors, labelPower: 0)
 var psuRebased = new SUCharacterExpression(psuMixed, psuFactors, labelPower: 1);
 for (var j = 0; j < 2; j++)
 {
-    var a = psuOriginal.OrderedConstituent(2, j, [1, 0], 0).SpecializePSU(3, [0, half], [0, 2]);
-    var b = psuRebased.OrderedConstituent(2, j, [1, 0], 1).SpecializePSU(3, [half, 0], [0, 2]);
-    if (a.Value != (j == 0 ? 3 : 0) || a.Value != b.Value || !a.Terms.SequenceEqual(b.Terms))
+    var a = psuOriginal.OrderedConstituent(2, j, [1, 0], originPower: 0).SpecializePSU(3, [0, half], [0, 2]);
+    var moved = psuOriginal.OrderedConstituent(2, j, [1, 0], originPower: 1).SpecializePSU(3, [0, half], [0, 2]);
+    var b = psuRebased.OrderedConstituent(2, j, [1, 0], originPower: 1).SpecializePSU(3, [half, 0], [0, 2]);
+    if (a.Value != (j == 0 ? 3 : 0) || moved.Value != (j == 0 ? 0 : 3) ||
+        a.Value != b.Value || !a.Terms.SequenceEqual(b.Terms))
         throw new InvalidOperationException("Installed package ordered PSU(4) descent check failed.");
 }
 Console.WriteLine("Ordered PSU(4, 3) values are (3, 0) on both marked lifts.");
@@ -291,7 +293,8 @@ Console.WriteLine($"Sp(6, 5) has two classes of size {spMixed.ClassSize.Evaluate
 
 var spLabel = new SpJordanClass(8, [new(2, -1, 1)], new SpSelfDualBlock(-1, 2, "22(11)"));
 var spExpression = new SpDeligneLusztigExpression(spLabel, [0, 1], ["eta", "psi", "tau"]);
-if (spExpression.Terms.Count != 4 || spExpression.TrivialCharacterValue != 12 * q + 4 ||
+if (!spExpression.CharacterModuli.SequenceEqual([q.Pow(2) + 1, q - 1, q - 1]) ||
+    spExpression.Terms.Count != 4 || spExpression.TrivialCharacterValue != 12 * q + 4 ||
     spExpression.Terms[3].Atoms[0] != new SpTorusCharacterAtom("eta", 2, -1, "x1", 4, 1, true, null) ||
     spExpression.Terms[3].Atoms[1].Root != -1 || spExpression.Terms[3].Atoms[2].Root != -1)
     throw new InvalidOperationException("Installed package Sp(8) signed torus check failed.");

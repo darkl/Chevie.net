@@ -1,5 +1,5 @@
 using System.Numerics;
-using System.Text.Json;
+using static Chevie.Tests.SymbolicFixture;
 
 namespace Chevie.Tests;
 
@@ -10,10 +10,6 @@ public class OrderedSUCharacterTests
     private sealed record Coordinate(int SourceCoordinate, int FrobeniusPower, int Power, string Shift);
     private sealed record Component(int Order, string[] Coefficient, SURegularScalar? RegularScalar, Coordinate[] Coordinates,
         Factor[] Factors, int[][] Partitions);
-    private sealed record Exact(int Order, string[] Coefficients)
-    {
-        public Cyclotomic Number() => new(Order, Coefficients.Select(Rational.Parse));
-    }
     private sealed record Term(int Order, string[] Coefficient, GUNormPower[][] Arguments, Exact Theta, Exact RegularScalar,
         Exact Contribution);
     private sealed record Row(int Index, string[] Degree, Component[] Components,
@@ -24,17 +20,11 @@ public class OrderedSUCharacterTests
     private sealed record Descent(int Q, int[] Exponents, int Order, int LabelPower, int OriginPower,
         int SquareClass, int CenterOrder, int ClassOrder, int NewLabel, int NewOrigin, bool Descends);
 
-    private static readonly Descent[] Descents = JsonSerializer.Deserialize<Descent[]>(
-        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ordered-psu.json")),
-        new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
+    private static readonly Descent[] Descents = Read<Descent>("ordered-psu.json");
 
-    private static readonly Sample[] Samples = JsonSerializer.Deserialize<Sample[]>(
-        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ordered-su.json")),
-        new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
+    private static readonly Sample[] Samples = Read<Sample>("ordered-su.json");
 
     public static TheoryData<int> Cases => new(Enumerable.Range(0, Samples.Length));
-
-    private static LaurentPolynomial Polynomial(string[] coefficients) => new(coefficients.Select(Rational.Parse));
 
     private static SUCharacterExpression Expression(Sample s)
     {

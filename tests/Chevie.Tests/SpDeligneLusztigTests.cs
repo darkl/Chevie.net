@@ -1,4 +1,4 @@
-using System.Text.Json;
+using static Chevie.Tests.SymbolicFixture;
 
 namespace Chevie.Tests;
 
@@ -12,13 +12,9 @@ public class SpDeligneLusztigTests
     private sealed record Sample(int Dimension, int[] Word, Factor[] Primary, Block[] SelfDual,
         string TypeName, Cycle[] Torus, Term[] Terms, string[] Trivial);
 
-    private static readonly Sample[] Samples = JsonSerializer.Deserialize<Sample[]>(
-        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sp-deligne-lusztig.json")),
-        new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
+    private static readonly Sample[] Samples = Read<Sample>("sp-deligne-lusztig.json");
 
     public static TheoryData<int> Cases => new(Enumerable.Range(0, Samples.Length));
-
-    private static LaurentPolynomial Polynomial(string[] coefficients) => new(coefficients.Select(Rational.Parse));
 
     [Theory]
     [MemberData(nameof(Cases))]
@@ -27,7 +23,7 @@ public class SpDeligneLusztigTests
         var s = Samples[index];
         var label = new SpJordanClass(s.Dimension,
             s.Primary.Select(p => new SpPrimary(p.Degree, p.Sign, p.Partition)).ToArray(),
-            s.SelfDual.Select(b => new SpSelfDualBlock(b.Root == "plus" ? 1 : -1, b.Rank, b.UnipotentLabel)).ToArray());
+            s.SelfDual.Select(b => new SpSelfDualBlock(SpRoot(b.Root), b.Rank, b.UnipotentLabel)).ToArray());
         var names = s.Torus.Select(c => c.Character).ToArray();
         var f = new SpDeligneLusztigExpression(label, s.Word, names);
         Assert.Same(label, f.Class);

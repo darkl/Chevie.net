@@ -84,7 +84,9 @@ public sealed class SUCharacterExpression
     /// <param name="originPower">Norm-one determinant exponent of the isometry identifying the
     /// regular Hermitian cut with the cut of the chosen column origin. Zero selects the
     /// canonical cut. Use the same origin as <see cref="LabelPower"/>. The expression
-    /// stores the exponent modulo h.</param>
+    /// stores the exponent modulo h. To change origins while retaining the column,
+    /// preserve the sum of the supplied exponent and the relative label modulo
+    /// <see cref="ClassSplittingIndex"/> before reducing the exponent modulo h.</param>
     /// <param name="additiveCharacterSquareClass">Square class of the absolute-trace scale, 1 or −1.</param>
     /// <param name="maximumTerms">Limit on the combined expansion and any remaining prime-field Gauss sum.</param>
     /// <returns>A symbolic SU expression. Specialization checks the exact self-twist and the class label.</returns>

@@ -45,13 +45,13 @@ public sealed class GLDeligneLusztigExpression
     public GLJordanClass Class { get; }
 
     /// <summary>Zero-based natural-weight indices along F, ordered by the first (least) index of each cycle.</summary>
-    public IReadOnlyList<IReadOnlyList<int>> TorusCycles => data.TorusCycles;
+    public IReadOnlyList<IReadOnlyList<int>> TorusCycles => data.Chart.Cycles;
 
     /// <summary>Cycle lengths in the order of the formal character arguments.</summary>
-    public IReadOnlyList<int> TorusDegrees => data.TorusDegrees;
+    public IReadOnlyList<int> TorusDegrees => data.Chart.Degrees;
 
     /// <summary>Character names in torus cycle order.</summary>
-    public IReadOnlyList<string> Characters => data.Characters;
+    public IReadOnlyList<string> Characters => data.Chart.Characters;
 
     /// <summary>Nonzero terms in primary assignment order, then Frobenius power order. An empty sum is zero.</summary>
     public IReadOnlyList<GLDeligneLusztigTerm> Terms => data.Terms;

@@ -9,7 +9,7 @@ namespace Chevie;
 public readonly record struct GUTorusCharacterAtom(
     string Character, int TorusDegree, string Orbit, int OrbitDegree, int FrobeniusPower)
 {
-    /// <summary>Whether to invert the conjugate x^(q^k), giving x^((−q)^k).</summary>
+    /// <summary>True exactly for odd k, since the k-th signed Frobenius image is x^((−q)^k).</summary>
     public bool Inverted => FrobeniusPower % 2 != 0;
 }
 
@@ -49,13 +49,13 @@ public sealed class GUDeligneLusztigExpression
     public GUJordanClass Class { get; }
 
     /// <summary>Zero-based natural-weight indices along signed Frobenius, ordered by the first (least) index of each cycle.</summary>
-    public IReadOnlyList<IReadOnlyList<int>> TorusCycles => data.TorusCycles;
+    public IReadOnlyList<IReadOnlyList<int>> TorusCycles => data.Chart.Cycles;
 
     /// <summary>Cycle lengths in the order of the formal character arguments.</summary>
-    public IReadOnlyList<int> TorusDegrees => data.TorusDegrees;
+    public IReadOnlyList<int> TorusDegrees => data.Chart.Degrees;
 
     /// <summary>Character names in torus cycle order.</summary>
-    public IReadOnlyList<string> Characters => data.Characters;
+    public IReadOnlyList<string> Characters => data.Chart.Characters;
 
     /// <summary>Cyclic character parameter moduli q^L − (−1)^L in torus cycle order.</summary>
     public IReadOnlyList<LaurentPolynomial> CharacterModuli { get; }
@@ -86,6 +86,6 @@ public sealed class GUDeligneLusztigExpression
         Class = label;
         data = new(label.Dimension, label.Data, word, characters, maximumTerms,
             static (coefficient, atoms) => new GUDeligneLusztigTerm(coefficient, atoms));
-        CharacterModuli = Array.AsReadOnly(TorusDegrees.Select(label.Data.FixedPoints).ToArray());
+        CharacterModuli = data.Chart.CharacterModuli();
     }
 }

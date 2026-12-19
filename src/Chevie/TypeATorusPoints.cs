@@ -11,7 +11,7 @@ internal readonly record struct TypeATorusPoint(
 // The two traversal orders follow TsChevie (MIT, see PROVENANCE.md).
 internal sealed class TypeATorusPoints(TypeAJordanData label)
 {
-    private readonly TypeAPrimaryGreen green = new(label.Unitary);
+    private readonly TypeAPrimaryGreen green = new();
 
     // GeneralLinearTerms.ts expands phases after assigning every cycle. GU torus
     // sums and GL ordinary characters interleave choices as in SignedBlockMatching.ts.
@@ -48,7 +48,7 @@ internal sealed class TypeATorusPoints(TypeAJordanData label)
                 for (var j = 0; j < primary.Count; j++)
                 {
                     var partition = relative[j].OrderDescending().ToArray();
-                    coefficient *= green.Column(primary[j])[partition];
+                    coefficient *= green.Column(label, primary[j])[partition];
                 }
                 if (interleavePhases) visit(coefficient, atoms);
                 else if (!coefficient.IsZero) Phases(0, coefficient);

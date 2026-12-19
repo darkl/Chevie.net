@@ -1,5 +1,5 @@
 using System.Numerics;
-using System.Text.Json;
+using static Chevie.Tests.SymbolicFixture;
 
 namespace Chevie.Tests;
 
@@ -8,18 +8,14 @@ public class PSUCharacterExpressionTests
     private sealed record Row(string Character, int Degree, int[] Partition);
     private sealed record Primary(string Orbit, int Degree, int[] Partition);
     private sealed record Term(string[] Coefficient, GUNormPower[][] Arguments);
-    private sealed record ExactValue(int Order, string[] Coefficients);
-    private sealed record Accepted(int[] Exponents, ExactValue Value, ExactValue[] Theta);
+    private sealed record Accepted(int[] Exponents, Exact Value, Exact[] Theta);
     private sealed record Sample(Row[] Factors, Primary[] Primary, int Power, int Q, string[] Phases,
         int Center, Accepted[] Values, int[][] Nontrivial, int[][] Split, string[] Degree, Term[] Terms);
 
-    private static readonly Sample[] Samples = JsonSerializer.Deserialize<Sample[]>(
-        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "psu-ordinary.json")),
-        new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
+    private static readonly Sample[] Samples = Read<Sample>("psu-ordinary.json");
 
     public static TheoryData<int> Cases => new(Enumerable.Range(0, Samples.Length));
 
-    private static LaurentPolynomial Polynomial(string[] coefficients) => new(coefficients.Select(Rational.Parse));
     private static BigInteger[] Exponents(int[] values) => values.Select(x => new BigInteger(x)).ToArray();
 
     [Theory]
@@ -37,7 +33,7 @@ public class PSUCharacterExpressionTests
         Assert.Equal(s.Power, su.LabelPower);
         foreach (var input in s.Values)
         {
-            var expected = Exact(input.Value);
+            var expected = input.Value.Number();
             var exponents = Exponents(input.Exponents);
             var value = su.IrreduciblePSUValue(s.Q, phases, exponents);
             Assert.Equal(Polynomial(s.Degree), value.Degree);
@@ -51,7 +47,7 @@ public class PSUCharacterExpressionTests
                     Assert.Equal(s.Terms[i].Arguments[j], term.Arguments[j]);
             }
 
-            var theta = input.Theta.Select(Exact).ToArray();
+            var theta = input.Theta.Select(x => x.Number()).ToArray();
             for (var k = 0; k < s.Center; k++)
             {
                 var translated = phases.Select(x => x + new Rational(k, s.Center)).ToArray();
@@ -72,9 +68,6 @@ public class PSUCharacterExpressionTests
         foreach (var split in s.Split)
             Assert.Throws<NotSupportedException>(() => su.IrreduciblePSUValue(s.Q, phases, Exponents(split)));
     }
-
-    private static Cyclotomic Exact(ExactValue value) =>
-        new(value.Order, value.Coefficients.Select(Rational.Parse));
 
     // Check every character product before summing. An inverse conjugate acts
     // on the supplied phase before the norm, and the outer power acts after it.

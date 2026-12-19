@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.59 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.60 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -731,11 +731,16 @@ permutation as zero-based images of the dual slots, in factor order
 and then in signed Frobenius order. `Specialize` checks the full
 stabilizer and the translation by 1/h against the supplied exponents.
 
-The **row index** j labels the eigenspace for exp(2πij/h) in the
-regular Whittaker normalization. The **column origin** is a separate
-choice. Let r be the class splitting index. The canonical origin
-has its unipotent chains cut into length-r segments in the same SU
-class as the cut of the fixed regular frame. For another origin,
+The row and column have independent labels. Both moduli are two in
+this example.
+
+| Label | Modulus | Meaning |
+| --- | --- | --- |
+| Row `index` j | h = `RestrictionIndex(q, exponents)` | Eigenspace for exp(2πij/h) in the regular Whittaker normalization |
+| Column `labelPower` | r = `ClassSplittingIndex(q)` | Relative determinant exponent from the chosen Hermitian cut origin |
+
+At the canonical origin, cutting the unipotent chains into length-r
+segments gives the same SU class as cutting the fixed regular frame. For another origin,
 supply the determinant exponent of the Hermitian isometry between
 these cuts. See [the cut construction and regular datum](https://github.com/darkl/TsChevie/blob/b571793bf14802032bca49727c4fa7492c8331e7/docs/unitary-clifford-traces.md).
 The phases alone do not determine this mark. The Fourier weight uses
@@ -816,26 +821,34 @@ var rebased = new SUCharacterExpression(label, factors, labelPower: 1);
 for (var index = 0; index < 2; index++)
 {
     var a = first.OrderedConstituent(2, index, [1, 0], originPower: 0);
+    var moved = first.OrderedConstituent(2, index, [1, 0], originPower: 1);
     var b = rebased.OrderedConstituent(2, index, [1, 0], originPower: 1);
     var original = a.SpecializePSU(3, phases: [0, new(1, 2)], exponents: [0, 2]);
+    var otherColumn = moved.SpecializePSU(3, phases: [0, new(1, 2)], exponents: [0, 2]);
     var translated = b.SpecializePSU(3, phases: [new(1, 2), 0], exponents: [0, 2]);
-    Console.WriteLine($"Row {index} gives {original.Value} and {translated.Value}.");
+    Console.WriteLine($"Row {index} gives {original.Value}, {otherColumn.Value}, {translated.Value}.");
 }
-// Row 0 gives 3 and 3.
-// Row 1 gives 0 and 0.
+// Row 0 gives 3, 0, 3.
+// Row 1 gives 0, 3, 0.
 ```
 
-Multiplication by −1 exchanges the primary eigenvalues and preserves
-the unipotent part. With a fixed Hermitian cut origin, keep the same
-relative label and Whittaker index. The example also changes the origin.
-To represent the same column, preserve `labelPower + originPower`
-modulo the class splitting index, here two. Use the supplied origin
-exponent before reducing it modulo the self-twist order. Changing only
-the origin in this example exchanges 3 and 0.
+Each line keeps the Whittaker index fixed. The middle value changes
+only the origin, which selects the other column. The last value restores
+the original column by changing the relative label as well. It also
+multiplies the lift by −1, exchanging the primary eigenvalues while
+preserving the unipotent part. At a fixed origin this scalar translation
+alone leaves the relative label unchanged.
+
+To preserve the column across origins, keep `labelPower + originPower`
+fixed modulo the class splitting index, here two. Use the supplied
+origin exponent before reducing it modulo the self-twist order.
 
 ## Rational Jordan classes for Sp
 
 For Sp(2n, q) with n ≥ 1 and q odd, supply a profile to `SpJordanClass`.
+Use it for the class invariants below or for a
+[formal Deligne–Lusztig value](#formal-delignelusztig-values-for-sp).
+
 Away from ±1, one `SpPrimary` describes a Frobenius orbit of traces
 y = x + x⁻¹. The degree d belongs to y. Sign +1 means that the two
 roots of X² − yX + 1 lie in the trace field. Sign −1 means they form a
@@ -878,8 +891,16 @@ For odd q, pass an `SpJordanClass`, a type C Weyl word and one distinct
 character name per signed torus cycle to `SpDeligneLusztigExpression`.
 Generator 0 inverts the first weight. Generator i > 0 swaps weights
 i − 1 and i. The cycles start at their least zero-based indices and
-appear in increasing order of those indices. A cycle of length L and
-return sign ε has character modulus qᴸ − ε.
+appear in increasing order of those indices. In each term, atom i uses
+`Characters[i]` on `TorusCycles[i]`. The return sign ε gives the
+character modulus qᴸ − ε for a cycle of length L.
+
+| Convention | [GU](#formal-delignelusztig-values-on-a-supplied-gu-class) | Sp |
+| --- | --- | --- |
+| Empty Weyl word | Reversed weights | Positive one-cycles |
+| Order of candidate factors | Supplied orbit order | Canonical trace order, then +1 and −1 if present |
+| Return sign ε | (−1)^L | Product of the signs around the cycle |
+| Inversion at Frobenius power k | Exactly when k is odd | Both choices for each trace orbit, one choice for a constant root |
 
 ```csharp
 using System;
@@ -887,10 +908,12 @@ using Chevie;
 
 var label = new SpJordanClass(8, [new(2, -1, 1)], new SpSelfDualBlock(-1, 2, "22(11)"));
 var f = new SpDeligneLusztigExpression(label, [0, 1], ["eta", "psi", "tau"]);
+Console.WriteLine(string.Join(", ", f.CharacterModuli));
 Console.WriteLine($"{f.Terms.Count} terms with first coefficient {f.Terms[0].Coefficient}.");
 var atom = f.Terms[3].Atoms[0];
 Console.WriteLine($"{atom.Character} uses {atom.Orbit}, power {atom.FrobeniusPower}, inverted {atom.Inverted}.");
 Console.WriteLine(f.TrivialCharacterValue);
+// q^2 + 1, q - 1, q - 1
 // 4 terms with first coefficient 3*q + 1.
 // eta uses x1, power 1, inverted True.
 // 12*q + 4
@@ -904,6 +927,10 @@ q + 1. Setting every atom to one gives `TrivialCharacterValue`.
 
 In general, a trace orbit of degree d and sign s can receive a cycle
 when d divides L and ε = s^(L/d). It consumes L/d units of multiplicity.
+For example, a nonsplit trace of degree two can receive a negative
+two-cycle or, given multiplicity two, a positive four-cycle. Its Green
+factor uses GU over q² in both cases.
+
 An empty `Terms` list means the torus misses the class. By default the
 constructor stops with an exception above 100,000 distinct matching
 points. Use `maximumTerms` to choose another positive limit.
