@@ -39,11 +39,11 @@ public sealed class SpCharacterFactor
     }
 }
 
-/// <summary>An ordinary Sp character in odd characteristic with GL, GU and optional uniform residual factors.</summary>
+/// <summary>An ordinary Sp character in odd characteristic with GL, GU and optional residual factors.</summary>
 /// <remarks>
 /// The dual orbits must be full and disjoint up to inversion. A repeated eigenvalue pair
 /// contributes one factor with a partition of its multiplicity. A positive-rank
-/// residual factor uses <see cref="SpUniformResidual"/>. The class may have
+/// residual factor at dual +1 uses <see cref="SpResidualCharacter"/>. The class may have
 /// independent rational labels at +1 and −1.
 /// </remarks>
 public sealed class SpLeviCharacterExpression
@@ -51,8 +51,11 @@ public sealed class SpLeviCharacterExpression
     /// <summary>The supplied rational Jordan class.</summary>
     public SpJordanClass Class { get; }
 
-    /// <summary>The selected uniform residual row, or null for residual rank zero.</summary>
-    public SpUniformResidual? Residual { get; }
+    /// <summary>The supplied <see cref="SpUniformResidual"/> selector, if used.</summary>
+    public SpUniformResidual? Residual => ResidualCharacter as SpUniformResidual;
+
+    /// <summary>The selected residual row of either kind, or null for residual rank zero.</summary>
+    public SpResidualCharacter? ResidualCharacter { get; }
 
     /// <summary>Dual orbit labels in the order of the determinant arguments.</summary>
     public IReadOnlyList<SpCharacterFactor> Factors { get; }
@@ -92,12 +95,29 @@ public sealed class SpLeviCharacterExpression
     /// <exception cref="InvalidOperationException">An expansion or matching limit is exceeded.</exception>
     public SpLeviCharacterExpression(SpJordanClass label, SpUniformResidual? residual,
         IReadOnlyList<SpCharacterFactor> factors, int maximumTerms = 100_000)
+        : this(label, (SpResidualCharacter?)residual, factors, maximumTerms) { }
+
+    /// <summary>Induces any residual unipotent row with the marked GL and GU factors.</summary>
+    /// <param name="label">A Jordan class in Sp(2n, q) for odd q.</param>
+    /// <param name="residual">The dual +1 row of rank r, or null for rank zero.</param>
+    /// <param name="factors">Named factors of total weighted size n − r, in determinant order.</param>
+    /// <param name="maximumTerms">Positive limit on combined cycle choices, points per choice and distinct argument tuples.</param>
+    /// <remarks>
+    /// The residual factor adds no determinant argument. Higher-defect terms
+    /// pair the local systems on the class spaces at +1 and −1 before collection.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The class, factors or a factor is null.</exception>
+    /// <exception cref="ArgumentException">A name repeats or the factors do not fill the remaining rank.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The residual rank exceeds n or the term limit is nonpositive.</exception>
+    /// <exception cref="InvalidOperationException">An expansion or matching limit is exceeded.</exception>
+    public SpLeviCharacterExpression(SpJordanClass label, SpResidualCharacter? residual,
+        IReadOnlyList<SpCharacterFactor> factors, int maximumTerms = 100_000)
     {
         ArgumentNullException.ThrowIfNull(label);
         ArgumentNullException.ThrowIfNull(factors);
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
         Class = label;
-        Residual = residual;
+        ResidualCharacter = residual;
         // The residual split rank cancels in the sign of Levi induction.
         var linearRank = label.Dimension / 2 - (residual?.Rank ?? 0);
         if (linearRank < 0) throw new ArgumentOutOfRangeException(nameof(residual));

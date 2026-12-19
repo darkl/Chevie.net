@@ -34,7 +34,22 @@ public class SpLeviCharacterTests
         Check(sample, residual);
     }
 
-    private static void Check(Sample s, SpUniformResidual? residual)
+    private static readonly Sample[] Nonuniform = Read<Sample>("sp-nonuniform-residual.json");
+    public static TheoryData<int> NonuniformCases => new(Enumerable.Range(0, Nonuniform.Length));
+
+    [Theory]
+    [MemberData(nameof(NonuniformCases))]
+    public void MatchesOrderedNonuniformResidualRows(int index)
+    {
+        var sample = Nonuniform[index];
+        var expected = Assert.IsType<Residual>(sample.Residual);
+        var residual = new SpResidualCharacter(expected.Rank, expected.CharacterIndex);
+        Assert.False(residual.IsUniform);
+        Assert.Equal(expected.RowName, residual.RowName);
+        Check(sample, residual);
+    }
+
+    private static void Check(Sample s, SpResidualCharacter? residual)
     {
         var label = new SpJordanClass(s.Dimension,
             s.Primary.Select(p => new SpPrimary(p.Degree, p.Sign, p.Partition)).ToArray(),
@@ -42,7 +57,8 @@ public class SpLeviCharacterTests
         var factors = s.Factors.Select(f => new SpCharacterFactor(f.Character, f.Degree, f.Sign, f.Partition)).ToArray();
         var row = residual is null ? new SpLeviCharacterExpression(label, factors)
             : new SpLeviCharacterExpression(label, residual, factors);
-        Assert.Same(residual, row.Residual);
+        Assert.Same(residual, row.ResidualCharacter);
+        Assert.Same(residual as SpUniformResidual, row.Residual);
         Assert.Same(label, row.Class);
         Assert.Equal(s.TypeName, row.Class.TypeName);
         Assert.Equal(s.Factors.Select(f => f.Character), row.Factors.Select(f => f.Character));
@@ -85,6 +101,9 @@ public class SpLeviCharacterTests
         var catalog = Read<DomainRow[]>("sp-residual-domain.json")[rank - 1];
         for (var i = 0; i < catalog.Length; i++)
         {
+            var character = new SpResidualCharacter(rank, i);
+            Assert.Equal(catalog[i].Uniform, character.IsUniform);
+            Assert.Equal(catalog[i].RowName, character.RowName);
             if (catalog[i].Uniform)
             {
                 var residual = new SpUniformResidual(rank, i);
@@ -95,6 +114,42 @@ public class SpLeviCharacterTests
             else Assert.Throws<NotSupportedException>(() => new SpUniformResidual(rank, i));
         }
         Assert.Throws<ArgumentOutOfRangeException>(() => new SpUniformResidual(rank, catalog.Length));
+    }
+
+    [Fact]
+    public void PairedLocalTracesDistinguishRationalComponentsWithIdenticalUniformTerms()
+    {
+        var residual = new SpResidualCharacter(2, 5);
+        SpLeviCharacterExpression Value(string minus) => new(
+            new SpJordanClass(6, [new(1, 1, 1)], new(1, 1, "2(11)"), new(-1, 1, minus)),
+            residual, [new("eta", 1, 1, 1)]);
+        var same = Value("2(11)");
+        var opposite = Value("2(2)");
+        Assert.Equal(same.Degree, opposite.Degree);
+        Assert.Equal(2, same.Terms.Count);
+        Assert.Equal(2, opposite.Terms.Count);
+        var q = LaurentPolynomial.Variable;
+        for (var i = 0; i < 2; i++)
+        {
+            Assert.Equal(same.Terms[i].Arguments[0], opposite.Terms[i].Arguments[0]);
+            Assert.Equal(q - 1, 2 * same.Terms[i].Coefficient);
+            Assert.Equal(-q - 1, 2 * opposite.Terms[i].Coefficient);
+        }
+    }
+
+    [Fact]
+    public void GeneralResidualSelectionValidatesTheFullRowIndexRankAndBudget()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SpResidualCharacter(0, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SpResidualCharacter(2, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SpResidualCharacter(2, 6));
+        var row = new SpResidualCharacter(2, 5);
+        var label = new SpJordanClass(6, [new(1, 1, 1)], new(1, 1, "2(11)"), new(-1, 1, "2(2)"));
+        Assert.Throws<ArgumentException>(() => new SpLeviCharacterExpression(label, row, []));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SpLeviCharacterExpression(label, new SpResidualCharacter(4, 0), []));
+        Assert.Throws<InvalidOperationException>(() =>
+            new SpLeviCharacterExpression(label, row, [new("eta", 1, 1, 1)], 1));
     }
 
     [Fact]

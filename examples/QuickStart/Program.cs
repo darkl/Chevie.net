@@ -315,6 +315,17 @@ if (spResidual.RowName != "11" || withResidual.Sign != -1 || withResidual.Degree
     throw new InvalidOperationException("Installed package Sp(4) uniform residual character check failed.");
 Console.WriteLine($"Sp(4) residual row {spResidual.RowName} gives degree {withResidual.Degree}.");
 
+var spCuspidalResidual = new SpResidualCharacter(rank: 2, characterIndex: 5);
+foreach (var (minus, expected) in new[] { ("2(11)", q - 1), ("2(2)", -q - 1) })
+{
+    var mixedClass = new SpJordanClass(6, [new(1, 1, 1)], new(1, 1, "2(11)"), new(-1, 1, minus));
+    var mixedRow = new SpLeviCharacterExpression(mixedClass, spCuspidalResidual, [new("eta", 1, 1, 1)]);
+    mixedRow.ValidateParameters(5, phases: [new(1, 4)], exponents: [1]);
+    if (spCuspidalResidual.IsUniform || mixedRow.Terms.Count != 2 || mixedRow.Terms.Any(t => 2 * t.Coefficient != expected))
+        throw new InvalidOperationException("Installed package Sp(6) paired local trace check failed.");
+    Console.WriteLine($"Sp(6) component {minus} gives twice the first coefficient {2 * mixedRow.Terms[0].Coefficient}.");
+}
+
 var spLabel = new SpJordanClass(8, [new(2, -1, 1)], new SpSelfDualBlock(-1, 2, "22(11)"));
 var spExpression = new SpDeligneLusztigExpression(spLabel, [0, 1], ["eta", "psi", "tau"]);
 if (!spExpression.CharacterModuli.SequenceEqual([q.Pow(2) + 1, q - 1, q - 1]) ||

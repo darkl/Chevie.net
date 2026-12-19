@@ -14,7 +14,8 @@ internal static class SpTorusPoints
         private readonly List<int> cycles = [];
         private int remaining = capacity;
 
-        internal int Phases => root.HasValue ? 1 : 2 * degree;
+        internal bool SelfDual => root.HasValue;
+        internal int Phases => SelfDual ? 1 : 2 * degree;
 
         internal SpTorusCharacterAtom Atom(string character, int length, int sign, int phase) =>
             new(character, length, sign, orbit, returnSign == -1 ? 2L * degree : degree,
@@ -55,13 +56,14 @@ internal static class SpTorusPoints
     // Levi expansions may repeat a character across several relative cycles.
     // Reuse local Green columns across the expansion, retaining each cycle slot.
     internal static IReadOnlyList<SpDeligneLusztigTerm> Match(SpJordanClass label, SpTorusGreen green,
-        IReadOnlyList<Cycle> cycles, int maximumTerms)
+        IReadOnlyList<Cycle> cycles, int maximumTerms, SpTraceSeries series = default)
     {
+        var t = series.LocalRank;
         var blocks = new List<Block>();
         foreach (var (orbit, p) in label.Primary)
             blocks.Add(new(p.Multiplicity, p.Degree, p.Sign, orbit, null, green.Linear(p)));
         foreach (var b in label.SelfDual)
-            blocks.Add(new(b.Rank, 1, null, null, b.Root, green.SelfDual(b)));
+            blocks.Add(new(b.Rank - t, 1, null, null, b.Root, green.SelfDual(b, t)));
 
         var terms = new List<SpDeligneLusztigTerm>();
         var atoms = new SpTorusCharacterAtom[cycles.Count];
@@ -69,14 +71,15 @@ internal static class SpTorusPoints
             if (!blocks.Any(b => b.Accepts(cycles[i].Length, cycles[i].Sign)))
                 return Array.Empty<SpDeligneLusztigTerm>();
 
-        void Assign(int position)
+        var shift = series.Shift;
+        void Assign(int position, int phaseSign)
         {
             if (position == atoms.Length)
             {
                 // Total rank equality forces every block's capacity to be exhausted.
                 if (terms.Count >= maximumTerms)
                     throw new InvalidOperationException("The symbolic torus sum exceeds maximumTerms.");
-                var coefficient = LaurentPolynomial.One;
+                var coefficient = phaseSign == 1 ? shift : -shift;
                 foreach (var block in blocks) coefficient *= block.Coefficient();
                 terms.Add(new(coefficient, atoms));
                 return;
@@ -86,12 +89,17 @@ internal static class SpTorusPoints
             foreach (var block in blocks)
             {
                 if (!block.Accepts(length, sign)) continue;
+                // For odd h, preferred extension twists negative residual
+                // cycles on GL/GU and negative inducing cycles on ±1 spaces.
+                // Empty names mark the residual signed Weyl cycles.
+                var inducing = character.Length != 0;
+                var twist = series.Twist && sign < 0 && (block.SelfDual ? inducing : !inducing);
                 block.Add(length, sign);
                 for (var phase = 0; phase < block.Phases; phase++)
                 {
                     atoms[position] = block.Atom(character, length, sign, phase);
                     var before = terms.Count;
-                    Assign(position + 1);
+                    Assign(position + 1, twist ? -phaseSign : phaseSign);
                     // Feasibility depends on remaining capacities, never the chosen phase.
                     if (terms.Count == before) break;
                 }
@@ -99,7 +107,7 @@ internal static class SpTorusPoints
             }
         }
 
-        Assign(0);
+        Assign(0, 1);
         return terms.AsReadOnly();
     }
 }

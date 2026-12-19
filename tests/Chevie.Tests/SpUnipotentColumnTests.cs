@@ -12,20 +12,44 @@ public class SpUnipotentColumnTests
 
     public static TheoryData<int> Cases => new(Enumerable.Range(0, Samples.Length));
 
+    private static SpJordanClass ClassOf(Sample s) => new(s.Dimension,
+        s.Primary.Select(p => new SpPrimary(p.Degree, p.Sign, p.Partition)).ToArray(),
+        s.SelfDual.Select(b => new SpSelfDualBlock(SpRoot(b.Root), b.Rank, b.UnipotentLabel)).ToArray());
+
     [Theory]
     [MemberData(nameof(Cases))]
     public void MatchesAllOrderedCharactersOnTheRationalProfile(int index)
     {
         var s = Samples[index];
-        var label = new SpJordanClass(s.Dimension,
-            s.Primary.Select(p => new SpPrimary(p.Degree, p.Sign, p.Partition)).ToArray(),
-            s.SelfDual.Select(b => new SpSelfDualBlock(SpRoot(b.Root), b.Rank, b.UnipotentLabel)).ToArray());
+        var label = ClassOf(s);
         var column = UnipotentValues.SpOnClass(label);
         Assert.Same(label, column.Class);
         Assert.Equal(s.TypeName, column.Class.TypeName);
         Assert.Equal(s.Rows.Select(row => row[0]), column.RowNames);
         for (var i = 0; i < s.Rows.Length; i++)
             Assert.Equal(Polynomial(s.Rows[i][1..]), column[i]);
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void ResidualCharactersWithoutLinearFactorsRecoverEveryRow(int index)
+    {
+        var s = Samples[index];
+        var label = ClassOf(s);
+        for (var i = 0; i < s.Rows.Length; i++)
+        {
+            var residual = new SpResidualCharacter(s.Dimension / 2, i);
+            Assert.Equal(s.Rows[i][0], residual.RowName);
+            var row = new SpLeviCharacterExpression(label, residual, []);
+            var expected = Polynomial(s.Rows[i][1..]);
+            if (expected.IsZero) Assert.Empty(row.Terms);
+            else
+            {
+                var term = Assert.Single(row.Terms);
+                Assert.Empty(term.Arguments);
+                Assert.Equal(expected, term.Coefficient);
+            }
+        }
     }
 
     [Fact]

@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.64 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.65 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -850,8 +850,9 @@ Use the same profile for class invariants,
 [unipotent characters](#unipotent-characters-on-a-supplied-sp-class),
 [formal Deligne–Lusztig values](#formal-delignelusztig-values-for-sp),
 [regular toral characters](#regular-toral-characters-of-sp),
-[ordinary characters with GL and GU factors](#sp-characters-with-gl-and-gu-dual-factors)
-and [uniform residual rows](#uniform-residual-sp-characters).
+[ordinary characters with GL and GU factors](#sp-characters-with-gl-and-gu-dual-factors),
+[uniform residual rows](#uniform-residual-sp-characters) and
+[nonuniform residual rows](#nonuniform-residual-sp-characters).
 
 Away from ±1, one `SpPrimary` describes a Frobenius orbit of traces
 y = x + x⁻¹. The degree d belongs to y. Sign +1 means that the two
@@ -1049,12 +1050,13 @@ tuples before cancellation.
 
 ### Uniform residual Sp characters
 
-For a positive-rank factor at +1 on the dual side, supply an
-`SpUniformResidual` of rank r. Choose its zero-based index in the full
+For a positive-rank factor at +1 on the dual side, use
+`SpUniformResidual` to require a uniform row. Choose rank r and
+a zero-based index in the full
 `UnipotentValues.Sp(2 * r)` row order. At rank one, index 0 selects
 Steinberg (`11`) and index 1 selects the trivial character (`2`).
-Only singleton Fourier families are uniform. Other rows throw
-`NotSupportedException` because they require nonuniform corrections.
+Only singleton Fourier families are uniform. This selector throws
+`NotSupportedException` for other rows.
 The formula excludes a positive-rank orthogonal factor at dual −1.
 
 This Sp(4) example pairs the rank-one Steinberg row with a GU(1) factor.
@@ -1078,6 +1080,40 @@ the exponent list and determinant order. The residual split rank cancels
 in the Levi sign. Its signed torus choices count toward `maximumTerms`.
 When r = n, pass an empty factor list. The result then has no determinant
 arguments and agrees with the selected row of `UnipotentValues.SpOnClass`.
+
+### Nonuniform residual Sp characters
+
+`SpResidualCharacter` accepts every unipotent row at dual +1 in the
+same catalog order. The named GL and GU factors still fill rank n − r.
+Read `row.ResidualCharacter` for either selector. The earlier `row.Residual`
+property returns the `SpUniformResidual` selector when supplied.
+
+For the rank-two cuspidal row below, the uniform part gives −1/2 at
+each of two determinant arguments. The paired local traces at the
+class eigenvalues +1 and −1 add q/2 or −q/2 according to the rational
+label at −1. The dual parameter stays fixed.
+
+```csharp
+using System;
+using Chevie;
+
+var residual = new SpResidualCharacter(rank: 2, characterIndex: 5);
+foreach (var minus in new[] { "2(11)", "2(2)" })
+{
+    var label = new SpJordanClass(6, [new(1, 1, 1)], new(1, 1, "2(11)"), new(-1, 1, minus));
+    var row = new SpLeviCharacterExpression(label, residual, [new("eta", 1, 1, 1)]);
+    row.ValidateParameters(5, phases: [new(1, 4)], exponents: [1]);
+    Console.WriteLine($"{minus} gives twice the first coefficient {2 * row.Terms[0].Coefficient}.");
+}
+// 2(11) gives twice the first coefficient q - 1.
+// 2(2) gives twice the first coefficient -q - 1.
+```
+
+The expansion includes every odd defect allowed by the residual rank
+and the two class spaces. Without both class eigenvalues only defect one
+contributes. The default `maximumTerms` also counts the relative Weyl
+cycle choices of the residual row. A dual orthogonal factor at −1 and
+similitude groups are outside this evaluation.
 
 ## Tables on unipotent classes
 

@@ -251,6 +251,15 @@ each such residual row in trivial torus characters with weights
 χ(w)/|C_W(w)|, one per signed cycle type. The same oracle script records
 the family membership and compares against the direct TsChevie formula.
 
+For nonsingleton families the same expansion uses the full Fourier row.
+The paired local traces follow `irreducible/odd-symplectic/{CoreValues,LocalTraces}.ts`
+and the Waldspurger normalization cited above. In defect 2h + 1, reserve
+rank t = h(h + 1)/2 on each self-dual class space and multiply the two
+unshifted relative Green values by qᵗ. For odd h the preferred extension
+changes the sign of negative inducing cycles on those spaces and negative
+residual cycles on linear or unitary spaces. Only defect one occurs at
+the identity, which determines the degree polynomial.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

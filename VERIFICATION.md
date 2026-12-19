@@ -71,6 +71,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.62` | 1167 source/package tests including regular toral Sp expressions and marked orbit checks |
 | `0.1.0-alpha.63` | 1221 source/package tests including Sp ordinary rows with GL and GU dual factors |
 | `0.1.0-alpha.64` | 1273 source/package tests including Sp ordinary rows with uniform residual factors |
+| `0.1.0-alpha.65` | 1373 source/package tests including nonuniform residual Sp rows and paired local traces |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -538,18 +539,26 @@ Additional tests check the regular toral boundary, partition normalization,
 immutability and the separate limits on torus choices, matches and
 collected argument tuples.
 
-For positive residual rank the same suite checks 45 more expressions
+For uniform residual rows the same suite checks 45 more expressions
 through ambient rank seven, including 149 terms and ten zero expressions.
 The reference accepts eight sets of marks and rejects twelve. The tests
 compare mixed classes, both rank-one row origins, signs, degrees and
 ordered determinant products. The catalog fixture checks all 91 rows
-in ranks one through five, with 19 singleton rows and 72 rejections.
-These ranks bound the fixtures only. A separate test compares pure
-residual rows with `UnipotentValues.SpOnClass`.
+in ranks one through five. The general selector accepts every row.
+The uniform selector accepts 19 singleton rows and rejects the other 72.
+
+For nonuniform residual rows the tests compare 71 expressions with
+208 terms, eleven zero expressions and 16 accepted and 16 rejected
+sets of marks. Paired Sp(6) cases fix the uniform contribution while
+the rational component at −1 reverses the q/2 correction. The largest
+residual rank tested is six, including the defect-five symbol in Sp(14).
+The rank bounds apply only to the fixtures. With no named factors,
+the ordinary route reproduces all 629 values in the 27 reference
+columns of `sp-unipotent-columns.json`.
 
 ```sh
 node eng/oracles/sp-levi-characters.mjs ../ts-green
-git diff --exit-code -- tests/Chevie.Tests/Fixtures/{sp-levi-characters,sp-residual-domain,sp-uniform-residual}.json
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/{sp-levi-characters,sp-residual-domain,sp-uniform-residual,sp-nonuniform-residual}.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

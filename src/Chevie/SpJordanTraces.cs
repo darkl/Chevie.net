@@ -1,8 +1,22 @@
 namespace Chevie;
 
 // TsChevie SymplecticJordanPolynomials.ts, LocalTraces.ts and ClassicalLusztig.ts
-// (MIT, see PROVENANCE.md). Work in signed power sums so that Levi induction
-// multiplies cycle monomials and the relative Weyl character recovers each Schur coefficient.
+// (MIT, see PROVENANCE.md).
+// A defect 2h+1 column reserves t = h(h+1)/2 at each self-dual root.
+// Waldspurger's two local shifts (t−e)/2 and global shift e add to t.
+// The two quadratic phases cancel.
+internal readonly record struct SpTraceSeries(int H)
+{
+    internal int LocalRank => H * (H + 1) / 2;
+    internal LaurentPolynomial Shift => LaurentPolynomial.Variable.Pow(LocalRank);
+    internal bool Twist => H % 2 != 0;
+
+    internal static int Limit(SpJordanClass label) =>
+        label.SelfDual.Count == 2 ? label.SelfDual.Min(b => b.Rank) : 0;
+}
+
+// Work in signed power sums so that Levi induction multiplies cycle
+// monomials and the relative Weyl character recovers each Schur coefficient.
 internal static class SpJordanTraces
 {
     private sealed class Terms() : SortedDictionary<int[], LaurentPolynomial>(TypeAPrimaryGreen.CycleOrder)
@@ -33,19 +47,17 @@ internal static class SpJordanTraces
             primary = primary.Multiply(LinearTerms(block, symmetric, green));
 
         var rows = new List<LaurentPolynomial[]>();
-        var limit = label.SelfDual.Count == 2 ? label.SelfDual.Min(b => b.Rank) : 0;
+        var limit = SpTraceSeries.Limit(label);
         for (var h = 0; ; h++)
         {
-            // Defect 2h+1 uses cuspidal rank t on each self-dual space.
-            // For e = 1² + … + h², Waldspurger's two local shifts (t−e)/2
-            // and the global shift e combine to t. The quadratic phases cancel.
-            var t = h * (h + 1) / 2;
+            var series = new SpTraceSeries(h);
+            var t = series.LocalRank;
             if (t > limit) break;
-            var terms = PreferredExtension(primary, h);
+            var terms = series.Twist ? PreferredExtension(primary) : primary;
             foreach (var block in label.SelfDual)
                 terms = terms.Multiply(LocalTerms(block, t, weyl, green));
 
-            var shift = LaurentPolynomial.Variable.Pow(t);
+            var shift = series.Shift;
             var cycles = terms.Select(term => (Pair: Split(term.Key), term.Value)).ToArray();
             foreach (var shape in weyl.Bipartitions(rank - 2 * t))
             {
@@ -64,9 +76,8 @@ internal static class SpJordanTraces
     // For defect 3 modulo 4 the preferred extension exchanges the two
     // alphabets on both the residual and target symbols. Only the added
     // negative cycles acquire a minus sign under this exchange.
-    private static Terms PreferredExtension(Terms primary, int h)
+    private static Terms PreferredExtension(Terms primary)
     {
-        if (h % 2 == 0) return primary;
         var twisted = new Terms();
         foreach (var (cycles, weight) in primary)
             twisted.Add(cycles, cycles.Count(c => c < 0) % 2 == 0 ? weight : -weight);

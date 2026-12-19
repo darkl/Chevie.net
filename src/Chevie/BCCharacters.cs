@@ -81,10 +81,29 @@ internal static class BCCharacters
         return new(index, PartitionLabels.Cycles(entries) + symbol.Suffix, selected, denominator);
     }
 
-    // In type C, a single unmatched entry forces defect one and a singleton
-    // Fourier family. Larger families also contain higher-defect symbols.
-    internal static bool IsUniform(Symbol symbol) =>
-        symbol.Upper.Length == symbol.Lower.Length + 1 && ParameterOf(symbol, 0, twisted: false).Denominator.IsOne;
+    private static Rational FourierWeight(Parameter target, Parameter source)
+    {
+        var intersection = target.Selected.Count(source.Selected.Contains);
+        return new Rational(intersection % 2 == 0 ? 1 : -1, target.Denominator);
+    }
+
+    // One type C target against all almost characters, in the same order as Transform.
+    internal static Rational[] FourierRow(Symbol[] symbols, int index)
+    {
+        var target = ParameterOf(symbols[index], index, twisted: false);
+        var row = new Rational[symbols.Length];
+        if (target.Denominator.IsOne)
+        {
+            row[index] = Rational.One;
+            return row;
+        }
+        for (var i = 0; i < symbols.Length; i++)
+        {
+            var source = ParameterOf(symbols[i], i, twisted: false);
+            if (target.Family == source.Family) row[i] = FourierWeight(target, source);
+        }
+        return row;
+    }
 
     // The source contains the contributing almost characters in defect order.
     // On odd-characteristic unipotent classes only the principal series contributes.
@@ -105,8 +124,7 @@ internal static class BCCharacters
             var row = Enumerable.Repeat(LaurentPolynomial.Zero, almost[0].Length).ToArray();
             foreach (var source in sources)
             {
-                var intersection = target.Selected.Count(source.Selected.Contains);
-                var weight = new Rational(intersection % 2 == 0 ? 1 : -1, target.Denominator);
+                var weight = FourierWeight(target, source);
                 var terms = almost[source.Index];
                 for (var j = 0; j < row.Length; j++)
                     if (!terms[j].IsZero) row[j] += weight * terms[j];

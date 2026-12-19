@@ -1,4 +1,4 @@
-// Odd-characteristic Sp rows with GL, GU and optional uniform residual factors (MIT, see PROVENANCE.md).
+// Odd-characteristic Sp rows with GL, GU and optional residual factors (MIT, see PROVENANCE.md).
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -110,16 +110,16 @@ console.log('Rows:', samples.length, 'terms:', samples.flatMap(s => s.terms).len
 
 // The ordinary formula accepts a residual unipotent row in catalog order.
 // A singleton Fourier family has no nonuniform almost-character columns.
-const domain = [];
-for (let rank = 1; rank <= 5; rank++) {
+function catalogRows(rank) {
   const catalog = unipotentCharacters(rootdatum('sp', 2 * rank));
   const uniform = new Set(catalog.families.filter(f => f.characterIndices.length === 1)
     .map(f => f.characterIndices[0]));
-  domain.push(catalog.characters.map(({ name, parameter }, index) => ({
+  return catalog.characters.map(({ name, parameter }, index) => ({
     rowName: parameter.kind === 'partition' ? name : parameter.symbol.toString(),
     uniform: uniform.has(index),
-  })));
+  }));
 }
+const domain = [1, 2, 3, 4, 5].map(catalogRows);
 writeFileSync(new URL('../../tests/Chevie.Tests/Fixtures/sp-residual-domain.json', import.meta.url),
   '[\n' + domain.map(rows => JSON.stringify(rows)).join(',\n') + '\n]\n');
 
@@ -168,3 +168,54 @@ const residualMarks = samples.flatMap(s => s.marks);
 console.log('Uniform residual rows:', samples.length, 'terms:', samples.flatMap(s => s.terms).length,
   'zero:', samples.filter(s => !s.terms.length).length, 'accepted:', residualMarks.filter(m => m.valid).length,
   'rejected:', residualMarks.filter(m => !m.valid).length);
+
+// Nonuniform Fourier families. Change one rational component while fixing
+// the ordinary Green data. The difference detects the paired local traces.
+samples.length = 0;
+function nonuniform(rank, characterIndex, dual, blocks, roots = [], checks = []) {
+  const { rowName, uniform } = domain[rank - 1][characterIndex];
+  assert(!uniform);
+  sample(dual, blocks, roots, checks, { rank, characterIndex });
+  samples.at(-1).residual = { rank, characterIndex, rowName };
+}
+
+for (const index of [0, 1, 4, 5]) {
+  for (const sign of [1, -1]) {
+    const dual = [['eta', 1, sign, 1]];
+    for (const label of ['2(11)', '2(2)']) {
+      nonuniform(2, index, dual, [[1, sign, 1]], [['minus', 1, label], ['plus', 1, '2(11)']], [
+        [5, [[1, 5 - sign]], [1]], [5, [[1, 5 - sign]], [(5 - sign) / 2], short],
+      ]);
+    }
+    assert.notDeepEqual(samples.at(-2).terms, samples.at(-1).terms);
+    // The named cycle can also enter a self-dual space in the paired series.
+    nonuniform(2, index, dual, [], [['plus', 2, '211(2)'], ['minus', 1, '2(11)']]);
+    nonuniform(2, index, dual, [[1, sign, 2]], [['minus', 1, '2(2)']]);
+    nonuniform(2, index, dual, [[3, -1, 1]]);
+  }
+  nonuniform(2, index, [['zeta', 1, -1, 2], ['alpha', 1, 1, 1]], [[1, 1, 1], [1, -1, 2]],
+    [['minus', 1, '2(2)'], ['plus', 1, '2(11)']]);
+}
+for (const index of [0, 2, 4, 6, 7, 9, 10, 11]) {
+  nonuniform(3, index, [['eta', 1, -1, 1]], [[1, -1, 2]], [['plus', 1, '2(11)'], ['minus', 1, '2(2)']]);
+  nonuniform(3, index, [['eta', 1, 1, 1]], [[1, 1, 1]], [['plus', 1, '2(2)'], ['minus', 2, '211(11)']]);
+  nonuniform(3, index, [], [[1, -1, 1]], [['plus', 1, '2(11)'], ['minus', 1, '2(2)']]);
+}
+nonuniform(4, 21, [['psi', 1, -1, 1, 1]], [[1, -1, 2], [1, 1, 1]],
+  [['plus', 1, '2(11)'], ['minus', 2, '211(2)']]);
+nonuniform(5, 0, [['psi', 2, -1, 1]], [[2, -1, 1], [1, -1, 2]],
+  [['plus', 2, '211(11)'], ['minus', 1, '2(2)']]);
+
+// The defect-five seed requires rank three at both self-dual eigenvalues.
+domain.push(catalogRows(6));
+const seed = domain[5].findIndex(row => row.rowName === '(0,1,2,3,4|)');
+assert(seed >= 0);
+nonuniform(6, seed, [['eta', 1, 1, 1]], [[1, 1, 1]],
+  [['plus', 3, '42(11,11)'], ['minus', 3, '42(11,11)']]);
+
+writeFileSync(new URL('../../tests/Chevie.Tests/Fixtures/sp-nonuniform-residual.json', import.meta.url),
+  '[\n' + samples.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
+const nonuniformMarks = samples.flatMap(s => s.marks);
+console.log('Nonuniform residual rows:', samples.length, 'terms:', samples.flatMap(s => s.terms).length,
+  'zero:', samples.filter(s => !s.terms.length).length, 'accepted:', nonuniformMarks.filter(m => m.valid).length,
+  'rejected:', nonuniformMarks.filter(m => !m.valid).length);
