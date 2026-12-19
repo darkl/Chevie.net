@@ -29,6 +29,12 @@ if (guJordan.CentralizerOrder.Evaluate(3) != 96 || guJordan.ClassSize.Evaluate(3
     throw new InvalidOperationException("Installed package GU(4) Jordan class check failed.");
 Console.WriteLine($"GU(4, 3) Jordan type {guJordan.TypeName} has {guJordan.ClassMultiplicity.Evaluate(3)} classes of size {guJordan.ClassSize.Evaluate(3)}.");
 
+var guMixed = new GUJordanClass(7, new GUPrimary("b", 2, 1, 1), new GUPrimary("a", 1, 2, 1));
+var guColumn = UnipotentValues.GUOnClass(guMixed);
+if (guColumn.RowNames[8] != "^2A2:1.1" || guColumn[8] != -q.Pow(3) - q || guColumn[8].Evaluate(3) != -30)
+    throw new InvalidOperationException("Installed package GU(7) mixed class check failed.");
+Console.WriteLine($"GU(7) character {guColumn.RowNames[8]} gives {guColumn[8]} on {guMixed.TypeName}.");
+
 var mixed = new GLJordanClass(6, new GLPrimary("b", 2, 1, 1), new GLPrimary("a", 1, 2));
 var column = UnipotentValues.GLOnClass(mixed);
 if (column.RowNames[3] != "222" || column[3] != q.Pow(2) + 1 || column[3].Evaluate(3) != 10)

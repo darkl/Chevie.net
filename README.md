@@ -8,7 +8,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.48 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.49 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -477,6 +477,36 @@ the formal representatives. Each `OrbitConditions` tuple requires
 `Left` to differ from `Right` after `Power` ordinary q-Frobenius steps
 and inversion when `Inverted` is true. Together these inequalities exclude
 shorter periods and intersections between orbits of equal length.
+
+### Unipotent characters on a supplied GU class
+
+`UnipotentValues.GUOnClass` computes all unipotent irreducible character
+values on a supplied `GUJordanClass` of positive dimension. The resulting
+`GUUnipotentColumn` keeps the class in `Class` and uses the row labels and
+partitions of `UnipotentValues.GU(n)`.
+
+```csharp
+using System;
+using Chevie;
+
+var mixed = new GUJordanClass(7, new GUPrimary("b", 2, 1, 1), new GUPrimary("a", 1, 2, 1));
+var column = UnipotentValues.GUOnClass(mixed);
+Console.WriteLine(column.RowNames[8]);
+Console.WriteLine(string.Join(",", column.RowPartitions[8]));
+Console.WriteLine(column[8]);
+Console.WriteLine(column[8].Evaluate(3));
+// ^2A2:1.1
+// 4,1,1,1
+// -q^3 - q
+// -30
+```
+
+Here the orbit of period two contributes a GL(2, q²) Green factor.
+The period-one orbit contributes a GU(3, q) Green factor on the Jordan
+partition [2, 1]. The torus character is trivial, so renaming or reordering
+the orbits preserves the values. For a specific q, check that
+`mixed.ClassMultiplicity.Evaluate(q)` is positive and that the supplied
+representatives satisfy the field, norm and orbit conditions.
 
 ## Tables on unipotent classes
 

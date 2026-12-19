@@ -99,6 +99,16 @@ The generator `eng/oracles/gu-jordan.mjs` calls `unitaryClassTypes` and
 `classInfo` for supplied profiles and records the ordered signed phases
 as inequalities in `gu-jordan.json`.
 
+The unitary column specializes TsChevie’s
+`irreducible/type-a/{UnitaryCharacter,LinearCharacterExpansion}.ts` to
+one degree-one dual orbit with trivial character. The local Green factors
+follow `symbolic/signed-cycles/LinearBlocks.ts` and
+`../type-a/TypeAGreenValues.ts`. For the Lusztig–Srinivasan normalization
+see N. Thiem and C. R. Vinroot, [arXiv:math/0511220v1](https://arxiv.org/abs/math/0511220v1), Theorems 4.1–4.3
+and 5.1. The generator `eng/oracles/gu-unipotent-columns.mjs` sums the
+exact coefficients of `unitaryCharacterExpression` with all torus
+character values equal to one.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

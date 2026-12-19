@@ -7,7 +7,7 @@ internal readonly record struct GLTorusCycle(int Degree, string Character);
 // The two traversal orders follow TsChevie (MIT, see PROVENANCE.md).
 internal sealed class GLTorusPoints(GLJordanClass label)
 {
-    private readonly GLPrimaryGreen green = new();
+    private readonly TypeAPrimaryGreen green = new(unitary: false);
 
     // GeneralLinearTerms.ts expands phases after assigning every cycle. The ordinary
     // character expansion follows SignedBlockMatching.ts and interleaves these choices.
@@ -44,7 +44,7 @@ internal sealed class GLTorusPoints(GLJordanClass label)
                 for (var j = 0; j < primary.Count; j++)
                 {
                     var partition = relative[j].OrderDescending().ToArray();
-                    coefficient *= green.Column(primary[j])[partition];
+                    coefficient *= green.Column(primary[j].Data)[partition];
                 }
                 if (interleavePhases) visit(coefficient, atoms);
                 else if (!coefficient.IsZero) Phases(0, coefficient);

@@ -1,6 +1,6 @@
 namespace Chevie;
 
-/// <summary>Unipotent character tables on unipotent classes and evaluation on supplied GL classes.</summary>
+/// <summary>Unipotent character tables on unipotent classes and evaluation on supplied GL and GU classes.</summary>
 public sealed class UnipotentValues : UnipotentClassTable
 {
     /// <summary>Computes the symbolic unipotent character values of split GL(n, q).</summary>
@@ -33,6 +33,18 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is less than one.</exception>
     public static UnipotentValues GU(int n) => new(n, unitary: true);
+
+    /// <summary>Computes all unipotent irreducible character values on one supplied GU(n, q) class.</summary>
+    /// <param name="label">A Jordan class with formal orbits under x ↦ x^(−q) in the full unitary isometry group.</param>
+    /// <returns>One column of exact polynomials in q, in the row order of <see cref="GU(int)"/>.</returns>
+    /// <remarks>
+    /// For a primary of period d, the local Green factor uses the unitary group for odd d
+    /// and the split general linear group for even d, with field parameter q^d.
+    /// The torus character is trivial. Realization at a specific q still requires the declared
+    /// fields, norm conditions and <see cref="GUJordanClass.OrbitConditions"/>.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The class label is null.</exception>
+    public static GUUnipotentColumn GUOnClass(GUJordanClass label) => new(label);
 
     /// <summary>Computes unipotent character values for split Sp(dimension, q) in odd characteristic.</summary>
     /// <remarks>

@@ -55,6 +55,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.46` | 652 source/package tests including ordered PSL descent and determinant mark transport |
 | `0.1.0-alpha.47` | 674 source/package tests including GU Jordan classes and signed Frobenius orbit conditions |
 | `0.1.0-alpha.48` | 674 source/package tests including equivalent dual exponents for all ordered SL rows and API compatibility with alpha.47 |
+| `0.1.0-alpha.49` | 707 source/package tests including unipotent character values on supplied GU classes |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -271,6 +272,22 @@ positive dimensions within the limits of the polynomial arithmetic.
 ```sh
 node eng/oracles/gu-jordan.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/gu-jordan.json
+```
+
+### Unipotent characters on supplied GU classes
+
+`GUUnipotentColumnTests` compares 215 values on 22 supplied classes in
+dimensions 1–9 against TsChevie. It checks the ordered row names,
+partitions and all polynomial coefficients, including the torus convention
+in dimension one, physical cycles in dimension two and a mixed class
+with split and unitary factors of the same multiplicity.
+The tests also recover every column of `UnipotentValues.GU(n)` through
+dimension seven and check the two GU(4) rows from the independent
+isotropic-line calculation in TsChevie’s `docs/type-a-character-values.md`.
+
+```sh
+node eng/oracles/gu-unipotent-columns.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/gu-unipotent-columns.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

@@ -4,7 +4,7 @@
     <PackageId>Chevie.Net</PackageId>
     <Version>$(CheviePackageVersion)</Version>
     <Authors>Chevie.Net contributors</Authors>
-    <Description>Exact arithmetic, finite crystallographic Coxeter groups, Green functions and unipotent character values for GL, GU, split Sp, GSp and the adjoint PSp datum (PGSp). Both tables support split SO in all characteristics. For odd q they also support nonsplit even-dimensional SO and split odd-dimensional Spin. GL and GU support class invariants for supplied Jordan labels. GL also supports formal ordinary irreducible characters and Deligne–Lusztig values. Type A character calculations include PGL descent and ordered SL and PSL constituents on marked lifts.</Description>
+    <Description>Exact arithmetic, finite crystallographic Coxeter groups, Green functions and unipotent character values for GL, GU, split Sp, GSp and the adjoint PSp datum (PGSp). Both tables support split SO in all characteristics. For odd q they also support nonsplit even-dimensional SO and split odd-dimensional Spin. GL and GU support class invariants and unipotent character values on supplied Jordan classes. GL also supports formal ordinary irreducible characters and Deligne–Lusztig values. Type A character calculations include PGL descent and ordered SL and PSL constituents on marked lifts.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/darkl/Chevie.Net</RepositoryUrl>
