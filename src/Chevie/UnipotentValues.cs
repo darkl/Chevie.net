@@ -111,7 +111,17 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// </remarks>
     /// <param name="dimension">The even dimension 2n of the natural quadratic space.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is odd or less than four.</exception>
-    public static EvenOrthogonalUnipotentValues SOPlus(int dimension) => new(dimension);
+    public static EvenOrthogonalUnipotentValues SOPlus(int dimension) => new(dimension, BCFamily.SOPlus);
+
+    /// <summary>Computes unipotent character values on unipotent classes of nonsplit SO⁻(2n, q) for odd q.</summary>
+    /// <remarks>
+    /// The rational classes and sizes match <see cref="GreenTable.SOMinus"/>.
+    /// SO⁻(4) uses A₁ labels and SO⁻(6) uses unitary A₃ labels. Higher ranks
+    /// use symbols of defect two modulo four. Evaluate entries at an odd prime power q.
+    /// </remarks>
+    /// <param name="dimension">The even dimension 2n of the natural quadratic space.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is odd or less than four.</exception>
+    public static EvenOrthogonalUnipotentValues SOMinus(int dimension) => new(dimension, BCFamily.SOMinus);
 
     private UnipotentValues(int n, bool unitary) : base(n, unitary, TypeARows.Characters) { }
 }

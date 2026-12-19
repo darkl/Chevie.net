@@ -34,6 +34,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.25` | 296 source/package tests including split even-dimensional SO Green functions and a package-only SO⁺(8, 3) example |
 | `0.1.0-alpha.26` | 310 source/package tests including split even-dimensional SO character values and a package-only SO⁺(8, 3) example |
 | `0.1.0-alpha.27` | 326 source/package tests including nonsplit even-dimensional SO Green functions and a package-only SO⁻(8, 3) example |
+| `0.1.0-alpha.28` | 340 source/package tests including nonsplit even-dimensional SO character values and the first defect-six character |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -137,7 +138,7 @@ node eng/oracles/so-plus-green.mjs ../ts-green
 git diff --exit-code -- 'tests/Chevie.Tests/Fixtures/so-plus-*.json'
 ```
 
-## Nonsplit even-dimensional SO Green coefficient parity
+## Nonsplit even-dimensional SO coefficient parity
 
 `NonsplitOrthogonalGreenTests` compares 3,639 exact polynomials and
 103 rational class sizes in dimensions 4, 6, 8, 10 and 12. It verifies
@@ -147,11 +148,17 @@ Ranks four through six also check the odd signed cycle condition and
 the rational flag count. The generator compares all entries and sizes
 in these three ranks with the Chevie.jl SO⁻ reference.
 
-Regenerate the fixture from the same built TsChevie checkout.
+`NonsplitOrthogonalUnipotentTests` compares 2,577 exact character
+polynomials and the shared class axis in the same five dimensions.
+A separate SO⁻(18) check uses selected coefficients and values of the
+defect-six cuspidal character `(0,1,2,3,4,5|)`. Its family is the first
+with a nonsymmetric Fourier matrix.
+
+Regenerate both fixtures from the same built TsChevie checkout.
 
 ```sh
 node eng/oracles/so-minus-green.mjs ../ts-green
-git diff --exit-code -- tests/Chevie.Tests/Fixtures/so-minus-green.json
+git diff --exit-code -- 'tests/Chevie.Tests/Fixtures/so-minus-*.json'
 ```
 
 ## Symplectic coefficient parity

@@ -79,6 +79,13 @@ if (nonsplit[nonsplitRow, left].Evaluate(3) != 124 || nonsplit[nonsplitRow, righ
     throw new InvalidOperationException("Installed package SO⁻(8, 3) Green function check failed.");
 Console.WriteLine($"SO⁻(8, 3) gives {nonsplit[nonsplitRow, left].Evaluate(3)} on 3311(11) and {nonsplit[nonsplitRow, right].Evaluate(3)} on 3311(2).");
 
+var nonsplitCharacters = UnipotentValues.SOMinus(8);
+var symbol = nonsplitCharacters.RowNames.ToList().IndexOf("(1,2,3|0)");
+if (nonsplitCharacters[symbol, left] != LaurentPolynomial.Zero || nonsplitCharacters[symbol, right] != q.Pow(3) ||
+    nonsplitCharacters.ClassSizes[right] != nonsplit.ClassSizes[right])
+    throw new InvalidOperationException("Installed package SO⁻(8, 3) character check failed.");
+Console.WriteLine($"SO⁻(8, 3) character (1,2,3|0) gives {nonsplitCharacters[symbol, left].Evaluate(3)} on 3311(11) and {nonsplitCharacters[symbol, right].Evaluate(3)} on 3311(2).");
+
 var sp = GreenTable.Sp(4);
 var v = LaurentPolynomial.Variable;
 if (sp.ColumnNames[5] != "4(11)" || sp.ColumnNames[6] != "4(2)" ||

@@ -49,17 +49,44 @@ internal static class BCCharacters
         return symbols.ToArray();
     }
 
+    // TsChevie TwistedDSymbols.ts and Chevie.jl weyl2d.jl (Frank Luebeck,
+    // 1994–2001). In odd characteristic only the preferred defect-zero
+    // extensions contribute. Actual characters have defect 2 modulo 4.
+    internal static (Symbol[] Symbols, LaurentPolynomial[][] Values) TwistedDRows(
+        SignedBasis principal, SignedCharacters weyl, LaurentPolynomial[][] almost)
+    {
+        var actual = new List<Symbol>();
+        for (var k = 1; k * k <= principal.Rank; k += 2)
+            foreach (var pair in weyl.Bipartitions(principal.Rank - k * k))
+            {
+                var (upper, lower) = pair.SymbolRows(2 * k, step: 1, lowerShift: 0);
+                actual.Add(new(upper, lower));
+            }
+
+        // Moving the least unpaired entry between rows preserves the multiset.
+        // Pair directly in Springer order, keeping the preferred orientation.
+        var preferred = principal.Characters.Select(p =>
+        {
+            var (upper, lower) = p.Pair.SymbolRows(0, step: 1, lowerShift: 0);
+            return new Symbol(upper, lower);
+        }).ToArray();
+        var symbols = actual.ToArray();
+        return (symbols, Transform(symbols, almost, preferred));
+    }
+
     // A periodic symbol has two singleton families, one per constituent.
     // Otherwise the multiset of both rows determines the family. The single
-    // entries carry Lusztig's M-sharp subset, represented by its even complement
+    // entries carry Lusztig's M-sharp subset. In types B and C we use its complement
     // when the initial subset has odd size.
     private sealed record Parameter(int Index, string Family, HashSet<int> Selected, BigInteger Denominator);
 
-    private static Parameter ParameterOf(Symbol symbol, int index)
+    private static Parameter ParameterOf(Symbol symbol, int index, bool twisted)
     {
         var entries = symbol.Upper.Concat(symbol.Lower).Order().ToArray();
         var singles = entries.GroupBy(x => x).Where(g => g.Count() == 1).Select(g => g.Key).ToArray();
-        var selected = singles.Where(symbol.Upper.Contains).ToHashSet();
+        // The twisted pairing uses lower-row membership on both axes.
+        var row = twisted ? symbol.Lower : symbol.Upper;
+        var selected = singles.Where(row.Contains).ToHashSet();
         var parity = singles.Length % 2;
         selected.SymmetricExceptWith(singles.Where((_, i) => i % 2 == parity));
         if (parity == 1 && selected.Count % 2 != 0) selected.SymmetricExceptWith(singles);
@@ -71,25 +98,29 @@ internal static class BCCharacters
     // The source is the full almost-character basis in characteristic two
     // and the principal columns in odd characteristic (defect one in B/C,
     // zero in D). All symbols occur on the output axis, including cuspidal rows.
-    internal static LaurentPolynomial[][] Transform(Symbol[] symbols, LaurentPolynomial[][] almost)
+    internal static LaurentPolynomial[][] Transform(Symbol[] symbols, LaurentPolynomial[][] almost,
+        Symbol[]? preferred = null)
     {
+        // The Fourier matrix has actual characters on rows and almost characters
+        // on columns. Interchanging the axes changes the twisted rank-nine block.
+        var targets = symbols.Select((s, i) => ParameterOf(s, i, preferred is not null)).ToArray();
+        var sourceParameters = preferred is null ? targets.Take(almost.Length)
+            : preferred.Select((s, i) => ParameterOf(s, i, twisted: true));
+        var byFamily = sourceParameters.ToLookup(p => p.Family);
         var result = new LaurentPolynomial[symbols.Length][];
-        foreach (var family in symbols.Select(ParameterOf).GroupBy(p => p.Family))
+        foreach (var target in targets)
         {
-            var sources = family.Where(p => p.Index < almost.Length).ToArray();
-            foreach (var target in family)
+            var sources = byFamily[target.Family];
+            var row = Enumerable.Repeat(LaurentPolynomial.Zero, almost[0].Length).ToArray();
+            foreach (var source in sources)
             {
-                var row = Enumerable.Repeat(LaurentPolynomial.Zero, almost[0].Length).ToArray();
-                foreach (var source in sources)
-                {
-                    var intersection = target.Selected.Count(source.Selected.Contains);
-                    var weight = new Rational(intersection % 2 == 0 ? 1 : -1, target.Denominator);
-                    var terms = almost[source.Index];
-                    for (var j = 0; j < row.Length; j++)
-                        if (!terms[j].IsZero) row[j] += weight * terms[j];
-                }
-                result[target.Index] = row;
+                var intersection = target.Selected.Count(source.Selected.Contains);
+                var weight = new Rational(intersection % 2 == 0 ? 1 : -1, target.Denominator);
+                var terms = almost[source.Index];
+                for (var j = 0; j < row.Length; j++)
+                    if (!terms[j].IsZero) row[j] += weight * terms[j];
             }
+            result[target.Index] = row;
         }
         return result;
     }
