@@ -316,14 +316,14 @@ if (spResidual.RowName != "11" || withResidual.Sign != -1 || withResidual.Degree
 Console.WriteLine($"Sp(4) residual row {spResidual.RowName} gives degree {withResidual.Degree}.");
 
 var spCuspidalResidual = new SpResidualCharacter(rank: 2, characterIndex: 5);
-foreach (var (minus, expected) in new[] { ("2(11)", q - 1), ("2(2)", -q - 1) })
+foreach (var (minusLabel, expected) in new[] { ("2(11)", q - 1), ("2(2)", -q - 1) })
 {
-    var mixedClass = new SpJordanClass(6, [new(1, 1, 1)], new(1, 1, "2(11)"), new(-1, 1, minus));
+    var mixedClass = new SpJordanClass(6, [new(1, 1, 1)], new(1, 1, "2(11)"), new(-1, 1, minusLabel));
     var mixedRow = new SpLeviCharacterExpression(mixedClass, spCuspidalResidual, [new("eta", 1, 1, 1)]);
     mixedRow.ValidateParameters(5, phases: [new(1, 4)], exponents: [1]);
     if (spCuspidalResidual.IsUniform || mixedRow.Terms.Count != 2 || mixedRow.Terms.Any(t => 2 * t.Coefficient != expected))
         throw new InvalidOperationException("Installed package Sp(6) paired local trace check failed.");
-    Console.WriteLine($"Sp(6) component {minus} gives twice the first coefficient {2 * mixedRow.Terms[0].Coefficient}.");
+    Console.WriteLine($"Sp(6) component {minusLabel} gives twice the first coefficient {2 * mixedRow.Terms[0].Coefficient}.");
 }
 
 var spLabel = new SpJordanClass(8, [new(2, -1, 1)], new SpSelfDualBlock(-1, 2, "22(11)"));
