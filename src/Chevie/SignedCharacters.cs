@@ -6,6 +6,9 @@ namespace Chevie;
 // Combinat.jl (MIT, see PROVENANCE.md).
 internal readonly record struct Bipartition(int[] Positive, int[] Negative)
 {
+    // The signed torus matcher sorts relative lengths in increasing order.
+    internal int[] SignedLengths() => Positive.Concat(Negative.Select(k => -k)).Order().ToArray();
+
     // Pad the shorter partition to realize the prescribed defect with the
     // fewest entries. Beta sets use step one and classical Springer rows use step two or four.
     internal (int[] Upper, int[] Lower) SymbolRows(int defect, int step, int lowerShift)
@@ -104,7 +107,7 @@ internal sealed class SignedCharacters
 
     // Murnaghan–Nakayama for C2 wreath S_n. Removing a negative cycle
     // from the second partition contributes one additional minus sign.
-    private BigInteger Character(Bipartition shape, Bipartition cycles, int offset)
+    internal BigInteger Character(Bipartition shape, Bipartition cycles, int offset = 0)
     {
         if (offset == cycles.Positive.Length + cycles.Negative.Length)
             return shape.Positive.Length + shape.Negative.Length == 0 ? BigInteger.One : BigInteger.Zero;

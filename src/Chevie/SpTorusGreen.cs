@@ -5,7 +5,7 @@ namespace Chevie;
 internal sealed class SpTorusGreen
 {
     private readonly TypeAPrimaryGreen linear = new();
-    private readonly Dictionary<int, SortedDictionary<int[], LaurentPolynomial[]>> symplectic = [];
+    private readonly Dictionary<(int Rank, int CuspidalRank), SortedDictionary<int[], LaurentPolynomial[]>> symplectic = [];
 
     // Relative cycles are signed lengths. A linear factor uses the absolute
     // lengths after the matcher has checked the return signs.
@@ -17,20 +17,22 @@ internal sealed class SpTorusGreen
         return cycles => linear.Column(block)[cycles.Select(Math.Abs).OrderDescending().ToArray()];
     }
 
-    internal Func<int[], LaurentPolynomial> SelfDual(SpSelfDualBlock block)
+    // Cuspidal rank zero gives the ordinary torus coefficient. For positive
+    // cuspidal rank return the unshifted relative Green row for localization.
+    internal Func<int[], LaurentPolynomial> SelfDual(SpSelfDualBlock block, int cuspidalRank = 0)
     {
-        if (block.Partition[0] == 1)
+        if (cuspidalRank == 0 && block.Partition[0] == 1)
             return cycles => IdentityDegree(block.Rank, 1, null, cycles);
 
         return cycles =>
         {
-            if (!symplectic.TryGetValue(block.Rank, out var rows))
+            if (!symplectic.TryGetValue((block.Rank, cuspidalRank), out var rows))
             {
                 rows = new(TypeAPrimaryGreen.CycleOrder);
                 var data = new BCTableData(2 * block.Rank);
-                foreach (var (pair, values) in data.OrdinarySpGreenRows())
-                    rows.Add(pair.Positive.Concat(pair.Negative.Select(i => -i)).Order().ToArray(), values);
-                symplectic.Add(block.Rank, rows);
+                foreach (var (pair, values) in data.SpGreenRows(cuspidalRank))
+                    rows.Add(pair.SignedLengths(), values);
+                symplectic.Add((block.Rank, cuspidalRank), rows);
             }
             return rows[cycles][block.Column];
         };

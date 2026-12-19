@@ -116,14 +116,14 @@ internal sealed class BCTableData
     internal int?[] RowDegeneracies() =>
         Series.SelectMany(s => s.Basis.Cycles.Select(p => p.Constituent)).ToArray();
 
-    // Ordinary Sp torus coefficients lie in q. Keep the signed cycle labels
-    // even in rank one, where the public Green table displays A₁ partitions.
-    internal IEnumerable<(Bipartition Pair, LaurentPolynomial[] Values)> OrdinarySpGreenRows()
+    // Keep the signed cycle labels even in rank one. A nonprincipal series
+    // omits its square-root shift here so two local factors can share a shift in q.
+    internal IEnumerable<(Bipartition Pair, LaurentPolynomial[] Values)> SpGreenRows(int cuspidalRank)
     {
-        var principal = Series[0];
-        var rows = Expand(principal, green: true);
+        var block = Series.Single(s => s.Rank == Rank - cuspidalRank);
+        var rows = Expand(block, green: true);
         for (var i = 0; i < rows.Length; i++)
-            yield return (principal.Basis.Cycles[i].Pair, rows[i]);
+            yield return (block.Basis.Cycles[i].Pair, rows[i]);
     }
 
     /// <summary>Concatenate Green blocks in Springer order, applying q^((rank − relative rank)/2) in q or √q.</summary>
@@ -151,18 +151,24 @@ internal sealed class BCTableData
     /// <summary>Apply the family Fourier transform to the almost characters in rational class order.</summary>
     internal (IReadOnlyList<string> Names, IReadOnlyList<IReadOnlyList<int>> Partitions,
         IReadOnlyList<(IReadOnlyList<int> Upper, IReadOnlyList<int> Lower)> Symbols,
-        LaurentPolynomial[][] Values) CharacterRows()
+        LaurentPolynomial[][] Values) CharacterRows() =>
+        CharacterRows(Rank, Weyl, AlmostCharacters(), CharacteristicTwo);
+
+    // Jordan columns can have a proper initial segment of the odd defects.
+    internal static (IReadOnlyList<string> Names, IReadOnlyList<IReadOnlyList<int>> Partitions,
+        IReadOnlyList<(IReadOnlyList<int> Upper, IReadOnlyList<int> Lower)> Symbols,
+        LaurentPolynomial[][] Values) CharacterRows(int rank, SignedCharacters weyl,
+            LaurentPolynomial[][] almost, bool requireAll = false)
     {
-        var almost = AlmostCharacters();
-        if (Rank == 1)
+        if (rank == 1)
         {
             // In type A₁ the Steinberg row precedes the trivial row.
             var (names, partitions) = RankOne(includeCuspidal: false);
             return (names, partitions, [], [almost[1], almost[0]]);
         }
 
-        var symbols = BCCharacters.Symbols(Rank, Weyl);
-        if (CharacteristicTwo && almost.Length != symbols.Length)
+        var symbols = BCCharacters.Symbols(rank, weyl);
+        if (requireAll && almost.Length != symbols.Length)
             throw new ArithmeticException("The characteristic-two series must cover every symbol.");
         return (Array.AsReadOnly(symbols.Select(s => s.Name).ToArray()), EmptyPartitions(symbols.Length),
             Array.AsReadOnly(symbols.Select(s => (Freeze(s.Upper), Freeze(s.Lower))).ToArray()),

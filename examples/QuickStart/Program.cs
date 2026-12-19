@@ -300,6 +300,11 @@ if (!spExpression.CharacterModuli.SequenceEqual([q.Pow(2) + 1, q - 1, q - 1]) ||
     throw new InvalidOperationException("Installed package Sp(8) signed torus check failed.");
 Console.WriteLine($"Sp(8) has four torus terms with coefficient {spExpression.Terms[0].Coefficient}.");
 
+var spColumn = UnipotentValues.SpOnClass(new SpJordanClass(4, [], new(1, 1, "2(11)"), new(-1, 1, "2(2)")));
+if (spColumn.RowNames[5] != "(0,1,2|)" || 2 * spColumn[5] != -q - 1)
+    throw new InvalidOperationException("Installed package Sp(4) cuspidal value check failed.");
+Console.WriteLine($"Sp(4) cuspidal value on opposite component labels is {spColumn[5]}.");
+
 var sp = GreenTable.Sp(4);
 var v = LaurentPolynomial.Variable;
 if (sp.ColumnNames[5] != "4(11)" || sp.ColumnNames[6] != "4(2)" ||

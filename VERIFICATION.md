@@ -67,6 +67,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.58` | 1010 source/package tests including odd-characteristic Sp Jordan profiles and class invariants |
 | `0.1.0-alpha.59` | 1074 source/package tests including signed Sp torus expressions and rational Green factors |
 | `0.1.0-alpha.60` | 1074 source/package tests and API compatibility with alpha.59 after consolidating signed torus charts |
+| `0.1.0-alpha.61` | 1106 source/package tests including unipotent character values on Sp Jordan classes for odd q |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -478,6 +479,25 @@ repeated eigenvalues, immutable outputs and invalid inputs.
 ```sh
 node eng/oracles/sp-deligne-lusztig.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-deligne-lusztig.json
+```
+
+### Unipotent character values on Sp Jordan classes
+
+`SpUnipotentColumnTests` checks 629 irreducible values across 27 supplied
+profiles of ranks one through six. Each fixture row starts with its
+partition or symbol label, followed by the rational coefficients in
+ascending powers of q. A label alone denotes a zero value.
+
+The cases include both trace signs, even return degrees, mixed profiles
+with both self-dual roots, and a rank-six pair with defect-five almost
+character q⁵. On Sp(4) all five signed torus types give equal values for
+the two tested component choices, while the cuspidal values differ by q.
+Central translation is checked against every rational unipotent column
+in ranks one through three.
+
+```sh
+node eng/oracles/sp-unipotent-columns.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-unipotent-columns.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

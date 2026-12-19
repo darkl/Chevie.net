@@ -1,6 +1,6 @@
 namespace Chevie;
 
-/// <summary>Unipotent character tables on unipotent classes and evaluation on supplied GL and GU classes.</summary>
+/// <summary>Unipotent character tables on unipotent classes and evaluation on supplied GL, GU and Sp classes.</summary>
 public sealed class UnipotentValues : UnipotentClassTable
 {
     /// <summary>Computes the symbolic unipotent character values of split GL(n, q).</summary>
@@ -56,6 +56,17 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static SymplecticUnipotentValues Sp(int dimension) =>
         new(dimension, BCFamily.SpOdd);
+
+    /// <summary>Computes every unipotent irreducible character value on one Sp(2n, q) class for odd q.</summary>
+    /// <param name="label">A rational Jordan profile with component labels at the eigenvalues +1 and −1.</param>
+    /// <returns>Exact polynomials in q in the row order of <see cref="Sp(int)"/>.</returns>
+    /// <remarks>
+    /// Semisimple and mixed profiles are allowed. When both self-dual spaces occur, the
+    /// calculation includes nonuniform contributions from paired local Springer series.
+    /// Check <see cref="SpJordanClass.ClassMultiplicity"/> for availability at a particular q.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The class label is null.</exception>
+    public static SpUnipotentColumn SpOnClass(SpJordanClass label) => new(label);
 
     /// <summary>Computes unipotent character values for split GSp(dimension, q) in odd characteristic.</summary>
     /// <remarks>

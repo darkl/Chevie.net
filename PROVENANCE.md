@@ -192,6 +192,24 @@ The generator `eng/oracles/sp-deligne-lusztig.mjs` records arguments and
 coefficients from `deligneLusztigExpression` on the profiles returned by
 `symplecticClassTypes`, with moduli from `cyclicTorusCharacterParameters`.
 
+### Unipotent characters on Sp Jordan classes
+
+The column calculation follows the same pinned MIT TsChevie sources in
+`irreducible/{SymplecticJordanPolynomials,SymplecticLeviModel}.ts` and
+`irreducible/odd-symplectic/{CoreValues,LocalTraces,TypeAValues}.ts`.
+For rational Levi induction, the C# implementation multiplies signed
+power sums before converting back to the bipartition basis. See
+`lusztig/ClassicalLusztig.ts` and `shared/SignedSchur.ts` under `src/unipotent/levi`
+in TsChevie, with Chevie.jl conventions from Jean Michel and Goetz Pfeiffer
+(C) 1994–2012 and the MIT notices in [LICENSES](LICENSES).
+
+The normalization of the two self-dual factors follows J.-L. Waldspurger,
+[Une conjecture de Lusztig pour les groupes classiques](https://www.numdam.org/item/MSMF_2004_2_96__1_0/),
+Theorem 5.1 and Proposition 13.2. The [TsChevie discussion of odd fields](https://github.com/darkl/TsChevie/blob/b571793bf14802032bca49727c4fa7492c8331e7/docs/unipotent-mixed-values.md#normalization-across-odd-fields)
+describes the preferred extension and compatibility under Frobenius powers.
+The generator `eng/oracles/sp-unipotent-columns.mjs` records the actual
+character values returned by `unipotentCharacterValues` on supplied profiles.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

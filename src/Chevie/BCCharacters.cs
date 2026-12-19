@@ -81,9 +81,9 @@ internal static class BCCharacters
         return new(index, PartitionLabels.Cycles(entries) + symbol.Suffix, selected, denominator);
     }
 
-    // The source is the full almost-character basis in characteristic two
-    // and the principal columns in odd characteristic (defect one in B/C,
-    // zero in D). All symbols occur on the output axis, including cuspidal rows.
+    // The source contains the contributing almost characters in defect order.
+    // On odd-characteristic unipotent classes only the principal series contributes.
+    // All symbols occur on the output axis, including cuspidal rows.
     internal static LaurentPolynomial[][] Transform(Symbol[] symbols, LaurentPolynomial[][] almost,
         Symbol[]? preferred = null)
     {

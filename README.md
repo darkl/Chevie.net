@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.60 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.61 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -846,7 +846,8 @@ origin exponent before reducing it modulo the self-twist order.
 ## Rational Jordan classes for Sp
 
 For Sp(2n, q) with n ≥ 1 and q odd, supply a profile to `SpJordanClass`.
-Use it for the class invariants below or for a
+Use it for the class invariants below, for
+[unipotent character values](#unipotent-characters-on-a-supplied-sp-class) or for a
 [formal Deligne–Lusztig value](#formal-delignelusztig-values-for-sp).
 
 Away from ±1, one `SpPrimary` describes a Frobenius orbit of traces
@@ -884,6 +885,36 @@ counts with the available orbits of each degree and sign. Check
 the profile above is absent at q = 3 because no split trace of degree one
 is available. These inputs specify formal classes without choosing field
 elements.
+
+### Unipotent characters on a supplied Sp class
+
+For odd q, `UnipotentValues.SpOnClass` returns every unipotent irreducible
+value on the supplied profile, including semisimple and mixed classes.
+The row order matches `UnipotentValues.Sp(label.Dimension)`. Rank one
+uses the partitions 11 and 2. Higher ranks use symbols.
+
+The two rational labels matter independently. For example, keep the
++1 label fixed and vary the −1 label on Sp(4).
+
+```csharp
+using System;
+using Chevie;
+
+foreach (var minus in new[] { "2(11)", "2(2)" })
+{
+    var label = new SpJordanClass(4, [], new(1, 1, "2(11)"), new(-1, 1, minus));
+    var column = UnipotentValues.SpOnClass(label);
+    Console.WriteLine($"{column.RowNames[5]} on {minus} gives {column[5]}.");
+}
+// (0,1,2|) on 2(11) gives 1/2*q - 1/2.
+// (0,1,2|) on 2(2) gives -1/2*q - 1/2.
+```
+
+The two classes have identical trivial-character Deligne–Lusztig
+values on every torus. The defect-three almost character contributes
+with opposite signs, separating the two cuspidal values by q. The
+indexer returns a `LaurentPolynomial` with rational coefficients.
+Check class availability before evaluating at a specific odd prime power.
 
 ### Formal Deligne–Lusztig values for Sp
 
