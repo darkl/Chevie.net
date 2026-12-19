@@ -13,6 +13,7 @@ internal static class BCReference
 
     internal static readonly Green[] NonsplitOrthogonal = Load<Green>("so-minus-green.json");
     internal static readonly Green[] EvenOrthogonal = Load<Green>("so-plus-green.json");
+    internal static readonly Green[] EvenOrthogonalCharacteristicTwo = Load<Green>("so-plus-green-p2.json");
     internal static readonly Green[] OddOrthogonal = Load<Green>("so-odd-green.json");
     internal static readonly Green[] Tables = Load<Green>("sp-green.json");
     internal static readonly Green[] Similitudes = Load<Green>("gsp-green.json");

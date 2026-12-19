@@ -9,6 +9,7 @@ internal sealed class EvenOrthogonalColumns
     internal IReadOnlyList<IReadOnlyList<int>> Partitions { get; }
     internal IReadOnlyList<(int Geometric, int Component)> Classes { get; }
     internal IReadOnlyList<LaurentPolynomial> Sizes { get; }
+    internal IReadOnlyList<IReadOnlyList<int>> EpsilonZeroParts { get; }
     internal int[] Order { get; }
 
     internal EvenOrthogonalColumns(BCTableData data)
@@ -20,17 +21,20 @@ internal sealed class EvenOrthogonalColumns
             Partitions = data.ColumnPartitions;
             Classes = data.Classes;
             Sizes = sizes;
+            EpsilonZeroParts = data.EpsilonZeroParts;
             Order = [];
             return;
         }
 
-        // D₂ = A₁ × A₁ puts both 22 supports before the regular 31 support.
+        // D₂ = A₁ × A₁ puts the two split supports before the regular support.
         // Exchanging the factors leaves only diagonal supports in the nonsplit form.
         // D₃ = A₃ orders the supports by partitions of four in both forms.
         Order = data.Rank switch
         {
             2 when data.TwistedD => Enumerable.Range(0, data.Classes.Count).ToArray(),
+            2 when data.CharacteristicTwo => [0, 2, 3, 1],
             2 => [0, 3, 4, 1, 2],
+            3 when data.CharacteristicTwo => [0, 2, 1, 4, 3],
             _ => [0, 3, 1, 2, 6, 4, 5]
         };
         var groups = Order.GroupBy(j => data.Classes[j].Geometric).ToArray();
@@ -42,6 +46,10 @@ internal sealed class EvenOrthogonalColumns
             ClassName(supportNames[c.Geometric], groups[c.Geometric].Count(), c.Component)).ToArray());
         Partitions = typeA is null ? Reorder(data.ColumnPartitions, Order)
             : Array.AsReadOnly(Classes.Select(c => Freeze(typeA[c.Geometric])).ToArray());
+        // Only the product labels retain the vector-module epsilon marks.
+        // The A₃ partitions of four have no marked parts.
+        EpsilonZeroParts = !data.CharacteristicTwo ? []
+            : typeA is null ? Reorder(data.EpsilonZeroParts, Order) : EmptyPartitions(Order.Length);
         Sizes = Reorder(sizes, Order);
     }
 

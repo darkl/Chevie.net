@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.31 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.32 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -57,6 +57,7 @@ and memory.
 | `GreenTable.SO(2 * n + 1)`, `UnipotentValues.SO(2 * n + 1)` | [Split SO(2n + 1, q)](#odd-dimensional-so-in-odd-characteristic), n ≥ 1 and q odd | q | ranks 1–6, dimensions 3–13 |
 | `GreenTable.SOCharacteristicTwo(2 * n + 1)`, `UnipotentValues.SOCharacteristicTwo(2 * n + 1)` | [Split SO(2n + 1, q)](#odd-dimensional-so-in-characteristic-two), n ≥ 1 and q even | q | ranks 1–6, dimensions 3–13 |
 | `GreenTable.SOPlus(2 * n)`, `UnipotentValues.SOPlus(2 * n)` | [Split SO⁺(2n, q)](#split-even-dimensional-so-in-odd-characteristic), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
+| `GreenTable.SOPlusCharacteristicTwo(2 * n)` | [Split SO⁺(2n, q)](#split-even-dimensional-so-in-characteristic-two), n ≥ 2 and q even | q | ranks 2–6, dimensions 4–12 |
 | `GreenTable.SOMinus(2 * n)`, `UnipotentValues.SOMinus(2 * n)` | [Nonsplit SO⁻(2n, q)](#nonsplit-even-dimensional-so-in-odd-characteristic), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
@@ -137,7 +138,8 @@ column label `(10,1)`.
 
 ## Orthogonal tables
 
-For a fixed form, dimension and characteristic, the two tables share
+Where both tables are available for the same form, dimension and
+characteristic, they share
 `ColumnNames`, `ColumnPartitions`, `Classes` and `ClassSizes` in the same
 order. Look up a column once and use its index in both tables. Select
 rows separately because the two bases can have different sizes.
@@ -275,6 +277,39 @@ Green series has partitions of two. Read `RowPartitions` in this
 dimension. In other dimensions use `RowBipartitions` for Green rows
 and `RowSymbols` with `RowDegeneracies` for characters.
 The dimension-two torus lies outside this factory's domain.
+
+### Split even-dimensional SO in characteristic two
+
+Use `GreenTable.SOPlusCharacteristicTwo(2 * n)` for n ≥ 2 and evaluate
+the polynomials at a power of two. From rank four, parentheses around
+equal even blocks mark epsilon zero. The two geometric classes of a
+periodic symbol have suffixes `+` and `-`. For example, `44`, `(44)+`
+and `(44)-` all have partition (4,4). Only the last two have a 4 in
+`EpsilonZeroParts`. A suffix such as `(11)` or `(2)` after `62`
+identifies a rational form within one geometric class.
+
+```csharp
+using System;
+using System.Linq;
+using Chevie;
+
+var table = GreenTable.SOPlusCharacteristicTwo(8);
+var row = table.RowNames.ToList().IndexOf("D4:4|#0");
+foreach (var name in new[] { "44", "(44)+", "(44)-" })
+{
+    var column = table.ColumnNames.ToList().IndexOf(name);
+    var size = table.ClassSizes[column].Evaluate(2);
+    Console.WriteLine($"{name} has size {size} and Green value {table[row, column].Evaluate(2)}");
+}
+// 44 has size 2721600 and Green value 1
+// (44)+ has size 907200 and Green value -3
+// (44)- has size 907200 and Green value 5
+```
+
+SO⁺(4) uses four A₁ × A₁ labels on both axes. Its columns `11,2`
+and `2,11` retain the marked pair of blocks of size two.
+SO⁺(6) uses A₃ partitions of four on both axes, with no epsilon marks.
+Only the principal Springer series occurs in these two ranks.
 
 ### Nonsplit even-dimensional SO in odd characteristic
 

@@ -1,6 +1,10 @@
 namespace Chevie;
 
-internal enum BCFamily { SpOdd, SpCharacteristicTwo, GSpOdd, SOOdd, SOCharacteristicTwo, SOPlus, SOMinus }
+internal enum BCFamily
+{
+    SpOdd, SpCharacteristicTwo, GSpOdd,
+    SOOdd, SOCharacteristicTwo, SOPlus, SOPlusCharacteristicTwo, SOMinus
+}
 
 // Type B/C/D symbols and Jordan inversion follow TsChevie,
 // Chevie.jl Symbols.jl, weylbc.jl and weyld.jl. Jean Michel & Goetz Pfeiffer (C) 1994–2012.
@@ -20,15 +24,19 @@ internal static class BCSpringer
         internal int? Constituent => Series.Basis.Characters[Index].Constituent;
     }
 
-    // Type B uses XSP(2,0) with positive odd defects 2j+1 and cuspidal rank 2j(j+1).
-    // SO of type D uses XSP(2,0) with all even defects 2j and cuspidal rank 2j².
+    internal static bool IsCharacteristicTwo(BCFamily family) =>
+        family is BCFamily.SpCharacteristicTwo or BCFamily.SOCharacteristicTwo or BCFamily.SOPlusCharacteristicTwo;
+
+    // Type B in odd characteristic uses XSP(2,0) with positive odd defects 2j+1 and cuspidal rank 2j(j+1).
+    // Type D uses XSP(rho,0) with even defects 2j and cuspidal rank rho*j².
+    // The spacing rho is four in characteristic two and two in odd characteristic.
     // Type C uses XSP(2,1) or XSP(4,2) with signed defects 1, -1, 3, -3, ...
     // and cuspidal rank s*j*(j+1)/2. Here rho is the spacing and s the lower shift.
     internal static (Series[] Series, Support[] Supports) Build(int rank, SignedCharacters weyl,
         BCFamily family)
     {
-        var characteristicTwo = family == BCFamily.SpCharacteristicTwo;
-        var typeD = family is BCFamily.SOPlus or BCFamily.SOMinus;
+        var characteristicTwo = IsCharacteristicTwo(family);
+        var typeD = family is BCFamily.SOPlus or BCFamily.SOPlusCharacteristicTwo or BCFamily.SOMinus;
         var orthogonal = typeD || family == BCFamily.SOOdd;
         var rho = characteristicTwo ? 4 : 2;
         var s = orthogonal ? 0 : rho / 2;
@@ -38,7 +46,7 @@ internal static class BCSpringer
         {
             var (cuspidalRank, defect) = family switch
             {
-                BCFamily.SOPlus or BCFamily.SOMinus => (2 * j * j, 2 * j),
+                _ when typeD => (rho * j * j, 2 * j),
                 BCFamily.SOOdd => (2 * j * (j + 1), 2 * j + 1),
                 _ => (s * j * (j + 1) / 2, j % 2 == 0 ? j + 1 : -j)
             };
@@ -85,7 +93,7 @@ internal static class BCSpringer
             // component characters up to the relations for the given group.
             var active = intervals.Where(interval => interval[0] >= s).ToArray();
             var (partition, marked) = characteristicTwo
-                ? CharacteristicTwoPartition(entries)
+                ? CharacteristicTwoPartition(entries, typeD)
                 : (JordanPartition(entries, orthogonal), Array.Empty<int>());
             var dimension = FiberDimension(entries, rho, s);
             if (typeD && singles.Length == 0)
@@ -106,7 +114,8 @@ internal static class BCSpringer
             // In types B and D the last interval fixes the common sign of all intervals.
             // With three distinct odd blocks of multiplicity one, CHEVIE uses
             // the product of the two generators followed by the first generator.
-            var changeBasis = orthogonal && (support.Order == 4 || typeD && support.Order == 8) &&
+            var changeBasis = orthogonal && !characteristicTwo &&
+                (support.Order == 4 || typeD && support.Order == 8) &&
                 partition.Where(x => x % 2 != 0).GroupBy(x => x).All(g => g.Count() == 1);
             var width = orthogonal ? active.Length - 1 : active.Length;
             var systems = group.ToArray();
@@ -189,15 +198,16 @@ internal static class BCSpringer
         return parts.OrderDescending().ToArray();
     }
 
-    // In XSP(4,2), adjacent entries at distance one give equal odd
+    // In XSP(4,2) and XSP(4,0), adjacent entries at distance one give equal odd
     // blocks. Coincident entries give equal even blocks with epsilon zero.
-    private static (int[] Partition, int[] Marked) CharacteristicTwoPartition(int[] entries)
+    // The type D inversion adds two to each block before removing zero parts.
+    private static (int[] Partition, int[] Marked) CharacteristicTwoPartition(int[] entries, bool typeD)
     {
         var parts = new List<int>();
         var marked = new List<int>();
         for (var i = 0; i < entries.Length; i++)
         {
-            var part = 2 * (entries[i] - 2 * i);
+            var part = 2 * (entries[i] - 2 * i) + (typeD ? 2 : 0);
             if (i + 1 < entries.Length && entries[i + 1] <= entries[i] + 1)
             {
                 var equal = entries[i + 1] == entries[i];

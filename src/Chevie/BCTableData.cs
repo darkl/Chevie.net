@@ -9,8 +9,8 @@ namespace Chevie;
 internal sealed class BCTableData
 {
     private readonly LaurentPolynomial[] sizes;
-    private readonly bool characteristicTwo;
     private readonly char type;
+    internal bool CharacteristicTwo { get; }
     internal int Rank { get; }
     internal bool TwistedD => Series[0].Basis.Kind == SignedBasisKind.TwistedD;
     private Series[] Series { get; }
@@ -25,7 +25,7 @@ internal sealed class BCTableData
         type = family switch
         {
             BCFamily.SOOdd or BCFamily.SOCharacteristicTwo => 'B',
-            BCFamily.SOPlus or BCFamily.SOMinus => 'D',
+            BCFamily.SOPlus or BCFamily.SOPlusCharacteristicTwo or BCFamily.SOMinus => 'D',
             _ => 'C'
         };
         ArgumentOutOfRangeException.ThrowIfLessThan(dimension, type switch { 'D' => 4, 'B' => 3, _ => 2 });
@@ -39,7 +39,7 @@ internal sealed class BCTableData
         // At even q, SO(2n+1) acts on its 2n-dimensional symplectic polar quotient.
         // Use the same XSP(4,2) systems as Sp while retaining type B row labels.
         var springerFamily = family == BCFamily.SOCharacteristicTwo ? BCFamily.SpCharacteristicTwo : family;
-        characteristicTwo = springerFamily == BCFamily.SpCharacteristicTwo;
+        CharacteristicTwo = IsCharacteristicTwo(family);
         Rank = dimension / 2;
         (Series, var supports) = Build(Rank, Weyl, springerFamily);
         var classes = supports.SelectMany((s, i) =>
@@ -52,9 +52,9 @@ internal sealed class BCTableData
         else
         {
             ColumnPartitions = Array.AsReadOnly(classes.Select(c => Freeze(supports[c.Geometric].Partition)).ToArray());
-            ColumnNames = RationalClassNames(supports, Classes, characteristicTwo);
+            ColumnNames = RationalClassNames(supports, Classes, CharacteristicTwo);
         }
-        EpsilonZeroParts = characteristicTwo ? Array.AsReadOnly(classes
+        EpsilonZeroParts = CharacteristicTwo ? Array.AsReadOnly(classes
             .Select(c => Freeze(supports[c.Geometric].EpsilonZeroParts)).ToArray()) : [];
     }
 
@@ -126,7 +126,7 @@ internal sealed class BCTableData
         }
 
         var symbols = BCCharacters.Symbols(Rank, Weyl);
-        if (characteristicTwo && almost.Length != symbols.Length)
+        if (CharacteristicTwo && almost.Length != symbols.Length)
             throw new ArithmeticException("The characteristic-two series must cover every symbol.");
         return (Array.AsReadOnly(symbols.Select(s => s.Name).ToArray()), EmptyPartitions(symbols.Length),
             Array.AsReadOnly(symbols.Select(s => (Freeze(s.Upper), Freeze(s.Lower))).ToArray()),
@@ -141,7 +141,7 @@ internal sealed class BCTableData
     private LaurentPolynomial[][] AlmostCharacters()
     {
         // In odd characteristic only the principal Springer series contributes.
-        if (!characteristicTwo) return Expand(Series[0], green: false);
+        if (!CharacteristicTwo) return Expand(Series[0], green: false);
 
         // In XSP(4,2) the signed defects 1, -1, 3, -3, ... map to symbol
         // defects |2d-1| = 1, 3, 5, 7, ... in the same bipartition order.

@@ -9,6 +9,7 @@ public class EvenOrthogonalGreenTests
     public void MatchesEveryOrderedRowAndRationalClass(int dimension)
     {
         var table = GreenTable.SOPlus(dimension);
+        Assert.Empty(table.EpsilonZeroParts);
         var expected = EvenOrthogonal.Single(t => t.Dimension == dimension);
         var rank = dimension / 2;
         CheckColumns(expected, table.ColumnNames, table.ColumnPartitions, table.Classes, table.ClassSizes,

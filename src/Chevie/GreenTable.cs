@@ -126,6 +126,18 @@ public sealed class GreenTable : UnipotentClassTable
     /// <exception cref="ArgumentOutOfRangeException">The dimension is odd or less than four.</exception>
     public static EvenOrthogonalGreenTable SOPlus(int dimension) => new(dimension, BCFamily.SOPlus);
 
+    /// <summary>Computes generalized Green functions for split SO⁺(2n, q) in characteristic two.</summary>
+    /// <remarks>
+    /// Columns distinguish epsilon-zero blocks, split geometric pairs and rational component classes.
+    /// Use <see cref="EvenOrthogonalGreenTable.EpsilonZeroParts"/> for the marked block sizes.
+    /// SO⁺(4) uses product labels and SO⁺(6) uses A₃ partitions of four.
+    /// Evaluate entries and class sizes at a power of two.
+    /// </remarks>
+    /// <param name="dimension">Even dimension 2n of the quadratic space, with n at least two.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is odd or less than four.</exception>
+    public static EvenOrthogonalGreenTable SOPlusCharacteristicTwo(int dimension) =>
+        new(dimension, BCFamily.SOPlusCharacteristicTwo);
+
     /// <summary>Computes generalized Green functions for nonsplit SO⁻(2n, q) in odd characteristic.</summary>
     /// <remarks>
     /// Principal rows in ranks at least four use signed cycles with an odd number of negative cycles.

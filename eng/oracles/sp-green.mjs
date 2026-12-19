@@ -1,6 +1,6 @@
 // Symplectic fixtures and odd-dimensional SO comparisons. See PROVENANCE.md.
 import assert from 'node:assert/strict';
-import { terms, fromOracle, save } from './bc-fixtures.mjs';
+import { evenGreen, terms, fromOracle, save } from './bc-fixtures.mjs';
 import { greenTable, oracle, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
 
 const { source, cases } = oracle('classical-sp');
@@ -71,32 +71,6 @@ const oddSOReferences = evenSource.cases.filter(c =>
   c.family === 'so' && c.characteristic === 2 && c.dimension % 2 === 1);
 assert.deepEqual(oddSOReferences.map(c => c.dimension), [3, 5, 7, 9]);
 assert.throws(() => rootdatum('so', 1), /at least 3/);
-
-function evenGreen(dimension, classes, references) {
-  const t = greenTable(classes);
-  const { rowNames, columnNames, rowPartitions, columnPartitions } = t;
-  const rowBipartitions = t.rowBipartitions ?? [];
-  const epsilonZeroParts = t.classes.map(([i]) => classes.classes[i].epsilonZeroParts ?? []);
-  const classSizes = t.cardClass.map(p => terms(p, 1));
-  const values = t.scalar.map(row => row.map(p => terms(p, 1)));
-  for (const c of references.filter(c => c.dimension === dimension)) {
-    assert.deepEqual(rowNames, c.greenRowNames);
-    assert.deepEqual(t.rowBipartitions ?? rowPartitions, c.rowParameters);
-    assert.deepEqual(columnNames, c.columnNames);
-    assert.deepEqual(t.classes, c.rationalClasses);
-    assert.deepEqual(columnPartitions, c.rationalClasses.map(([i]) => c.geometricClasses[i].partition));
-    assert.deepEqual(epsilonZeroParts, c.rationalClasses.map(([i]) => c.geometricClasses[i].epsilonZeroParts));
-    assert.deepEqual(classSizes, c.classSizes.map(p => fromOracle(p, 2)));
-    assert.deepEqual(values, c.green.map(row => row.map(p => fromOracle(p, 2))));
-    for (const sample of c.specializations) {
-      const actual = t.specialize(Number(sample.fieldSize));
-      assert.deepEqual(actual.scalar.map(row => row.map(String)), sample.green);
-      assert.deepEqual(actual.cardClass.map(String), sample.classSizes);
-    }
-  }
-  return { dimension, rowNames, columnNames, rowPartitions, rowBipartitions,
-    columnPartitions, epsilonZeroParts, classes: t.classes, classSizes, values };
-}
 
 function evenTablesFor(family, dimension, references) {
   const classes = unipotentClasses(rootdatum(family, dimension), 2);

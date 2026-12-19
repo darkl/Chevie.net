@@ -3,7 +3,7 @@ using static Chevie.EvenOrthogonalColumns;
 
 namespace Chevie;
 
-/// <summary>Generalized Green functions of SO⁺(2n, q) and SO⁻(2n, q) in odd characteristic.</summary>
+/// <summary>Generalized Green functions of SO⁺(2n, q) and, for odd q, SO⁻(2n, q).</summary>
 public sealed class EvenOrthogonalGreenTable
 {
     private readonly LaurentPolynomial[,] values;
@@ -31,7 +31,11 @@ public sealed class EvenOrthogonalGreenTable
     /// <summary>Jordan partitions in column order. Both forms in dimension six use partitions of four.</summary>
     public IReadOnlyList<IReadOnlyList<int>> ColumnPartitions { get; }
 
-    /// <summary>Zero-based geometric and component class indices. Very-even pairs have distinct geometric indices.</summary>
+    /// <summary>Even block sizes marked with epsilon zero, once per marked pair in increasing order.</summary>
+    /// <remarks>Empty for odd q. In characteristic two SO⁺(6) uses unmarked A₃ partitions in every column.</remarks>
+    public IReadOnlyList<IReadOnlyList<int>> EpsilonZeroParts { get; }
+
+    /// <summary>Zero-based geometric and component class indices. Split pairs have distinct geometric indices.</summary>
     public IReadOnlyList<(int Geometric, int Component)> Classes { get; }
 
     /// <summary>Rational class cardinalities as polynomials in q.</summary>
@@ -47,6 +51,7 @@ public sealed class EvenOrthogonalGreenTable
         var columns = new EvenOrthogonalColumns(data);
         ColumnNames = columns.Names;
         ColumnPartitions = columns.Partitions;
+        EpsilonZeroParts = columns.EpsilonZeroParts;
         Classes = columns.Classes;
         ClassSizes = columns.Sizes;
         if (data.Rank == 2 && data.TwistedD)
@@ -76,8 +81,9 @@ public sealed class EvenOrthogonalGreenTable
         if (data.Rank == 2)
         {
             // The split positive two-cycle gives the individual A₁ reflections.
-            rows = [0, 2, 3, 1, 4];
-            RowNames = Array.AsReadOnly([.. ProductNames(","), "cuspidal"]);
+            rows = data.CharacteristicTwo ? [0, 2, 3, 1] : [0, 2, 3, 1, 4];
+            var products = ProductNames(",");
+            RowNames = Array.AsReadOnly(data.CharacteristicTwo ? products : [.. products, "cuspidal"]);
             RowPartitions = partitions;
             RowBipartitions = Reorder(pairs, rows);
             RowDegeneracies = Reorder(data.RowDegeneracies(), rows);
@@ -87,10 +93,12 @@ public sealed class EvenOrthogonalGreenTable
             // D₃ = A₃. In the twisted coset, negate all three coordinates
             // to get the even signed action on the four diagonals. The central
             // negative identity then labels 1111. The A₁ series keeps its order.
-            rows = data.TwistedD ? [1, 3, 0, 4, 2, 5, 6] : [0, 2, 1, 4, 3, 5, 6];
+            // Only the principal series occurs in characteristic two at this rank.
+            rows = data.TwistedD ? [1, 3, 0, 4, 2, 5, 6]
+                : data.CharacteristicTwo ? [0, 2, 1, 4, 3] : [0, 2, 1, 4, 3, 5, 6];
             var symmetric = new SymmetricCharacters();
             var principal = symmetric.Partitions(4);
-            var relative = symmetric.Partitions(2);
+            var relative = data.CharacteristicTwo ? [] : symmetric.Partitions(2);
             RowPartitions = Array.AsReadOnly(principal.Concat(relative).Select(Freeze).ToArray());
             RowNames = Array.AsReadOnly(principal.Select(PartitionLabels.Name)
                 .Concat(relative.Select(p => "order2^1:" + PartitionLabels.Name(p))).ToArray());

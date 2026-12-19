@@ -78,6 +78,15 @@ if (split[splitRow, plus].Evaluate(3) != -8 || split[splitRow, minus].Evaluate(3
     throw new InvalidOperationException("Installed package SO⁺(8, 3) Green function check failed.");
 Console.WriteLine($"SO⁺(8, 3) gives {split[splitRow, plus].Evaluate(3)} on 44+ and {split[splitRow, minus].Evaluate(3)} on 44-.");
 
+var splitEven = GreenTable.SOPlusCharacteristicTwo(8);
+var splitEvenRow = splitEven.RowNames.ToList().IndexOf("D4:4|#0");
+var markedPlus = splitEven.ColumnNames.ToList().IndexOf("(44)+");
+var markedMinus = splitEven.ColumnNames.ToList().IndexOf("(44)-");
+if (splitEven[splitEvenRow, markedPlus].Evaluate(2) != -3 || splitEven[splitEvenRow, markedMinus].Evaluate(2) != 5 ||
+    splitEven.ClassSizes[markedPlus].Evaluate(2) != 907200 || !splitEven.EpsilonZeroParts[markedPlus].SequenceEqual(new[] { 4 }))
+    throw new InvalidOperationException("Installed package SO⁺(8, 2) Green function check failed.");
+Console.WriteLine($"SO⁺(8, 2) gives {splitEven[splitEvenRow, markedPlus].Evaluate(2)} on (44)+ and {splitEven[splitEvenRow, markedMinus].Evaluate(2)} on (44)-.");
+
 var splitCharacters = UnipotentValues.SOPlus(8);
 var first = splitCharacters.RowNames.ToList().IndexOf("(2|2)#0");
 var second = splitCharacters.RowNames.ToList().IndexOf("(2|2)#1");

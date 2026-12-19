@@ -27,8 +27,8 @@ internal static class BCLabels
     internal static IReadOnlyList<string> RationalClassNames(Support[] supports,
         IReadOnlyList<(int Geometric, int Component)> classes, bool characteristicTwo)
     {
-        var names = supports.Select(s => characteristicTwo
-            ? MarkedName(s) : PartitionLabels.Name(s.Partition) + s.Suffix).ToArray();
+        var names = supports.Select(s =>
+            (characteristicTwo ? MarkedName(s) : PartitionLabels.Name(s.Partition)) + s.Suffix).ToArray();
         return Array.AsReadOnly(classes.Select(c =>
             ClassName(names[c.Geometric], supports[c.Geometric].Order, c.Component)).ToArray());
     }
