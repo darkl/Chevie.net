@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.15 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.16 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -56,6 +56,7 @@ and memory.
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
+| `GreenTable.GSpCharacteristicTwo(2 * n)` | Split GSp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
@@ -221,6 +222,27 @@ Every Springer series contributes to the character calculation.
 Each receives its power of q before the family Fourier transform.
 The cuspidal row takes values q/2 on `22` and (q − q²)/2 on `(22)`.
 Use a power of two for q when evaluating entries or class sizes.
+
+### GSp Green functions in characteristic two
+
+```csharp
+using System;
+using System.Linq;
+using Chevie;
+
+var green = GreenTable.GSpCharacteristicTwo(4);
+var row = green.RowNames.ToList().IndexOf("C0:|");
+var regular = green.ColumnNames.ToList().IndexOf("4(2)");
+Console.WriteLine(green[row, regular].Evaluate(2));     // -2
+Console.WriteLine(green.ClassSizes[regular].Evaluate(2)); // 90
+```
+
+Over a finite field of even order every multiplier has a unique square
+root. Dividing a similitude by this scalar gives an isometry with the
+same conjugation action. The rational Sp classes therefore stay separate
+in GSp, with the same sizes and epsilon markings. Both groups use the
+same Springer series. In dimension four the cuspidal Green row takes
+values q and −q on `4(11)` and `4(2)`, respectively.
 
 ## Coxeter conventions
 

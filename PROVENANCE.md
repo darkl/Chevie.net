@@ -97,6 +97,11 @@ use the following additional sources.
   restrictions use the series normalization and family Fourier transform
   in `ClassicalFamily.ts` and `characters/ClassicalSymbols.ts`, following
   the Chevie.jl `src/Symbols.jl` and `src/Families.jl` conventions.
+- The characteristic-two GSp Green table uses the `csp` datum described
+  above. In `ClassicalSpringer.ts`, `classicalSpringerData` retains every
+  local system for both Sp and GSp in characteristic two. The generator
+  verifies their shared Green fixture against both TsChevie root data
+  and the corresponding Chevie.jl Green tables.
 - `sp-green-p2.json` and `sp-unipotent-p2.json` in `tests/Chevie.Tests/Fixtures`
   record the public TsChevie tables in characteristic two. The generator
   checks the Sp cases in `test/fixtures/oracles/classical-characteristic-two.json`

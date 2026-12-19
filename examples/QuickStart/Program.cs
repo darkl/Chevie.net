@@ -72,6 +72,13 @@ if (even.ColumnNames[1] != "22" || even.ColumnNames[2] != "(22)" ||
     throw new InvalidOperationException("Installed package characteristic-two Sp(4) check failed.");
 Console.WriteLine($"Sp(4) in characteristic two has columns {string.Join(", ", even.ColumnNames)}.");
 
+var evenGsp = GreenTable.GSpCharacteristicTwo(4);
+var regular = evenGsp.ColumnNames.ToList().IndexOf("4(2)");
+var row = evenGsp.RowNames.ToList().IndexOf("C0:|");
+if (evenGsp[row, regular].Evaluate(2) != -2 || evenGsp.ClassSizes[regular].Evaluate(2) != 90)
+    throw new InvalidOperationException("Installed package characteristic-two GSp(4) Green function check failed.");
+Console.WriteLine($"GSp(4) at q = 2 has Green value {evenGsp[row, regular].Evaluate(2)} on class 4(2).");
+
 var evenCharacters = UnipotentValues.SpCharacteristicTwo(4);
 if (evenCharacters.RowNames[5] != "(0,1,2|)" || evenCharacters.EpsilonZeroParts[2].Single() != 2 ||
     evenCharacters[5, 1] != half * q || evenCharacters[5, 2] != half * (q - q.Pow(2)) ||

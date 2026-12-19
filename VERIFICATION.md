@@ -22,6 +22,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.13` | 174 source/package tests including odd-characteristic GSp Green tables and a package-only GSp(4) example |
 | `0.1.0-alpha.14` | 185 source/package tests including odd-characteristic GSp character values and a package-only GSp(4) example |
 | `0.1.0-alpha.15` | 186 source/package tests including shared symplectic class checks and rank-one label conventions |
+| `0.1.0-alpha.16` | 197 source/package tests including characteristic-two GSp Green tables and a package-only GSp(4) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -101,6 +102,14 @@ markings. All sparse terms use powers of q. Sp(4) distinguishes the two
 geometric classes of type (2,2) and checks the opposite regular values
 of the cuspidal row. The generator compares the five compatible Chevie.jl
 Sp cases (dimensions 2, 4, 6, 8 and 12) symbolically and at q = 2, 4 and 8.
+
+The same Green tests check 10,321 entries and 177 class sizes through
+GSp(12) in characteristic two. Before writing `sp-green-p2.json`, the
+generator computes both the `sp` and `csp` tables and requires exact
+agreement of all coefficients, ordered labels, parameters, rational
+class indices and epsilon markings. It also compares GSp in dimensions
+2, 4, 6 and 8 against Chevie.jl symbolically and at q = 2, 4 and 8.
+GSp(4) retains both regular forms with opposite cuspidal Green values.
 
 In characteristic two `SymplecticUnipotentTests` checks all 10,321
 character values over the same dimensions and the 177 rational class

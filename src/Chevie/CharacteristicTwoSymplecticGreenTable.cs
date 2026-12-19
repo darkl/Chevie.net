@@ -1,6 +1,6 @@
 namespace Chevie;
 
-/// <summary>Generalized Green functions for a split symplectic group in characteristic two.</summary>
+/// <summary>Generalized Green functions for split Sp and GSp in characteristic two.</summary>
 public sealed class CharacteristicTwoSymplecticGreenTable
 {
     private readonly LaurentPolynomial[,] values;
@@ -8,10 +8,10 @@ public sealed class CharacteristicTwoSymplecticGreenTable
     /// <summary>Relative Weyl class labels in generalized Springer series order.</summary>
     public IReadOnlyList<string> RowNames { get; }
 
-    /// <summary>Signed cycle types. Sp(2) uses the type A labels in RowPartitions instead.</summary>
+    /// <summary>Signed cycle types. Rank one uses the type A labels in RowPartitions instead.</summary>
     public IReadOnlyList<(IReadOnlyList<int> Positive, IReadOnlyList<int> Negative)> RowBipartitions { get; }
 
-    /// <summary>Type A cycle partitions for Sp(2), empty partitions in higher ranks.</summary>
+    /// <summary>Type A cycle partitions in rank one, empty partitions in higher ranks.</summary>
     public IReadOnlyList<IReadOnlyList<int>> RowPartitions { get; }
 
     /// <summary>Rational class labels, including component-group conjugacy classes.</summary>

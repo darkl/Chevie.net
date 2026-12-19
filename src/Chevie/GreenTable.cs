@@ -4,7 +4,8 @@ namespace Chevie;
 /// <remarks>
 /// GL and GU return polynomials in q. For split Sp in odd characteristic,
 /// <see cref="Sp"/> returns a <see cref="SymplecticGreenTable"/> in v = √q.
-/// <see cref="SpCharacteristicTwo"/> uses the characteristic-two classes and powers of q.
+/// <see cref="SpCharacteristicTwo"/> and <see cref="GSpCharacteristicTwo"/> share
+/// the characteristic-two classes and use powers of q.
 /// </remarks>
 public sealed class GreenTable : UnipotentClassTable
 {
@@ -55,6 +56,18 @@ public sealed class GreenTable : UnipotentClassTable
     /// <param name="dimension">Positive even dimension of the natural space, twice the symplectic rank.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static GSpGreenTable GSp(int dimension) => new(dimension);
+
+    /// <summary>Computes the generalized Green table for split GSp(dimension, q) in characteristic two.</summary>
+    /// <remarks>
+    /// Every multiplier over a finite field of even order has a unique square root. Each similitude is
+    /// therefore a scalar times an isometry, so conjugation preserves the rational
+    /// Sp classes. The Springer series and epsilon markings agree with
+    /// <see cref="SpCharacteristicTwo"/>. Evaluate entries and class sizes at a power of two.
+    /// </remarks>
+    /// <param name="dimension">Positive even dimension of the natural space, twice the symplectic rank.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
+    public static CharacteristicTwoSymplecticGreenTable GSpCharacteristicTwo(int dimension) =>
+        SpCharacteristicTwo(dimension);
 
     private GreenTable(int n, bool unitary) : base(n, unitary, TypeARows.TorusTypes) { }
 }
