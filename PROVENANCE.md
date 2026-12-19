@@ -87,6 +87,18 @@ follow TsChevie’s `docs/split-sl-traces.md` and
 `docs/type-a-character-values.md`. The same generator checks the
 ordered PSL values on every central translate of each accepted lift.
 
+## Rational Jordan classes for GU
+
+The unitary isometry convention follows the same pinned TsChevie revision
+(MIT, see [LICENSE](LICENSE)). The order and exact-period formulas use
+`GeneralLinearClasses.ts` and `catalogs/UnitaryClassCatalog.ts` under
+`src/unipotent/class-functions`. The field and norm declarations and signed
+orbit conditions follow `symbolic/PrimarySpectrum.ts` and
+`symbolic/signed-cycles/{SignedCycleData,TypeAPrimaryMatching}.ts`.
+The generator `eng/oracles/gu-jordan.mjs` calls `unitaryClassTypes` and
+`classInfo` for supplied profiles and records the ordered signed phases
+as inequalities in `gu-jordan.json`.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

@@ -64,7 +64,7 @@ public sealed record SLTraceComponent(int Order, LaurentPolynomial Coefficient, 
         long sum = 0;
         for (var e = 1; e <= d; e++)
             if (d % e == 0 && offset % e == 0)
-                sum += e * GLJordanClass.Mobius(d / e);
+                sum += e * TypeAJordanData.Mobius(d / e);
         return sum;
     }
 }

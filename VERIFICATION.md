@@ -53,6 +53,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.44` | 595 source/package tests including PSL descent and central translates |
 | `0.1.0-alpha.45` | 625 source/package tests including ordered SL constituents and exact Gauss products |
 | `0.1.0-alpha.46` | 652 source/package tests including ordered PSL descent and determinant mark transport |
+| `0.1.0-alpha.47` | 674 source/package tests including GU Jordan classes and signed Frobenius orbit conditions |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -251,6 +252,22 @@ and verifies that the compensating label shift preserves the ordered pair.
 ```sh
 node eng/oracles/ordered-sl.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/ordered-sl.json tests/Chevie.Tests/Fixtures/ordered-psl.json
+```
+
+## Rational Jordan classes for GU
+
+`GUJordanClassTests` checks 17 selected inputs in dimensions 1–12 against
+TsChevie. The comparisons cover ordered orbit names, normalized partitions,
+containing fields, norm targets, signed inequalities, semisimplicity,
+canonical type names and every coefficient of the three class polynomials.
+Additional checks include both kinds of centralizer factors in one class,
+period-two orbit counts at q = 2 and 3, and agreement with all unipotent
+class sizes from `GreenTable.GU(5)`. The computation accepts arbitrary
+positive dimensions within the limits of the polynomial arithmetic.
+
+```sh
+node eng/oracles/gu-jordan.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/gu-jordan.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

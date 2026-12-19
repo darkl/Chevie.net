@@ -23,6 +23,12 @@ if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) !=
     throw new InvalidOperationException("Installed package GL(4) Jordan class check failed.");
 Console.WriteLine($"GL(4, 3) Jordan type {jordan.TypeName} has {jordan.ClassMultiplicity.Evaluate(3)} classes of size {jordan.ClassSize.Evaluate(3)}.");
 
+var guJordan = new GUJordanClass(4, new GUPrimary("b", 2, 1), new GUPrimary("a", 1, 2));
+if (guJordan.CentralizerOrder.Evaluate(3) != 96 || guJordan.ClassSize.Evaluate(3) != 544320 ||
+    guJordan.ClassMultiplicity.Evaluate(3) != 8 || !guJordan.OrbitConditions.Single().Inverted)
+    throw new InvalidOperationException("Installed package GU(4) Jordan class check failed.");
+Console.WriteLine($"GU(4, 3) Jordan type {guJordan.TypeName} has {guJordan.ClassMultiplicity.Evaluate(3)} classes of size {guJordan.ClassSize.Evaluate(3)}.");
+
 var mixed = new GLJordanClass(6, new GLPrimary("b", 2, 1, 1), new GLPrimary("a", 1, 2));
 var column = UnipotentValues.GLOnClass(mixed);
 if (column.RowNames[3] != "222" || column[3] != q.Pow(2) + 1 || column[3].Evaluate(3) != 10)

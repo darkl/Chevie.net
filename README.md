@@ -1,13 +1,14 @@
 # Chevie.Net
 
 Chevie.Net provides exact arithmetic, finite crystallographic Coxeter
-groups, rational Jordan classes for GL and symbolic tables on unipotent
+groups, rational Jordan classes for [GL](#rational-jordan-classes-for-gl)
+and [GU](#rational-jordan-classes-for-gu), and symbolic tables on unipotent
 classes in C#. Building and running the examples requires the .NET 10 SDK.
 
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.46 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.47 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -406,6 +407,48 @@ fixed modulo the class splitting index. Here switching from the companion
 origin to standard chains requires `originPower: 0` and `labelPower: 1`.
 Leaving the label at zero exchanges the two values. The caller supplies
 both markings because the eigenvalue phases alone do not determine them.
+
+## Rational Jordan classes for GU
+
+`GUJordanClass` describes a class in the unitary isometry group GU(n, q)
+on a Hermitian space over the field of order q². Supply a `GUPrimary` for
+each distinct orbit of nonzero eigenvalues under F(x) = x^(−q). Its
+`Degree` is the exact period d under F. The partition lists the Jordan
+block sizes at one eigenvalue in the orbit.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GUJordanClass(4, new GUPrimary("b", 2, 1), new GUPrimary("a", 1, 2));
+Console.WriteLine(label.TypeName);
+Console.WriteLine(label.CentralizerOrder.Evaluate(3));
+Console.WriteLine(label.ClassSize.Evaluate(3));
+Console.WriteLine(label.ClassMultiplicity.Evaluate(3));
+// 1:[2] | 2:[1]
+// 96
+// 544320
+// 8
+```
+
+The two eigenvalues in orbit `b` give a split factor q² − 1. The
+size-two block at `a` contributes q(q + 1). At q = 3 there are eight
+classes of this type, each with 544,320 elements. At q = 2 no orbit
+of period two exists, so `ClassMultiplicity` vanishes.
+
+| Period d | `FieldDegree` over F_q | `NormToDegree` | Centralizer factor for m equal blocks, with r = q^d |
+| --- | --- | --- | --- |
+| Odd | 2d | d, with norm one | GU(m, r) |
+| Even | d | null | GL(m, r) |
+
+`CentralizerOrder` includes the unipotent radical. `Primary` keeps the
+input order while `TypeName` sorts the unnamed components. Construction
+validates distinct identifiers, positive block sizes and the weighted
+dimension. Field membership, norms and exact periods are assumptions on
+the formal representatives. Each `OrbitConditions` tuple requires
+`Left` to differ from `Right` after `Power` ordinary q-Frobenius steps
+and inversion when `Inverted` is true. Together these inequalities exclude
+shorter periods and intersections between orbits of equal length.
 
 ## Tables on unipotent classes
 
