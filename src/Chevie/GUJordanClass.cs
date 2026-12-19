@@ -12,6 +12,7 @@ namespace Chevie;
 public sealed class GUJordanClass
 {
     private readonly TypeAJordanData data;
+    internal TypeAJordanData Data => data;
 
     /// <summary>The dimension of the Hermitian space over the field of order q².</summary>
     public int Dimension { get; }

@@ -11,6 +11,8 @@ internal sealed class TypeAJordanData
     private readonly Lazy<LaurentPolynomial> classSize;
     private readonly Lazy<LaurentPolynomial> classMultiplicity;
 
+    internal IReadOnlyList<TypeAPrimary> Primary => primary;
+    internal bool Unitary => unitary;
     internal string TypeName { get; }
     internal LaurentPolynomial CentralizerOrder => centralizerOrder.Value;
     internal LaurentPolynomial ClassSize => classSize.Value;
@@ -62,7 +64,7 @@ internal sealed class TypeAJordanData
     }
 
     // The e-th iterate fixes q^e − s^e nonzero elements, with s = −1 in GU and +1 in GL.
-    private LaurentPolynomial FixedPoints(int e) =>
+    internal LaurentPolynomial FixedPoints(int e) =>
         LaurentPolynomial.Variable.Pow(e) - (unitary && e % 2 != 0 ? -1 : 1);
 
     private LaurentPolynomial GroupOrder(int n)

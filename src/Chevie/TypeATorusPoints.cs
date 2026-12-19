@@ -1,24 +1,28 @@
 namespace Chevie;
 
 // Preserve the character assignment when appending or removing a factor's cycles.
-internal readonly record struct GLTorusCycle(int Degree, string Character);
+internal readonly record struct TypeATorusCycle(int Degree, string Character);
+
+// The Frobenius convention is supplied by the enclosing Jordan class.
+internal readonly record struct TypeATorusPoint(
+    string Character, int TorusDegree, string Orbit, int OrbitDegree, int FrobeniusPower);
 
 // One Green cache per expression, shared across the torus choices of an ordinary row.
 // The two traversal orders follow TsChevie (MIT, see PROVENANCE.md).
-internal sealed class GLTorusPoints(GLJordanClass label)
+internal sealed class TypeATorusPoints(TypeAJordanData label)
 {
-    private readonly TypeAPrimaryGreen green = new(unitary: false);
+    private readonly TypeAPrimaryGreen green = new(label.Unitary);
 
-    // GeneralLinearTerms.ts expands phases after assigning every cycle. The ordinary
-    // character expansion follows SignedBlockMatching.ts and interleaves these choices.
+    // GeneralLinearTerms.ts expands phases after assigning every cycle. GU torus
+    // sums and GL ordinary characters interleave choices as in SignedBlockMatching.ts.
     // The visitor consumes the current point synchronously. Its atom buffer is reused.
-    internal void Visit(IReadOnlyList<GLTorusCycle> cycles, bool interleavePhases,
-        Action<LaurentPolynomial, ReadOnlySpan<GLTorusCharacterAtom>> visit)
+    internal void Visit(IReadOnlyList<TypeATorusCycle> cycles, bool interleavePhases,
+        Action<LaurentPolynomial, ReadOnlySpan<TypeATorusPoint>> visit)
     {
         var primary = label.Primary;
         var remaining = primary.Select(p => p.Multiplicity).ToArray();
         var relative = primary.Select(_ => new List<int>()).ToArray();
-        var atoms = new GLTorusCharacterAtom[cycles.Count];
+        var atoms = new TypeATorusPoint[cycles.Count];
 
         void Phases(int i, LaurentPolynomial coefficient)
         {
@@ -44,7 +48,7 @@ internal sealed class GLTorusPoints(GLJordanClass label)
                 for (var j = 0; j < primary.Count; j++)
                 {
                     var partition = relative[j].OrderDescending().ToArray();
-                    coefficient *= green.Column(primary[j].Data)[partition];
+                    coefficient *= green.Column(primary[j])[partition];
                 }
                 if (interleavePhases) visit(coefficient, atoms);
                 else if (!coefficient.IsZero) Phases(0, coefficient);
@@ -55,6 +59,7 @@ internal sealed class GLTorusPoints(GLJordanClass label)
             for (var j = 0; j < primary.Count; j++)
             {
                 var p = primary[j];
+                // For GU the sign also agrees on return since ((−1)^d)^(L/d) = (−1)^L.
                 if (cycle.Degree % p.Degree != 0) continue;
                 var length = cycle.Degree / p.Degree;
                 if (length > remaining[j]) continue;

@@ -90,7 +90,7 @@ public sealed class GLCharacterExpression
     private IReadOnlyList<GLCharacterTerm> Expand(int maximumTerms)
     {
         var symmetric = new SymmetricCharacters();
-        var choices = new List<(GLTorusCycle[] Cycles, Rational Weight)>[Factors.Count];
+        var choices = new List<(TypeATorusCycle[] Cycles, Rational Weight)>[Factors.Count];
         var count = 1;
         var sign = 1;
         for (var j = 0; j < Factors.Count; j++)
@@ -104,7 +104,7 @@ public sealed class GLCharacterExpression
                 var trace = symmetric.Character(shape, cycles);
                 if (trace.IsZero) continue;
                 var weight = new Rational(trace, SymmetricCharacters.Centralizer(cycles));
-                var torus = cycles.Select(r => new GLTorusCycle(r * factor.Degree, factor.Character)).ToArray();
+                var torus = cycles.Select(r => new TypeATorusCycle(r * factor.Degree, factor.Character)).ToArray();
                 choices[j].Add((torus, weight));
                 if (choices[j].Count > maximumTerms / count)
                     throw new InvalidOperationException("The GL torus expansion exceeds maximumTerms.");
@@ -115,8 +115,8 @@ public sealed class GLCharacterExpression
         // Keep zero partial sums until all torus choices have contributed. A later
         // contribution to the same argument tuple must retain its original position.
         var sums = new OrderedDictionary<GLNormPower[][], LaurentPolynomial>(new ArgumentComparer());
-        var points = new GLTorusPoints(Class);
-        var torusCycles = new List<GLTorusCycle>();
+        var points = new TypeATorusPoints(Class.Data);
+        var torusCycles = new List<TypeATorusCycle>();
         var matched = 0;
         void Visit(int j, Rational weight)
         {

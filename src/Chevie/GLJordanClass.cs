@@ -11,6 +11,7 @@ namespace Chevie;
 public sealed class GLJordanClass
 {
     private readonly TypeAJordanData data;
+    internal TypeAJordanData Data => data;
 
     /// <summary>The dimension n over the base field.</summary>
     public int Dimension { get; }

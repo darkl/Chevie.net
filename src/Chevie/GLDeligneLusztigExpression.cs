@@ -18,10 +18,16 @@ public sealed class GLDeligneLusztigTerm
     /// <summary>One character evaluation per torus cycle, in cycle order.</summary>
     public IReadOnlyList<GLTorusCharacterAtom> Atoms { get; }
 
-    internal GLDeligneLusztigTerm(LaurentPolynomial coefficient, ReadOnlySpan<GLTorusCharacterAtom> atoms)
+    internal GLDeligneLusztigTerm(LaurentPolynomial coefficient, ReadOnlySpan<TypeATorusPoint> atoms)
     {
         Coefficient = coefficient;
-        Atoms = Array.AsReadOnly(atoms.ToArray());
+        var copy = new GLTorusCharacterAtom[atoms.Length];
+        for (var i = 0; i < atoms.Length; i++)
+        {
+            var a = atoms[i];
+            copy[i] = new(a.Character, a.TorusDegree, a.Orbit, a.OrbitDegree, a.FrobeniusPower);
+        }
+        Atoms = Array.AsReadOnly(copy);
     }
 }
 
@@ -33,23 +39,25 @@ public sealed class GLDeligneLusztigTerm
 /// </remarks>
 public sealed class GLDeligneLusztigExpression
 {
+    private readonly TypeATorusExpression<GLDeligneLusztigTerm> data;
+
     /// <summary>The supplied class, including the ordered primary components and orbit conditions.</summary>
     public GLJordanClass Class { get; }
 
     /// <summary>Zero-based natural-weight indices along F, ordered by the first (least) index of each cycle.</summary>
-    public IReadOnlyList<IReadOnlyList<int>> TorusCycles { get; }
+    public IReadOnlyList<IReadOnlyList<int>> TorusCycles => data.TorusCycles;
 
     /// <summary>Cycle lengths in the order of the formal character arguments.</summary>
-    public IReadOnlyList<int> TorusDegrees { get; }
+    public IReadOnlyList<int> TorusDegrees => data.TorusDegrees;
 
     /// <summary>Character names in torus cycle order.</summary>
-    public IReadOnlyList<string> Characters { get; }
+    public IReadOnlyList<string> Characters => data.Characters;
 
     /// <summary>Nonzero terms in primary assignment order, then Frobenius power order. An empty sum is zero.</summary>
-    public IReadOnlyList<GLDeligneLusztigTerm> Terms { get; }
+    public IReadOnlyList<GLDeligneLusztigTerm> Terms => data.Terms;
 
     /// <summary>The polynomial R_T^GL(n)(1), obtained by replacing all character atoms with one.</summary>
-    public LaurentPolynomial TrivialCharacterValue { get; }
+    public LaurentPolynomial TrivialCharacterValue => data.TrivialCharacterValue;
 
     /// <summary>Builds the formal sum using the standard natural weights of split GL(n).</summary>
     /// <param name="label">A rational Jordan class in dimension n.</param>
@@ -68,55 +76,8 @@ public sealed class GLDeligneLusztigExpression
         IReadOnlyList<string> characters, int maximumTerms = 100_000)
     {
         ArgumentNullException.ThrowIfNull(label);
-        ArgumentNullException.ThrowIfNull(word);
-        ArgumentNullException.ThrowIfNull(characters);
-        ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
         Class = label;
-        TorusCycles = Cycles(label.Dimension, word);
-        TorusDegrees = Array.AsReadOnly(TorusCycles.Select(c => c.Count).ToArray());
-        if (characters.Count != TorusCycles.Count)
-            throw new ArgumentException("Supply one character name per torus cycle.", nameof(characters));
-        Characters = Array.AsReadOnly(characters.ToArray());
-        foreach (var name in Characters) ArgumentException.ThrowIfNullOrWhiteSpace(name, nameof(characters));
-
-        var terms = new List<GLDeligneLusztigTerm>();
-        var cycles = TorusDegrees.Select((d, i) => new GLTorusCycle(d, Characters[i])).ToArray();
-        new GLTorusPoints(label).Visit(cycles, interleavePhases: false,
-            (coefficient, atoms) =>
-            {
-                if (terms.Count >= maximumTerms)
-                    throw new InvalidOperationException("The symbolic torus sum exceeds maximumTerms.");
-                terms.Add(new GLDeligneLusztigTerm(coefficient, atoms));
-            });
-        Terms = terms.AsReadOnly();
-        TrivialCharacterValue = Terms.Aggregate(LaurentPolynomial.Zero, (sum, term) => sum + term.Coefficient);
-    }
-
-    // In the standard GL frame, swapping positions in written order gives the permutation
-    // from a weight to its Frobenius successor (TsChevie GeneralLinearExpression.ts).
-    private static IReadOnlyList<IReadOnlyList<int>> Cycles(int n, IReadOnlyList<int> word)
-    {
-        var next = Enumerable.Range(0, n).ToArray();
-        foreach (var i in word)
-        {
-            if (i < 0 || i >= n - 1)
-                throw new ArgumentOutOfRangeException(nameof(word), i, "Invalid adjacent transposition.");
-            (next[i], next[i + 1]) = (next[i + 1], next[i]);
-        }
-
-        var result = new List<IReadOnlyList<int>>();
-        var seen = new bool[n];
-        for (var first = 0; first < n; first++)
-        {
-            if (seen[first]) continue;
-            var cycle = new List<int>();
-            for (var j = first; !seen[j]; j = next[j])
-            {
-                seen[j] = true;
-                cycle.Add(j);
-            }
-            result.Add(cycle.AsReadOnly());
-        }
-        return result.AsReadOnly();
+        data = new(label.Dimension, label.Data, word, characters, maximumTerms,
+            static (coefficient, atoms) => new GLDeligneLusztigTerm(coefficient, atoms));
     }
 }

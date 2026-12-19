@@ -109,6 +109,16 @@ and 5.1. The generator `eng/oracles/gu-unipotent-columns.mjs` sums the
 exact coefficients of `unitaryCharacterExpression` with all torus
 character values equal to one.
 
+The formal GU Deligne–Lusztig expression follows TsChevie’s
+`symbolic/TorusCharacterCharts.ts` and the matching routines under
+`symbolic/signed-cycles` (MIT). `TypeACycles.ts` gives the cycle order,
+`TypeAPrimaryMatching.ts` and `SignedBlockMatching.ts` give the ordered
+choices of representatives and conjugates, and `LinearBlocks.ts` supplies
+the local Green factors. The generator `eng/oracles/gu-deligne-lusztig.mjs`
+uses `deligneLusztigExpression` and `cyclicTorusCharacterParameters` for
+the ordered symbolic data and `lusztigInduction` for the decomposition
+with trivial torus character.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

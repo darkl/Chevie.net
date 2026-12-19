@@ -33,7 +33,7 @@ public sealed class GLCharacterTerm
     // For a cycle of length L and fields of degrees E and D, the restricted norm is
     // N_(E/gcd(E,D)) raised to L/lcm(E,D). Only the Frobenius phase modulo gcd(E,D) remains.
     internal static GLNormPower[][] Normalize(IReadOnlyList<GLCharacterFactor> factors,
-        ReadOnlySpan<GLTorusCharacterAtom> atoms)
+        ReadOnlySpan<TypeATorusPoint> atoms)
     {
         var result = new GLNormPower[factors.Count][];
         var i = 0;

@@ -35,6 +35,13 @@ if (guColumn.RowNames[8] != "^2A2:1.1" || guColumn[8] != -q.Pow(3) - q || guColu
     throw new InvalidOperationException("Installed package GU(7) mixed class check failed.");
 Console.WriteLine($"GU(7) character {guColumn.RowNames[8]} gives {guColumn[8]} on {guMixed.TypeName}.");
 
+var guTorusClass = new GUJordanClass(5, new GUPrimary("x", 2, 1), new GUPrimary("y", 3, 1));
+var guDl = new GUDeligneLusztigExpression(guTorusClass, [1], ["eta", "psi"]);
+if (guDl.CharacterModuli[0] != q.Pow(2) - 1 || guDl.CharacterModuli[1] != q.Pow(3) + 1 ||
+    guDl.Terms.Count != 6 || !guDl.Terms[4].Atoms[1].Inverted || guDl.TrivialCharacterValue != 6)
+    throw new InvalidOperationException("Installed package GU(5) Deligne–Lusztig check failed.");
+Console.WriteLine($"GU(5) Deligne–Lusztig sum has {guDl.Terms.Count} terms and trivial-character value {guDl.TrivialCharacterValue}.");
+
 var mixed = new GLJordanClass(6, new GLPrimary("b", 2, 1, 1), new GLPrimary("a", 1, 2));
 var column = UnipotentValues.GLOnClass(mixed);
 if (column.RowNames[3] != "222" || column[3] != q.Pow(2) + 1 || column[3].Evaluate(3) != 10)

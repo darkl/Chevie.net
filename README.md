@@ -8,7 +8,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.49 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.50 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -507,6 +507,44 @@ partition [2, 1]. The torus character is trivial, so renaming or reordering
 the orbits preserves the values. For a specific q, check that
 `mixed.ClassMultiplicity.Evaluate(q)` is positive and that the supplied
 representatives satisfy the field, norm and orbit conditions.
+
+### Formal Deligne–Lusztig values on a supplied GU class
+
+`GUDeligneLusztigExpression` evaluates R_T^GU(n)(θ) symbolically. Supply a
+`GUJordanClass`, a Weyl word in zero-based adjacent transpositions and one
+distinct character name per torus cycle. Names start with an ASCII letter
+and continue with ASCII letters, digits or underscores. The empty word
+reverses the natural weights. Cycles start at their least index and appear
+in increasing order of that index.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GUJordanClass(5, new GUPrimary("x", 2, 1), new GUPrimary("y", 3, 1));
+var f = new GUDeligneLusztigExpression(label, [1], ["eta", "psi"]);
+Console.WriteLine(string.Join(", ", f.CharacterModuli));
+Console.WriteLine(f.Terms.Count);
+var atom = f.Terms[4].Atoms[1];
+Console.WriteLine($"{atom.Character} on {atom.Orbit}, power {atom.FrobeniusPower}, inverted {atom.Inverted}");
+Console.WriteLine(f.TrivialCharacterValue);
+// q^2 - 1, q^3 + 1
+// 6
+// psi on y, power 1, inverted True
+// 6
+```
+
+Here `TorusCycles` gives (0, 4) and (1, 2, 3). Their lengths L give
+character parameter moduli q^L − (−1)^L. The two choices for x and three
+for y yield six terms. Each term multiplies its polynomial `Coefficient`
+by the ordered character evaluations in `Atoms`. In the fifth term the
+second atom represents ψ(y^(−q)). In general, `FrobeniusPower` counts
+ordinary q-powers and `Inverted` records inversion for odd powers.
+
+Setting all atoms to one gives `TrivialCharacterValue`. If the semisimple
+part misses the torus, `Terms` is empty and this value is zero. The
+`maximumTerms` limit (default 100,000) counts matching points including
+all conjugates. Exceeding it throws `InvalidOperationException`.
 
 ## Tables on unipotent classes
 
