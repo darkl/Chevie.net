@@ -70,15 +70,20 @@ use the following additional sources.
   `test/fixtures/oracles/classical-sp.json` fixture, which identifies
   Chevie.jl revision `a0a6890387c924be4e12cf6857c9ede87456be10` under MIT.
 
-## Symplectic Green functions in characteristic two
+## Symplectic Green functions and unipotent character values in characteristic two
 
 - The XSP(4,2) symbols, active intervals and marked partitions follow
   `src/unipotent/classical/springer/{ClassicalSpringer,ClassicalClassParameters}.ts`
   at the pinned TsChevie revision. The normalization follows
   `src/unipotent/green/SpringerGreen.ts`. These use the conventions of
   Chevie.jl `src/Symbols.jl`, `src/Ucl.jl` and `src/tbl/weylbc.jl`.
-- `tests/Chevie.Tests/Fixtures/sp-green-p2.json` records the public
-  TsChevie Green table with characteristic-two class data. The generator
+- The correspondence between Springer series and odd-defect character
+  symbols follows `src/unipotent/classical/ClassicalBCData.ts`. The
+  restrictions use the series normalization and family Fourier transform
+  in `ClassicalFamily.ts` and `characters/ClassicalSymbols.ts`, following
+  the Chevie.jl `src/Symbols.jl` and `src/Families.jl` conventions.
+- `sp-green-p2.json` and `sp-unipotent-p2.json` in `tests/Chevie.Tests/Fixtures`
+  record the public TsChevie tables in characteristic two. The generator
   checks the Sp cases in `test/fixtures/oracles/classical-characteristic-two.json`
   from Chevie.jl revision `a0a6890387c924be4e12cf6857c9ede87456be10`.
   The [MIT notice](LICENSES/Chevie.jl.txt) covers Jean Michel and

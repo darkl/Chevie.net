@@ -32,5 +32,15 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static SymplecticUnipotentValues Sp(int dimension) => new(dimension);
 
+    /// <summary>Computes unipotent character values for split Sp(dimension, q) in characteristic two.</summary>
+    /// <remarks>
+    /// Supply the positive even dimension of the natural space. All Springer series
+    /// contribute to the restrictions. The columns match <see cref="GreenTable.SpCharacteristicTwo"/>.
+    /// Entries and class sizes use the variable q.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
+    public static SymplecticUnipotentValues SpCharacteristicTwo(int dimension) =>
+        new(dimension, characteristicTwo: true);
+
     private UnipotentValues(int n, bool unitary) : base(n, unitary, TypeARows.Characters) { }
 }

@@ -1,4 +1,4 @@
-// Sp Green tables and odd-characteristic unipotent character tables. See PROVENANCE.md for licenses.
+// Sp Green and unipotent character tables in both characteristics. See PROVENANCE.md for licenses.
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { greenTable, oracle, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
@@ -85,16 +85,27 @@ const evenSource = oracle('classical-characteristic-two');
 assert.equal(evenSource.source.revision, source.revision);
 const evenReferences = evenSource.cases.filter(c => c.family === 'sp' && c.characteristic === 2);
 assert.deepEqual(evenReferences.map(c => c.dimension), [2, 4, 6, 8, 12]);
-const evenTables = [];
+const evenTables = [], evenCharacters = [];
 for (let dimension = 2; dimension <= 12; dimension += 2) {
   const classes = unipotentClasses(rootdatum('sp', dimension), 2);
   const t = greenTable(classes);
+  const u = unipotentValues(classes);
+  const rowSymbols = u.rowSymbols?.map(s => s.rows) ?? [];
+  const restrictions = u.scalar.map(row => row.map(p => terms(p, 1)));
+  assert.deepEqual(u.columnNames, t.columnNames);
+  assert.deepEqual(u.columnPartitions, t.columnPartitions);
+  assert.deepEqual(u.classes, t.classes);
   const { rowNames, columnNames, rowPartitions, columnPartitions } = t;
   const rowBipartitions = t.rowBipartitions ?? [];
   const epsilonZeroParts = t.classes.map(([i]) => classes.classes[i].epsilonZeroParts ?? []);
   const classSizes = t.cardClass.map(p => terms(p, 1));
+  assert.deepEqual(u.cardClass.map(p => terms(p, 1)), classSizes);
   const values = t.scalar.map(row => row.map(p => terms(p, 1)));
   for (const c of evenReferences.filter(c => c.dimension === dimension)) {
+    assert.deepEqual(u.rowNames, c.unipotentRowNames);
+    assert.deepEqual(rowSymbols, c.unipotentSymbols);
+    if (dimension === 2) assert.deepEqual(u.rowPartitions, c.unipotentPartitions);
+    assert.deepEqual(restrictions, c.unipotent.map(row => row.map(p => fromOracle(p, 2))));
     assert.deepEqual(rowNames, c.greenRowNames);
     assert.deepEqual(t.rowBipartitions ?? rowPartitions, c.rowParameters);
     assert.deepEqual(columnNames, c.columnNames);
@@ -104,13 +115,19 @@ for (let dimension = 2; dimension <= 12; dimension += 2) {
     assert.deepEqual(classSizes, c.classSizes.map(p => fromOracle(p, 2)));
     assert.deepEqual(values, c.green.map(row => row.map(p => fromOracle(p, 2))));
     for (const sample of c.specializations) {
+      const specialized = u.specialize(Number(sample.fieldSize));
+      assert.deepEqual(specialized.scalar.map(row => row.map(String)), sample.unipotent);
+      assert.deepEqual(specialized.cardClass.map(String), sample.classSizes);
       const actual = t.specialize(Number(sample.fieldSize));
       assert.deepEqual(actual.scalar.map(row => row.map(String)), sample.green);
       assert.deepEqual(actual.cardClass.map(String), sample.classSizes);
     }
   }
-  console.log('Characteristic two', dimension, rowNames.length, columnNames.length);
+  console.log('Characteristic two', dimension, rowNames.length, u.rowNames.length, columnNames.length);
+  evenCharacters.push({ dimension, rowNames: u.rowNames, rowPartitions: u.rowPartitions, rowSymbols,
+    values: restrictions });
   evenTables.push({ dimension, rowNames, columnNames, rowPartitions, rowBipartitions,
     columnPartitions, epsilonZeroParts, classes: t.classes, classSizes, values });
 }
 save('sp-green-p2.json', evenTables);
+save('sp-unipotent-p2.json', evenCharacters);

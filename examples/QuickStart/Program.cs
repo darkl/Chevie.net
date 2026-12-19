@@ -59,3 +59,10 @@ if (even.ColumnNames[1] != "22" || even.ColumnNames[2] != "(22)" ||
     even[5, 4] != q || even[5, 5] != -q || even[5, 5].Evaluate(4) != -4)
     throw new InvalidOperationException("Installed package characteristic-two Sp(4) check failed.");
 Console.WriteLine($"Sp(4) in characteristic two has columns {string.Join(", ", even.ColumnNames)}.");
+
+var evenCharacters = UnipotentValues.SpCharacteristicTwo(4);
+if (evenCharacters.RowNames[5] != "(0,1,2|)" || evenCharacters.EpsilonZeroParts[2].Single() != 2 ||
+    evenCharacters[5, 1] != half * q || evenCharacters[5, 2] != half * (q - q.Pow(2)) ||
+    evenCharacters[5, 1].Evaluate(4) != 2 || evenCharacters[5, 2].Evaluate(4) != -6)
+    throw new InvalidOperationException("Installed package characteristic-two Sp(4) character check failed.");
+Console.WriteLine($"Sp(4) at q = 4 has cuspidal values {evenCharacters[5, 1].Evaluate(4)} on 22 and {evenCharacters[5, 2].Evaluate(4)} on (22).");

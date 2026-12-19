@@ -14,6 +14,7 @@ internal static class SymplecticReference
     internal static readonly Green[] Tables = Load<Green>("sp-green.json");
     internal static readonly Green[] CharacteristicTwo = Load<Green>("sp-green-p2.json");
     internal static readonly Characters[] Restrictions = Load<Characters>("sp-unipotent.json");
+    internal static readonly Characters[] CharacteristicTwoRestrictions = Load<Characters>("sp-unipotent-p2.json");
 
     private static T[] Load<T>(string file) => JsonSerializer.Deserialize<T[]>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", file)),

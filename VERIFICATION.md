@@ -18,6 +18,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.9` | 126 source/package tests including shared GL and GU class conventions and read-only Sp labels |
 | `0.1.0-alpha.10` | 138 source/package tests including odd-characteristic Sp character values and a cuspidal Sp(4) example |
 | `0.1.0-alpha.11` | 150 source/package tests including characteristic-two Sp Green tables and a package-only Sp(4) example |
+| `0.1.0-alpha.12` | 162 source/package tests including characteristic-two Sp character values and a package-only cuspidal Sp(4) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -97,6 +98,14 @@ markings. All sparse terms use powers of q. Sp(4) distinguishes the two
 geometric classes of type (2,2) and checks the opposite regular values
 of the cuspidal row. The generator compares the five compatible Chevie.jl
 Sp cases (dimensions 2, 4, 6, 8 and 12) symbolically and at q = 2, 4 and 8.
+
+In characteristic two `SymplecticUnipotentTests` checks all 10,321
+character values over the same dimensions and the 177 rational class
+sizes. The tests compare the ordered symbols, labels, partitions and
+epsilon markings. Sp(4) tests the cuspidal character on both classes of
+type (2,2). The Sp(12) defect-five row has values ±q⁵/4 on forms of
+type (8,4). The generator also checks the five Chevie.jl character
+tables and their 15 specializations at q = 2, 4 and 8.
 
 With the pinned checkout built as above, regenerate the symplectic data using
 

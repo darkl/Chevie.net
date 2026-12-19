@@ -8,9 +8,29 @@ public class SymplecticUnipotentTests
     [InlineData(2)] [InlineData(4)] [InlineData(6)] [InlineData(8)] [InlineData(10)] [InlineData(12)]
     public void MatchesEverySymbolAndRestrictionInReferenceOrder(int dimension)
     {
-        var rows = Restrictions.Single(t => t.Dimension == dimension);
-        var columns = Tables.Single(t => t.Dimension == dimension);
         var table = UnipotentValues.Sp(dimension);
+        Assert.Empty(table.EpsilonZeroParts);
+        CheckTable(Restrictions.Single(t => t.Dimension == dimension),
+            Tables.Single(t => t.Dimension == dimension), table);
+    }
+
+    [Theory]
+    [InlineData(2)] [InlineData(4)] [InlineData(6)] [InlineData(8)] [InlineData(10)] [InlineData(12)]
+    public void MatchesEverySymbolAndMarkedClassInCharacteristicTwo(int dimension)
+    {
+        var rows = CharacteristicTwoRestrictions.Single(t => t.Dimension == dimension);
+        var columns = CharacteristicTwo.Single(t => t.Dimension == dimension);
+        var table = UnipotentValues.SpCharacteristicTwo(dimension);
+        Assert.Equal(columns.Classes.Length, table.EpsilonZeroParts.Count);
+        for (var j = 0; j < columns.Classes.Length; j++)
+            Assert.Equal(columns.EpsilonZeroParts![j], table.EpsilonZeroParts[j]);
+        CheckTable(rows, columns, table);
+    }
+
+    private static void CheckTable(Characters rows, Green columns, SymplecticUnipotentValues table)
+    {
+        var dimension = rows.Dimension;
+        Assert.Equal(rows.RowNames.Length, rows.Values.Length);
         Assert.Equal(rows.RowNames, table.RowNames);
         Assert.Equal(rows.RowSymbols.Length, table.RowSymbols.Count);
         Assert.Equal(rows.RowPartitions.Length, table.RowPartitions.Count);
@@ -66,6 +86,44 @@ public class SymplecticUnipotentTests
         Assert.Equal(table[5, 3], table[5, 4]);
         Assert.Equal(new Rational(-3), table[5, 4].Evaluate(3));
     }
+
+    [Fact]
+    public void CharacteristicTwoCuspidalRowSeparatesMarkedAndRegularClasses()
+    {
+        var table = UnipotentValues.SpCharacteristicTwo(4);
+        var green = GreenTable.SpCharacteristicTwo(4);
+        var q = LaurentPolynomial.Variable;
+        var half = new Rational(1, 2);
+        Assert.Equal("(0,1,2|)", table.RowNames[5]);
+        Assert.Equal(new[] { "1111", "22", "(22)", "211", "4(11)", "4(2)" }, table.ColumnNames);
+        Assert.Equal(table.ColumnPartitions[1], table.ColumnPartitions[2]);
+        Assert.Empty(table.EpsilonZeroParts[1]);
+        Assert.Equal(new[] { 2 }, table.EpsilonZeroParts[2]);
+        Assert.Throws<NotSupportedException>(() => ((IList<int>)table.EpsilonZeroParts[2])[0] = 4);
+        Assert.Equal(half * q, table[5, 1]);
+        Assert.Equal(half * (q - q.Pow(2)), table[5, 2]);
+        Assert.Equal(half * green[5, 4], table[5, 4]);
+        Assert.Equal(-half * q, table[5, 5]);
+        Assert.Equal(new Rational[] { 1, 1, -1, -1, 1, -1 },
+            Enumerable.Range(0, 6).Select(j => table[5, j].Evaluate(2)));
+    }
+
+    [Fact]
+    public void DefectFiveRetainsTheThirdSpringerSeriesInCharacteristicTwo()
+    {
+        var table = UnipotentValues.SpCharacteristicTwo(12);
+        var quarter = new Rational(1, 4) * LaurentPolynomial.Variable.Pow(5);
+        Assert.Equal("(0,1,2,3,4|)", table.RowNames[85]);
+        Assert.Equal("84(11,11)", table.ColumnNames[33]);
+        Assert.Equal("84(2,11)", table.ColumnNames[35]);
+        Assert.Equal(quarter, table[85, 33]);
+        Assert.Equal(-quarter, table[85, 35]);
+    }
+
+    [Theory]
+    [InlineData(-2)] [InlineData(0)] [InlineData(1)] [InlineData(5)]
+    public void CharacteristicTwoRequiresPositiveEvenDimension(int dimension) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => UnipotentValues.SpCharacteristicTwo(dimension));
 
     [Fact]
     public void SymbolRowsAreReadOnly()

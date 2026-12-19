@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.11 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.12 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -56,6 +56,7 @@ and memory.
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
+| `UnipotentValues.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
 
 `ClassSizes` always uses q. For GL and GU the Weyl group has type A of
 rank n − 1. Tests also check selected identities and labels in dimension 11.
@@ -200,6 +201,25 @@ positive odd defect. For Sp(2), `RowPartitions` gives the type A labels
 almost characters on these classes. The family Fourier transform produces
 all character rows, including cuspidal ones, as rational polynomials in q.
 Half powers of q occur in the generalized Green table.
+
+## Symplectic unipotent characters in characteristic two
+
+```csharp
+using Chevie;
+
+var values = UnipotentValues.SpCharacteristicTwo(4);
+Console.WriteLine(values.RowNames[5]);       // (0,1,2|)
+Console.WriteLine(values.ColumnNames[2]);    // (22)
+Console.WriteLine(values[5, 1].Evaluate(4)); // 2
+Console.WriteLine(values[5, 2].Evaluate(4)); // -6
+```
+
+The Sp(4) cuspidal row has value q/2 on `22` and (q − q²)/2 on `(22)`.
+`EpsilonZeroParts[2]` contains the marked block size 2. Columns and class
+sizes follow `GreenTable.SpCharacteristicTwo`. All Springer series
+contribute to the character values. Each receives its power of q before
+the family Fourier transform. Use `Evaluate` with a power of two to
+specialize an entry.
 
 ## Coxeter conventions
 

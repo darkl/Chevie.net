@@ -44,22 +44,23 @@ internal static class SymplecticCharacters
         return new(index, PartitionLabels.Cycles(entries), selected, BigInteger.One << (singles.Length / 2));
     }
 
-    // The principal almost characters occupy the initial defect-one columns.
+    // The source is the full almost-character basis in characteristic two
+    // and the initial defect-one columns in odd characteristic.
     // All odd-defect symbols occur on the output axis, including cuspidal rows.
-    internal static LaurentPolynomial[][] Transform(Symbol[] symbols, LaurentPolynomial[][] principal)
+    internal static LaurentPolynomial[][] Transform(Symbol[] symbols, LaurentPolynomial[][] almost)
     {
         var result = new LaurentPolynomial[symbols.Length][];
         foreach (var family in symbols.Select(ParameterOf).GroupBy(p => p.Family))
         {
-            var sources = family.Where(p => p.Index < principal.Length).ToArray();
+            var sources = family.Where(p => p.Index < almost.Length).ToArray();
             foreach (var target in family)
             {
-                var row = Enumerable.Repeat(LaurentPolynomial.Zero, principal[0].Length).ToArray();
+                var row = Enumerable.Repeat(LaurentPolynomial.Zero, almost[0].Length).ToArray();
                 foreach (var source in sources)
                 {
                     var intersection = target.Selected.Count(source.Selected.Contains);
                     var weight = new Rational(intersection % 2 == 0 ? 1 : -1, target.Denominator);
-                    var terms = principal[source.Index];
+                    var terms = almost[source.Index];
                     for (var j = 0; j < row.Length; j++)
                         if (!terms[j].IsZero) row[j] += weight * terms[j];
                 }

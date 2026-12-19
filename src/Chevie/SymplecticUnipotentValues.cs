@@ -2,9 +2,10 @@ using static Chevie.SymplecticTableData;
 
 namespace Chevie;
 
-/// <summary>Unipotent characters of split Sp in odd characteristic on rational unipotent classes.</summary>
+/// <summary>Unipotent characters of split Sp on rational unipotent classes.</summary>
 /// <remarks>
-/// Entries and class sizes are polynomials in q. Columns follow <see cref="GreenTable.Sp"/>.
+/// Entries and class sizes are polynomials in q. Column order matches the Green table
+/// for the same dimension and characteristic.
 /// The identity column has Jordan partition (1,…,1) and need not be first.
 /// </remarks>
 public sealed class SymplecticUnipotentValues
@@ -26,6 +27,12 @@ public sealed class SymplecticUnipotentValues
     /// <summary>Jordan partitions, repeated for distinct rational forms.</summary>
     public IReadOnlyList<IReadOnlyList<int>> ColumnPartitions { get; }
 
+    /// <summary>
+    /// In characteristic two, the epsilon-zero block sizes for each column, once per
+    /// marked pair in increasing order. This list is empty in odd characteristic.
+    /// </summary>
+    public IReadOnlyList<IReadOnlyList<int>> EpsilonZeroParts { get; }
+
     /// <summary>Zero-based geometric class and component class indices in column order.</summary>
     public IReadOnlyList<(int Geometric, int Component)> Classes { get; }
 
@@ -35,16 +42,15 @@ public sealed class SymplecticUnipotentValues
     /// <summary>The character value in q at the zero-based row and class column.</summary>
     public LaurentPolynomial this[int row, int column] => values[row][column];
 
-    internal SymplecticUnipotentValues(int dimension)
+    internal SymplecticUnipotentValues(int dimension, bool characteristicTwo = false)
     {
-        var data = new SymplecticTableData(dimension);
+        var data = new SymplecticTableData(dimension, characteristicTwo);
         Classes = data.Classes;
         ColumnPartitions = data.ColumnPartitions;
         ColumnNames = data.ColumnNames;
+        EpsilonZeroParts = data.EpsilonZeroParts;
 
-        // Only the principal Springer series contributes almost characters on
-        // these classes. It also contains every trivial component character.
-        var principal = data.Expand(data.Series[0], green: false);
+        var almost = data.AlmostCharacters();
         ClassSizes = data.CheckedSizes();
 
         if (data.Rank == 1)
@@ -53,7 +59,7 @@ public sealed class SymplecticUnipotentValues
             RowNames = Array.AsReadOnly(["11", "2"]);
             RowPartitions = Array.AsReadOnly(new[] { Freeze([1, 1]), Freeze([2]) });
             RowSymbols = [];
-            values = [principal[1], principal[0]];
+            values = [almost[1], almost[0]];
             return;
         }
 
@@ -61,6 +67,8 @@ public sealed class SymplecticUnipotentValues
         RowNames = Array.AsReadOnly(symbols.Select(s => s.Name).ToArray());
         RowSymbols = Array.AsReadOnly(symbols.Select(s => (Freeze(s.Upper), Freeze(s.Lower))).ToArray());
         RowPartitions = Array.AsReadOnly(Enumerable.Repeat(Freeze([]), symbols.Length).ToArray());
-        values = SymplecticCharacters.Transform(symbols, principal);
+        if (characteristicTwo && almost.Length != symbols.Length)
+            throw new ArithmeticException("The characteristic-two series must cover every symbol.");
+        values = SymplecticCharacters.Transform(symbols, almost);
     }
 }

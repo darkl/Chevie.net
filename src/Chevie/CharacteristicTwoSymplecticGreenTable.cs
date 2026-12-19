@@ -43,13 +43,7 @@ public sealed class CharacteristicTwoSymplecticGreenTable
         ColumnPartitions = data.ColumnPartitions;
         ColumnNames = data.ColumnNames;
         EpsilonZeroParts = data.EpsilonZeroParts;
-        values = data.GreenValues(Normalize);
+        values = data.GreenValues(SymplecticTableData.NormalizeInQ);
         ClassSizes = data.CheckedSizes();
-    }
-
-    private static LaurentPolynomial Normalize(LaurentPolynomial value, int shift)
-    {
-        if (shift % 2 != 0) throw new ArithmeticException("Expected an integral characteristic-two Green shift.");
-        return shift == 0 || value.IsZero ? value : value * LaurentPolynomial.Variable.Pow(shift / 2);
     }
 }

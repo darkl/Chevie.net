@@ -8,8 +8,9 @@ namespace Chevie;
 internal sealed class SymplecticTableData
 {
     private readonly LaurentPolynomial[] sizes;
+    private readonly bool characteristicTwo;
     internal int Rank { get; }
-    internal Series[] Series { get; }
+    private Series[] Series { get; }
     internal SignedCharacters Weyl { get; } = new();
     internal IReadOnlyList<(int Geometric, int Component)> Classes { get; }
     internal IReadOnlyList<IReadOnlyList<int>> ColumnPartitions { get; }
@@ -21,6 +22,7 @@ internal sealed class SymplecticTableData
         ArgumentOutOfRangeException.ThrowIfLessThan(dimension, 2);
         if (dimension % 2 != 0)
             throw new ArgumentOutOfRangeException(nameof(dimension), "A symplectic space has even dimension.");
+        this.characteristicTwo = characteristicTwo;
         Rank = dimension / 2;
         (Series, var supports) = Build(Rank, Weyl, characteristicTwo);
         var classes = supports.SelectMany((s, i) =>
@@ -100,9 +102,37 @@ internal sealed class SymplecticTableData
         return values;
     }
 
+    internal static LaurentPolynomial NormalizeInQ(LaurentPolynomial value, int shift)
+    {
+        if (shift % 2 != 0) throw new ArithmeticException("Expected an integral characteristic-two Springer shift.");
+        return shift == 0 || value.IsZero ? value : value * LaurentPolynomial.Variable.Pow(shift / 2);
+    }
+
+    internal LaurentPolynomial[][] AlmostCharacters()
+    {
+        // In odd characteristic only the principal Springer series contributes.
+        if (!characteristicTwo) return Expand(Series[0], green: false);
+
+        // In XSP(4,2) the signed defects 1, -1, 3, -3, ... map to symbol
+        // defects |2d-1| = 1, 3, 5, 7, ... in the same bipartition order.
+        // Every series contributes, with its own integral cuspidal shift.
+        var result = new List<LaurentPolynomial[]>(Classes.Count);
+        foreach (var block in Series)
+        {
+            var rows = Expand(block, green: false);
+            var shift = Rank - block.Rank;
+            if (shift != 0)
+                foreach (var row in rows)
+                    for (var j = 0; j < row.Length; j++)
+                        row[j] = NormalizeInQ(row[j], shift);
+            result.AddRange(rows);
+        }
+        return result.ToArray();
+    }
+
     // The Green basis uses the relative Weyl transform. Almost characters
     // use X directly. Expand both in the same rational class order.
-    internal LaurentPolynomial[][] Expand(Series block, bool green)
+    private LaurentPolynomial[][] Expand(Series block, bool green)
     {
         var systems = block.Systems;
         var shift = Rank - block.Rank;
