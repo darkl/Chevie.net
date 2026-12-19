@@ -116,6 +116,16 @@ internal sealed class BCTableData
     internal int?[] RowDegeneracies() =>
         Series.SelectMany(s => s.Basis.Cycles.Select(p => p.Constituent)).ToArray();
 
+    // Ordinary Sp torus coefficients lie in q. Keep the signed cycle labels
+    // even in rank one, where the public Green table displays A₁ partitions.
+    internal IEnumerable<(Bipartition Pair, LaurentPolynomial[] Values)> OrdinarySpGreenRows()
+    {
+        var principal = Series[0];
+        var rows = Expand(principal, green: true);
+        for (var i = 0; i < rows.Length; i++)
+            yield return (principal.Basis.Cycles[i].Pair, rows[i]);
+    }
+
     /// <summary>Concatenate Green blocks in Springer order, applying q^((rank − relative rank)/2) in q or √q.</summary>
     internal T[,] GreenValues<T>(Func<LaurentPolynomial, int, T> normalize)
     {

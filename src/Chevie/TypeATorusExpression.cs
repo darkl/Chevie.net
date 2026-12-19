@@ -19,11 +19,7 @@ internal sealed class TypeATorusExpression<TTerm>
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
         TorusCycles = Cycles(dimension, word, label.Unitary);
         TorusDegrees = Array.AsReadOnly(TorusCycles.Select(c => c.Count).ToArray());
-        if (characters.Count != TorusCycles.Count)
-            throw new ArgumentException("Supply one character name per torus cycle.", nameof(characters));
-        Characters = Array.AsReadOnly(characters.ToArray());
-        foreach (var name in Characters) ArgumentException.ThrowIfNullOrWhiteSpace(name, nameof(characters));
-        if (label.Unitary) ValidateParameters(Characters);
+        Characters = TorusCharacterLabels.Copy(characters, TorusCycles.Count, independent: label.Unitary);
 
         var terms = new List<TTerm>();
         var total = LaurentPolynomial.Zero;
@@ -38,20 +34,6 @@ internal sealed class TypeATorusExpression<TTerm>
             });
         Terms = terms.AsReadOnly();
         TrivialCharacterValue = total;
-    }
-
-    // The cyclic parameter chart of TorusCharacterCharts.ts uses independent
-    // identifiers. The split GL expression accepts repeated character names.
-    private static void ValidateParameters(IReadOnlyList<string> characters)
-    {
-        var names = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var name in characters)
-        {
-            if (!char.IsAsciiLetter(name[0]) || name.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '_'))
-                throw new ArgumentException("Invalid torus character identifier.", nameof(characters));
-            if (!names.Add(name))
-                throw new ArgumentException("Torus character identifiers must be distinct.", nameof(characters));
-        }
     }
 
     // In the standard GL frame, swapping positions in written order gives the permutation

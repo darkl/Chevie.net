@@ -1,0 +1,98 @@
+namespace Chevie;
+
+// SignedBlockMatching.ts and SignedCycleMatching.ts in TsChevie (MIT, see PROVENANCE.md).
+internal static class SpTorusPoints
+{
+    // Each trace orbit is distinct in SpJordanClass. Each self-dual root
+    // occurs at most once, so assignments and phases uniquely specify points.
+    private sealed class Block(int capacity, int degree, int? returnSign, string? orbit, int? root,
+        Func<int[], LaurentPolynomial> green)
+    {
+        private readonly SortedDictionary<int[], LaurentPolynomial> values = new(TypeAPrimaryGreen.CycleOrder);
+        private readonly List<int> cycles = [];
+        private int remaining = capacity;
+
+        internal int Phases => root.HasValue ? 1 : 2 * degree;
+
+        internal SpTorusCharacterAtom Atom(string character, int length, int sign, int phase) =>
+            new(character, length, sign, orbit, returnSign == -1 ? 2L * degree : degree,
+                phase / 2, phase % 2 != 0, root);
+
+        internal bool Accepts(int length, int sign)
+        {
+            if (length % degree != 0 || length / degree > remaining) return false;
+            if (root.HasValue) return true;
+            var expected = length / degree % 2 == 0 ? 1 : returnSign;
+            return sign == expected;
+        }
+
+        internal void Add(int length, int sign)
+        {
+            remaining -= length / degree;
+            cycles.Add(sign * (length / degree));
+        }
+
+        internal void RemoveLast()
+        {
+            remaining += Math.Abs(cycles[^1]);
+            cycles.RemoveAt(cycles.Count - 1);
+        }
+
+        internal LaurentPolynomial Coefficient()
+        {
+            var key = cycles.Order().ToArray();
+            if (values.TryGetValue(key, out var value)) return value;
+            return values[key] = green(key);
+        }
+    }
+
+    internal static IReadOnlyList<SpDeligneLusztigTerm> Match(SpDeligneLusztigExpression expression, int maximumTerms)
+    {
+        var green = new SpTorusGreen();
+        var blocks = new List<Block>();
+        foreach (var (orbit, p) in expression.Class.Primary)
+            blocks.Add(new(p.Multiplicity, p.Degree, p.Sign, orbit, null, green.Linear(p)));
+        foreach (var b in expression.Class.SelfDual)
+            blocks.Add(new(b.Rank, 1, null, null, b.Root, green.SelfDual(b)));
+
+        var terms = new List<SpDeligneLusztigTerm>();
+        var atoms = new SpTorusCharacterAtom[expression.TorusCycles.Count];
+        for (var i = 0; i < atoms.Length; i++)
+            if (!blocks.Any(b => b.Accepts(expression.TorusDegrees[i], expression.TorusSigns[i])))
+                return Array.Empty<SpDeligneLusztigTerm>();
+
+        void Assign(int position)
+        {
+            if (position == atoms.Length)
+            {
+                // Total rank equality forces every block's capacity to be exhausted.
+                if (terms.Count >= maximumTerms)
+                    throw new InvalidOperationException("The symbolic torus sum exceeds maximumTerms.");
+                var coefficient = LaurentPolynomial.One;
+                foreach (var block in blocks) coefficient *= block.Coefficient();
+                terms.Add(new(coefficient, atoms));
+                return;
+            }
+
+            var length = expression.TorusDegrees[position];
+            var sign = expression.TorusSigns[position];
+            foreach (var block in blocks)
+            {
+                if (!block.Accepts(length, sign)) continue;
+                block.Add(length, sign);
+                for (var phase = 0; phase < block.Phases; phase++)
+                {
+                    atoms[position] = block.Atom(expression.Characters[position], length, sign, phase);
+                    var before = terms.Count;
+                    Assign(position + 1);
+                    // Feasibility depends on remaining capacities, never the chosen phase.
+                    if (terms.Count == before) break;
+                }
+                block.RemoveLast();
+            }
+        }
+
+        Assign(0);
+        return terms.AsReadOnly();
+    }
+}

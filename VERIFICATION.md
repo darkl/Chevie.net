@@ -65,6 +65,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.56` | 907 source/package tests including ordered SU constituents and exact regular scalars |
 | `0.1.0-alpha.57` | 942 source/package tests including ordered PSU descent and Hermitian origin changes |
 | `0.1.0-alpha.58` | 1010 source/package tests including odd-characteristic Sp Jordan profiles and class invariants |
+| `0.1.0-alpha.59` | 1074 source/package tests including signed Sp torus expressions and rational Green factors |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -438,6 +439,25 @@ and distinct rational forms of the same partition.
 ```sh
 node eng/oracles/sp-jordan.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-jordan.json
+```
+
+### Formal Sp Deligne–Lusztig values
+
+`SpDeligneLusztigTests` compares 58 expressions in dimensions 2–16,
+including 12 torus misses and 143 terms. The fixtures record the class
+name, ordered signed cycles in the defining-weight frame, character
+names and moduli, and each ordered argument with its field degree,
+Frobenius power and reciprocal choice or its constant root. Tests check
+every coefficient in q before and after setting all characters to one.
+
+The cases include distinct `22(11)` and `22(2)` columns, a unitary
+return at even trace degree, and a mixed Sp(14) allocation with linear,
+unitary and symplectic factors. Separate checks cover the term limit,
+repeated eigenvalues, immutable outputs and invalid inputs.
+
+```sh
+node eng/oracles/sp-deligne-lusztig.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-deligne-lusztig.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

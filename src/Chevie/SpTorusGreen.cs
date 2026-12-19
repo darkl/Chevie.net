@@ -1,0 +1,68 @@
+namespace Chevie;
+
+// Centralizer Green factors for one Sp expression. See TsChevie LinearBlocks.ts,
+// SymplecticBlockGreen.ts and SymplecticGreen.ts (MIT, see PROVENANCE.md).
+internal sealed class SpTorusGreen
+{
+    private readonly TypeAPrimaryGreen linear = new(unitary: false);
+    private readonly Dictionary<int, SortedDictionary<int[], LaurentPolynomial[]>> symplectic = [];
+
+    // Relative cycles are signed lengths. A linear factor uses the absolute
+    // lengths after the matcher has checked the return signs.
+    internal Func<int[], LaurentPolynomial> Linear(SpPrimary block)
+    {
+        if (block.Partition[0] == 1)
+            return cycles => IdentityDegree(block.Multiplicity, block.Degree, block.Sign, cycles);
+
+        IReadOnlyDictionary<int[], LaurentPolynomial>? column = null;
+        return cycles =>
+        {
+            column ??= linear.Column(block.Degree, block.Partition, twisted: block.Sign == -1);
+            return column[cycles.Select(Math.Abs).OrderDescending().ToArray()];
+        };
+    }
+
+    internal Func<int[], LaurentPolynomial> SelfDual(SpSelfDualBlock block)
+    {
+        if (block.Partition[0] == 1)
+            return cycles => IdentityDegree(block.Rank, 1, null, cycles);
+
+        return cycles =>
+        {
+            if (!symplectic.TryGetValue(block.Rank, out var rows))
+            {
+                rows = new(TypeAPrimaryGreen.CycleOrder);
+                var data = new BCTableData(2 * block.Rank);
+                foreach (var (pair, values) in data.OrdinarySpGreenRows())
+                    rows.Add(pair.Positive.Concat(pair.Negative.Select(i => -i)).Order().ToArray(), values);
+                symplectic.Add(block.Rank, rows);
+            }
+            return rows[cycles][block.Column];
+        };
+    }
+
+    // At the identity use the signed quotient of prime-to-p orders. The
+    // linear return sign is +1 for GL, −1 for GU and absent for Sp.
+    private static LaurentPolynomial IdentityDegree(int rank, int degree, int? linearSign, int[] cycles)
+    {
+        var q = LaurentPolynomial.Variable;
+        var numerator = LaurentPolynomial.One;
+        for (var i = 1; i <= rank; i++)
+        {
+            var exponent = linearSign.HasValue ? degree * i : 2 * i;
+            var sign = linearSign == -1 && i % 2 != 0 ? -1 : 1;
+            numerator *= q.Pow(exponent) - sign;
+        }
+        var denominator = LaurentPolynomial.One;
+        foreach (var cycle in cycles)
+            denominator *= q.Pow(degree * Math.Abs(cycle)) - Math.Sign(cycle);
+        var parity = linearSign switch
+        {
+            1 => rank - cycles.Length,
+            -1 => rank / 2 + cycles.Count(c => c % 2 == 0),
+            _ => rank - cycles.Count(c => c > 0)
+        };
+        var value = numerator.DivideExact(denominator);
+        return parity % 2 == 0 ? value : -value;
+    }
+}

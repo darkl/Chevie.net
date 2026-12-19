@@ -182,6 +182,16 @@ the product and size helpers in `catalogs/projective/ProjectiveSymplecticJordanD
 with scalar and similitude indices equal to one. This keeps the Sp
 centralizer and the original rational columns.
 
+### Symbolic Sp Deligne–Lusztig values
+
+The signed torus action and matching order follow the same pinned MIT
+TsChevie sources under `symbolic/signed-cycles/{SignedCycleData,SignedCycleMatching,SignedBlockMatching,LinearBlocks}.ts`.
+The symplectic factors follow `symbolic/symplectic/{SymplecticSemisimpleCycles,SymplecticSelfDualBlocks,SymplecticBlockGreen,SymplecticGreen}.ts`.
+The formal character labels follow `symbolic/TorusCharacterCharts.ts`.
+The generator `eng/oracles/sp-deligne-lusztig.mjs` records arguments and
+coefficients from `deligneLusztigExpression` on the profiles returned by
+`symplecticClassTypes`, with moduli from `cyclicTorusCharacterParameters`.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

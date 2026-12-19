@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.58 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.59 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -871,6 +871,42 @@ counts with the available orbits of each degree and sign. Check
 the profile above is absent at q = 3 because no split trace of degree one
 is available. These inputs specify formal classes without choosing field
 elements.
+
+### Formal Deligne–Lusztig values for Sp
+
+For odd q, pass an `SpJordanClass`, a type C Weyl word and one distinct
+character name per signed torus cycle to `SpDeligneLusztigExpression`.
+Generator 0 inverts the first weight. Generator i > 0 swaps weights
+i − 1 and i. The cycles start at their least zero-based indices and
+appear in increasing order of those indices. A cycle of length L and
+return sign ε has character modulus qᴸ − ε.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new SpJordanClass(8, [new(2, -1, 1)], new SpSelfDualBlock(-1, 2, "22(11)"));
+var f = new SpDeligneLusztigExpression(label, [0, 1], ["eta", "psi", "tau"]);
+Console.WriteLine($"{f.Terms.Count} terms with first coefficient {f.Terms[0].Coefficient}.");
+var atom = f.Terms[3].Atoms[0];
+Console.WriteLine($"{atom.Character} uses {atom.Orbit}, power {atom.FrobeniusPower}, inverted {atom.Inverted}.");
+Console.WriteLine(f.TrivialCharacterValue);
+// 4 terms with first coefficient 3*q + 1.
+// eta uses x1, power 1, inverted True.
+// 12*q + 4
+```
+
+The negative two-cycle takes x1, its inverse, its Frobenius conjugate
+and the inverse of that conjugate, in order. Each term also contains
+ψ(−1) and τ(−1) for the two positive one-cycles. The rational class
+`22(11)` supplies the coefficient 3q + 1. Changing it to `22(2)` gives
+q + 1. Setting every atom to one gives `TrivialCharacterValue`.
+
+In general, a trace orbit of degree d and sign s can receive a cycle
+when d divides L and ε = s^(L/d). It consumes L/d units of multiplicity.
+An empty `Terms` list means the torus misses the class. By default the
+constructor stops with an exception above 100,000 distinct matching
+points. Use `maximumTerms` to choose another positive limit.
 
 ## Tables on unipotent classes
 

@@ -5,6 +5,7 @@ public sealed class SpSelfDualBlock
 {
     private readonly Lazy<LaurentPolynomial> centralizer;
     internal LaurentPolynomial Centralizer => centralizer.Value;
+    internal int Column { get; }
 
     /// <summary>The eigenvalue +1 or −1.</summary>
     public int Root { get; }
@@ -42,6 +43,7 @@ public sealed class SpSelfDualBlock
         if (column < 0)
             throw new ArgumentException("Expected a rational Sp column in the specified rank.", nameof(unipotentLabel));
 
+        Column = column;
         Root = root;
         Rank = rank;
         UnipotentLabel = unipotentLabel;

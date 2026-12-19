@@ -289,6 +289,14 @@ if (spMixed.ClassMultiplicity.Evaluate(3) != 0 || spMixed.ClassMultiplicity.Eval
     throw new InvalidOperationException("Installed package Sp(6) mixed class check failed.");
 Console.WriteLine($"Sp(6, 5) has two classes of size {spMixed.ClassSize.Evaluate(5)} with this mixed profile.");
 
+var spLabel = new SpJordanClass(8, [new(2, -1, 1)], new SpSelfDualBlock(-1, 2, "22(11)"));
+var spExpression = new SpDeligneLusztigExpression(spLabel, [0, 1], ["eta", "psi", "tau"]);
+if (spExpression.Terms.Count != 4 || spExpression.TrivialCharacterValue != 12 * q + 4 ||
+    spExpression.Terms[3].Atoms[0] != new SpTorusCharacterAtom("eta", 2, -1, "x1", 4, 1, true, null) ||
+    spExpression.Terms[3].Atoms[1].Root != -1 || spExpression.Terms[3].Atoms[2].Root != -1)
+    throw new InvalidOperationException("Installed package Sp(8) signed torus check failed.");
+Console.WriteLine($"Sp(8) has four torus terms with coefficient {spExpression.Terms[0].Coefficient}.");
+
 var sp = GreenTable.Sp(4);
 var v = LaurentPolynomial.Variable;
 if (sp.ColumnNames[5] != "4(11)" || sp.ColumnNames[6] != "4(2)" ||
