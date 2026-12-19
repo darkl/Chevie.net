@@ -17,6 +17,12 @@ if (group.Order != 48 || group.PositiveRootCount != 9 || group.LongestElement.Le
     throw new InvalidOperationException("Installed package Coxeter check failed.");
 Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount} positive roots; word [0, 1, 2] has length {element.Length}.");
 
+var jordan = new GLJordanClass(4, new GLPrimary("b", 2, 1), new GLPrimary("a", 1, 2));
+if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) != 48 ||
+    jordan.ClassSize.Evaluate(3) != 505440 || jordan.ClassMultiplicity.Evaluate(3) != 6)
+    throw new InvalidOperationException("Installed package GL(4) Jordan class check failed.");
+Console.WriteLine($"GL(4, 3) Jordan type {jordan.TypeName} has {jordan.ClassMultiplicity.Evaluate(3)} classes of size {jordan.ClassSize.Evaluate(3)}.");
+
 var green = GreenTable.GL(3);
 var value = green[1, 0];
 if (value != 1 - q.Pow(3) || value.Evaluate(2) != -7)

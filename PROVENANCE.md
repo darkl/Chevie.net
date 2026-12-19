@@ -5,6 +5,18 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Rational Jordan classes for GL
+
+The named class input and the class polynomials follow
+[TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7/src/unipotent/class-functions)
+(MIT, copyright 2026 Elad Zelingher, see [LICENSE](LICENSE)).
+`GeneralLinearClasses.ts` and `catalogs/{PrimaryProfiles,PrimaryCounting}.ts`
+supply the ordering, centralizer and multiplicity formulas.
+`symbolic/{SymbolicElements,PrimarySpectrum,signed-cycles/TypeAPrimaryMatching}.ts`
+supply the identifier, normalization and Frobenius conventions for named
+representatives. The generator `eng/oracles/gl-jordan.mjs` uses these
+helpers to produce the test fixture `gl-jordan.json`.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

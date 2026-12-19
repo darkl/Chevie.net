@@ -1,13 +1,13 @@
 # Chevie.Net
 
 Chevie.Net provides exact arithmetic, finite crystallographic Coxeter
-groups and symbolic tables on unipotent classes in C#. Building and
-running the examples requires the .NET 10 SDK.
+groups, rational Jordan classes for GL and symbolic tables on unipotent
+classes in C#. Building and running the examples requires the .NET 10 SDK.
 
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.36 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.37 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -39,6 +39,42 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 | Exact arithmetic | Arbitrary precision rationals; rational polynomials and Laurent polynomials; cyclotomic fields, mixed conductors, inverses, conjugation, canonical equality |
 | Coxeter families | A (rank ≥ 0), B/C (rank ≥ 1), D (rank ≥ 2), E6/E7/E8, F4, G2; products; custom finite integral Cartan matrices |
 | Coxeter operations | Roots, generator permutations, exact orders and reflection degrees, Poincaré polynomials, words, reduced words, multiplication, inverses, lengths, longest elements, Bruhat order |
+
+## Rational Jordan classes for GL
+
+Supply one name per Frobenius orbit of nonzero eigenvalues. Each
+`GLPrimary` takes the name, the exact orbit length and the Jordan block
+sizes at one eigenvalue. The orbit length times the sum of these sizes
+gives the component's contribution to the dimension.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GLJordanClass(4, new GLPrimary("b", 2, 1), new GLPrimary("a", 1, 2));
+Console.WriteLine(label.TypeName);
+Console.WriteLine(label.CentralizerOrder.Evaluate(3));
+Console.WriteLine(label.ClassSize.Evaluate(3));
+Console.WriteLine(label.ClassMultiplicity.Evaluate(3));
+// 1:[2] | 2:[1]
+// 48
+// 505440
+// 6
+```
+
+Here `b` names an orbit of length two and `a` has a single block of size
+two. In GL(4, 3) there are six classes of this type, each with 505,440
+elements. `ClassMultiplicity` counts choices of distinct orbits up to
+permutations of identical primary types. It vanishes if the field has
+too few orbits.
+
+`Primary` keeps the supplied order and copies each partition in decreasing
+order. `TypeName` omits the names and sorts by degree, multiplicity and
+partition. Names are formal and case-sensitive. Within the declared
+extension fields, each tuple `(left, right, power)` in `OrbitConditions`
+requires left ≠ F^power(right), where F(x) = x^q. These conditions
+describe exact periods and disjoint orbits. The constructor validates
+the input without choosing field elements.
 
 ## Tables on unipotent classes
 

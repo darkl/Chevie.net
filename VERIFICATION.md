@@ -43,6 +43,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.34` | 411 source/package tests including odd-dimensional Spin Green tables and a Spin(5, 9) example |
 | `0.1.0-alpha.35` | 426 source/package tests including odd-dimensional Spin character values and the Spin(5, 9) cuspidal character |
 | `0.1.0-alpha.36` | 426 source/package tests with shared low-rank SO⁺ ordering in characteristic two and consolidated Spin class projection |
+| `0.1.0-alpha.37` | 452 source/package tests including rational Jordan classes and a mixed GL(4, 3) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -95,6 +96,23 @@ data. The GU checks cover 20 field branches in dimensions 2–6, 8 and 10.
 They require even exponents in v = √q and integral coefficients with all
 nonconstant cyclotomic coordinates zero before converting to powers of q.
 Normal test runs use the checked-in data and need only .NET.
+
+## Rational Jordan classes for GL
+
+`GLJordanClassTests` checks 14 selected inputs in dimensions 1–12 against
+TsChevie. It compares the ordered primary components, orbit inequalities,
+unnamed types and every coefficient of the centralizer order, class size
+and class multiplicity. Cases include different partitions at the same
+degree, repeated blocks and distinct orbits with identical partitions.
+The tests also compare all single degree-one class sizes in dimension
+five with the GL Green table.
+
+To regenerate the fixture from the checkout built above, run
+
+```sh
+node eng/oracles/gl-jordan.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/gl-jordan.json
+```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic
 
