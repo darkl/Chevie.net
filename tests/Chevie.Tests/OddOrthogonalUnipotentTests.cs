@@ -9,6 +9,7 @@ public class OddOrthogonalUnipotentTests
     public void MatchesEveryCharacterAndRationalClass(int dimension)
     {
         var table = UnipotentValues.SO(dimension);
+        Assert.Empty(table.EpsilonZeroParts);
         var columns = OddOrthogonal.Single(t => t.Dimension == dimension);
         var rows = OddOrthogonalRestrictions.Single(t => t.Dimension == dimension);
         CheckColumns(columns, table.ColumnNames, table.ColumnPartitions, table.Classes, table.ClassSizes);
@@ -16,10 +17,11 @@ public class OddOrthogonalUnipotentTests
             (i, j) => table[i, j]);
     }
 
-    [Fact]
-    public void RankOneUsesTypeAPartitionsWithSteinbergFirst()
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void RankOneUsesTypeAPartitionsWithSteinbergFirst(bool characteristicTwo)
     {
-        var table = UnipotentValues.SO(3);
+        var table = characteristicTwo ? UnipotentValues.SOCharacteristicTwo(3) : UnipotentValues.SO(3);
         Assert.Equal(new[] { "11", "2" }, table.RowNames);
         Assert.Equal(table.RowNames, table.ColumnNames);
         Assert.Empty(table.RowSymbols);

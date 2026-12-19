@@ -54,6 +54,14 @@ if (soEvenField[soRow, soMarked].Evaluate(4) != 25 || soEvenField.ClassSizes[soM
     throw new InvalidOperationException("Installed package SO(5, 4) Green function check failed.");
 Console.WriteLine($"SO(5, 4) has Green value {soEvenField[soRow, soMarked].Evaluate(4)} on class (22).");
 
+var soEvenCharacters = UnipotentValues.SOCharacteristicTwo(5);
+var soEvenCuspidal = soEvenCharacters.RowNames.ToList().IndexOf("(0,1,2|)");
+var markedValue = soEvenCharacters[soEvenCuspidal, soMarked].Evaluate(4);
+if (soEvenCharacters.ColumnNames[soMarked] != "(22)" || markedValue != -6 ||
+    soEvenCharacters.ClassSizes[soMarked] != soEvenField.ClassSizes[soMarked])
+    throw new InvalidOperationException("Installed package SO(5, 4) cuspidal character check failed.");
+Console.WriteLine($"SO(5, 4) has cuspidal value {markedValue} on class (22).");
+
 var soCharacters = UnipotentValues.SO(5);
 var soCuspidal = soCharacters.RowNames.ToList().IndexOf("(0,1,2|)");
 if (soCharacters.ColumnNames[form] != "311(2)" || soCharacters[soCuspidal, form] != q ||

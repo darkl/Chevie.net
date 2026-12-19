@@ -37,6 +37,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.28` | 340 source/package tests including nonsplit even-dimensional SO character values and the first defect-six character |
 | `0.1.0-alpha.29` | 340 source/package tests with shared type D symbol construction and unchanged orthogonal fixtures |
 | `0.1.0-alpha.30` | 354 source/package tests including odd-dimensional SO Green tables in characteristic two and an SO(5, 4) example |
+| `0.1.0-alpha.31` | 368 source/package tests including odd-dimensional SO character values in characteristic two and an SO(5, 4) cuspidal example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -117,7 +118,7 @@ node eng/oracles/so-green.mjs ../ts-green
 git diff --exit-code -- 'tests/Chevie.Tests/Fixtures/so-odd-*.json'
 ```
 
-## Odd-dimensional SO Green tables in characteristic two
+## Odd-dimensional SO coefficient parity in characteristic two
 
 `OddOrthogonalGreenCharacteristicTwoTests` compares all 10,321 entries
 and 177 class sizes in odd dimensions 3 through 13. It checks the ordered
@@ -126,15 +127,21 @@ marks on the symplectic quotient. The SO(5) checks distinguish the two
 geometric classes of type (2,2) and the opposite cuspidal Green values
 on the two rational forms of the regular class.
 
-Before writing `sp-green-p2.json`, the generator compares the pinned
-TsChevie `so` and `sp` Green tables at each rank. Only the input dimension
-and the type B or C row prefix differ. It also compares the SO tables
+`OddOrthogonalUnipotentCharacteristicTwoTests` checks all 10,321 character
+polynomials, the ordered symbols, the marked class partitions and the
+177 class sizes in the same ranks. In SO(5), the cuspidal character has
+values q/2 and (q − q²)/2 on `22` and `(22)`, and opposite values q/2 and
+−q/2 on the two regular classes.
+
+Before writing the two fixtures, the generator compares the pinned
+TsChevie `so` and `sp` tables at each rank. Only the input dimension
+and the type B or C Green row prefix differ. It also compares the SO tables
 in dimensions 3, 5, 7 and 9 with Chevie.jl symbolically and at q = 2, 4
 and 8. To repeat the comparisons, run
 
 ```sh
 node eng/oracles/sp-green.mjs ../ts-green
-git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-green-p2.json
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-{green,unipotent}-p2.json
 ```
 
 ## Split even-dimensional SO coefficient parity

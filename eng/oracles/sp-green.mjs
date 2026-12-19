@@ -1,4 +1,4 @@
-// Symplectic fixtures and odd-dimensional SO Green comparisons. See PROVENANCE.md.
+// Symplectic fixtures and odd-dimensional SO comparisons. See PROVENANCE.md.
 import assert from 'node:assert/strict';
 import { terms, fromOracle, save } from './bc-fixtures.mjs';
 import { greenTable, oracle, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
@@ -111,7 +111,7 @@ function evenTablesFor(family, dimension, references) {
   for (const c of references.filter(c => c.dimension === dimension)) {
     assert.deepEqual(u.rowNames, c.unipotentRowNames);
     assert.deepEqual(rowSymbols, c.unipotentSymbols);
-    if (dimension === 2) assert.deepEqual(u.rowPartitions, c.unipotentPartitions);
+    if (dimension <= 3) assert.deepEqual(u.rowPartitions, c.unipotentPartitions);
     assert.deepEqual(restrictions, c.unipotent.map(row => row.map(p => fromOracle(p, 2))));
     for (const sample of c.specializations) {
       const specialized = u.specialize(Number(sample.fieldSize));
@@ -126,18 +126,18 @@ function evenTablesFor(family, dimension, references) {
 
 const evenTables = [], evenCharacters = [];
 for (let dimension = 2; dimension <= 12; dimension += 2) {
-  // Compare the ordered Green and character tables for all three groups before sharing fixtures.
+  // Check both ordered tables for each root datum before sharing the fixtures.
   const sp = evenTablesFor('sp', dimension, evenReferences);
   assert.deepEqual(evenTablesFor('csp', dimension, evenSimilitudes), sp);
   assert.deepEqual(evenTablesFor('psp', dimension, evenAdjoint), sp);
-  // The polar quotient preserves every Green entry and rational column.
-  // Check the public SO table independently before reusing the Sp fixture.
+  // The polar quotient preserves the character labels. The Green rows retain type B prefixes.
   const oddDimension = dimension + 1;
-  const so = unipotentClasses(rootdatum('so', oddDimension), 2);
-  assert.deepEqual(evenGreen(oddDimension, so, oddSOReferences), {
+  const so = evenTablesFor('so', oddDimension, oddSOReferences);
+  assert.deepEqual(so.characters, { ...sp.characters, dimension: oddDimension });
+  assert.deepEqual(so.green, {
     ...sp.green, dimension: oddDimension, rowNames: sp.green.rowNames.map(name => name.replace(/^C/, 'B'))
   });
-  console.log('Characteristic two Sp, GSp and PGSp', dimension, 'and SO Green', oddDimension, sp.green.rowNames.length,
+  console.log('Characteristic two Sp, GSp and PGSp', dimension, 'and SO', oddDimension, sp.green.rowNames.length,
     sp.characters.rowNames.length, sp.green.columnNames.length);
   evenTables.push(sp.green);
   evenCharacters.push(sp.characters);

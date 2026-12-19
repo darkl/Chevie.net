@@ -1,6 +1,6 @@
 namespace Chevie;
 
-/// <summary>Unipotent characters of split SO(2n + 1, q) in odd characteristic on rational unipotent classes.</summary>
+/// <summary>Unipotent characters of split SO(2n + 1, q) on rational unipotent classes.</summary>
 /// <remarks>
 /// Entries and class sizes are polynomials in q. Column order matches the Green table
 /// for the same group, dimension and characteristic.
@@ -23,7 +23,12 @@ public sealed class OddOrthogonalUnipotentValues
     public IReadOnlyList<string> ColumnNames { get; }
 
     /// <summary>Jordan partitions in column order. SO(3) uses the type A₁ partitions of two.</summary>
+    /// <remarks>In characteristic two the partitions describe the symplectic polar quotient of dimension 2n.</remarks>
     public IReadOnlyList<IReadOnlyList<int>> ColumnPartitions { get; }
+
+    /// <summary>Even block sizes marked with epsilon zero in each characteristic-two column.</summary>
+    /// <remarks>Sizes occur once per marked pair in increasing order. The outer list is empty for odd q.</remarks>
+    public IReadOnlyList<IReadOnlyList<int>> EpsilonZeroParts { get; }
 
     /// <summary>Zero-based geometric class and component class indices in column order.</summary>
     public IReadOnlyList<(int Geometric, int Component)> Classes { get; }
@@ -34,12 +39,13 @@ public sealed class OddOrthogonalUnipotentValues
     /// <summary>The character value in q at the zero-based row and class column.</summary>
     public LaurentPolynomial this[int row, int column] => values[row][column];
 
-    internal OddOrthogonalUnipotentValues(int dimension)
+    internal OddOrthogonalUnipotentValues(int dimension, BCFamily family)
     {
-        var data = new BCTableData(dimension, BCFamily.SOOdd);
+        var data = new BCTableData(dimension, family);
         Classes = data.Classes;
         ColumnPartitions = data.ColumnPartitions;
         ColumnNames = data.ColumnNames;
+        EpsilonZeroParts = data.EpsilonZeroParts;
 
         (RowNames, RowPartitions, RowSymbols, values) = data.CharacterRows();
         ClassSizes = data.CheckedSizes();

@@ -100,7 +100,20 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// </remarks>
     /// <param name="dimension">Dimension 2n + 1 of the orthogonal space, with n at least one.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is even or less than three.</exception>
-    public static OddOrthogonalUnipotentValues SO(int dimension) => new(dimension);
+    public static OddOrthogonalUnipotentValues SO(int dimension) => new(dimension, BCFamily.SOOdd);
+
+    /// <summary>Computes unipotent character values on unipotent classes of split SO(2n + 1, q) in characteristic two.</summary>
+    /// <remarks>
+    /// The symplectic polar quotient identifies the rational group with Sp(2n, q).
+    /// All Springer series contribute. Rows agree with <see cref="SpCharacteristicTwo"/>
+    /// in dimension 2n, including the Steinberg-first order for SO(3).
+    /// Columns, epsilon markings and sizes match <see cref="GreenTable.SOCharacteristicTwo"/>.
+    /// Evaluate the polynomials at a power of two.
+    /// </remarks>
+    /// <param name="dimension">Odd dimension 2n + 1 of the quadratic space, with n at least one.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is even or less than three.</exception>
+    public static OddOrthogonalUnipotentValues SOCharacteristicTwo(int dimension) =>
+        new(dimension, BCFamily.SOCharacteristicTwo);
 
     /// <summary>Computes unipotent character values on unipotent classes of split SO⁺(2n, q) for odd q.</summary>
     /// <remarks>

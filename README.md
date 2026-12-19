@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.30 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.31 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -55,7 +55,7 @@ and memory.
 | `GreenTable.GL(n)`, `GreenTable.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `UnipotentValues.GL(n)`, `UnipotentValues.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `GreenTable.SO(2 * n + 1)`, `UnipotentValues.SO(2 * n + 1)` | [Split SO(2n + 1, q)](#odd-dimensional-so-in-odd-characteristic), n ≥ 1 and q odd | q | ranks 1–6, dimensions 3–13 |
-| `GreenTable.SOCharacteristicTwo(2 * n + 1)` | [Split SO(2n + 1, q)](#odd-dimensional-so-in-characteristic-two), n ≥ 1 and q even | q | ranks 1–6, dimensions 3–13 |
+| `GreenTable.SOCharacteristicTwo(2 * n + 1)`, `UnipotentValues.SOCharacteristicTwo(2 * n + 1)` | [Split SO(2n + 1, q)](#odd-dimensional-so-in-characteristic-two), n ≥ 1 and q even | q | ranks 1–6, dimensions 3–13 |
 | `GreenTable.SOPlus(2 * n)`, `UnipotentValues.SOPlus(2 * n)` | [Split SO⁺(2n, q)](#split-even-dimensional-so-in-odd-characteristic), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
 | `GreenTable.SOMinus(2 * n)`, `UnipotentValues.SOMinus(2 * n)` | [Nonsplit SO⁻(2n, q)](#nonsplit-even-dimensional-so-in-odd-characteristic), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
@@ -137,11 +137,10 @@ column label `(10,1)`.
 
 ## Orthogonal tables
 
-In odd characteristic the Green and character tables for each form and dimension share
+For a fixed form, dimension and characteristic, the two tables share
 `ColumnNames`, `ColumnPartitions`, `Classes` and `ClassSizes` in the same
 order. Look up a column once and use its index in both tables. Select
 rows separately because the two bases can have different sizes.
-For even q, the odd-dimensional Green table uses the polar quotient described below.
 
 ### Odd-dimensional SO in odd characteristic
 
@@ -186,17 +185,22 @@ trivial character.
 
 ### Odd-dimensional SO in characteristic two
 
-Pass the odd dimension 2n + 1 to `GreenTable.SOCharacteristicTwo`.
+Pass the odd dimension 2n + 1 to `GreenTable.SOCharacteristicTwo` and
+`UnipotentValues.SOCharacteristicTwo`.
 Quotienting by the radical line of the polar form gives a symplectic
 space of dimension 2n. For q a power of two, this action identifies
 SO(2n + 1, q) with Sp(2n, q). The column partitions therefore sum to
 2n. Green entries, class sizes and epsilon markings agree with
 `GreenTable.SpCharacteristicTwo(2 * n)`.
 
-The relative Weyl groups retain type B row labels from rank two.
-SO(3) uses `11` and `2` on both axes. In SO(5), the columns `22` and
-`(22)` have the same partition. Parentheses around the pair mark
-epsilon zero, also recorded as a single 2 in `EpsilonZeroParts`.
+All Springer series contribute to the character values. The ordered
+character symbols and values agree with `UnipotentValues.SpCharacteristicTwo(2 * n)`.
+Green rows retain type B labels from rank two. SO(3) uses `11` and `2`
+on both axes, with the Steinberg character first.
+
+In SO(5), the columns `22` and `(22)` have the same partition. Parentheses
+around the pair mark epsilon zero, also recorded as a single 2 in
+`EpsilonZeroParts`. The cuspidal character distinguishes these classes.
 
 ```csharp
 using System;
@@ -204,15 +208,19 @@ using System.Linq;
 using Chevie;
 
 var table = GreenTable.SOCharacteristicTwo(5);
+var characters = UnipotentValues.SOCharacteristicTwo(5);
 var row = table.RowNames.ToList().IndexOf("B2:1,1|");
+var cuspidal = characters.RowNames.ToList().IndexOf("(0,1,2|)");
 foreach (var name in new[] { "22", "(22)" })
 {
     var column = table.ColumnNames.ToList().IndexOf(name);
     var size = table.ClassSizes[column].Evaluate(4);
-    Console.WriteLine($"{name} has size {size} and Green value {table[row, column].Evaluate(4)}");
+    var green = table[row, column].Evaluate(4);
+    var value = characters[cuspidal, column].Evaluate(4);
+    Console.WriteLine($"{name} has size {size}, Green value {green} and cuspidal value {value}");
 }
-// 22 has size 3825 and Green value 9
-// (22) has size 255 and Green value 25
+// 22 has size 3825, Green value 9 and cuspidal value 2
+// (22) has size 255, Green value 25 and cuspidal value -6
 ```
 
 ### Split even-dimensional SO in odd characteristic
