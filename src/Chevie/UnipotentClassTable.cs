@@ -26,17 +26,21 @@ public abstract class UnipotentClassTable
     /// <summary>The polynomial at a zero-based row and unipotent class column.</summary>
     public LaurentPolynomial this[int row, int column] => values[row, column];
 
-    private protected static string CompactName(int[] parts) => parts.Length == 0 ? "1" :
+    private static string CompactName(int[] parts) => parts.Length == 0 ? "1" :
         string.Concat(parts.Select(i => i.ToString(CultureInfo.InvariantCulture)));
 
     private protected UnipotentClassTable(int[][] partitions, LaurentPolynomial[,] values, LaurentPolynomial[] sizes,
-        Func<int[], string>? className = null)
+        Func<int[], string>? className = null, Func<int[], string>? rowName = null)
     {
         this.values = values;
         ClassSizes = Array.AsReadOnly(sizes);
         RowPartitions = Array.AsReadOnly(partitions.Select(Array.AsReadOnly).ToArray());
-        var compact = Array.AsReadOnly(partitions.Select(CompactName).ToArray());
-        RowNames = partitions[0].Length == 0 ? Array.AsReadOnly(["Id"]) : compact;
-        ColumnNames = className is null ? compact : Array.AsReadOnly(partitions.Select(className).ToArray());
+        ColumnNames = Array.AsReadOnly(partitions.Select(className ?? CompactName).ToArray());
+        if (partitions[0].Length == 0)
+            RowNames = Array.AsReadOnly(["Id"]);
+        else if (className is null && rowName is null)
+            RowNames = ColumnNames;
+        else
+            RowNames = Array.AsReadOnly(partitions.Select(rowName ?? CompactName).ToArray());
     }
 }

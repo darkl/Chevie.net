@@ -26,16 +26,18 @@ additional sources.
   and `type-a-higher.json` at the Julia revision below. Chevie.jl's MIT notice
   applies to those fixtures. No test data is included in the NuGet package.
 
-## Unitary Green functions
+## Unitary Green functions and unipotent character values
 
 - The same MIT-licensed TsChevie revision supplies the unitary conventions
   in `src/unipotent/type-a/{UnitaryProvider,CyclicTypeAValues,TypeADegrees}.ts`
-  and label formatting in `src/unipotent/classical/characters/PartitionNames.ts`.
-  These follow Chevie.jl's `src/Ucl.jl` and `src/tbl/weyl2a.jl`, retaining
+  and the 2-core and 2-quotient labels in `src/unipotent/type-a/UnitaryPartitions.ts`
+  and `src/unipotent/classical/characters/PartitionNames.ts`. These follow
+  Chevie.jl's `src/Ucl.jl`, `src/Symbols.jl` and `src/tbl/weyl2a.jl`, retaining
   Frank Luebeck & Jean Michel (C) 1992–2001 and copyright 2025 Jean Michel
   and contributors. See [the MIT notice](LICENSES/Chevie.jl.txt).
-- `tests/Chevie.Tests/Fixtures/gu-green.json` records the public TsChevie
-  unitary isometry tables. The generator cross-checks them against
+- `gu-green.json` and `gu-unipotent.json` under `tests/Chevie.Tests/Fixtures`
+  record the public TsChevie unitary isometry tables. The generator checks
+  both against
   `test/fixtures/oracles/unitary-values.json` from the pinned TsChevie tree.
   That fixture identifies Chevie.jl revision
   `a0a6890387c924be4e12cf6857c9ede87456be10` and additionally credits

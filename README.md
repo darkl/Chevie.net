@@ -1,12 +1,12 @@
 # Chevie.Net
 
-Exact arithmetic, finite crystallographic Coxeter groups, GL and GU Green
-functions, and unipotent character values for GL in C#. Requires the .NET 10 SDK.
+Exact arithmetic, finite crystallographic Coxeter groups, Green functions,
+and unipotent character values for GL and GU in C#. Requires the .NET 10 SDK.
 
 ```sh
 bash eng/verify.sh
 # In a consuming project, use the package produced by verification:
-dotnet add package Chevie.Net --version 0.1.0-alpha.6 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.7 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -38,9 +38,9 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 | Coxeter families | A (rank ≥ 0), B/C (rank ≥ 1), D (rank ≥ 2), E6/E7/E8, F4, G2; products; custom finite integral Cartan matrices |
 | Coxeter operations | Roots, generator permutations, exact orders and reflection degrees, Poincaré polynomials, words, reduced words, multiplication, inverses, lengths, longest elements, Bruhat order |
 | Green functions | GL(n, q) and GU(n, q) for positive n, with symbolic class sizes and partition labels |
-| Unipotent characters | Symbolic values on unipotent classes of split GL(n, q) |
+| Unipotent characters | Symbolic values on unipotent classes of GL(n, q) and GU(n, q) |
 
-## Unipotent character values for GL
+## Unipotent character values for GL and GU
 
 ```csharp
 using Chevie;
@@ -49,16 +49,26 @@ var characters = UnipotentValues.GL(3);
 Console.WriteLine(characters[1, 0]);             // q^2 + q
 Console.WriteLine(characters[1, 1]);             // q
 Console.WriteLine(characters[1, 1].Evaluate(3)); // 3
+
+var gu = UnipotentValues.GU(3);
+Console.WriteLine(gu.RowNames[1]);       // ^2A2
+Console.WriteLine(gu[1, 0]);             // q^2 - q
+Console.WriteLine(gu[1, 1].Evaluate(3)); // -3
 ```
 
 Rows index irreducible unipotent characters from Steinberg to trivial.
 Columns index unipotent Jordan types, starting with the identity. In the
-example, the character indexed by (2, 1) has degree q² + q and takes the
-value q on the class of type (2, 1). The common `UnipotentClassTable`
-base exposes the same partition labels, class sizes and zero-based
-indexing as the Green tables. Both GL computations use the same
-Lusztig–Shoji factorization. The character values are its factor X,
-before the Weyl character transform used for Green functions.
+example, the GL character indexed by (2, 1) has degree q² + q and value
+q on class (2, 1). The corresponding GU character has degree q² − q and
+value −q on that class. Its label `^2A2` identifies the cuspidal character.
+Use `RowPartitions` to find the partition behind a unitary character name.
+
+Both tables use the split Lusztig–Shoji factor X before the Green row
+transform. GU(1) and GU(2) retain the split character values. In dimension
+n ≥ 3, a row with degree polynomial of highest exponent A is evaluated at
+−q and multiplied by (−1)ᴬ. Class sizes use only the substitution. The
+common `UnipotentClassTable` base provides read-only axes, class sizes
+and zero-based indexing.
 
 ## Green functions for GL and GU
 
@@ -87,7 +97,7 @@ GU(n, q) denotes the isometries of a nondegenerate Hermitian form over the
 field of order q². GU(2) retains the GL(2) signs because the A₁ diagram
 action is trivial. For n ≥ 3 the Ennola substitution q → −q applies to
 both Green polynomials and class sizes. A unitary class label with a
-multi-digit part uses parentheses, so (10, 1) has row label `101` and
+multi-digit part uses parentheses, so (10, 1) has Green row label `101` and
 column label `(10,1)`.
 
 The computation uses the type A Weyl group of rank n − 1 and exact polynomial

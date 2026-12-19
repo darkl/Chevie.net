@@ -33,3 +33,8 @@ var characters = UnipotentValues.GL(3);
 if (characters[1, 0] != q.Pow(2) + q || characters[1, 1] != q || characters[1, 1].Evaluate(3) != 3)
     throw new InvalidOperationException("Installed package GL(3) unipotent character check failed.");
 Console.WriteLine($"GL(3) character 21 has degree {characters[1, 0]} and value {characters[1, 1]} on class 21.");
+
+var gu = UnipotentValues.GU(3);
+if (gu[1, 0] != q.Pow(2) - q || gu[1, 1] != -q || gu[1, 1].Evaluate(3) != -3)
+    throw new InvalidOperationException("Installed package GU(3) unipotent character check failed.");
+Console.WriteLine($"GU(3) character {gu.RowNames[1]} has degree {gu[1, 0]} and value {gu[1, 1]} on class {gu.ColumnNames[1]}.");

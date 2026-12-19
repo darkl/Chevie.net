@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Chevie;
 
 /// <summary>An immutable table of ordinary Green functions in the indeterminate q.</summary>
@@ -33,18 +31,9 @@ public sealed class GreenTable : UnipotentClassTable
         if (n <= 2) return GL(n);
 
         var (partitions, values, sizes) = SplitTypeAGreen.Compute(n);
-        var minusQ = -LaurentPolynomial.Variable;
-        for (var j = 0; j < sizes.Length; j++)
-        {
-            sizes[j] = sizes[j].Substitute(minusQ);
-            for (var i = 0; i < partitions.Length; i++)
-                values[i, j] = values[i, j].Substitute(minusQ);
-        }
-        return new(partitions, values, sizes, UnitaryClassName);
+        UnitaryTypeA.ApplyEnnola(values, sizes);
+        return new(partitions, values, sizes, UnitaryTypeA.PartitionName);
     }
-
-    private static string UnitaryClassName(int[] parts) => parts[0] < 10 ? CompactName(parts) :
-        "(" + string.Join(",", parts.Select(i => i.ToString(CultureInfo.InvariantCulture))) + ")";
 
     private GreenTable(int[][] partitions, LaurentPolynomial[,] values, LaurentPolynomial[] sizes,
         Func<int[], string>? className = null) : base(partitions, values, sizes, className) { }

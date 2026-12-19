@@ -13,6 +13,7 @@ then fixed that public argument-validation failure.
 | `0.1.0-alpha.4` | 70 source/package tests including exact GL Green tables, with a package-only GL(3) example |
 | `0.1.0-alpha.5` | 83 source/package tests including exact GU Green tables, with a package-only GU(3) example |
 | `0.1.0-alpha.6` | 97 source/package tests including GL unipotent character values and a package-only GL(3) character example |
+| `0.1.0-alpha.7` | 110 source/package tests including GU character restrictions and a package-only GU(3) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -36,12 +37,14 @@ the total unipotent count and the distinct labels for the partition (10, 1).
 Separate tests check the unchanged GU(2) signs and the GU(3) class size
 with lowest term −q.
 
-`UnipotentValuesTests` compares all 3,582 GL character values and 138
-class sizes for n = 1 through 10, including both ordered partition axes
+`UnipotentValuesTests` compares all 3,582 character values and 138
+class sizes in each family for n = 1 through 10, including both partition axes
 and their names. Zero polynomials use empty arrays. For GL(3), the
 symmetric group character table recovers all three Green rows from the
 character values. For GL(11), the tests check the complete Steinberg
-and trivial rows.
+and trivial rows. Additional checks cover GU(2) signs, the GU(3) cuspidal
+row, the relative Weyl labels of GU(4), and all 56 leading degree
+coefficients and the trivial row of GU(11).
 
 To regenerate the test data, build a clean checkout of
 [TsChevie](https://github.com/darkl/TsChevie) at the pinned revision with
@@ -56,9 +59,8 @@ node eng/oracles/gu-green.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures
 ```
 
-The generators call `greenTable(rootdatum('gl', n))`,
-`unipotentValues(rootdatum('gl', n))` and
-`greenTable(rootdatum('u', n))` independently. They compare the symbolic
+The generators call `greenTable` and `unipotentValues` independently on
+`rootdatum('gl', n)` and `rootdatum('u', n)`. They compare the symbolic
 results with compatible Chevie.jl fixtures before writing either family's
 data. The GU checks cover 20 field branches in dimensions 2–6, 8 and 10.
 They require even exponents in v = √q and integral coefficients with all

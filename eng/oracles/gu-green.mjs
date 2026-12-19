@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { generate, oracle } from './type-a-green.mjs';
+import { generate, oracle, unipotentValues } from './type-a-green.mjs';
 
 const { source, cases } = oracle('unitary-values');
 assert.equal(source.revision, 'a0a6890387c924be4e12cf6857c9ede87456be10');
@@ -21,13 +21,19 @@ function fromOracle(terms) {
   return result;
 }
 
-generate('u', 'gu-green.json', table => {
-  for (const c of unitary.filter(c => c.dimension === table.n)) {
-    assert.deepEqual(table.rowNames, c.greenRowNames);
-    assert.deepEqual(table.columnNames, c.columnNames);
-    assert.deepEqual(table.rowPartitions, c.greenPartitions);
-    assert.deepEqual(table.columnPartitions, c.geometricClasses.map(cl => cl.partition));
-    assert.deepEqual(table.classSizes, c.classSizes.map(fromOracle));
-    assert.deepEqual(table.values, c.green.map(row => row.map(fromOracle)));
-  }
-});
+function checkUnitaryTable(rowKey, valueKey) {
+  return table => {
+    for (const c of unitary.filter(c => c.dimension === table.n)) {
+      assert.deepEqual(table.rowNames, c[rowKey]);
+      assert.deepEqual(table.columnNames, c.columnNames);
+      const classes = c.geometricClasses.map(cl => cl.partition);
+      assert.deepEqual(table.rowPartitions, valueKey === 'green' ? c.greenPartitions : classes);
+      assert.deepEqual(table.columnPartitions, classes);
+      assert.deepEqual(table.classSizes, c.classSizes.map(fromOracle));
+      assert.deepEqual(table.values, c[valueKey].map(row => row.map(fromOracle)));
+    }
+  };
+}
+
+generate('u', 'gu-green.json', checkUnitaryTable('greenRowNames', 'green'));
+generate('u', 'gu-unipotent.json', checkUnitaryTable('unipotentRowNames', 'unipotent'), unipotentValues);
