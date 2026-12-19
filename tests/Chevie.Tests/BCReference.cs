@@ -20,6 +20,7 @@ internal static class BCReference
     internal static readonly Green[] CharacteristicTwo = Load<Green>("sp-green-p2.json");
     internal static readonly Characters[] NonsplitOrthogonalRestrictions = Load<Characters>("so-minus-unipotent.json");
     internal static readonly Characters[] EvenOrthogonalRestrictions = Load<Characters>("so-plus-unipotent.json");
+    internal static readonly Characters[] EvenOrthogonalCharacteristicTwoRestrictions = Load<Characters>("so-plus-unipotent-p2.json");
     internal static readonly Characters[] OddOrthogonalRestrictions = Load<Characters>("so-odd-unipotent.json");
     internal static readonly Characters[] Restrictions = Load<Characters>("sp-unipotent.json");
     internal static readonly Characters[] SimilitudeRestrictions = Load<Characters>("gsp-unipotent.json");

@@ -126,6 +126,19 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// <exception cref="ArgumentOutOfRangeException">The dimension is odd or less than four.</exception>
     public static EvenOrthogonalUnipotentValues SOPlus(int dimension) => new(dimension, BCFamily.SOPlus);
 
+    /// <summary>Computes unipotent character values on unipotent classes of split SO⁺(2n, q) in characteristic two.</summary>
+    /// <remarks>
+    /// All Springer series contribute. Columns, epsilon markings and class sizes match
+    /// <see cref="GreenTable.SOPlusCharacteristicTwo"/>. Equal-row symbols have two
+    /// constituents distinguished by <see cref="EvenOrthogonalUnipotentValues.RowDegeneracies"/>.
+    /// SO⁺(4) uses product labels and SO⁺(6) uses A₃ partitions of four.
+    /// Evaluate entries and class sizes at a power of two.
+    /// </remarks>
+    /// <param name="dimension">Even dimension 2n of the quadratic space, with n at least two.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is odd or less than four.</exception>
+    public static EvenOrthogonalUnipotentValues SOPlusCharacteristicTwo(int dimension) =>
+        new(dimension, BCFamily.SOPlusCharacteristicTwo);
+
     /// <summary>Computes unipotent character values on unipotent classes of nonsplit SO⁻(2n, q) for odd q.</summary>
     /// <remarks>
     /// The rational classes and sizes match <see cref="GreenTable.SOMinus"/>.

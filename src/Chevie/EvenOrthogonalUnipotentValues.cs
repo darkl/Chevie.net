@@ -2,7 +2,7 @@ using static Chevie.BCLabels;
 
 namespace Chevie;
 
-/// <summary>Unipotent character values on rational unipotent classes of SO⁺(2n, q) and SO⁻(2n, q) for odd q.</summary>
+/// <summary>Unipotent character values on rational unipotent classes of SO⁺(2n, q) and, for odd q, SO⁻(2n, q).</summary>
 public sealed class EvenOrthogonalUnipotentValues
 {
     private readonly LaurentPolynomial[][] values;
@@ -29,7 +29,11 @@ public sealed class EvenOrthogonalUnipotentValues
     /// <summary>Jordan partitions in column order. Both forms in dimension six use partitions of four.</summary>
     public IReadOnlyList<IReadOnlyList<int>> ColumnPartitions { get; }
 
-    /// <summary>Zero-based geometric and component class indices. Very-even pairs have distinct geometric indices.</summary>
+    /// <summary>Even block sizes marked with epsilon zero, once per marked pair in increasing order.</summary>
+    /// <remarks>Empty for odd q. In characteristic two SO⁺(6) uses unmarked A₃ partitions in every column.</remarks>
+    public IReadOnlyList<IReadOnlyList<int>> EpsilonZeroParts { get; }
+
+    /// <summary>Zero-based geometric and component class indices. Split pairs have distinct geometric indices.</summary>
     public IReadOnlyList<(int Geometric, int Component)> Classes { get; }
 
     /// <summary>Rational class cardinalities as polynomials in q.</summary>
@@ -45,6 +49,7 @@ public sealed class EvenOrthogonalUnipotentValues
         var columns = new EvenOrthogonalColumns(data);
         ColumnNames = columns.Names;
         ColumnPartitions = columns.Partitions;
+        EpsilonZeroParts = columns.EpsilonZeroParts;
         Classes = columns.Classes;
         ClassSizes = columns.Sizes;
 

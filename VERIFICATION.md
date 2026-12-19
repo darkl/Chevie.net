@@ -39,6 +39,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.30` | 354 source/package tests including odd-dimensional SO Green tables in characteristic two and an SO(5, 4) example |
 | `0.1.0-alpha.31` | 368 source/package tests including odd-dimensional SO character values in characteristic two and an SO(5, 4) cuspidal example |
 | `0.1.0-alpha.32` | 382 source/package tests including split even-dimensional SO Green tables in characteristic two and an SO⁺(8, 2) example |
+| `0.1.0-alpha.33` | 396 source/package tests including split even-dimensional SO character values in characteristic two and an SO⁺(8, 2) character pair |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -168,7 +169,7 @@ node eng/oracles/so-plus-green.mjs ../ts-green
 git diff --exit-code -- 'tests/Chevie.Tests/Fixtures/so-plus-*.json'
 ```
 
-## Split even-dimensional SO Green tables in characteristic two
+## Split even-dimensional SO tables in characteristic two
 
 `EvenOrthogonalGreenCharacteristicTwoTests` compares all 2,401 Green
 polynomials and 85 rational class sizes in dimensions 4, 6, 8, 10 and 12.
@@ -178,13 +179,18 @@ They cover the A₁ × A₁ and A₃ conventions, the first nonprincipal
 series at rank four and the orientation of the split pairs at ranks
 four and six.
 
+`EvenOrthogonalUnipotentCharacteristicTwoTests` checks all 2,401 character
+polynomials in the same dimensions against the ordered symbols and the
+85 shared rational classes and sizes. It checks the constituent order at
+ranks four and six and the opposite cuspidal values on `62(11)` and `62(2)`.
+
 The generator checks the TsChevie tables against the Chevie.jl split SO
 cases in dimensions 8 and 10 symbolically and at q = 2, 4 and 8.
-Regenerate the fixture from the pinned checkout with
+Regenerate both fixtures from the pinned checkout with
 
 ```sh
 node eng/oracles/so-plus-green-p2.mjs ../ts-green
-git diff --exit-code -- tests/Chevie.Tests/Fixtures/so-plus-green-p2.json
+git diff --exit-code -- 'tests/Chevie.Tests/Fixtures/so-plus-*-p2.json'
 ```
 
 ## Nonsplit even-dimensional SO coefficient parity

@@ -87,6 +87,14 @@ if (splitEven[splitEvenRow, markedPlus].Evaluate(2) != -3 || splitEven[splitEven
     throw new InvalidOperationException("Installed package SO⁺(8, 2) Green function check failed.");
 Console.WriteLine($"SO⁺(8, 2) gives {splitEven[splitEvenRow, markedPlus].Evaluate(2)} on (44)+ and {splitEven[splitEvenRow, markedMinus].Evaluate(2)} on (44)-.");
 
+var splitEvenCharacters = UnipotentValues.SOPlusCharacteristicTwo(8);
+var constituent = splitEvenCharacters.RowNames.ToList().IndexOf("(2|2)#0");
+var onPlus = splitEvenCharacters[constituent, markedPlus].Evaluate(2);
+var onMinus = splitEvenCharacters[constituent, markedMinus].Evaluate(2);
+if (onPlus != 0 || onMinus != 4)
+    throw new InvalidOperationException("Installed package SO⁺(8, 2) character check failed.");
+Console.WriteLine($"SO⁺(8, 2) character (2|2)#0 gives {onPlus} on (44)+ and {onMinus} on (44)-.");
+
 var splitCharacters = UnipotentValues.SOPlus(8);
 var first = splitCharacters.RowNames.ToList().IndexOf("(2|2)#0");
 var second = splitCharacters.RowNames.ToList().IndexOf("(2|2)#1");

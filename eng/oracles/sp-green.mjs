@@ -1,6 +1,6 @@
 // Symplectic fixtures and odd-dimensional SO comparisons. See PROVENANCE.md.
 import assert from 'node:assert/strict';
-import { evenGreen, terms, fromOracle, save } from './bc-fixtures.mjs';
+import { evenTablesFor, terms, fromOracle, save } from './bc-fixtures.mjs';
 import { greenTable, oracle, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
 
 const { source, cases } = oracle('classical-sp');
@@ -71,32 +71,6 @@ const oddSOReferences = evenSource.cases.filter(c =>
   c.family === 'so' && c.characteristic === 2 && c.dimension % 2 === 1);
 assert.deepEqual(oddSOReferences.map(c => c.dimension), [3, 5, 7, 9]);
 assert.throws(() => rootdatum('so', 1), /at least 3/);
-
-function evenTablesFor(family, dimension, references) {
-  const classes = unipotentClasses(rootdatum(family, dimension), 2);
-  const t = evenGreen(dimension, classes, references);
-  const u = unipotentValues(classes);
-  const rowSymbols = u.rowSymbols?.map(s => s.rows) ?? [];
-  const restrictions = u.scalar.map(row => row.map(p => terms(p, 1)));
-  assert.deepEqual(u.columnNames, t.columnNames);
-  assert.deepEqual(u.columnPartitions, t.columnPartitions);
-  assert.deepEqual(u.classes, t.classes);
-  assert.deepEqual(u.cardClass.map(p => terms(p, 1)), t.classSizes);
-  for (const c of references.filter(c => c.dimension === dimension)) {
-    assert.deepEqual(u.rowNames, c.unipotentRowNames);
-    assert.deepEqual(rowSymbols, c.unipotentSymbols);
-    if (dimension <= 3) assert.deepEqual(u.rowPartitions, c.unipotentPartitions);
-    assert.deepEqual(restrictions, c.unipotent.map(row => row.map(p => fromOracle(p, 2))));
-    for (const sample of c.specializations) {
-      const specialized = u.specialize(Number(sample.fieldSize));
-      assert.deepEqual(specialized.scalar.map(row => row.map(String)), sample.unipotent);
-      assert.deepEqual(specialized.cardClass.map(String), sample.classSizes);
-    }
-  }
-  const characters = { dimension, rowNames: u.rowNames, rowPartitions: u.rowPartitions,
-    rowSymbols, values: restrictions };
-  return { green: t, characters };
-}
 
 const evenTables = [], evenCharacters = [];
 for (let dimension = 2; dimension <= 12; dimension += 2) {

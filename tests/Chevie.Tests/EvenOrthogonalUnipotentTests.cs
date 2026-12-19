@@ -9,6 +9,7 @@ public class EvenOrthogonalUnipotentTests
     public void MatchesEveryCharacterAndRationalClass(int dimension)
     {
         var table = UnipotentValues.SOPlus(dimension);
+        Assert.Empty(table.EpsilonZeroParts);
         var columns = EvenOrthogonal.Single(t => t.Dimension == dimension);
         var rows = EvenOrthogonalRestrictions.Single(t => t.Dimension == dimension);
         var rank = dimension / 2;

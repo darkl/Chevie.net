@@ -31,7 +31,7 @@ internal static class BCCharacters
     }
 
     // See TsChevie TwistedDSymbols.ts and Chevie.jl weyl2d.jl (Frank Luebeck, 1994–2001).
-    /// <summary>Pair the principal type D almost characters with the symbols of the rational form.</summary>
+    /// <summary>Pair the type D almost characters with the symbols of the rational form.</summary>
     internal static (Symbol[] Symbols, LaurentPolynomial[][] Values) TypeDRows(
         SignedBasis principal, SignedCharacters weyl, LaurentPolynomial[][] almost)
     {

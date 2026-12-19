@@ -133,7 +133,7 @@ internal sealed class BCTableData
             BCCharacters.Transform(symbols, almost));
     }
 
-    /// <summary>Transform the principal type D series before translating the low-rank axes.</summary>
+    /// <summary>Transform the contributing type D series before translating the low-rank axes.</summary>
     internal (BCCharacters.Symbol[] Symbols, LaurentPolynomial[][] Values) TypeDCharacterRows() =>
         BCCharacters.TypeDRows(Series[0].Basis, Weyl, AlmostCharacters());
 
@@ -143,9 +143,10 @@ internal sealed class BCTableData
         // In odd characteristic only the principal Springer series contributes.
         if (!CharacteristicTwo) return Expand(Series[0], green: false);
 
-        // In XSP(4,2) the signed defects 1, -1, 3, -3, ... map to symbol
-        // defects |2d-1| = 1, 3, 5, 7, ... in the same bipartition order.
-        // Every series contributes, with its own integral cuspidal shift.
+        // XSP(4,2) sends signed defect d to symbol defect |2d-1|.
+        // In split type D, XSP(4,0) sends even defect d to symbol defect 2d.
+        // Both enumerate the relative characters in symbol order, so concatenate
+        // the series after applying each integral cuspidal shift.
         var result = new List<LaurentPolynomial[]>(Classes.Count);
         foreach (var block in Series)
         {

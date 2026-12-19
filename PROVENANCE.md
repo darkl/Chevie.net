@@ -191,7 +191,7 @@ use the following additional sources.
   See the [MIT notice](LICENSES/Chevie.jl.txt) for Jean Michel and
   contributors (2025).
 
-## Split even-dimensional special orthogonal Green tables in characteristic two
+## Split even-dimensional special orthogonal tables in characteristic two
 
 - The XSP(4,0) correspondence, component characters and epsilon markings
   follow the pinned TsChevie `src/unipotent/type-d/{TypeDSpringer,TypeDData}.ts`
@@ -199,7 +199,11 @@ use the following additional sources.
   The product order in dimension four follows `type-d/so4/SO4Data.ts`.
   These sources credit Jean Michel, Frank Luebeck and Goetz Pfeiffer
   (1994–2001) for the type D conventions in Chevie.jl.
-- `so-plus-green-p2.json` records the public TsChevie `so` tables.
+- The ordering of the Springer series and the split character constituents
+  follows `src/unipotent/type-d/TypeDData.ts` and
+  `src/unipotent/classical/characters/ClassicalSymbols.ts`.
+- `so-plus-green-p2.json` and `so-plus-unipotent-p2.json` record the public
+  TsChevie `so` tables.
   The generator also checks the even-dimensional `so` cases in
   `test/fixtures/oracles/classical-characteristic-two.json` from Chevie.jl
   revision `a0a6890387c924be4e12cf6857c9ede87456be10` under the

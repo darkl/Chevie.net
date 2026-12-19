@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.32 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.33 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -57,7 +57,7 @@ and memory.
 | `GreenTable.SO(2 * n + 1)`, `UnipotentValues.SO(2 * n + 1)` | [Split SO(2n + 1, q)](#odd-dimensional-so-in-odd-characteristic), n ≥ 1 and q odd | q | ranks 1–6, dimensions 3–13 |
 | `GreenTable.SOCharacteristicTwo(2 * n + 1)`, `UnipotentValues.SOCharacteristicTwo(2 * n + 1)` | [Split SO(2n + 1, q)](#odd-dimensional-so-in-characteristic-two), n ≥ 1 and q even | q | ranks 1–6, dimensions 3–13 |
 | `GreenTable.SOPlus(2 * n)`, `UnipotentValues.SOPlus(2 * n)` | [Split SO⁺(2n, q)](#split-even-dimensional-so-in-odd-characteristic), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
-| `GreenTable.SOPlusCharacteristicTwo(2 * n)` | [Split SO⁺(2n, q)](#split-even-dimensional-so-in-characteristic-two), n ≥ 2 and q even | q | ranks 2–6, dimensions 4–12 |
+| `GreenTable.SOPlusCharacteristicTwo(2 * n)`, `UnipotentValues.SOPlusCharacteristicTwo(2 * n)` | [Split SO⁺(2n, q)](#split-even-dimensional-so-in-characteristic-two), n ≥ 2 and q even | q | ranks 2–6, dimensions 4–12 |
 | `GreenTable.SOMinus(2 * n)`, `UnipotentValues.SOMinus(2 * n)` | [Nonsplit SO⁻(2n, q)](#nonsplit-even-dimensional-so-in-odd-characteristic), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
@@ -280,7 +280,8 @@ The dimension-two torus lies outside this factory's domain.
 
 ### Split even-dimensional SO in characteristic two
 
-Use `GreenTable.SOPlusCharacteristicTwo(2 * n)` for n ≥ 2 and evaluate
+Use `GreenTable.SOPlusCharacteristicTwo(2 * n)` and
+`UnipotentValues.SOPlusCharacteristicTwo(2 * n)` for n ≥ 2. Evaluate
 the polynomials at a power of two. From rank four, parentheses around
 equal even blocks mark epsilon zero. The two geometric classes of a
 periodic symbol have suffixes `+` and `-`. For example, `44`, `(44)+`
@@ -295,16 +296,26 @@ using Chevie;
 
 var table = GreenTable.SOPlusCharacteristicTwo(8);
 var row = table.RowNames.ToList().IndexOf("D4:4|#0");
+var characters = UnipotentValues.SOPlusCharacteristicTwo(8);
+var first = characters.RowNames.ToList().IndexOf("(2|2)#0");
+var second = characters.RowNames.ToList().IndexOf("(2|2)#1");
 foreach (var name in new[] { "44", "(44)+", "(44)-" })
 {
     var column = table.ColumnNames.ToList().IndexOf(name);
     var size = table.ClassSizes[column].Evaluate(2);
-    Console.WriteLine($"{name} has size {size} and Green value {table[row, column].Evaluate(2)}");
+    var pair = (characters[first, column].Evaluate(2), characters[second, column].Evaluate(2));
+    Console.WriteLine($"{name} has size {size}, Green value {table[row, column].Evaluate(2)} and character values {pair}");
 }
-// 44 has size 2721600 and Green value 1
-// (44)+ has size 907200 and Green value -3
-// (44)- has size 907200 and Green value 5
+// 44 has size 2721600, Green value 1 and character values (0, 0)
+// (44)+ has size 907200, Green value -3 and character values (0, 4)
+// (44)- has size 907200, Green value 5 and character values (4, 0)
 ```
+
+All Springer series contribute to the character table. In dimension eight,
+the cuspidal character `(0,1,2,3|)` takes values q²/2 and −q²/2 on
+`62(11)` and `62(2)`, respectively. `RowDegeneracies` distinguishes the
+two constituents of an equal-row symbol. Their order relative to the
+`+` and `-` classes depends on the rank.
 
 SO⁺(4) uses four A₁ × A₁ labels on both axes. Its columns `11,2`
 and `2,11` retain the marked pair of blocks of size two.
