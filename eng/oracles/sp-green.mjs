@@ -1,15 +1,9 @@
 // Odd-characteristic generalized Green tables. See PROVENANCE.md for licenses.
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { greenTable, oracle, rootdatum, unipotentClasses } from './ts-reference.mjs';
 
-const root = resolve(process.argv[2]);
-assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
-  'b571793bf14802032bca49727c4fa7492c8331e7');
-const { greenTable, rootdatum, unipotentClasses } = await import(pathToFileURL(resolve(root, 'dist/index.js')));
-const { source, cases } = JSON.parse(readFileSync(resolve(root, 'test/fixtures/oracles/classical-sp.json'), 'utf8'));
+const { source, cases } = oracle('classical-sp');
 assert.equal(source.revision, 'a0a6890387c924be4e12cf6857c9ede87456be10');
 const references = cases.filter(c => c.family === 'sp');
 assert.equal(references.length, 7);

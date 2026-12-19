@@ -1,31 +1,7 @@
-using System.Globalization;
 using System.Numerics;
 using static Chevie.SymplecticSpringer;
 
 namespace Chevie;
-
-/// <summary>An exact polynomial in v = √q, including odd powers of v.</summary>
-public sealed record SquareRootPolynomial
-{
-    /// <summary>The polynomial in v. Its coefficient at exponent k multiplies q^(k/2).</summary>
-    public LaurentPolynomial InV { get; }
-
-    internal SquareRootPolynomial(LaurentPolynomial inQ, int shift)
-    {
-        if (inQ.IsZero)
-        {
-            InV = LaurentPolynomial.Zero;
-            return;
-        }
-        var coefficients = new Rational[checked(2 * (inQ.Degree - inQ.Valuation) + 1)];
-        for (var e = inQ.Valuation; e <= inQ.Degree; e++)
-            coefficients[2 * (e - inQ.Valuation)] = inQ[e];
-        InV = new LaurentPolynomial(coefficients, checked(2 * inQ.Valuation + shift));
-    }
-
-    /// <summary>Formats the polynomial in v = √q.</summary>
-    public override string ToString() => InV.ToString("v");
-}
 
 /// <summary>Generalized Green functions for a split symplectic group in odd characteristic.</summary>
 public sealed class SymplecticGreenTable
@@ -64,7 +40,7 @@ public sealed class SymplecticGreenTable
         var count = labels.Length;
         RowNames = rank == 1 ? Array.AsReadOnly(["11", "2", "cuspidal"]) :
             Array.AsReadOnly(series.SelectMany(s => s.Labels.Select(p =>
-                FormattableString.Invariant($"C{s.Rank}:{Cycles(p.Positive)}|{Cycles(p.Negative)}"))).ToArray());
+                RowName(s.Rank, p))).ToArray());
         RowBipartitions = rank == 1 ? [] : Array.AsReadOnly(labels
             .Select(p => (Freeze(p.Positive), Freeze(p.Negative))).ToArray());
         RowPartitions = Array.AsReadOnly(rank == 1 ? new[] { Freeze([1, 1]), Freeze([2]), Freeze([]) } :
@@ -89,12 +65,12 @@ public sealed class SymplecticGreenTable
 
     private static IReadOnlyList<int> Freeze(int[] parts) => Array.AsReadOnly(parts);
 
-    private static string Cycles(int[] parts) =>
-        string.Join(",", parts.Select(x => x.ToString(CultureInfo.InvariantCulture)));
+    private static string RowName(int rank, Bipartition cycles) =>
+        FormattableString.Invariant($"C{rank}:{PartitionLabels.Cycles(cycles.Positive)}|{PartitionLabels.Cycles(cycles.Negative)}");
 
     private static string ClassName(Support support, int component)
     {
-        var name = SymmetricCharacters.PartitionName(support.Partition);
+        var name = PartitionLabels.Name(support.Partition);
         if (support.Order == 1) return name;
         var bits = BitOperations.Log2((uint)support.Order);
         var labels = Enumerable.Range(0, bits).Reverse().Select(i => ((component >> i) & 1) == 0 ? "11" : "2");

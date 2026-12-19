@@ -27,12 +27,12 @@ var unitary = GreenTable.GU(3);
 if (unitary[1, 0] != 1 + q.Pow(3) || unitary[1, 0].Evaluate(2) != 9 ||
     unitary.ClassSizes[2].Evaluate(2) != 54)
     throw new InvalidOperationException("Installed package GU(3) Green function check failed.");
-Console.WriteLine($"GU(3) torus 21, class 111 gives {unitary[1, 0]} (at q = 2, {unitary[1, 0].Evaluate(2)}).");
+Console.WriteLine($"GU(3) torus {unitary.RowNames[1]}, class {unitary.ColumnNames[0]} gives {unitary[1, 0]} (at q = 2, {unitary[1, 0].Evaluate(2)}).");
 
 var characters = UnipotentValues.GL(3);
 if (characters[1, 0] != q.Pow(2) + q || characters[1, 1] != q || characters[1, 1].Evaluate(3) != 3)
     throw new InvalidOperationException("Installed package GL(3) unipotent character check failed.");
-Console.WriteLine($"GL(3) character 21 has degree {characters[1, 0]} and value {characters[1, 1]} on class 21.");
+Console.WriteLine($"GL(3) character {characters.RowNames[1]} has degree {characters[1, 0]} and value {characters[1, 1]} on class {characters.ColumnNames[1]}.");
 
 var gu = UnipotentValues.GU(3);
 if (gu[1, 0] != q.Pow(2) - q || gu[1, 1] != -q || gu[1, 1].Evaluate(3) != -3)
@@ -40,7 +40,9 @@ if (gu[1, 0] != q.Pow(2) - q || gu[1, 1] != -q || gu[1, 1].Evaluate(3) != -3)
 Console.WriteLine($"GU(3) character {gu.RowNames[1]} has degree {gu[1, 0]} and value {gu[1, 1]} on class {gu.ColumnNames[1]}.");
 
 var sp = GreenTable.Sp(4);
-if (sp[5, 5].InV != LaurentPolynomial.Variable || sp[5, 6].InV != -LaurentPolynomial.Variable ||
+var v = LaurentPolynomial.Variable;
+if (sp.ColumnNames[5] != "4(11)" || sp.ColumnNames[6] != "4(2)" ||
+    sp[5, 5].InV != v || sp[5, 6].InV != -v ||
     sp[5, 5].InV.Evaluate(3) != 3)
     throw new InvalidOperationException("Installed package Sp(4) Green function check failed.");
 Console.WriteLine($"Sp(4) row {sp.RowNames[5]} gives {sp[5, 5]} and {sp[5, 6]} on the two regular classes, with v = √q.");

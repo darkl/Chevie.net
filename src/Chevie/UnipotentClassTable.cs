@@ -1,8 +1,6 @@
-using System.Globalization;
-
 namespace Chevie;
 
-/// <summary>An immutable polynomial table on unipotent classes, with one class per column.</summary>
+/// <summary>An immutable table of polynomials in q on the unipotent classes of GL or GU.</summary>
 /// <remarks>Rows index torus types in a Green table and characters in a table of unipotent values.</remarks>
 public abstract class UnipotentClassTable
 {
@@ -26,21 +24,31 @@ public abstract class UnipotentClassTable
     /// <summary>The polynomial at a zero-based row and unipotent class column.</summary>
     public LaurentPolynomial this[int row, int column] => values[row, column];
 
-    private static string CompactName(int[] parts) => parts.Length == 0 ? "1" :
-        string.Concat(parts.Select(i => i.ToString(CultureInfo.InvariantCulture)));
-
-    private protected UnipotentClassTable(int[][] partitions, LaurentPolynomial[,] values, LaurentPolynomial[] sizes,
-        Func<int[], string>? className = null, Func<int[], string>? rowName = null)
+    private protected UnipotentClassTable(int n, bool unitary, TypeARows rows)
     {
-        this.values = values;
+        var (partitions, entries, sizes) = SplitTypeAGreen.Compute(n, rows);
+        // The torus and the trivial A₁ diagram action both retain the split conventions.
+        var twisted = unitary && n >= 3;
+        if (twisted) UnitaryTypeA.ApplyEnnola(entries, sizes, rows);
+
+        values = entries;
         ClassSizes = Array.AsReadOnly(sizes);
         RowPartitions = Array.AsReadOnly(partitions.Select(Array.AsReadOnly).ToArray());
-        ColumnNames = Array.AsReadOnly(partitions.Select(className ?? CompactName).ToArray());
-        if (partitions[0].Length == 0)
+        if (n == 1)
+        {
             RowNames = Array.AsReadOnly(["Id"]);
-        else if (className is null && rowName is null)
-            RowNames = ColumnNames;
+            ColumnNames = Array.AsReadOnly(["1"]);
+        }
+        else if (twisted)
+        {
+            ColumnNames = Array.AsReadOnly(partitions.Select(PartitionLabels.Name).ToArray());
+            Func<int[], string> label = rows == TypeARows.Characters
+                ? UnitaryTypeA.CharacterName : PartitionLabels.Compact;
+            RowNames = Array.AsReadOnly(partitions.Select(label).ToArray());
+        }
         else
-            RowNames = Array.AsReadOnly(partitions.Select(rowName ?? CompactName).ToArray());
+        {
+            RowNames = ColumnNames = Array.AsReadOnly(partitions.Select(PartitionLabels.Compact).ToArray());
+        }
     }
 }

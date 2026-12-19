@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 
 namespace Chevie;
@@ -33,12 +32,6 @@ internal sealed class SymmetricCharacters
 
         Visit(n, n, 0);
         return partitions[n] = result.ToArray();
-    }
-
-    internal static string PartitionName(int[] parts)
-    {
-        var digits = parts.Select(i => i.ToString(CultureInfo.InvariantCulture));
-        return parts.Length > 0 && parts[0] >= 10 ? "(" + string.Join(",", digits) + ")" : string.Concat(digits);
     }
 
     internal static BigInteger Centralizer(int[] cycles)

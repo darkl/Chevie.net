@@ -1,9 +1,9 @@
-# Provenance and publication boundary
+# Sources and licenses
 
 The existing MIT license and Elad Zelingher copyright are preserved unchanged.
 The arithmetic and Coxeter foundations were written from mathematical
-definitions. The GL and GU implementations and test data have the following
-additional sources.
+definitions. The GL, GU and symplectic implementations and test data
+use the following additional sources.
 
 ## Split GL Green functions and unipotent character values
 
@@ -23,7 +23,8 @@ additional sources.
   contain symbolic GL output from the pinned TsChevie API. The generator
   checks GL(2) through GL(9)
   against the Chevie.jl cases in TsChevie's `test/fixtures/oracles/type-a.json`
-  and `type-a-higher.json` at the Julia revision below. Chevie.jl's MIT notice
+  and `type-a-higher.json` at Chevie.jl revision
+  `00aacd4d90da277a3ea1567802c254d94c052cc9`. Chevie.jl's MIT notice
   applies to those fixtures. No test data is included in the NuGet package.
 
 ## Unitary Green functions and unipotent character values
@@ -37,8 +38,7 @@ additional sources.
   and contributors. See [the MIT notice](LICENSES/Chevie.jl.txt).
 - `gu-green.json` and `gu-unipotent.json` under `tests/Chevie.Tests/Fixtures`
   record the public TsChevie unitary isometry tables. The generator checks
-  both against
-  `test/fixtures/oracles/unitary-values.json` from the pinned TsChevie tree.
+  both against `test/fixtures/oracles/unitary-values.json` from the pinned TsChevie tree.
   That fixture identifies Chevie.jl revision
   `a0a6890387c924be4e12cf6857c9ede87456be10` and additionally credits
   Jean Michel & Goetz Pfeiffer (C) 1994–2012 under the same MIT license.
@@ -67,31 +67,31 @@ additional sources.
 
 ## Reviewed references
 
-- [GAP3/CHEVIE](https://github.com/jmichel7/gap3-jm), revision
-  `64365f30757f5374c86511b377d7d98eb15c1e02`: the distribution's
-  `doc/copyrigh.tex` permits non-commercial redistribution with further terms;
-  CHEVIE files contain separate institutional/author notices. Those terms do not
-  establish MIT transplant rights. Used externally for mathematical checks only;
-  source, tables, binaries, and generated fixture collections are excluded.
-- [Chevie.jl](https://github.com/jmichel7/Chevie.jl): MIT-licensed upstream, reviewed revision
-  `00aacd4d90da277a3ea1567802c254d94c052cc9` (copyright 2025 Jean Michel
-  and contributors).
-  Any later transplant must record the exact revision/file and preserve its
-  copyright and full license, including separately licensed dependencies.
-  No Julia source is copied in this milestone.
-- Coxeter comparisons consume the external shared Julia `rootdata-v1` results
-  at that exact upstream revision. Only finite Coxeter Cartan matrices, roots,
-  reflection degrees, and generator permutations are compared. Those outputs
-  remain external and are not redistributed. The C# implementations and the
-  new fixed oracle driver are independently written; no tables are imported.
+- [GAP3/CHEVIE](https://github.com/jmichel7/gap3-jm) revision
+  `64365f30757f5374c86511b377d7d98eb15c1e02` provides external mathematical
+  checks only. Its `doc/copyrigh.tex` permits non-commercial redistribution
+  subject to further terms. CHEVIE files carry additional institutional and
+  author notices. These terms do not establish MIT redistribution rights.
+  This project excludes GAP3 source, tables, binaries and generated fixtures.
+- [Chevie.jl](https://github.com/jmichel7/Chevie.jl) revision
+  `00aacd4d90da277a3ea1567802c254d94c052cc9` is MIT licensed (copyright
+  2025 Jean Michel and contributors).
+  The external `rootdata-v1` comparison uses this revision for finite
+  Coxeter Cartan matrices, roots, reflection degrees and generator
+  permutations. The reference output stays external. The C# Coxeter code
+  and Julia comparison driver are independently written.
 
-## Before future public pushes
+## Third-party contributions
 
-Review each new source, table, or fixture for provenance. Record an explicit
-license or rights grant for third-party material and retain required notices.
-Continue independent implementations when transplant rights remain unresolved.
+For each new source, table or fixture, document the upstream revision,
+file and applicable license or rights grant. Preserve copyright and full
+license notices, including those of separately licensed dependencies.
+Use an independent implementation if the terms of reuse are unclear.
 
-CHEVIE citations: Jean Michel, *The development version of the CHEVIE package of
-GAP3*, Journal of Algebra 435 (2015), 308–336; Geck, Hiss, Lübeck, Malle, Pfeiffer,
-*CHEVIE — a system for computing and processing generic character tables*,
-AAECC 7 (1996), 175–210.
+## References
+
+- Jean Michel, *The development version of the CHEVIE package of
+  GAP3*, Journal of Algebra 435 (2015), 308–336.
+- Geck, Hiss, Lübeck, Malle, Pfeiffer,
+  *CHEVIE — a system for computing and processing generic character tables*,
+  AAECC 7 (1996), 175–210.

@@ -1,6 +1,10 @@
 namespace Chevie;
 
-/// <summary>An immutable table of ordinary Green functions in the indeterminate q.</summary>
+/// <summary>Ordinary Green functions for GL and GU, with a factory for generalized Sp tables.</summary>
+/// <remarks>
+/// GL and GU return polynomials in q. For split Sp in odd characteristic,
+/// <see cref="Sp"/> returns a <see cref="SymplecticGreenTable"/> in v = √q.
+/// </remarks>
 public sealed class GreenTable : UnipotentClassTable
 {
     /// <summary>Computes the split general linear Green table for GL(n, q) in natural dimension n.</summary>
@@ -9,14 +13,7 @@ public sealed class GreenTable : UnipotentClassTable
     /// of partitions of n. Use <see cref="LaurentPolynomial.Evaluate"/> to specialize an entry.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is less than one.</exception>
-    public static GreenTable GL(int n)
-    {
-        ArgumentOutOfRangeException.ThrowIfLessThan(n, 1);
-        if (n == 1) return new([[]], new LaurentPolynomial[,] { { 1 } }, [1]);
-
-        var (partitions, values, sizes) = SplitTypeAGreen.Compute(n);
-        return new(partitions, values, sizes);
-    }
+    public static GreenTable GL(int n) => new(n, unitary: false);
 
     /// <summary>Computes Green functions for the unitary isometry group GU(n, q) in dimension n.</summary>
     /// <remarks>
@@ -26,14 +23,7 @@ public sealed class GreenTable : UnipotentClassTable
     /// and class sizes. Torus labels remain compact even for multi-digit parts.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is less than one.</exception>
-    public static GreenTable GU(int n)
-    {
-        if (n <= 2) return GL(n);
-
-        var (partitions, values, sizes) = SplitTypeAGreen.Compute(n);
-        UnitaryTypeA.ApplyEnnola(values, sizes);
-        return new(partitions, values, sizes, SymmetricCharacters.PartitionName);
-    }
+    public static GreenTable GU(int n) => new(n, unitary: true);
 
     /// <summary>Computes the generalized Green table for split Sp(dimension, q) in odd characteristic.</summary>
     /// <remarks>
@@ -49,6 +39,5 @@ public sealed class GreenTable : UnipotentClassTable
         return new SymplecticGreenTable(dimension / 2);
     }
 
-    private GreenTable(int[][] partitions, LaurentPolynomial[,] values, LaurentPolynomial[] sizes,
-        Func<int[], string>? className = null) : base(partitions, values, sizes, className) { }
+    private GreenTable(int n, bool unitary) : base(n, unitary, TypeARows.TorusTypes) { }
 }

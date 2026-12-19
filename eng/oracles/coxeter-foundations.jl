@@ -1,4 +1,4 @@
-# Fixed, read-only reference job. Run by the owner of the shared warm Julia process.
+# Emit finite Coxeter reference data from a Julia session with Chevie.jl loaded.
 # Includes no input files, subprocesses, network operations, or writes.
 module ChevieNetCoxeterOracle
 using Chevie

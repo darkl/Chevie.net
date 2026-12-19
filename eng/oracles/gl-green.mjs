@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { generate, oracle, unipotentValues } from './type-a-green.mjs';
+import { generate } from './type-a-green.mjs';
+import { oracle, unipotentValues } from './ts-reference.mjs';
 
 const oracles = ['type-a', 'type-a-higher'].flatMap(name => {
   const { source, cases } = oracle(name);

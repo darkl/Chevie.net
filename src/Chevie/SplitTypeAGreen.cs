@@ -2,16 +2,19 @@ using System.Numerics;
 
 namespace Chevie;
 
+internal enum TypeARows { TorusTypes, Characters }
+
 // Split type-A conventions from TsChevie, Chevie.jl and GenLinearAlgebra.jl.
 // Copyright (c) 2026 Elad Zelingher and (c) 2025 Jean Michel and contributors.
 // MIT licenses and file references are listed in PROVENANCE.md.
 internal static class SplitTypeAGreen
 {
-    // X already contains the unipotent character restrictions. Only Green
-    // functions need the additional transpose-character-table transform.
-    internal static (int[][] Partitions, BigInteger[,] Characters, LaurentPolynomial[,] X,
-        LaurentPolynomial[] Sizes) Factorization(int n)
+    internal static (int[][] Partitions, LaurentPolynomial[,] Values, LaurentPolynomial[] Sizes)
+        Compute(int n, TypeARows rows)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(n, 1);
+        if (n == 1) return ([[]], new LaurentPolynomial[,] { { 1 } }, [1]);
+
         var weyl = CoxeterGroup.A(n - 1);
         var symmetric = new SymmetricCharacters();
         var partitions = symmetric.Partitions(n);
@@ -27,13 +30,8 @@ internal static class SplitTypeAGreen
         var (x, y) = GreenKernel.Factor(pairing, dimensions, Enumerable.Range(0, count).ToArray());
         var sizes = Enumerable.Range(0, count).Select(i => y[i, i]).ToArray();
 
-        return (partitions, characters, x, sizes);
-    }
-
-    internal static (int[][] Partitions, LaurentPolynomial[,] Values, LaurentPolynomial[] Sizes) Compute(int n)
-    {
-        var (partitions, characters, x, sizes) = Factorization(n);
-        var values = GreenKernel.Transform(characters, x);
+        // X contains the character restrictions. Only torus rows require the Weyl transform.
+        var values = rows == TypeARows.TorusTypes ? GreenKernel.Transform(characters, x) : x;
         return (partitions, values, sizes);
     }
 

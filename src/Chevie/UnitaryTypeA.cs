@@ -6,14 +6,22 @@ namespace Chevie;
 internal static class UnitaryTypeA
 {
     // Operate on fresh split factors before publishing the immutable table.
-    internal static void ApplyEnnola(LaurentPolynomial[,] values, LaurentPolynomial[] sizes)
+    internal static void ApplyEnnola(LaurentPolynomial[,] values, LaurentPolynomial[] sizes, TypeARows rows)
     {
         var minusQ = -LaurentPolynomial.Variable;
         for (var j = 0; j < sizes.Length; j++)
-        {
             sizes[j] = sizes[j].Substitute(minusQ);
-            for (var i = 0; i < values.GetLength(0); i++)
-                values[i, j] = values[i, j].Substitute(minusQ);
+
+        for (var i = 0; i < values.GetLength(0); i++)
+        {
+            // Only character rows have the sign (-1)^A, where A is the highest
+            // exponent in the degree polynomial in the identity column.
+            var negate = rows == TypeARows.Characters && values[i, 0].Degree % 2 != 0;
+            for (var j = 0; j < sizes.Length; j++)
+            {
+                var value = values[i, j].Substitute(minusQ);
+                values[i, j] = negate ? -value : value;
+            }
         }
     }
 
@@ -52,7 +60,7 @@ internal static class UnitaryTypeA
 
         var relative = rank == 1
             ? (first.Length == 0 ? "11" : "2")
-            : SymmetricCharacters.PartitionName(first) + "." + SymmetricCharacters.PartitionName(second);
+            : PartitionLabels.Name(first) + "." + PartitionLabels.Name(second);
         return size <= 1 ? relative : cuspidal + ":" + relative;
     }
 }

@@ -1,13 +1,13 @@
 # Chevie.Net
 
-Exact arithmetic, finite crystallographic Coxeter groups, Green functions
-for GL, GU and split symplectic groups in odd characteristic, and unipotent
-character values for GL and GU in C#. Requires the .NET 10 SDK.
+Chevie.Net provides exact arithmetic, finite crystallographic Coxeter
+groups and symbolic tables on unipotent classes in C#. Building and
+running the examples requires the .NET 10 SDK.
 
 ```sh
 bash eng/verify.sh
-# In a consuming project, use the package produced by verification:
-dotnet add package Chevie.Net --version 0.1.0-alpha.8 --source /absolute/path/to/Chevie.Net/artifacts
+# In a consuming project, install the package produced by verification.
+dotnet add package Chevie.Net --version 0.1.0-alpha.9 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -18,6 +18,7 @@ the entry point for GitHub Actions. No NuGet.org release has been published.
 using Chevie;
 
 var half = new Rational(1, 2);
+Console.WriteLine(half + half); // 1
 var q = LaurentPolynomial.Variable;
 Console.WriteLine(((q - 1) * (q + 1)).Evaluate(3)); // 8
 var z = Cyclotomic.RootOfUnity(3);
@@ -38,9 +39,26 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 | Exact arithmetic | Arbitrary precision rationals; rational polynomials and Laurent polynomials; cyclotomic fields, mixed conductors, inverses, conjugation, canonical equality |
 | Coxeter families | A (rank ≥ 0), B/C (rank ≥ 1), D (rank ≥ 2), E6/E7/E8, F4, G2; products; custom finite integral Cartan matrices |
 | Coxeter operations | Roots, generator permutations, exact orders and reflection degrees, Poincaré polynomials, words, reduced words, multiplication, inverses, lengths, longest elements, Bruhat order |
-| Green functions | GL(n, q) and GU(n, q) for positive n, with symbolic class sizes and partition labels |
-| Generalized Green functions | Split Sp(2n, q) for odd q and positive n, with rational class sizes and all Springer series |
-| Unipotent characters | Symbolic values on unipotent classes of GL(n, q) and GU(n, q) |
+
+## Tables on unipotent classes
+
+Each factory takes the **dimension of the natural space** and builds a full
+table. Indices start at zero. The algorithms work for arbitrary positive rank
+and include the one-dimensional GL and GU tori. The last column below gives
+the range of the checked-in coefficient comparisons. Larger tables are
+computed by the same algorithms and can require substantially more time
+and memory.
+
+| Factories | Groups and dimensions | Entry variable | Complete reference tables |
+| --- | --- | --- | --- |
+| `GreenTable.GL(n)`, `GreenTable.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
+| `UnipotentValues.GL(n)`, `UnipotentValues.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
+| `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
+
+`ClassSizes` always uses q. For GL and GU the Weyl group has type A of
+rank n − 1. Tests also check selected identities and labels in dimension 11.
+See [verification](VERIFICATION.md) for details and
+[QuickStart](examples/QuickStart/Program.cs) for a runnable example of each factory.
 
 ## Unipotent character values for GL and GU
 
@@ -102,36 +120,31 @@ both Green polynomials and class sizes. A unitary class label with a
 multi-digit part uses parentheses, so (10, 1) has Green row label `101` and
 column label `(10,1)`.
 
-The computation uses the type A Weyl group of rank n − 1 and exact polynomial
-arithmetic. It builds the entire table, with one row and one column per
-partition of n. Time and memory grow quickly with the number of partitions.
-The package-only [QuickStart](examples/QuickStart/Program.cs) runs as part
-of `bash eng/verify.sh`.
-
 ## Symplectic Green functions in odd characteristic
 
 ```csharp
 using Chevie;
 
 var sp = GreenTable.Sp(4);
-Console.WriteLine(sp.ColumnNames[5]);      // 4(11)
-Console.WriteLine(sp[5, 5]);               // v
-Console.WriteLine(sp[5, 6]);               // -v
+Console.WriteLine(sp.ColumnNames[5]);        // 4(11)
+Console.WriteLine(sp.ColumnNames[6]);        // 4(2)
+Console.WriteLine(sp[5, 5]);                 // v
+Console.WriteLine(sp[5, 6]);                 // -v
 Console.WriteLine(sp[5, 5].InV.Evaluate(3)); // 3 at q = 9
 ```
 
 Pass the positive even dimension of the natural symplectic space. The
 result includes generalized Green functions with half-integral powers of
 q. Each entry exposes its exact polynomial in v = √q through `InV`.
-For example, `sp[5, 3].InV[5]` is the coefficient of q^(5/2). The
-`ClassSizes` polynomials use q directly.
+For example, `sp[5, 3].InV[5]` is the coefficient of q^(5/2). Calling `InV.Evaluate(3)`
+sets v = 3, so the corresponding field has order 9.
 
 Rows are grouped by generalized Springer series. `RowBipartitions` gives
 the positive and negative cycle lengths in the relative Weyl group.
 Sp(2) retains the rank-one labels `11`, `2` and `cuspidal` in `RowNames`
 and exposes their partitions in `RowPartitions`. Columns distinguish the
-rational forms of each Jordan type. For instance, the two columns above
-type (4) in Sp(4) have opposite values in the example. `Classes` gives
+rational forms of each Jordan type. In the example, columns 5 and 6
+represent the two regular classes of Jordan type (4). `Classes` gives
 the geometric and component class indices in column order.
 
 The calculation enumerates signed cycle types and Springer symbols for
@@ -141,22 +154,22 @@ block elimination grow rapidly with rank.
 ## Coxeter conventions
 
 Generators and permutation indices are zero based. Words act on roots from left
-to right: in `a * b`, apply `a` then `b`. Roots are ordered by increasing height,
+to right. The product `a * b` applies `a` then `b`. Roots are ordered by increasing height,
 then decreasing lexicographic coordinates, followed by their negatives. Reduced
 words are lexicographically smallest. Elements compare equal only within the
 same `CoxeterGroup` instance. Families use CHEVIE's Cartan conventions, including
 the B/C bond at nodes 0 and 1.
 
 `EnumerateElements()` is intended for small groups and rejects orders above its
-default limit of 100,000 before enumeration; pass an explicit `maxElements` to
+default limit of 100,000 before enumeration. Pass an explicit `maxElements` to
 change that bound. Group construction generates roots, not all group elements.
 Infinite and non-crystallographic types, full root data and isogenies, reflection
 subgroups, full character tables, Hecke tables, and other unipotent data remain unimplemented.
 
-See [VERIFICATION.md](VERIFICATION.md) for exact reference comparisons and how to
-repeat them using an external CHEVIE installation.
+## Acknowledgments
 
-Credits: Elad Zelingher for the TypeScript/Python reference and authorization to
-reuse his own contributions; Meinolf Geck for PyCox; Meinolf Geck, Gerhard Hiss,
-Frank Lübeck, Gunter Malle, Götz Pfeiffer, and Jean Michel for CHEVIE.
-[PROVENANCE.md](PROVENANCE.md) records the reuse boundary and upstream notices.
+The Green and character tables follow Elad Zelingher’s
+[TsChevie](https://github.com/darkl/TsChevie). We also thank Meinolf Geck
+for PyCox and Meinolf Geck, Gerhard Hiss, Frank Lübeck, Gunter Malle,
+Götz Pfeiffer and Jean Michel for CHEVIE. [PROVENANCE.md](PROVENANCE.md)
+lists the source revisions, references and license notices.

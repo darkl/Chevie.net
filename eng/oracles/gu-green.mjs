@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { generate, oracle, unipotentValues } from './type-a-green.mjs';
+import { generate } from './type-a-green.mjs';
+import { oracle, unipotentValues } from './ts-reference.mjs';
 
 const { source, cases } = oracle('unitary-values');
 assert.equal(source.revision, 'a0a6890387c924be4e12cf6857c9ede87456be10');
