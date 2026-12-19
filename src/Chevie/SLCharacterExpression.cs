@@ -56,16 +56,7 @@ public sealed class SLCharacterExpression
     public int ClassSplittingIndex(BigInteger fieldSize)
     {
         TypeAClassPhases.ValidateFieldSize(fieldSize);
-        return SplittingIndex(fieldSize);
-    }
-
-    private int SplittingIndex(BigInteger fieldSize)
-    {
-        var order = fieldSize - 1;
-        foreach (var p in Lift.Class.Primary)
-            foreach (var size in p.Partition)
-                order = BigInteger.GreatestCommonDivisor(order, size);
-        return (int)order;
+        return TypeAClassPhases.SplittingIndex(Lift.Class.Data, fieldSize);
     }
 
     /// <summary>Counts the irreducible constituents of the GL restriction independently of the class.</summary>
@@ -160,23 +151,6 @@ public sealed class SLCharacterExpression
         return spectrum;
     }
 
-    internal (long Prime, int Exponent) ValidateMarkedClass(BigInteger fieldSize, IReadOnlyList<Rational> phases)
-    {
-        var field = TypeAClassPhases.ValidateFieldSize(fieldSize);
-        ValidateClass(fieldSize, phases);
-        if (LabelPower >= SplittingIndex(fieldSize))
-            throw new ArgumentOutOfRangeException(nameof(LabelPower), "The label is outside the rational class fibre.");
-        return field;
-    }
-
-    // SpecialLinearSpectrum in TypeACycles.ts. In Q/Z the norm is the sum of the
-    // Frobenius conjugates. A single determinant equation links all primary factors.
-    private void ValidateClass(BigInteger fieldSize, IReadOnlyList<Rational> phases)
-    {
-        var spectrum = TypeAClassPhases.Spectrum(Lift.Class.Data, fieldSize, phases);
-        var determinant = Rational.Zero;
-        foreach (var (phase, primary) in spectrum) determinant += primary.Multiplicity * phase;
-        if (!determinant.IsInteger)
-            throw new ArgumentException("The product of the weighted norms must be one.", nameof(phases));
-    }
+    internal (long Prime, int Exponent) ValidateMarkedClass(BigInteger fieldSize, IReadOnlyList<Rational> phases) =>
+        TypeAClassPhases.ValidateDeterminantOne(Lift.Class.Data, fieldSize, phases, LabelPower);
 }

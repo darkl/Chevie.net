@@ -139,6 +139,17 @@ of the PGU(2, 3) and PGU(4, 3) examples from `test/unitary-ordinary.test.ts`.
 Both GU generators use `eng/oracles/gu-character-data.mjs` to preserve
 the order and nesting of norm arguments.
 
+The SU restriction follows the same TsChevie revision (MIT).
+`irreducible/type-a/UnitaryCharacterDescent.ts` gives the signed
+determinant twists and the irreducibility condition.
+`catalogs/{DeterminantClassLabels,DeterminantJordanCounts}.ts` and
+`symbolic/signed-cycles/TypeACycles.ts` give the class labels and
+determinant equation. The dual stabilizer calculation follows
+`irreducible/type-a/LinearCharacterDomain.ts` and
+`catalogs/projective/ScalarStabilizer.ts`. The fixture generator
+`eng/oracles/su-ordinary.mjs` uses `determinantOneJordanClass` and
+`specialUnitaryCharacterExpression` to check the class and row conditions.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

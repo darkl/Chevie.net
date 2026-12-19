@@ -34,6 +34,33 @@ internal static class TypeAClassPhases
         return spectrum;
     }
 
+    // DeterminantJordanCounts.ts counts determinant cosets modulo contributions
+    // of the individual Jordan blocks to the centralizer determinant.
+    internal static int SplittingIndex(TypeAJordanData label, BigInteger fieldSize)
+    {
+        var order = label.Unitary ? fieldSize + 1 : fieldSize - 1;
+        foreach (var p in label.Primary)
+            foreach (var size in p.Partition)
+                order = BigInteger.GreatestCommonDivisor(order, size);
+        return (int)order;
+    }
+
+    // Sum all signed conjugates with their Jordan multiplicities in Q/Z.
+    // Only their combined determinant must be one (TsChevie TypeACycles.ts).
+    internal static (long Prime, int Exponent) ValidateDeterminantOne(TypeAJordanData label,
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, int labelPower)
+    {
+        var field = ValidateFieldSize(fieldSize);
+        var spectrum = Spectrum(label, fieldSize, phases);
+        var determinant = Rational.Zero;
+        foreach (var (phase, primary) in spectrum) determinant += primary.Multiplicity * phase;
+        if (!determinant.IsInteger)
+            throw new ArgumentException("The product of the weighted norms must be one.", nameof(phases));
+        if (labelPower >= SplittingIndex(label, fieldSize))
+            throw new ArgumentOutOfRangeException("LabelPower", "The label is outside the rational class fibre.");
+        return field;
+    }
+
     internal static Rational ModuloOne(Rational x)
     {
         var residue = x.Numerator % x.Denominator;

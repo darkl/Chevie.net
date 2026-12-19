@@ -59,6 +59,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.50` | 750 source/package tests including formal GU Deligne–Lusztig expressions |
 | `0.1.0-alpha.51` | 804 source/package tests including ordinary GU character expressions |
 | `0.1.0-alpha.52` | 824 source/package tests including ordinary PGU descent and norm-one scalar checks |
+| `0.1.0-alpha.53` | 849 source/package tests including irreducible GU restrictions to SU |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -337,6 +338,23 @@ partition by another of equal size can change the scalar order.
 ```sh
 node eng/oracles/pgu-ordinary.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/pgu-ordinary.json
+```
+
+### Irreducible restrictions to SU
+
+`SUCharacterExpressionTests` compares 20 expressions in dimensions
+1–4 and 6 with TsChevie. It checks 43 ordered terms, exact degrees,
+signed twist polynomials and relative class labels. Of 43 valid dual
+exponent lists, 31 give irreducible restrictions and 12 split with
+indices 2, 3 or 4. The tests reject all split rows as individual values,
+including a zero ambient sum. They also reject 10 invalid dual inputs,
+22 invalid class inputs and a label outside each class fibre.
+The generator checks that a determinant twist preserves every accepted
+value at the supplied phases.
+
+```sh
+node eng/oracles/su-ordinary.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/su-ordinary.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

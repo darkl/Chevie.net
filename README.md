@@ -8,7 +8,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.52 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.53 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -634,6 +634,50 @@ divide n. The following checks leave the expression symbolic.
   orbit in input order. It checks signed periods, disjointness and the
   exact order of the norm-one scalars preserving the spectrum with its
   Jordan partitions. This order contributes no multiplier to the value.
+
+### Irreducible restrictions to SU
+
+Use `SUCharacterExpression` for a GU row that stays irreducible on
+SU(n, q). Supply a GU class and a dual row, then check the class and
+character labels at a prime power q. The resulting degree and terms
+remain symbolic.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GUJordanClass(2, new GUPrimary("x", 1, 2));
+var su = new SUCharacterExpression(label, [new("eta", 2, 1)], labelPower: 1);
+Console.WriteLine(su.ClassSplittingIndex(5));
+Console.WriteLine(su.RestrictionIndex(5, [1]));
+Console.WriteLine(su.RestrictionIndex(5, [2]));
+var value = su.IrreducibleValue(5, phases: [0], exponents: [1]);
+Console.WriteLine(value.Degree);
+Console.WriteLine(value.Terms[0].Coefficient);
+// 2
+// 1
+// 2
+// q + 1
+// 1
+```
+
+At q = 5 this regular unipotent GU class contains two SU classes.
+`labelPower` selects the second class relative to the chosen origin.
+The GU row with exponent 1 restricts irreducibly. Exponent 2 gives two
+constituents, so `IrreducibleValue` throws `NotSupportedException`.
+For a split restriction, `Lift` gives the sum of all constituents.
+
+- `ClassSplittingIndex` is the gcd of q + 1 and all Jordan block sizes.
+  The relative label runs from zero to this index minus one. Supply one
+  rational phase modulo one per primary orbit. The signed conjugates of
+  a phase a are (−q)^j a for j from zero through the period minus one.
+  Their sum across all orbits, weighted by the primary multiplicities,
+  must be integral for the determinant to be one.
+- `RestrictionIndex` counts the determinant twists preserving the dual
+  orbits and their partitions. Supply one exponent per dual factor.
+  Adding an integer multiple of `DeterminantTwist` preserves the
+  restriction. Its entry for period d is (−1)^(d−1)(q^d − (−1)^d)/(q + 1),
+  giving 1 − q for period two.
 
 ## Tables on unipotent classes
 

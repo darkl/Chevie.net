@@ -58,6 +58,14 @@ if (pgu.ScalarModulus != q + 1 || pgu.ScalarWeights[0] != 2 || pgu.Terms.Single(
     throw new InvalidOperationException("Installed package PGU(2) descent check failed.");
 Console.WriteLine($"PGU(2) determinant character descends with scalar modulus {pgu.ScalarModulus}.");
 
+var su = new SUCharacterExpression(new GUJordanClass(2, new GUPrimary("x", 1, 2)),
+    [new("eta", 2, 1)], labelPower: 1);
+var suValue = su.IrreducibleValue(5, phases: [0], exponents: [1]);
+if (su.ClassSplittingIndex(5) != 2 || su.RestrictionIndex(5, [2]) != 2 ||
+    suValue.Degree != q + 1 || suValue.Terms.Single().Coefficient != 1)
+    throw new InvalidOperationException("Installed package SU(2) restriction check failed.");
+Console.WriteLine($"SU(2) restriction of degree {suValue.Degree} has coefficient 1 on the regular unipotent class.");
+
 var mixed = new GLJordanClass(6, new GLPrimary("b", 2, 1, 1), new GLPrimary("a", 1, 2));
 var column = UnipotentValues.GLOnClass(mixed);
 if (column.RowNames[3] != "222" || column[3] != q.Pow(2) + 1 || column[3].Evaluate(3) != 10)
