@@ -155,6 +155,16 @@ condition on the original dual exponents. `eng/oracles/psu-ordinary.mjs`
 uses the `psu` descent option of `specialUnitaryCharacterExpression`
 and compares the exact character products across central translates.
 
+The ordered SU formula follows `irreducible/type-a/OrderedUnitaryCharacter.ts`
+and `UnitaryTraceComponents.ts` in the same MIT-licensed revision.
+The permutation, compression and quadratic Gauss sum follow
+`LinearTraceDomain.ts`, `LinearTraceComponents.ts` and `LinearTraceGauss.ts`.
+The [unitary Clifford trace guide](https://github.com/darkl/TsChevie/blob/b571793bf14802032bca49727c4fa7492c8331e7/docs/unitary-clifford-traces.md)
+gives the regular Whittaker normalization, Hermitian cut and trace
+formula in equations (1)–(5), with references to Bonnafé and
+Thiem–Vinroot. `eng/oracles/ordered-su.mjs` uses the public ordered
+SU API and includes cases from `test/ordered-su-values.test.ts`.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

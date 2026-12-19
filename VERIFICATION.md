@@ -62,6 +62,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.53` | 849 source/package tests including irreducible GU restrictions to SU |
 | `0.1.0-alpha.54` | 849 source/package tests and API compatibility with alpha.53 after the unitary character cleanup |
 | `0.1.0-alpha.55` | 870 source/package tests including PSU descent of irreducible GU restrictions |
+| `0.1.0-alpha.56` | 907 source/package tests including ordered SU constituents and exact regular scalars |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -357,6 +358,27 @@ value at the supplied phases.
 ```sh
 node eng/oracles/su-ordinary.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/su-ordinary.json
+```
+
+### Ordered SU constituents
+
+`OrderedSUCharacterTests` checks 86 ordered rows for 33 marked inputs
+in dimensions 2, 3, 4 and 6 at q = 2, 3, 5, 7 and 9. The fixtures
+cover self-twist orders 2, 3, 4 and 6. They compare the symbolic
+degrees, 198 divisor components, compressed coordinates and smaller
+GU labels. For each of 274 terms the tests compare its polynomial
+coefficient, norm arguments, exact character factor, regular scalar
+and contribution before checking the individual value.
+
+The tests exchange unequal values by changing the Hermitian origin,
+check both additive square classes at q = 9 and distinguish the two
+orientations of a signed cubic translation. The domain checks include
+an absent higher trace, a wrong stabilizer order, an invalid determinant
+and separate term and Gauss budgets.
+
+```sh
+node eng/oracles/ordered-su.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/ordered-su.json
 ```
 
 ### Descent from SU to PSU

@@ -67,7 +67,7 @@ public sealed class PGLCharacterExpression
     /// is short or overlaps another, or the weighted sum is nonzero modulo q − 1.</exception>
     public void ValidateCharacterExponents(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents)
     {
-        var spectrum = new GLCharacterSpectrum(Lift.Factors, fieldSize, exponents);
+        var spectrum = Lift.Expansion.CheckedSpectrum(fieldSize, exponents);
         if (spectrum.CentralExponent % (fieldSize - 1) != 0)
             throw new ArgumentException("The GL character must be trivial on the center to descend to PGL.", nameof(exponents));
     }

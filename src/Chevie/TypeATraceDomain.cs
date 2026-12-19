@@ -1,22 +1,34 @@
-using System.Numerics;
-
 namespace Chevie;
 
 // Quotient the expanded dual orbits as in TsChevie's LinearTraceDomain.ts
 // (MIT, see PROVENANCE.md). All slot and cycle orders follow first occurrence.
-internal sealed class SLTraceDomain
+internal sealed class TypeATraceDomain
 {
     private readonly record struct Slot(int Factor, int Power, int Next);
     private readonly Slot[] slots;
-    private readonly IReadOnlyList<GLCharacterFactor> factors;
+    private readonly IReadOnlyList<TypeADualFactor> factors;
     private readonly int[] permutation;
     private readonly int order;
 
-    internal SLTraceDomain(IReadOnlyList<GLCharacterFactor> factors, int order, int[] determinantPermutation)
+    internal IReadOnlyList<int> DeterminantPermutation { get; }
+    internal int OriginPower { get; }
+
+    internal TypeATraceDomain(TypeACharacterExpansion expansion, int order, int index,
+        IReadOnlyList<int> determinantPermutation, int originPower, int additiveCharacterSquareClass, int maximumTerms)
     {
-        this.factors = factors;
+        ArgumentOutOfRangeException.ThrowIfLessThan(order, 1);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, order);
+        ArgumentNullException.ThrowIfNull(determinantPermutation);
+        if (additiveCharacterSquareClass is not (1 or -1))
+            throw new ArgumentOutOfRangeException(nameof(additiveCharacterSquareClass));
+        ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
+
+        OriginPower = (int)(((long)originPower % order + order) % order);
+        factors = expansion.Factors;
         this.order = order;
-        permutation = determinantPermutation;
+        permutation = determinantPermutation.ToArray();
+        DeterminantPermutation = Array.AsReadOnly(permutation);
         slots = new Slot[factors.Sum(f => f.Degree)];
         var start = 0;
         for (var i = 0; i < factors.Count; i++)
@@ -58,7 +70,9 @@ internal sealed class SLTraceDomain
         }
     }
 
-    internal (GLCharacterFactor[] Factors, SLTraceCoordinate[] Coordinates) Compress(int d)
+    internal readonly record struct Orbit(string Name, int Degree, int[] Partition, int Factor, int FrobeniusPower);
+
+    internal Orbit[] Compress(int d)
     {
         // Translation by 1/d is the (h/d)-th power of the supplied generator.
         var map = new int[slots.Length];
@@ -73,24 +87,32 @@ internal sealed class SLTraceDomain
         for (var i = 0; i < blocks.Length; i++)
             foreach (var j in blocks[i]) blockOf[j] = i;
 
-        // The induced Frobenius cycles are the dual factors on GL(n/d).
+        // The induced Frobenius cycles are the dual factors on GL(n/d) or GU(n/d).
         var next = blocks.Select(block => blockOf[slots[block[0]].Next]).ToArray();
-        var compressed = new List<GLCharacterFactor>();
-        var coordinates = new List<SLTraceCoordinate>();
+        var compressed = new List<Orbit>();
         foreach (var cycle in Cycles(next))
         {
             var slot = slots[blocks[cycle[0]][0]];
             var name = FormattableString.Invariant($"compressed{compressed.Count}");
-            compressed.Add(new(name, cycle.Length, factors[slot.Factor].Partition.ToArray()));
-            coordinates.Add(new(slot.Factor, slot.Power, d, new Rational(d - 1, 2)));
+            compressed.Add(new(name, cycle.Length, factors[slot.Factor].Partition.ToArray(), slot.Factor, slot.Power));
         }
-        return (compressed.ToArray(), coordinates.ToArray());
+        return compressed.ToArray();
+    }
+
+    // Ramanujan sum over generators of order d, including zero weights.
+    internal static long FourierWeight(int d, long offset)
+    {
+        long sum = 0;
+        for (var e = 1; e <= d; e++)
+            if (d % e == 0 && offset % e == 0)
+                sum += e * TypeAJordanData.Mobius(d / e);
+        return sum;
     }
 
     // A permutation of the right order may still be the wrong generator.
-    internal Rational[] ValidateTwist(BigInteger q, GLCharacterSpectrum exponents)
+    internal Rational[] ValidateTwist(TypeADualSpectrum exponents)
     {
-        if ((q - 1) % order != 0 || exponents.RestrictionIndex() != order)
+        if (exponents.DeterminantOrder % order != 0 || exponents.RestrictionIndex() != order)
             throw new ArgumentException("The selected order must equal the full rational stabilizer order.", nameof(exponents));
 
         var expanded = exponents.SlotPhases();

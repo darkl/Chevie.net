@@ -8,7 +8,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.55 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.56 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -450,6 +450,7 @@ block sizes at one eigenvalue in the orbit.
 | One ordinary GU character value | [`GUCharacterExpression`](#ordinary-irreducible-characters-on-a-supplied-gu-class) | Ordered dual orbits under multiplication by −q and their partitions |
 | One ordinary PGU character value | [`PGUCharacterExpression`](#ordinary-pgu-characters-by-descent) | Dual row trivial on the center and the scalar stabilizer order of the GU lift |
 | One irreducible restriction to SU | [`SUCharacterExpression`](#irreducible-restrictions-to-su) | Dual row, relative class label and supplied phases and exponents at q |
+| One ordered SU constituent | [`SUCharacterExpression.OrderedConstituent`](#ordered-su-constituents) | SU labels, self-twist order and permutation, regular Whittaker index and Hermitian cut origin |
 | One irreducible restriction on PSU | [`SUCharacterExpression.IrreduciblePSUValue`](#descent-from-su-to-psu) | SU labels for an irreducible restriction trivial on the SU center |
 
 ```csharp
@@ -693,6 +694,68 @@ For a split restriction, `Lift` gives the sum of all constituents.
   Adding an integer multiple of `DeterminantTwist` preserves the
   restriction. Its entry for period d is (−1)^(d−1)(q^d − (−1)^d)/(q + 1),
   giving 1 − q for period two.
+
+### Ordered SU constituents
+
+Use `OrderedConstituent` to select one row of a split GU restriction.
+This example evaluates both rows on a regular unipotent class of
+SU(2, 9) and changes the origin of the class label.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GUJordanClass(2, new GUPrimary("x", 1, 2));
+var su = new SUCharacterExpression(label, [new("eta", 2, 1)], labelPower: 0);
+OrderedSUCharacterExpression Row(int index, int origin) =>
+    su.OrderedConstituent(2, index, [1, 0], originPower: origin);
+Console.WriteLine(Row(0, 0).Degree);
+Console.WriteLine(Row(0, 0).Components[1].Coefficient);
+foreach (var origin in new[] { 0, 1 })
+{
+    var a = Row(0, origin).Specialize(9, phases: [0], exponents: [4]);
+    var b = Row(1, origin).Specialize(9, phases: [0], exponents: [4]);
+    Console.WriteLine($"{a.Value}, {b.Value}");
+}
+// 1/2*q + 1/2
+// -1/2
+// -1, 2
+// 2, -1
+```
+
+The self-twist order h is two. The signed dual phases are −4/80
+and 36/80 modulo one. Translation by 1/2 exchanges them. Supply the
+permutation as zero-based images of the dual slots, in factor order
+and then in signed Frobenius order. `Specialize` checks the full
+stabilizer and the translation by 1/h against the supplied exponents.
+
+The **row index** j labels the eigenspace for exp(2πij/h) in the
+regular Whittaker normalization. The **column origin** is a separate
+choice. Let r be the class splitting index. The canonical origin
+has its unipotent chains cut into length-r segments in the same SU
+class as the cut of the fixed regular frame. For another origin,
+supply the determinant exponent of the Hermitian isometry between
+these cuts. See [the cut construction and regular datum](https://github.com/darkl/TsChevie/blob/b571793bf14802032bca49727c4fa7492c8331e7/docs/unitary-clifford-traces.md).
+The phases alone do not determine this mark. The Fourier weight uses
+`labelPower + originPower − index`. To keep the same column when changing
+origins, compensate in the relative label modulo r, using the origin
+exponent before its reduction modulo h.
+
+Each divisor d of h that divides every Jordan block size gives an
+entry in `Components` with an ordinary GU(n/d) expression. For a period-e
+dual factor with exponent k, the signed phase is
+β = (−1)^(e−1) k / (q^e − (−1)^e). Compression takes the product
+within each translation orbit, giving dβ + (d−1)/2 modulo one.
+The resulting signed Frobenius orbits supply the smaller dual row.
+
+`Terms` retains the polynomial coefficients, signed norm arguments
+and formal regular scalars in component order. The scalar records
+the determinant character at −1 and any middle quadratic Gauss sum.
+The default additive character uses the absolute trace. Pass
+`additiveCharacterSquareClass: -1` for a nonsquare scale in odd
+characteristic. The Gauss sum in the example is 3. The default
+`maximumTerms` of 100,000 bounds the combined expansion and any
+remaining prime-field Gauss sum.
 
 ### Descent from SU to PSU
 

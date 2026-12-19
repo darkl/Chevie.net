@@ -9,7 +9,8 @@ namespace Chevie;
 /// <see cref="ClassSplittingIndex"/> counts SU classes in the supplied GU class of determinant one.
 /// <see cref="RestrictionIndex"/> counts characters in the restriction of the supplied GU row.
 /// <see cref="IrreducibleValue"/> and <see cref="IrreduciblePSUValue"/> require restriction
-/// index one. Descent to PSU also requires trivial action of the SU center.
+/// index one. Use <see cref="OrderedConstituent"/> to select a split SU constituent.
+/// Descent to PSU also requires trivial action of the SU center.
 /// A class may split even when the character restricts irreducibly. Construction retains
 /// the formal labels. <see cref="IrreducibleValue"/> checks both the determinant and
 /// the restriction index at the supplied field size.
@@ -73,6 +74,27 @@ public sealed class SUCharacterExpression
         TypeAClassPhases.ValidateFieldSize(fieldSize);
         return Lift.Expansion.CheckedSpectrum(fieldSize, exponents).RestrictionIndex();
     }
+
+    /// <summary>Selects an SU constituent in the regular Whittaker ordering before choosing the field size.</summary>
+    /// <param name="order">The declared number h of constituents, checked against <see cref="RestrictionIndex"/> at q.</param>
+    /// <param name="index">Zero-based eigenspace index. The regular Whittaker datum fixes index zero.</param>
+    /// <param name="determinantPermutation">Zero-based images under translation by 1/h.
+    /// List the dual slots in factor order and then in signed Frobenius order within each factor.</param>
+    /// <param name="originPower">Norm-one determinant exponent of the isometry identifying the
+    /// regular Hermitian cut with the cut of the chosen column origin. Zero selects the
+    /// canonical cut. Use the same origin as <see cref="LabelPower"/>. The expression
+    /// stores the exponent modulo h.</param>
+    /// <param name="additiveCharacterSquareClass">Square class of the absolute-trace scale, 1 or −1.</param>
+    /// <param name="maximumTerms">Limit on the combined expansion and any remaining prime-field Gauss sum.</param>
+    /// <returns>A symbolic SU expression. Specialization checks the exact self-twist and the class label.</returns>
+    /// <exception cref="ArgumentNullException">The permutation is null.</exception>
+    /// <exception cref="ArgumentException">The permutation fails the cycle, partition or Frobenius checks.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An index, order, square class or term limit is invalid.</exception>
+    /// <exception cref="InvalidOperationException">The expansion exceeds the term limit.</exception>
+    public OrderedSUCharacterExpression OrderedConstituent(int order, int index,
+        IReadOnlyList<int> determinantPermutation, int originPower, int additiveCharacterSquareClass = 1,
+        int maximumTerms = 100_000) =>
+        new(this, order, index, determinantPermutation, originPower, additiveCharacterSquareClass, maximumTerms);
 
     /// <summary>Returns the symbolic degree and ordered terms of an irreducible GU restriction to SU.</summary>
     /// <param name="fieldSize">A prime power q in the range 2 through 2^53 − 1.</param>

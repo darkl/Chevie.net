@@ -4,12 +4,12 @@ namespace Chevie;
 
 // Decorated dual Frobenius orbits from TsChevie's LinearCharacterDomain.ts
 // and ScalarStabilizer.ts (MIT, see PROVENANCE.md).
-internal class TypeADualSpectrum
+internal sealed class TypeADualSpectrum
 {
-    protected readonly Dictionary<int, BigInteger> moduli = [];
-    protected readonly Dictionary<(int Degree, BigInteger Residue), (TypeADualFactor Factor, int Slot)> points = [];
+    private readonly Dictionary<int, BigInteger> moduli = [];
+    private readonly Dictionary<(int Degree, BigInteger Residue), (TypeADualFactor Factor, int Slot)> points = [];
 
-    private readonly BigInteger determinantOrder;
+    internal BigInteger DeterminantOrder { get; }
 
     internal BigInteger CentralExponent { get; }
 
@@ -21,7 +21,7 @@ internal class TypeADualSpectrum
         if (exponents.Count != factors.Count)
             throw new ArgumentException("Supply one exponent per dual orbit.", nameof(exponents));
 
-        determinantOrder = unitary ? fieldSize + 1 : fieldSize - 1;
+        DeterminantOrder = unitary ? fieldSize + 1 : fieldSize - 1;
         var step = unitary ? -fieldSize : fieldSize;
         for (var i = 0; i < factors.Count; i++)
         {
@@ -47,12 +47,22 @@ internal class TypeADualSpectrum
         }
     }
 
+    // Restore the original factor and Frobenius order independently of dictionary traversal.
+    // Only ordered constituents need the exact phases of all validated slots.
+    internal Rational[] SlotPhases()
+    {
+        var phases = new Rational[points.Count];
+        foreach (var ((degree, residue), point) in points)
+            phases[point.Slot] = new Rational(residue, moduli[degree]);
+        return phases;
+    }
+
     // In the signed dual coordinates a determinant twist translates every
-    // point by k / determinantOrder. The even GU periods were reversed above.
+    // point by k / DeterminantOrder. The even GU periods were reversed above.
     // A twist preserves periods, so the image of one point determines k.
     internal int RestrictionIndex()
     {
-        var steps = moduli.ToDictionary(p => p.Key, p => p.Value / determinantOrder);
+        var steps = moduli.ToDictionary(p => p.Key, p => p.Value / DeterminantOrder);
         var first = points.Keys.First();
         var count = 0;
         foreach (var target in points.Keys)
@@ -65,7 +75,7 @@ internal class TypeADualSpectrum
 
         bool PreservesPartitions(BigInteger k)
         {
-            if (k.Sign < 0) k += determinantOrder;
+            if (k.Sign < 0) k += DeterminantOrder;
             foreach (var ((degree, residue), point) in points)
             {
                 var shifted = (residue + k * steps[degree]) % moduli[degree];

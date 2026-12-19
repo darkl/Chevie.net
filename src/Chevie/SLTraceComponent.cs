@@ -31,7 +31,7 @@ public sealed record SLTraceComponent(int Order, LaurentPolynomial Coefficient, 
 {
     // TsChevie, LinearTraceComponents.ts (MIT, see PROVENANCE.md).
     internal static IEnumerable<SLTraceComponent> Build(OrderedSLCharacterExpression row,
-        SLTraceDomain domain, int maximumTerms)
+        TypeATraceDomain domain, int maximumTerms)
     {
         var lift = row.Source.Lift;
         var h = row.Order;
@@ -45,27 +45,20 @@ public sealed record SLTraceComponent(int Order, LaurentPolynomial Coefficient, 
             var m = lift.Class.Dimension / d;
             var primary = lift.Class.Primary.Select(p =>
                 new GLPrimary(p.Orbit, p.Degree, p.Partition.Select(k => k / d).ToArray())).ToArray();
-            var (factors, coordinates) = domain.Compress(d);
+            var orbits = domain.Compress(d);
+            var factors = orbits.Select(o => new GLCharacterFactor(o.Name, o.Degree, o.Partition)).ToArray();
+            var coordinates = orbits.Select(o =>
+                new SLTraceCoordinate(o.Factor, o.FrobeniusPower, d, new Rational(d - 1, 2))).ToArray();
             var source = new GLCharacterExpression(new GLJordanClass(m, primary), factors, maximumTerms);
 
             // Half the codimension in the compressed class contributes to the q power.
             var halfCodimension = primary.Sum(p => p.Degree * p.Partition.Select((k, i) => (long)i * k).Sum());
             var parity = primary.Sum(p => (p.Degree - 1) * p.Multiplicity);
             var sign = d % 2 == 0 && parity % 2 != 0 ? -1 : 1;
-            var weight = new Rational(sign * FourierWeight(d, offset), h);
+            var weight = new Rational(sign * TypeATraceDomain.FourierWeight(d, offset), h);
             var coefficient = new LaurentPolynomial([weight], checked((int)((d - 1) * halfCodimension)));
             yield return new(d, coefficient, new SLGaussProduct(d, m), source, Array.AsReadOnly(coordinates));
         }
-    }
-
-    // Ramanujan sum over generators of order d, including zero weights.
-    private static long FourierWeight(int d, long offset)
-    {
-        long sum = 0;
-        for (var e = 1; e <= d; e++)
-            if (d % e == 0 && offset % e == 0)
-                sum += e * TypeAJordanData.Mobius(d / e);
-        return sum;
     }
 }
 

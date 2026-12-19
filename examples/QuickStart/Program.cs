@@ -67,6 +67,14 @@ if (su.DeterminantTwist[0] != 1 - q || su.ClassSplittingIndex(5) != 2 ||
     throw new InvalidOperationException("Installed package SU(2) restriction check failed.");
 Console.WriteLine($"SU(2) restriction of degree {suValue.Degree} has coefficient 1 on the regular unipotent class.");
 
+var plane = new SUCharacterExpression(new GUJordanClass(2, new GUPrimary("x", 1, 2)),
+    [new("eta", 2, 1)], labelPower: 0);
+Cyclotomic PlaneValue(int index, int origin) =>
+    plane.OrderedConstituent(2, index, [1, 0], origin).Specialize(9, [0], [4]).Value;
+if (PlaneValue(0, 0) != -1 || PlaneValue(1, 0) != 2 || PlaneValue(0, 1) != 2 || PlaneValue(1, 1) != -1)
+    throw new InvalidOperationException("Installed package ordered SU(2) character check failed.");
+Console.WriteLine("Ordered SU(2, 9) values change from (-1, 2) to (2, -1) with the Hermitian cut origin.");
+
 var psu = new SUCharacterExpression(new GUJordanClass(3, new GUPrimary("x", 1, 1), new GUPrimary("y", 2, 1)),
     [new("a", 1, 1), new("b", 2, 1)]);
 var psuValue = psu.IrreduciblePSUValue(5, [new(1, 6), new(1, 24)], [2, 1]);

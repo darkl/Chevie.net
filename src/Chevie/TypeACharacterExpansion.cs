@@ -7,6 +7,8 @@ namespace Chevie;
 internal sealed class TypeACharacterExpansion(int dimension, TypeAJordanData label,
     IReadOnlyList<TypeADualFactor> factors)
 {
+    internal IReadOnlyList<TypeADualFactor> Factors => factors;
+
     // Keep the exponent order and Frobenius action of the original character label.
     internal TypeADualSpectrum CheckedSpectrum(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents) =>
         new(factors, fieldSize, exponents, label.Unitary);
@@ -51,7 +53,7 @@ internal sealed class TypeACharacterExpansion(int dimension, TypeAJordanData lab
     // Lusztig–Srinivasan normalization for odd-period unitary factors.
     internal static long PartitionPairs(IEnumerable<int> parts) => parts.Sum(k => (long)k * (k - 1) / 2);
 
-    private int WeylSign()
+    internal int WeylSign()
     {
         long exponent = label.Unitary ? dimension / 2 : 0;
         foreach (var f in factors)

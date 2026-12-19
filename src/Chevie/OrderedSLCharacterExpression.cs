@@ -12,7 +12,7 @@ namespace Chevie;
 /// </remarks>
 public sealed class OrderedSLCharacterExpression
 {
-    private readonly SLTraceDomain domain;
+    private readonly TypeATraceDomain domain;
     private readonly int maximumTerms;
 
     /// <summary>The original SL class label and GL restriction.</summary>
@@ -52,24 +52,16 @@ public sealed class OrderedSLCharacterExpression
     internal OrderedSLCharacterExpression(SLCharacterExpression source, int order, int index,
         IReadOnlyList<int> determinantPermutation, int originPower, int additiveCharacterSquareClass, int maximumTerms)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(order, 1);
-        ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, order);
-        ArgumentNullException.ThrowIfNull(determinantPermutation);
-        if (additiveCharacterSquareClass is not (1 or -1))
-            throw new ArgumentOutOfRangeException(nameof(additiveCharacterSquareClass));
-        ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
-
+        domain = new TypeATraceDomain(source.Lift.Expansion, order, index, determinantPermutation,
+            originPower, additiveCharacterSquareClass, maximumTerms);
         Source = source;
         Order = order;
         Index = index;
-        OriginPower = (int)(((long)originPower % order + order) % order);
+        OriginPower = domain.OriginPower;
         AdditiveCharacterSquareClass = additiveCharacterSquareClass;
         this.maximumTerms = maximumTerms;
         var factors = source.Lift.Factors;
-        var permutation = determinantPermutation.ToArray();
-        domain = new SLTraceDomain(factors, order, permutation);
-        DeterminantPermutation = Array.AsReadOnly(permutation);
+        DeterminantPermutation = domain.DeterminantPermutation;
         Degree = source.Lift.Degree * new Rational(1, order);
         WhittakerIntervals = Array.AsReadOnly(Enumerable.Range(0, factors.Max(f => f.Partition[0]))
             .Select(j => factors.Sum(f => f.Degree * f.Partition.Count(k => k > j))).ToArray());
@@ -130,7 +122,7 @@ public sealed class OrderedSLCharacterExpression
         if (field.Prime == 2 && AdditiveCharacterSquareClass < 0)
             throw new ArgumentException("All additive scales are squares in characteristic two.", nameof(AdditiveCharacterSquareClass));
         var spectrum = Source.CheckedSpectrum(fieldSize, exponents, descendToPSL);
-        var dual = domain.ValidateTwist(fieldSize, spectrum);
+        var dual = domain.ValidateTwist(spectrum);
         var byName = Source.Lift.Class.Primary.Select((p, i) => (p.Orbit, Phase: phases[i]))
             .ToDictionary(x => x.Orbit, x => x.Phase);
         var result = new List<SLTraceContribution>(Terms.Count);

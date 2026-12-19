@@ -138,10 +138,10 @@ public sealed class SLCharacterExpression
     }
 
     // Every constituent has the same central action as the original GL row.
-    internal GLCharacterSpectrum CheckedSpectrum(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents,
+    internal TypeADualSpectrum CheckedSpectrum(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents,
         bool descendToPSL)
     {
-        var spectrum = new GLCharacterSpectrum(Lift.Factors, fieldSize, exponents);
+        var spectrum = Lift.Expansion.CheckedSpectrum(fieldSize, exponents);
         if (descendToPSL)
         {
             var centerOrder = BigInteger.GreatestCommonDivisor(Lift.Class.Dimension, fieldSize - 1);

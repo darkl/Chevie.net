@@ -8,7 +8,7 @@ namespace Chevie;
 /// </remarks>
 public sealed class GLCharacterExpression
 {
-    private readonly TypeACharacterExpansion expansion;
+    internal TypeACharacterExpansion Expansion { get; }
 
     /// <summary>The class being evaluated, including its separate orbit conditions.</summary>
     public GLJordanClass Class { get; }
@@ -17,7 +17,7 @@ public sealed class GLCharacterExpression
     public IReadOnlyList<GLCharacterFactor> Factors { get; }
 
     /// <summary>Pairs of zero-based indices whose equal-length dual orbits must be disjoint.</summary>
-    public IEnumerable<(int Left, int Right)> DistinctOrbitPairs => expansion.DistinctOrbitPairs;
+    public IEnumerable<(int Left, int Right)> DistinctOrbitPairs => Expansion.DistinctOrbitPairs;
 
     /// <summary>The character degree as a polynomial in q, independent of the supplied class.</summary>
     public LaurentPolynomial Degree { get; }
@@ -48,9 +48,9 @@ public sealed class GLCharacterExpression
         Factors = GLOrbitLabels.Snapshot(factors, label.Dimension, f => (f.Character, f.Degree, f.Multiplicity),
             nameof(factors), "Dual character names must be distinct.", "The dual row must fill the class dimension.");
 
-        expansion = new(label.Dimension, label.Data, Factors.Select(f => f.Data).ToArray());
-        Terms = expansion.Expand<GLNormPower, GLCharacterTerm>(maximumTerms, GLCharacterTerm.Normalize,
+        Expansion = new(label.Dimension, label.Data, Factors.Select(f => f.Data).ToArray());
+        Terms = Expansion.Expand<GLNormPower, GLCharacterTerm>(maximumTerms, GLCharacterTerm.Normalize,
             static (coefficient, arguments) => new(coefficient, arguments));
-        Degree = expansion.CharacterDegree();
+        Degree = Expansion.CharacterDegree();
     }
 }
