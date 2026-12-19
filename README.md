@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.9 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.10 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -54,6 +54,7 @@ and memory.
 | `GreenTable.GL(n)`, `GreenTable.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `UnipotentValues.GL(n)`, `UnipotentValues.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
+| `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 
 `ClassSizes` always uses q. For GL and GU the Weyl group has type A of
 rank n − 1. Tests also check selected identities and labels in dimension 11.
@@ -150,6 +151,30 @@ the geometric and component class indices in column order.
 The calculation enumerates signed cycle types and Springer symbols for
 the requested rank. The number of local systems and the cost of exact
 block elimination grow rapidly with rank.
+
+## Symplectic unipotent characters in odd characteristic
+
+```csharp
+using Chevie;
+
+var cuspidal = UnipotentValues.Sp(4);
+Console.WriteLine(cuspidal.RowNames[5]);          // (0,1,2|)
+Console.WriteLine(cuspidal.ColumnNames[2]);       // 1111
+Console.WriteLine(cuspidal[5, 2].Evaluate(3));    // 6
+Console.WriteLine(cuspidal[5, 3].Evaluate(3));    // -3
+```
+
+The Sp(4) cuspidal character has degree q(q − 1)²/2. Its value on both
+rational forms of (2,1,1) is (q − q²)/2. The columns follow the Green
+table, so the identity class in this example is column 2. Find it in
+other dimensions by looking for the all-ones partition in `ColumnPartitions`.
+
+`RowSymbols` gives the two increasing rows of each symbol in order of
+positive odd defect. For Sp(2), `RowPartitions` gives the type A labels
+(1,1) and (2). Only the principal Springer series contributes to the
+almost characters on these classes. The family Fourier transform produces
+all character rows, including cuspidal ones, as rational polynomials in q.
+Half powers of q occur in the generalized Green table.
 
 ## Coxeter conventions
 

@@ -46,3 +46,9 @@ if (sp.ColumnNames[5] != "4(11)" || sp.ColumnNames[6] != "4(2)" ||
     sp[5, 5].InV.Evaluate(3) != 3)
     throw new InvalidOperationException("Installed package Sp(4) Green function check failed.");
 Console.WriteLine($"Sp(4) row {sp.RowNames[5]} gives {sp[5, 5]} and {sp[5, 6]} on the two regular classes, with v = √q.");
+
+var cuspidal = UnipotentValues.Sp(4);
+if (cuspidal.RowNames[5] != "(0,1,2|)" || cuspidal.ColumnNames[2] != "1111" ||
+    cuspidal[5, 2] != half * q * (q - 1).Pow(2) || cuspidal[5, 3].Evaluate(3) != -3)
+    throw new InvalidOperationException("Installed package Sp(4) cuspidal character check failed.");
+Console.WriteLine($"Sp(4) character {cuspidal.RowNames[5]} has degree {cuspidal[5, 2]} and value {cuspidal[5, 3]} on class {cuspidal.ColumnNames[3]}.");

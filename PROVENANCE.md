@@ -43,7 +43,7 @@ use the following additional sources.
   `a0a6890387c924be4e12cf6857c9ede87456be10` and additionally credits
   Jean Michel & Goetz Pfeiffer (C) 1994–2012 under the same MIT license.
 
-## Symplectic Green functions in odd characteristic
+## Symplectic Green functions and unipotent character values in odd characteristic
 
 - The C# implementation follows the same pinned MIT TsChevie revision.
   Under `src/unipotent/`, the Green normalization and component expansion
@@ -60,8 +60,13 @@ use the following additional sources.
   [GenLinearAlgebra.jl](LICENSES/GenLinearAlgebra.jl.txt) and
   [Combinat.jl](LICENSES/Combinat.jl.txt) retain copyright 2025 Jean Michel
   and contributors.
-- `tests/Chevie.Tests/Fixtures/sp-green.json` records the pinned public
-  TsChevie API output. The generator checks the Sp cases in its
+- Unipotent restrictions follow the principal series selection in
+  `ClassicalBCData.ts`, the character transform in `ClassicalFamily.ts`
+  and the odd-defect symbol families in `characters/ClassicalSymbols.ts`.
+  These use the conventions of Chevie.jl `src/Symbols.jl` and
+  `src/Families.jl` under the same MIT license.
+- `sp-green.json` and `sp-unipotent.json` in `tests/Chevie.Tests/Fixtures`
+  record the pinned public TsChevie output. The generator checks the Sp cases in its
   `test/fixtures/oracles/classical-sp.json` fixture, which identifies
   Chevie.jl revision `a0a6890387c924be4e12cf6857c9ede87456be10` under MIT.
 

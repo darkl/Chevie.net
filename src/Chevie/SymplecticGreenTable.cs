@@ -1,5 +1,4 @@
-using System.Numerics;
-using static Chevie.SymplecticSpringer;
+using static Chevie.SymplecticTableData;
 
 namespace Chevie;
 
@@ -32,10 +31,11 @@ public sealed class SymplecticGreenTable
     /// <summary>The exact value in v = √q at a zero-based row and column.</summary>
     public SquareRootPolynomial this[int row, int column] => values[row, column];
 
-    internal SymplecticGreenTable(int rank)
+    internal SymplecticGreenTable(int dimension)
     {
-        var weyl = new SignedCharacters();
-        var (series, supports) = Build(rank, weyl);
+        var data = new SymplecticTableData(dimension);
+        var rank = data.Rank;
+        var series = data.Series;
         var labels = series.SelectMany(s => s.Labels).ToArray();
         var count = labels.Length;
         RowNames = rank == 1 ? Array.AsReadOnly(["11", "2", "cuspidal"]) :
@@ -46,79 +46,22 @@ public sealed class SymplecticGreenTable
         RowPartitions = Array.AsReadOnly(rank == 1 ? new[] { Freeze([1, 1]), Freeze([2]), Freeze([]) } :
             Enumerable.Repeat(Freeze([]), count).ToArray());
 
-        var classes = supports.SelectMany((s, i) =>
-            Enumerable.Range(0, s.Order).Select(j => (Geometric: i, Component: j))).ToArray();
-        Classes = Array.AsReadOnly(classes);
-        ColumnPartitions = Array.AsReadOnly(classes.Select(c => Freeze(supports[c.Geometric].Partition)).ToArray());
-        ColumnNames = Array.AsReadOnly(classes.Select(c => ClassName(supports[c.Geometric], c.Component)).ToArray());
+        Classes = data.Classes;
+        ColumnPartitions = data.ColumnPartitions;
+        ColumnNames = data.ColumnNames;
         values = new SquareRootPolynomial[count, count];
-        var sizes = new LaurentPolynomial[count];
         var offset = 0;
         foreach (var block in series)
         {
-            ExpandSeries(rank, weyl, block, offset, sizes);
+            var rows = data.Expand(block, green: true);
+            for (var i = 0; i < rows.Length; i++)
+                for (var j = 0; j < count; j++)
+                    values[offset + i, j] = new SquareRootPolynomial(rows[i][j], rank - block.Rank);
             offset += block.Labels.Length;
         }
-        if (sizes.Any(size => size is null)) throw new ArithmeticException("Missing trivial component character.");
-        ClassSizes = Array.AsReadOnly(sizes);
+        ClassSizes = data.CheckedSizes();
     }
-
-    private static IReadOnlyList<int> Freeze(int[] parts) => Array.AsReadOnly(parts);
 
     private static string RowName(int rank, Bipartition cycles) =>
         FormattableString.Invariant($"C{rank}:{PartitionLabels.Cycles(cycles.Positive)}|{PartitionLabels.Cycles(cycles.Negative)}");
-
-    private static string ClassName(Support support, int component)
-    {
-        var name = PartitionLabels.Name(support.Partition);
-        if (support.Order == 1) return name;
-        var bits = BitOperations.Log2((uint)support.Order);
-        var labels = Enumerable.Range(0, bits).Reverse().Select(i => ((component >> i) & 1) == 0 ? "11" : "2");
-        return name + "(" + string.Join(",", labels) + ")";
-    }
-
-    private static int Sign(int mask, int component) =>
-        BitOperations.PopCount((uint)(mask & component)) % 2 == 0 ? 1 : -1;
-
-    private void ExpandSeries(int rank, SignedCharacters weyl, Series block, int offset, LaurentPolynomial[] sizes)
-    {
-        var systems = block.Systems;
-        var shift = rank - block.Rank;
-        var (characters, pairing) = weyl.Pairing(block.Rank, checked(rank * rank - shift));
-        var (x, y) = GreenKernel.Factor(pairing, systems.Select(s => s.Support.Dimension).ToArray(),
-            systems.Select(s => s.Support.Offset).ToArray());
-        var green = GreenKernel.Transform(characters, x);
-
-        // Component characters expand local systems into rational classes.
-        // Apply the cuspidal normalization v^(rank - relative rank) only here.
-        for (var i = 0; i < systems.Length; i++)
-        {
-            var row = Enumerable.Repeat(LaurentPolynomial.Zero, sizes.Length).ToArray();
-            for (var k = 0; k < systems.Length; k++)
-            {
-                var (support, mask) = systems[k];
-                if (green[i, k].IsZero) continue;
-                for (var j = 0; j < support.Order; j++)
-                    row[support.Offset + j] += Sign(mask, j) * green[i, k];
-            }
-            for (var j = 0; j < row.Length; j++)
-                values[offset + i, j] = new SquareRootPolynomial(row[j], shift);
-        }
-
-        // Invert the elementary abelian character transform on the trivial
-        // local system's row of Y to get the individual rational class sizes.
-        for (var i = 0; i < systems.Length; i++)
-        {
-            var (support, mask) = systems[i];
-            if (mask != 0) continue;
-            for (var j = 0; j < support.Order; j++)
-            {
-                var size = LaurentPolynomial.Zero;
-                for (var k = 0; k < systems.Length; k++)
-                    if (systems[k].Support == support)
-                        size += new Rational(Sign(systems[k].Mask, j), support.Order) * y[i, k];
-                sizes[support.Offset + j] = size;
-            }
-        }
-    }
 }

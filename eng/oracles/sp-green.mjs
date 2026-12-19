@@ -1,14 +1,14 @@
-// Odd-characteristic generalized Green tables. See PROVENANCE.md for licenses.
+// Odd-characteristic Sp Green and unipotent character tables. See PROVENANCE.md for licenses.
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
-import { greenTable, oracle, rootdatum, unipotentClasses } from './ts-reference.mjs';
+import { greenTable, oracle, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
 
 const { source, cases } = oracle('classical-sp');
 assert.equal(source.revision, 'a0a6890387c924be4e12cf6857c9ede87456be10');
 const references = cases.filter(c => c.family === 'sp');
 assert.equal(references.length, 7);
 
-// Sparse ascending terms, in v for Green entries and q for class sizes.
+// Sparse ascending terms, in v for Green entries and q for character values and class sizes.
 function terms(p, step) {
   assert(p.valuation >= 0);
   const result = [];
@@ -27,15 +27,34 @@ function fromOracle(poly, stride) {
   });
 }
 
-const tables = [];
+const tables = [], characters = [];
 for (let dimension = 2; dimension <= 12; dimension += 2) {
   const classes = unipotentClasses(rootdatum('sp', dimension), 3);
   const t = greenTable(classes, { squareRoots: true });
+  const u = unipotentValues(classes);
   const { rowNames, columnNames, rowPartitions, columnPartitions } = t;
+  const rowSymbols = u.rowSymbols?.map(s => s.rows) ?? [];
+  const restrictions = u.scalar.map(row => row.map(p => terms(p, 1)));
+  assert.deepEqual(u.columnNames, columnNames);
+  assert.deepEqual(u.columnPartitions, columnPartitions);
+  assert.deepEqual(u.classes, t.classes);
   const rowBipartitions = t.rowBipartitions ?? [];
   const classSizes = t.cardClass.map(p => terms(p, 1));
+  assert.deepEqual(u.cardClass.map(p => terms(p, 1)), classSizes);
   const values = t.scalar.map(row => row.map(p => terms(p, 2)));
   for (const c of references.filter(c => c.dimension === dimension)) {
+    assert.deepEqual(u.rowNames, c.unipotentRowNames);
+    assert.deepEqual(rowSymbols, c.unipotentSymbols);
+    // Character restrictions use rational coefficients and even powers of v.
+    assert.deepEqual(restrictions, c.unipotent.map(row => row.map(p => fromOracle(p, 2))));
+    for (const specialization of c.specializations) {
+      const actual = unipotentValues(rootdatum('sp', dimension), Number(specialization.fieldSize)).scalar;
+      const expected = specialization.unipotent.map(row => row.map(({ a, b }) => {
+        assert.equal(b, '0');
+        return BigInt(a);
+      }));
+      assert.deepEqual(actual, expected);
+    }
     assert.deepEqual(rowNames, c.greenRowNames);
     assert.deepEqual(rowBipartitions, c.rowBipartitions);
     assert.deepEqual(columnNames, c.columnNames);
@@ -44,12 +63,20 @@ for (let dimension = 2; dimension <= 12; dimension += 2) {
     assert.deepEqual(classSizes, c.classSizes.map(p => fromOracle(p, 2)));
     assert.deepEqual(values, c.green.map(row => row.map(p => fromOracle(p, 1))));
   }
-  console.log(dimension, rowNames.length, columnNames.length);
+  console.log(dimension, rowNames.length, u.rowNames.length, columnNames.length);
+  characters.push({ dimension, rowNames: u.rowNames, rowPartitions: u.rowPartitions, rowSymbols,
+    values: restrictions });
   tables.push({ dimension, rowNames, columnNames, rowPartitions, rowBipartitions, columnPartitions,
     classes: t.classes, classSizes, values });
 }
 
-const target = new URL('../../tests/Chevie.Tests/Fixtures/sp-green.json', import.meta.url);
-const encoded = tables.map(({values, ...axes}) =>
-  JSON.stringify(axes).slice(0, -1) + ',"values":[\n' + values.map(row => JSON.stringify(row)).join(',\n') + '\n]}');
-writeFileSync(target, '[\n' + encoded.join(',\n') + '\n]\n');
+function save(file, data) {
+  const target = new URL('../../tests/Chevie.Tests/Fixtures/' + file, import.meta.url);
+  const encoded = data.map(({ values, ...axes }) =>
+    JSON.stringify(axes).slice(0, -1) + ',"values":[\n' + values.map(row => JSON.stringify(row)).join(',\n') + '\n]}');
+  writeFileSync(target, '[\n' + encoded.join(',\n') + '\n]\n');
+}
+
+save('sp-green.json', tables);
+// Both tables use the same rational columns, checked above and stored once.
+save('sp-unipotent.json', characters);

@@ -1,28 +1,10 @@
-using System.Text.Json;
+using static Chevie.Tests.SymplecticReference;
 using Chevie;
 
 namespace Chevie.Tests;
 
 public class SymplecticGreenTests
 {
-    private sealed record Reference(int Dimension, string[] RowNames, string[] ColumnNames, int[][] RowPartitions,
-        int[][][] RowBipartitions, int[][] ColumnPartitions, int[][] Classes, JsonElement[] ClassSizes,
-        JsonElement[][] Values);
-
-    private static readonly Reference[] Tables = JsonSerializer.Deserialize<Reference[]>(
-        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "sp-green.json")),
-        new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
-
-    private static LaurentPolynomial Decode(JsonElement terms)
-    {
-        var n = terms.GetArrayLength();
-        if (n == 0) return LaurentPolynomial.Zero;
-        var coefficients = new Rational[terms[n - 1][0].GetInt32() + 1];
-        foreach (var term in terms.EnumerateArray())
-            coefficients[term[0].GetInt32()] = Rational.Parse(term[1].GetString()!);
-        return new LaurentPolynomial(coefficients);
-    }
-
     [Theory]
     [InlineData(2)] [InlineData(4)] [InlineData(6)] [InlineData(8)] [InlineData(10)] [InlineData(12)]
     public void MatchesEveryGeneralizedRowAndRationalClass(int dimension)

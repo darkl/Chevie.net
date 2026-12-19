@@ -16,6 +16,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.7` | 110 source/package tests including GU character restrictions and a package-only GU(3) example |
 | `0.1.0-alpha.8` | 121 source/package tests including odd-characteristic Sp and a package-only Sp(4) example |
 | `0.1.0-alpha.9` | 126 source/package tests including shared GL and GU class conventions and read-only Sp labels |
+| `0.1.0-alpha.10` | 138 source/package tests including odd-characteristic Sp character values and a cuspidal Sp(4) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -79,17 +80,28 @@ count powers of q. Checks include the rank-one labels, all signed cycle
 types in higher ranks, both class indices, Jordan partitions and the
 class-size sum q^(2n²) for Sp(2n).
 
+`SymplecticUnipotentTests` compares all 13,478 character values for
+the same six dimensions. The character fixture records sparse terms
+in q, row names, normalized symbols and the Sp(2) character partitions.
+The generator verifies equality of both sets of rational columns before
+storing their labels, class indices, Jordan partitions and sizes once in
+the Green fixture. The Sp(4) cuspidal row checks signed half coefficients
+on the two forms of (2,1,1), where a nonprincipal Green row has opposite
+half powers of q. Sp(12) includes the first defect-five symbol.
+
 With the pinned checkout built as above, regenerate the symplectic data using
 
 ```sh
 node eng/oracles/sp-green.mjs ../ts-green
-git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-green.json
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-green.json tests/Chevie.Tests/Fixtures/sp-unipotent.json
 ```
 
 The generator calls `greenTable` with `squareRoots: true` on the split
-symplectic datum in characteristic 3. It also compares all seven compatible
+symplectic datum in characteristic 3 and calls `unipotentValues` on the
+same class data. It checks both tables against all seven compatible
 Chevie.jl fixture cases for dimensions 4, 6, 8 and 12, including the
-characteristic 5 check in dimension 4.
+characteristic 5 check in dimension 4. The generator also compares the
+33 character table specializations at field sizes 3, 5, 9, 25, 27 and 125.
 
 ## External exact parity
 

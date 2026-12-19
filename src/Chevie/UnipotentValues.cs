@@ -23,5 +23,14 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// <exception cref="ArgumentOutOfRangeException">The dimension is less than one.</exception>
     public static UnipotentValues GU(int n) => new(n, unitary: true);
 
+    /// <summary>Computes unipotent character values for split Sp(dimension, q) in odd characteristic.</summary>
+    /// <remarks>
+    /// Supply the positive even dimension of the natural space, twice the rank.
+    /// Character rows include all positive odd defects. The entries are rational
+    /// polynomials in q, including on classes with nontrivial component groups.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
+    public static SymplecticUnipotentValues Sp(int dimension) => new(dimension);
+
     private UnipotentValues(int n, bool unitary) : base(n, unitary, TypeARows.Characters) { }
 }

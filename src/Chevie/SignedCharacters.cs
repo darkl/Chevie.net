@@ -4,7 +4,25 @@ namespace Chevie;
 
 // Colored cycle order and character recursion follow TsChevie and
 // Combinat.jl (MIT, see PROVENANCE.md).
-internal readonly record struct Bipartition(int[] Positive, int[] Negative);
+internal readonly record struct Bipartition(int[] Positive, int[] Negative)
+{
+    // Pad the shorter partition to realize the prescribed defect with the
+    // fewest entries. Ordinary beta sets use step one, Springer rows step two.
+    internal (int[] Upper, int[] Lower) SymbolRows(int defect, int step, int lowerShift)
+    {
+        var (first, second) = defect < 0 ? (Negative, Positive) : (Positive, Negative);
+        var length = Math.Max(second.Length, first.Length - defect);
+        return (Row(first, length + defect, 0), Row(second, length, lowerShift));
+
+        int[] Row(int[] parts, int count, int shift)
+        {
+            var row = new int[count];
+            for (var i = 0; i < count; i++)
+                row[i] = step * i + shift + (count - i <= parts.Length ? parts[count - i - 1] : 0);
+            return row;
+        }
+    }
+}
 
 internal sealed class SignedCharacters
 {

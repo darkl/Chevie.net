@@ -26,11 +26,7 @@ internal static class SymplecticSpringer
             series.Add(block);
             for (var i = 0; i < pairs.Length; i++)
             {
-                var (first, second) = pairs[i];
-                if (defect < 0) (first, second) = (second, first);
-                var bottomLength = Math.Max(second.Length, first.Length - defect);
-                var top = Row(first, bottomLength + defect, 0);
-                var bottom = Row(second, bottomLength, 1);
+                var (top, bottom) = pairs[i].SymbolRows(defect, step: 2, lowerShift: 1);
                 symbols.Add(new(block, i, top, top.Union(bottom).Order().ToArray(),
                     top.Intersect(bottom).ToArray()));
             }
@@ -78,14 +74,6 @@ internal static class SymplecticSpringer
         }
         if (offset != symbols.Count) throw new ArithmeticException("Incomplete Springer correspondence.");
         return (series.ToArray(), supports.ToArray());
-    }
-
-    private static int[] Row(int[] parts, int length, int shift)
-    {
-        var row = new int[length];
-        for (var i = 0; i < length; i++)
-            row[i] = 2 * i + shift + (length - i <= parts.Length ? parts[length - i - 1] : 0);
-        return row;
     }
 
     private static int FiberDimension(int[] entries)

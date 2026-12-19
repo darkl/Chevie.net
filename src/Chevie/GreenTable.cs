@@ -31,13 +31,7 @@ public sealed class GreenTable : UnipotentClassTable
     /// polynomials in v = √q. Class sizes use q. All generalized Springer series are included.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
-    public static SymplecticGreenTable Sp(int dimension)
-    {
-        ArgumentOutOfRangeException.ThrowIfLessThan(dimension, 2);
-        if (dimension % 2 != 0)
-            throw new ArgumentOutOfRangeException(nameof(dimension), "A symplectic space has even dimension.");
-        return new SymplecticGreenTable(dimension / 2);
-    }
+    public static SymplecticGreenTable Sp(int dimension) => new(dimension);
 
     private GreenTable(int n, bool unitary) : base(n, unitary, TypeARows.TorusTypes) { }
 }
