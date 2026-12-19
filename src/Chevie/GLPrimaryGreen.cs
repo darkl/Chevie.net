@@ -4,6 +4,9 @@ namespace Chevie;
 // cycle partitions of m, before multiplying the cycle lengths by the orbit degree d.
 internal sealed class GLPrimaryGreen
 {
+    internal static IComparer<int[]> CycleOrder { get; } =
+        Comparer<int[]>.Create((a, b) => a.AsSpan().SequenceCompareTo(b));
+
     private readonly Dictionary<int, GreenTable> tables = [];
     private readonly Dictionary<GLPrimary, SortedDictionary<int[], LaurentPolynomial>> columns = [];
 
@@ -11,8 +14,7 @@ internal sealed class GLPrimaryGreen
     {
         if (columns.TryGetValue(primary, out var cached)) return cached;
 
-        var order = Comparer<int[]>.Create((a, b) => a.AsSpan().SequenceCompareTo(b));
-        var result = new SortedDictionary<int[], LaurentPolynomial>(order);
+        var result = new SortedDictionary<int[], LaurentPolynomial>(CycleOrder);
         var m = primary.Multiplicity;
         if (m == 1)
         {

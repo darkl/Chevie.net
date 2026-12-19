@@ -2,13 +2,14 @@ namespace Chevie;
 
 /// <summary>One dual Frobenius orbit and its partition in a GL irreducible character label.</summary>
 /// <remarks>The partition labels a unipotent character of the dual centralizer factor.
-/// It is independent of the Jordan block sizes on the class being evaluated.</remarks>
+/// Its parts must already be in nonincreasing order. <see cref="GLPrimary"/> accepts the
+/// independent Jordan block sizes on the class in any order.</remarks>
 public sealed class GLCharacterFactor
 {
     /// <summary>The name of a formal multiplicative character of exact Frobenius period <see cref="Degree"/>.</summary>
     public string Character { get; }
 
-    /// <summary>The length of the dual orbit.</summary>
+    /// <summary>The declared exact length of the dual orbit.</summary>
     public int Degree { get; }
 
     /// <summary>The order q^d − 1 of the cyclic character group for this orbit.</summary>
@@ -21,13 +22,16 @@ public sealed class GLCharacterFactor
     public int Multiplicity { get; }
 
     /// <summary>Copies a dual partition and validates its order.</summary>
-    /// <param name="character">A distinct identifier for the dual orbit representative.</param>
+    /// <param name="character">An identifier for the dual orbit, using the same naming rules as <see cref="GLPrimary"/>.</param>
     /// <param name="degree">Positive orbit length.</param>
     /// <param name="partition">Positive parts supplied in nonincreasing order.</param>
+    /// <exception cref="ArgumentNullException">The character name or partition is null.</exception>
+    /// <exception cref="ArgumentException">The name is invalid or the partition is empty or out of order.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The degree or any part is nonpositive.</exception>
     public GLCharacterFactor(string character, int degree, params int[] partition)
     {
         ArgumentNullException.ThrowIfNull(character);
-        GLPrimary.ValidateIdentifier(character, nameof(character));
+        GLOrbitLabels.ValidateIdentifier(character, nameof(character));
         ArgumentOutOfRangeException.ThrowIfLessThan(degree, 1);
         ArgumentNullException.ThrowIfNull(partition);
         if (partition.Length == 0) throw new ArgumentException("A dual partition cannot be empty.", nameof(partition));

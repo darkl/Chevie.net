@@ -36,27 +36,22 @@ public sealed class GLJordanClass
     /// <summary>Copies the named components and validates their total dimension.</summary>
     /// <param name="dimension">The positive sum of degree times multiplicity over the components.</param>
     /// <param name="primary">One component per orbit, with distinct names even when the partitions agree.</param>
+    /// <remarks>
+    /// The constructor checks names and weighted sizes. The actual orbit periods and
+    /// disjointness remain conditions on any choice of eigenvalues. See <see cref="OrbitConditions"/>.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The component array or an entry is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is nonpositive.</exception>
+    /// <exception cref="ArgumentException">A name repeats or the components do not fill the dimension.</exception>
     public GLJordanClass(int dimension, params GLPrimary[] primary)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(dimension, 1);
         ArgumentNullException.ThrowIfNull(primary);
-        var entries = primary.ToArray();
-        var names = new HashSet<string>(StringComparer.Ordinal);
-        long remaining = dimension;
-        foreach (var p in entries)
-        {
-            ArgumentNullException.ThrowIfNull(p, nameof(primary));
-            if (!names.Add(p.Orbit))
-                throw new ArgumentException("Each orbit must have a distinct name.", nameof(primary));
-            remaining -= (long)p.Degree * p.Multiplicity;
-            if (remaining < 0) break;
-        }
-        if (remaining != 0)
-            throw new ArgumentException("The primary components must account for the full dimension.", nameof(primary));
-
         Dimension = dimension;
-        Primary = Array.AsReadOnly(entries);
-        var type = entries.Order(Comparer<GLPrimary>.Create(GLPrimary.CompareType)).ToArray();
+        Primary = GLOrbitLabels.Snapshot(primary, dimension, p => (p.Orbit, p.Degree, p.Multiplicity),
+            nameof(primary), "Each orbit must have a distinct name.",
+            "The primary components must account for the full dimension.");
+        var type = Primary.Order(Comparer<GLPrimary>.Create(GLPrimary.CompareType)).ToArray();
         TypeName = string.Join(" | ", type.Select(p => p.TypeLabel));
         centralizerOrder = new(ComputeCentralizer);
         classSize = new(() => GroupOrder(Dimension).DivideExact(CentralizerOrder));

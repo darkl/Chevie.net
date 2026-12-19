@@ -48,6 +48,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.39` | 509 source/package tests including formal GL Deligne–Lusztig values and a mixed GL(6) expression |
 | `0.1.0-alpha.40` | 544 source/package tests including GL ordinary character expressions and a GL(3) example |
 | `0.1.0-alpha.41` | 558 source/package tests including symbolic PGL descent and a PGL(2) cuspidal example |
+| `0.1.0-alpha.42` | 558 source/package tests with shared GL orbit validation and torus matching, plus strict API compatibility with alpha.41 |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,

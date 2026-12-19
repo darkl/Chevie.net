@@ -2,7 +2,7 @@ namespace Chevie;
 
 /// <summary>A symbolic ordinary irreducible character of GL(n, q) evaluated on one rational Jordan class.</summary>
 /// <remarks>
-/// Supply one factor per distinct dual orbit. Each character has the declared exact period.
+/// Supply one factor per distinct dual orbit. Each dual period is an assumption on the formal character.
 /// Both class and dual labels are formal. The value is the sum of <see cref="Terms"/> in
 /// order of first appearance of each argument tuple, with zero coefficients omitted.
 /// </remarks>
@@ -36,6 +36,12 @@ public sealed class GLCharacterExpression
     /// <param name="label">A rational Jordan class in GL(n, q).</param>
     /// <param name="factors">Distinct dual orbit labels of total weighted dimension n.</param>
     /// <param name="maximumTerms">Positive bound on both torus choices and matched points before collection.</param>
+    /// <remarks>
+    /// Argument j in each term belongs to factor j. The dual names must be distinct within
+    /// this row. Their disjointness conditions are separate from the class orbit conditions.
+    /// See <see cref="DistinctOrbitPairs"/> and <see cref="GLJordanClass.OrbitConditions"/>.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The class, factor list or a factor is null.</exception>
     /// <exception cref="ArgumentException">Dual names repeat or the total dimension differs from n.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The term limit is nonpositive.</exception>
     /// <exception cref="InvalidOperationException">A term limit is exceeded.</exception>
@@ -46,19 +52,8 @@ public sealed class GLCharacterExpression
         ArgumentNullException.ThrowIfNull(factors);
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
         Class = label;
-        Factors = Array.AsReadOnly(factors.ToArray());
-        var names = new HashSet<string>(StringComparer.Ordinal);
-        long remaining = label.Dimension;
-        foreach (var factor in Factors)
-        {
-            ArgumentNullException.ThrowIfNull(factor, nameof(factors));
-            if (!names.Add(factor.Character))
-                throw new ArgumentException("Dual character names must be distinct.", nameof(factors));
-            remaining -= (long)factor.Degree * factor.Multiplicity;
-            if (remaining < 0) break;
-        }
-        if (remaining != 0)
-            throw new ArgumentException("The dual row must fill the class dimension.", nameof(factors));
+        Factors = GLOrbitLabels.Snapshot(factors, label.Dimension, f => (f.Character, f.Degree, f.Multiplicity),
+            nameof(factors), "Dual character names must be distinct.", "The dual row must fill the class dimension.");
 
         Terms = Expand(maximumTerms);
         Degree = CharacterDegree();
@@ -95,7 +90,7 @@ public sealed class GLCharacterExpression
     private IReadOnlyList<GLCharacterTerm> Expand(int maximumTerms)
     {
         var symmetric = new SymmetricCharacters();
-        var choices = new List<(int[] Cycles, Rational Weight)>[Factors.Count];
+        var choices = new List<(GLTorusCycle[] Cycles, Rational Weight)>[Factors.Count];
         var count = 1;
         var sign = 1;
         for (var j = 0; j < Factors.Count; j++)
@@ -109,23 +104,25 @@ public sealed class GLCharacterExpression
                 var trace = symmetric.Character(shape, cycles);
                 if (trace.IsZero) continue;
                 var weight = new Rational(trace, SymmetricCharacters.Centralizer(cycles));
-                choices[j].Add((cycles.Select(r => r * factor.Degree).ToArray(), weight));
+                var torus = cycles.Select(r => new GLTorusCycle(r * factor.Degree, factor.Character)).ToArray();
+                choices[j].Add((torus, weight));
                 if (choices[j].Count > maximumTerms / count)
                     throw new InvalidOperationException("The GL torus expansion exceeds maximumTerms.");
             }
             count *= choices[j].Count;
         }
 
+        // Keep zero partial sums until all torus choices have contributed. A later
+        // contribution to the same argument tuple must retain its original position.
         var sums = new OrderedDictionary<GLNormPower[][], LaurentPolynomial>(new ArgumentComparer());
-        var green = new GLPrimaryGreen();
-        var degrees = new List<int>();
-        var names = new List<string>();
+        var points = new GLTorusPoints(Class);
+        var torusCycles = new List<GLTorusCycle>();
         var matched = 0;
         void Visit(int j, Rational weight)
         {
             if (j == Factors.Count)
             {
-                GLDeligneLusztigExpression.VisitPoints(Class, degrees, names, green, interleavePhases: true,
+                points.Visit(torusCycles, interleavePhases: true,
                     (coefficient, atoms) =>
                     {
                         if (matched++ >= maximumTerms)
@@ -138,12 +135,10 @@ public sealed class GLCharacterExpression
 
             foreach (var (cycles, scale) in choices[j])
             {
-                var start = degrees.Count;
-                degrees.AddRange(cycles);
-                names.AddRange(Enumerable.Repeat(Factors[j].Character, cycles.Length));
+                var start = torusCycles.Count;
+                torusCycles.AddRange(cycles);
                 Visit(j + 1, weight * scale);
-                names.RemoveRange(start, cycles.Length);
-                degrees.RemoveRange(start, cycles.Length);
+                torusCycles.RemoveRange(start, cycles.Length);
             }
         }
 

@@ -96,18 +96,18 @@ public class GLJordanClassTests
         Assert.Throws<ArgumentNullException>(() => new GLPrimary(null!, 1, 1));
         Assert.Throws<ArgumentNullException>(() => new GLPrimary("a", 1, null!));
         Assert.Throws<ArgumentException>(() => new GLPrimary("a", 1));
-        Assert.Throws<ArgumentNullException>(() => new GLJordanClass(1, null!));
-        Assert.Throws<ArgumentNullException>(() => new GLJordanClass(1, [null!]));
-        Assert.Throws<ArgumentException>(() => new GLJordanClass(1));
+        Assert.Throws<ArgumentNullException>("primary", () => new GLJordanClass(1, null!));
+        Assert.Throws<ArgumentNullException>("primary", () => new GLJordanClass(1, [null!]));
+        Assert.Throws<ArgumentException>("primary", () => new GLJordanClass(1));
     }
 
     [Fact]
     public void RejectsRepeatedLabelsAndIncorrectWeightedDimensions()
     {
         var a = new GLPrimary("a", 1, 1);
-        Assert.Throws<ArgumentException>(() => new GLJordanClass(2, a, a));
-        Assert.Throws<ArgumentException>(() => new GLJordanClass(3, a, new GLPrimary("a", 2, 1)));
-        Assert.Throws<ArgumentException>(() => new GLJordanClass(3, new GLPrimary("x", 2, 2, 1)));
-        Assert.Throws<ArgumentException>(() => new GLJordanClass(1, new GLPrimary("x", int.MaxValue, int.MaxValue)));
+        Assert.Throws<ArgumentException>("primary", () => new GLJordanClass(2, a, a));
+        Assert.Throws<ArgumentException>("primary", () => new GLJordanClass(3, a, new GLPrimary("a", 2, 1)));
+        Assert.Throws<ArgumentException>("primary", () => new GLJordanClass(3, new GLPrimary("x", 2, 2, 1)));
+        Assert.Throws<ArgumentException>("primary", () => new GLJordanClass(1, new GLPrimary("x", int.MaxValue, int.MaxValue)));
     }
 }

@@ -7,7 +7,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.41 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.42 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -42,6 +42,16 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 
 ## Rational Jordan classes for GL
 
+Start with a `GLJordanClass`. The same label can serve as the input
+to each calculation below.
+
+| Desired value | Entry point | Additional input |
+| --- | --- | --- |
+| All unipotent character values on the class | [`UnipotentValues.GLOnClass`](#unipotent-characters-on-a-supplied-gl-class) | None |
+| One Deligne–Lusztig value | [`GLDeligneLusztigExpression`](#formal-delignelusztig-values-for-gl) | Weyl word and one character name per cycle |
+| One ordinary GL character value | [`GLCharacterExpression`](#ordinary-irreducible-characters-on-a-supplied-gl-class) | Ordered dual orbit labels and partitions |
+| One ordinary PGL character value | [`PGLCharacterExpression`](#ordinary-pgl-characters-by-descent) | Dual row trivial on the center and the scalar stabilizer order of the GL lift |
+
 Supply one name per Frobenius orbit of nonzero eigenvalues. Each
 `GLPrimary` takes the name, the exact orbit length and the Jordan block
 sizes at one eigenvalue. The orbit length times the sum of these sizes
@@ -68,13 +78,14 @@ elements. `ClassMultiplicity` counts choices of distinct orbits up to
 permutations of identical primary types. It vanishes if the field has
 too few orbits.
 
-`Primary` keeps the supplied order and copies each partition in decreasing
+`Primary` keeps the supplied order and copies each partition in nonincreasing
 order. `TypeName` omits the names and sorts by degree, multiplicity and
 partition. Names are formal and case-sensitive. Within the declared
 extension fields, each tuple `(left, right, power)` in `OrbitConditions`
 requires left ≠ F^power(right), where F(x) = x^q. These conditions
-describe exact periods and disjoint orbits. The constructor validates
-the input without choosing field elements.
+describe exact periods and disjoint orbits. The constructor checks the
+names, block sizes and total dimension. The periods and disjointness
+are conditions on the eigenvalues chosen to realize the label.
 
 ### Unipotent characters on a supplied GL class
 
@@ -111,9 +122,9 @@ its conditions for realizing the class over a particular field.
 `GLDeligneLusztigExpression` computes R_T^GL(n)(θ) on one supplied
 class. Write the torus as a word of zero-based adjacent transpositions.
 The empty word gives the split torus. Supply one character name for
-each cycle, in order of its least natural-weight index. `TorusCycles`
-lists the indices along Frobenius and `TorusDegrees` gives their cycle
-lengths in the same order.
+each cycle, in order of its least natural-weight index. Names may repeat.
+`TorusCycles` lists the indices along Frobenius and `TorusDegrees` gives
+their cycle lengths in the same order.
 
 ```csharp
 using System;
@@ -152,16 +163,16 @@ q symbolic. The default limit of 100,000 terms can be changed with
 `GLJordanClass`. Each `GLCharacterFactor` supplies a formal character
 name, its exact dual Frobenius orbit length and a nonincreasing
 partition. These row partitions label characters of the dual centralizer.
-The class partitions in `GLPrimary` describe Jordan blocks. Each side
-must independently fill the same dimension.
+`GLPrimary` accepts Jordan block sizes in any order and sorts them.
+Each side must independently fill the same dimension.
 
 ```csharp
 using System;
 using Chevie;
 
 var label = new GLJordanClass(3, new GLPrimary("x", 1, 1, 1), new GLPrimary("y", 1, 1));
-var value = new GLCharacterExpression(label,
-    [new GLCharacterFactor("eta", 1, 1, 1), new GLCharacterFactor("xi", 1, 1)]);
+GLCharacterFactor[] row = [new("eta", 1, 1, 1), new("xi", 1, 1)];
+var value = new GLCharacterExpression(label, row);
 Console.WriteLine(value.Degree);
 Console.WriteLine(value.Terms[0].Coefficient);
 Console.WriteLine(value.Terms[1].Coefficient);
@@ -225,8 +236,9 @@ lift whenever the weighted sum of the dual exponents is zero modulo
 For a supplied prime power q, `ValidateCharacterExponents` checks the
 dual periods, disjointness and this congruence in factor order. The
 example accepts exponent 2 at q = 3. Exponent 1 fails the central
-condition. The check leaves the expression symbolic and assumes q
-is a prime power.
+condition. The method assumes q is a prime power and leaves the
+expression symbolic. The class orbit conditions and the actual scalar
+stabilizer of the lift remain the caller’s responsibility.
 
 ## Tables on unipotent classes
 

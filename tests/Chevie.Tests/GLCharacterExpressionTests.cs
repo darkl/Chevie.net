@@ -103,13 +103,13 @@ public class GLCharacterExpressionTests
     {
         var label = new GLJordanClass(2, new GLPrimary("a", 1, 2));
         var eta = new GLCharacterFactor("eta", 1, 1);
-        Assert.Throws<ArgumentNullException>(() => new GLCharacterExpression(null!, [eta]));
-        Assert.Throws<ArgumentNullException>(() => new GLCharacterExpression(label, null!));
-        Assert.Throws<ArgumentNullException>(() => new GLCharacterExpression(label, [null!]));
-        Assert.Throws<ArgumentException>(() => new GLCharacterExpression(label, []));
-        Assert.Throws<ArgumentException>(() => new GLCharacterExpression(label, [eta]));
-        Assert.Throws<ArgumentException>(() => new GLCharacterExpression(label, [eta, eta]));
-        Assert.Throws<ArgumentException>(() => new GLCharacterExpression(label,
+        Assert.Throws<ArgumentNullException>("label", () => new GLCharacterExpression(null!, [eta]));
+        Assert.Throws<ArgumentNullException>("factors", () => new GLCharacterExpression(label, null!));
+        Assert.Throws<ArgumentNullException>("factors", () => new GLCharacterExpression(label, [null!]));
+        Assert.Throws<ArgumentException>("factors", () => new GLCharacterExpression(label, []));
+        Assert.Throws<ArgumentException>("factors", () => new GLCharacterExpression(label, [eta]));
+        Assert.Throws<ArgumentException>("factors", () => new GLCharacterExpression(label, [eta, eta]));
+        Assert.Throws<ArgumentException>("factors", () => new GLCharacterExpression(label,
             [new GLCharacterFactor("eta", int.MaxValue, int.MaxValue)]));
         Assert.Throws<ArgumentException>(() => new GLCharacterFactor("eta", 1, 1, 2));
         Assert.Throws<ArgumentException>(() => new GLCharacterFactor("eta", 1));

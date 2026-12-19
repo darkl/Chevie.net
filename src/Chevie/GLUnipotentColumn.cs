@@ -56,7 +56,7 @@ public sealed class GLUnipotentColumn
     // the factor d. The remaining denominator is the product of the local centralizers z_rho.
     private static SortedDictionary<int[], LaurentPolynomial> TorusTerms(IReadOnlyList<GLPrimary> primary)
     {
-        var order = Comparer<int[]>.Create((a, b) => a.AsSpan().SequenceCompareTo(b));
+        var order = GLPrimaryGreen.CycleOrder;
         var terms = new SortedDictionary<int[], LaurentPolynomial>(order) { [Array.Empty<int>()] = 1 };
         var green = new GLPrimaryGreen();
         foreach (var p in primary)

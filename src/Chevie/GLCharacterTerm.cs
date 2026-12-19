@@ -18,8 +18,8 @@ public sealed class GLCharacterTerm
     public LaurentPolynomial Coefficient { get; }
 
     /// <summary>
-    /// Argument j is the product of its norm powers. Apply the character from factor j of
-    /// <see cref="GLCharacterExpression.Factors"/> to that product.
+    /// Argument j is the product of its norm powers, with equal factors collected by exponent.
+    /// Apply character j from <see cref="GLCharacterExpression.Factors"/> to that product.
     /// </summary>
     public IReadOnlyList<IReadOnlyList<GLNormPower>> Arguments { get; }
 
@@ -33,7 +33,7 @@ public sealed class GLCharacterTerm
     // For a cycle of length L and fields of degrees E and D, the restricted norm is
     // N_(E/gcd(E,D)) raised to L/lcm(E,D). Only the Frobenius phase modulo gcd(E,D) remains.
     internal static GLNormPower[][] Normalize(IReadOnlyList<GLCharacterFactor> factors,
-        GLTorusCharacterAtom[] atoms)
+        ReadOnlySpan<GLTorusCharacterAtom> atoms)
     {
         var result = new GLNormPower[factors.Count][];
         var i = 0;

@@ -18,7 +18,7 @@ public sealed class GLDeligneLusztigTerm
     /// <summary>One character evaluation per torus cycle, in cycle order.</summary>
     public IReadOnlyList<GLTorusCharacterAtom> Atoms { get; }
 
-    internal GLDeligneLusztigTerm(LaurentPolynomial coefficient, GLTorusCharacterAtom[] atoms)
+    internal GLDeligneLusztigTerm(LaurentPolynomial coefficient, ReadOnlySpan<GLTorusCharacterAtom> atoms)
     {
         Coefficient = coefficient;
         Atoms = Array.AsReadOnly(atoms.ToArray());
@@ -56,6 +56,11 @@ public sealed class GLDeligneLusztigExpression
     /// <param name="word">A Weyl word in zero-based adjacent transpositions. The empty word gives a split torus.</param>
     /// <param name="characters">One nonblank name per torus cycle, in increasing order of the least index.</param>
     /// <param name="maximumTerms">Positive limit on the number of nonzero terms, including all Frobenius powers.</param>
+    /// <remarks>
+    /// Names can repeat. The atom at index i always belongs to cycle i. Setting every atom to
+    /// one gives <see cref="TrivialCharacterValue"/> without assigning a field size.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The class, word, character list or a character name is null.</exception>
     /// <exception cref="ArgumentException">A character name is blank or the number of names differs from the cycle count.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A generator is outside 0 through n − 2 or the term limit is nonpositive.</exception>
     /// <exception cref="InvalidOperationException">The expression exceeds the term limit.</exception>
@@ -75,7 +80,8 @@ public sealed class GLDeligneLusztigExpression
         foreach (var name in Characters) ArgumentException.ThrowIfNullOrWhiteSpace(name, nameof(characters));
 
         var terms = new List<GLDeligneLusztigTerm>();
-        VisitPoints(label, TorusDegrees, Characters, new GLPrimaryGreen(), interleavePhases: false,
+        var cycles = TorusDegrees.Select((d, i) => new GLTorusCycle(d, Characters[i])).ToArray();
+        new GLTorusPoints(label).Visit(cycles, interleavePhases: false,
             (coefficient, atoms) =>
             {
                 if (terms.Count >= maximumTerms)
@@ -112,71 +118,5 @@ public sealed class GLDeligneLusztigExpression
             result.Add(cycle.AsReadOnly());
         }
         return result.AsReadOnly();
-    }
-
-    // GeneralLinearTerms.ts expands phases after assigning every cycle. The ordinary
-    // character expansion follows SignedBlockMatching.ts and interleaves these choices.
-    // The visitor consumes the current point synchronously. Its atom buffer is reused.
-    internal static void VisitPoints(GLJordanClass label, IReadOnlyList<int> degrees,
-        IReadOnlyList<string> characters, GLPrimaryGreen green, bool interleavePhases,
-        Action<LaurentPolynomial, GLTorusCharacterAtom[]> visit)
-    {
-        var primary = label.Primary;
-        var remaining = primary.Select(p => p.Multiplicity).ToArray();
-        var relative = primary.Select(_ => new List<int>()).ToArray();
-        var atoms = new GLTorusCharacterAtom[degrees.Count];
-
-        void Phases(int i, LaurentPolynomial coefficient)
-        {
-            if (i == atoms.Length)
-            {
-                visit(coefficient, atoms);
-                return;
-            }
-            var atom = atoms[i];
-            for (var power = 0; power < atom.OrbitDegree; power++)
-            {
-                atoms[i] = atom with { FrobeniusPower = power };
-                Phases(i + 1, coefficient);
-            }
-        }
-
-        void Assign(int i)
-        {
-            if (i == atoms.Length)
-            {
-                // Dimension equality forces every capacity to be exhausted.
-                var coefficient = LaurentPolynomial.One;
-                for (var j = 0; j < primary.Count; j++)
-                {
-                    var cycles = relative[j].OrderDescending().ToArray();
-                    coefficient *= green.Column(primary[j])[cycles];
-                }
-                if (interleavePhases) visit(coefficient, atoms);
-                else if (!coefficient.IsZero) Phases(0, coefficient);
-                return;
-            }
-
-            for (var j = 0; j < primary.Count; j++)
-            {
-                var p = primary[j];
-                if (degrees[i] % p.Degree != 0) continue;
-                var length = degrees[i] / p.Degree;
-                if (length > remaining[j]) continue;
-
-                remaining[j] -= length;
-                relative[j].Add(length);
-                var phases = interleavePhases ? p.Degree : 1;
-                for (var power = 0; power < phases; power++)
-                {
-                    atoms[i] = new(characters[i], degrees[i], p.Orbit, p.Degree, power);
-                    Assign(i + 1);
-                }
-                relative[j].RemoveAt(relative[j].Count - 1);
-                remaining[j] += length;
-            }
-        }
-
-        Assign(0);
     }
 }

@@ -34,6 +34,13 @@ public sealed class PGLCharacterExpression
     /// <param name="factors">The dual orbit labels of the GL character, in argument order.</param>
     /// <param name="scalarOrder">A positive divisor of n. Realization of this order depends on the actual eigenvalues.</param>
     /// <param name="maximumTerms">Bound on the GL torus expansion and matches before cancellation.</param>
+    /// <remarks>
+    /// Construction checks divisibility of the scalar order and validates the GL labels.
+    /// Use <see cref="ValidateCharacterExponents"/> for the character conditions at a supplied q.
+    /// The actual class stabilizer remains an assumption on the lift.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The class, factor list or a factor is null.</exception>
+    /// <exception cref="ArgumentException">Dual names repeat or their weighted sizes do not fill the dimension.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The scalar order is invalid or the term limit is nonpositive.</exception>
     /// <exception cref="InvalidOperationException">The GL expansion exceeds the term limit.</exception>
     public PGLCharacterExpression(GLJordanClass label, IReadOnlyList<GLCharacterFactor> factors,
@@ -54,8 +61,10 @@ public sealed class PGLCharacterExpression
     /// </remarks>
     /// <param name="fieldSize">The prime power q, assumed to be valid.</param>
     /// <param name="exponents">One integer per dual factor of degree d, taken modulo q^d − 1.</param>
+    /// <exception cref="ArgumentNullException">The exponent list is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The field size is below two.</exception>
-    /// <exception cref="ArgumentException">The number, orbit conditions or central action of the supplied exponents is invalid.</exception>
+    /// <exception cref="ArgumentException">The exponent count differs from the factor count, a dual orbit
+    /// is short or overlaps another, or the weighted sum is nonzero modulo q − 1.</exception>
     public void ValidateCharacterExponents(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(fieldSize, new BigInteger(2));
