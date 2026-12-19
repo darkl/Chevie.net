@@ -1,5 +1,3 @@
-using static Chevie.SymplecticTableData;
-
 namespace Chevie;
 
 /// <summary>Generalized Green functions for a split symplectic group in odd characteristic.</summary>
@@ -34,34 +32,11 @@ public sealed class SymplecticGreenTable
     internal SymplecticGreenTable(int dimension)
     {
         var data = new SymplecticTableData(dimension);
-        var rank = data.Rank;
-        var series = data.Series;
-        var labels = series.SelectMany(s => s.Labels).ToArray();
-        var count = labels.Length;
-        RowNames = rank == 1 ? Array.AsReadOnly(["11", "2", "cuspidal"]) :
-            Array.AsReadOnly(series.SelectMany(s => s.Labels.Select(p =>
-                RowName(s.Rank, p))).ToArray());
-        RowBipartitions = rank == 1 ? [] : Array.AsReadOnly(labels
-            .Select(p => (Freeze(p.Positive), Freeze(p.Negative))).ToArray());
-        RowPartitions = Array.AsReadOnly(rank == 1 ? new[] { Freeze([1, 1]), Freeze([2]), Freeze([]) } :
-            Enumerable.Repeat(Freeze([]), count).ToArray());
-
+        (RowNames, RowPartitions, RowBipartitions) = data.GreenRowLabels();
         Classes = data.Classes;
         ColumnPartitions = data.ColumnPartitions;
         ColumnNames = data.ColumnNames;
-        values = new SquareRootPolynomial[count, count];
-        var offset = 0;
-        foreach (var block in series)
-        {
-            var rows = data.Expand(block, green: true);
-            for (var i = 0; i < rows.Length; i++)
-                for (var j = 0; j < count; j++)
-                    values[offset + i, j] = new SquareRootPolynomial(rows[i][j], rank - block.Rank);
-            offset += block.Labels.Length;
-        }
+        values = data.GreenValues((value, shift) => new SquareRootPolynomial(value, shift));
         ClassSizes = data.CheckedSizes();
     }
-
-    private static string RowName(int rank, Bipartition cycles) =>
-        FormattableString.Invariant($"C{rank}:{PartitionLabels.Cycles(cycles.Positive)}|{PartitionLabels.Cycles(cycles.Negative)}");
 }

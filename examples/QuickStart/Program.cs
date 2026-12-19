@@ -52,3 +52,10 @@ if (cuspidal.RowNames[5] != "(0,1,2|)" || cuspidal.ColumnNames[2] != "1111" ||
     cuspidal[5, 2] != half * q * (q - 1).Pow(2) || cuspidal[5, 3].Evaluate(3) != -3)
     throw new InvalidOperationException("Installed package Sp(4) cuspidal character check failed.");
 Console.WriteLine($"Sp(4) character {cuspidal.RowNames[5]} has degree {cuspidal[5, 2]} and value {cuspidal[5, 3]} on class {cuspidal.ColumnNames[3]}.");
+
+var even = GreenTable.SpCharacteristicTwo(4);
+if (even.ColumnNames[1] != "22" || even.ColumnNames[2] != "(22)" ||
+    even.EpsilonZeroParts[2].Single() != 2 || even.RowNames[5] != "C0:|" ||
+    even[5, 4] != q || even[5, 5] != -q || even[5, 5].Evaluate(4) != -4)
+    throw new InvalidOperationException("Installed package characteristic-two Sp(4) check failed.");
+Console.WriteLine($"Sp(4) in characteristic two has columns {string.Join(", ", even.ColumnNames)}.");

@@ -3,7 +3,7 @@ using static Chevie.SymplecticSpringer;
 
 namespace Chevie;
 
-// Common rational classes and Springer factors for odd-characteristic Sp.
+// Common rational classes and Springer factors for split Sp.
 // See TsChevie ClassicalFamily.ts and ClassicalBCData.ts (MIT, PROVENANCE.md).
 internal sealed class SymplecticTableData
 {
@@ -14,29 +14,42 @@ internal sealed class SymplecticTableData
     internal IReadOnlyList<(int Geometric, int Component)> Classes { get; }
     internal IReadOnlyList<IReadOnlyList<int>> ColumnPartitions { get; }
     internal IReadOnlyList<string> ColumnNames { get; }
+    internal IReadOnlyList<IReadOnlyList<int>> EpsilonZeroParts { get; }
 
-    internal SymplecticTableData(int dimension)
+    internal SymplecticTableData(int dimension, bool characteristicTwo = false)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(dimension, 2);
         if (dimension % 2 != 0)
             throw new ArgumentOutOfRangeException(nameof(dimension), "A symplectic space has even dimension.");
         Rank = dimension / 2;
-        (Series, var supports) = Build(Rank, Weyl);
+        (Series, var supports) = Build(Rank, Weyl, characteristicTwo);
         var classes = supports.SelectMany((s, i) =>
             Enumerable.Range(0, s.Order).Select(j => (Geometric: i, Component: j))).ToArray();
         Classes = Array.AsReadOnly(classes);
         sizes = new LaurentPolynomial[classes.Length];
         ColumnPartitions = Array.AsReadOnly(classes.Select(c => Freeze(supports[c.Geometric].Partition)).ToArray());
-        ColumnNames = Array.AsReadOnly(classes.Select(c => ClassName(supports[c.Geometric], c.Component)).ToArray());
+        EpsilonZeroParts = characteristicTwo ? Array.AsReadOnly(classes
+            .Select(c => Freeze(supports[c.Geometric].EpsilonZeroParts)).ToArray()) : [];
+        var names = supports.Select(s => characteristicTwo
+            ? MarkedName(s) : PartitionLabels.Name(s.Partition)).ToArray();
+        ColumnNames = Array.AsReadOnly(classes.Select(c =>
+            ClassName(names[c.Geometric], supports[c.Geometric].Order, c.Component)).ToArray());
     }
 
     internal static IReadOnlyList<int> Freeze(int[] parts) => Array.AsReadOnly(parts);
 
-    private static string ClassName(Support support, int component)
+    private static string MarkedName(Support support) =>
+        string.Concat(support.Partition.GroupBy(x => x).Select(block =>
+        {
+            var parts = block.ToArray();
+            var label = block.Key >= 10 ? "[" + PartitionLabels.Cycles(parts) + "]" : PartitionLabels.Compact(parts);
+            return support.EpsilonZeroParts.Contains(block.Key) ? "(" + label + ")" : label;
+        }));
+
+    private static string ClassName(string name, int order, int component)
     {
-        var name = PartitionLabels.Name(support.Partition);
-        if (support.Order == 1) return name;
-        var bits = BitOperations.Log2((uint)support.Order);
+        if (order == 1) return name;
+        var bits = BitOperations.Log2((uint)order);
         var labels = Enumerable.Range(0, bits).Reverse().Select(i => ((component >> i) & 1) == 0 ? "11" : "2");
         return name + "(" + string.Join(",", labels) + ")";
     }
@@ -48,6 +61,43 @@ internal sealed class SymplecticTableData
     {
         if (sizes.Any(size => size is null)) throw new ArithmeticException("Missing trivial component character.");
         return Array.AsReadOnly(sizes);
+    }
+
+    internal (IReadOnlyList<string> Names, IReadOnlyList<IReadOnlyList<int>> Partitions,
+        IReadOnlyList<(IReadOnlyList<int> Positive, IReadOnlyList<int> Negative)> Bipartitions) GreenRowLabels()
+    {
+        if (Rank == 1)
+        {
+            // The extra rank-zero Springer block occurs only in odd characteristic.
+            string[] names = Series.Length == 1 ? ["11", "2"] : ["11", "2", "cuspidal"];
+            var partitions = new[] { Freeze([1, 1]), Freeze([2]), Freeze([]) };
+            return (Array.AsReadOnly(names), Array.AsReadOnly(partitions[..names.Length]), []);
+        }
+
+        var labels = Series.SelectMany(s => s.Labels.Select(p => (s.Rank, Pair: p))).ToArray();
+        return (Array.AsReadOnly(labels.Select(x => RowName(x.Rank, x.Pair)).ToArray()),
+            Array.AsReadOnly(Enumerable.Repeat(Freeze([]), labels.Length).ToArray()),
+            Array.AsReadOnly(labels.Select(x => (Freeze(x.Pair.Positive), Freeze(x.Pair.Negative))).ToArray()));
+    }
+
+    private static string RowName(int rank, Bipartition cycles) =>
+        FormattableString.Invariant($"C{rank}:{PartitionLabels.Cycles(cycles.Positive)}|{PartitionLabels.Cycles(cycles.Negative)}");
+
+    // The cuspidal normalization is q^((rank - relative rank)/2).
+    // Only the final scalar conversion depends on the choice of variable.
+    internal T[,] GreenValues<T>(Func<LaurentPolynomial, int, T> normalize)
+    {
+        var values = new T[Classes.Count, Classes.Count];
+        var offset = 0;
+        foreach (var block in Series)
+        {
+            var rows = Expand(block, green: true);
+            for (var i = 0; i < rows.Length; i++)
+                for (var j = 0; j < Classes.Count; j++)
+                    values[offset + i, j] = normalize(rows[i][j], Rank - block.Rank);
+            offset += rows.Length;
+        }
+        return values;
     }
 
     // The Green basis uses the relative Weyl transform. Almost characters

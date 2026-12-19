@@ -4,6 +4,7 @@ namespace Chevie;
 /// <remarks>
 /// GL and GU return polynomials in q. For split Sp in odd characteristic,
 /// <see cref="Sp"/> returns a <see cref="SymplecticGreenTable"/> in v = √q.
+/// <see cref="SpCharacteristicTwo"/> uses the characteristic-two classes and powers of q.
 /// </remarks>
 public sealed class GreenTable : UnipotentClassTable
 {
@@ -32,6 +33,14 @@ public sealed class GreenTable : UnipotentClassTable
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static SymplecticGreenTable Sp(int dimension) => new(dimension);
+
+    /// <summary>Computes the generalized Green table for split Sp(dimension, q) in characteristic two.</summary>
+    /// <remarks>
+    /// The argument is the even natural dimension, twice the rank. Entries and class sizes
+    /// are polynomials in q. Parentheses around Jordan blocks mark epsilon-zero parts.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
+    public static CharacteristicTwoSymplecticGreenTable SpCharacteristicTwo(int dimension) => new(dimension);
 
     private GreenTable(int n, bool unitary) : base(n, unitary, TypeARows.TorusTypes) { }
 }

@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.10 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.11 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -54,6 +54,7 @@ and memory.
 | `GreenTable.GL(n)`, `GreenTable.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `UnipotentValues.GL(n)`, `UnipotentValues.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
+| `GreenTable.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 
 `ClassSizes` always uses q. For GL and GU the Weyl group has type A of
@@ -151,6 +152,30 @@ the geometric and component class indices in column order.
 The calculation enumerates signed cycle types and Springer symbols for
 the requested rank. The number of local systems and the cost of exact
 block elimination grow rapidly with rank.
+
+## Symplectic Green functions in characteristic two
+
+```csharp
+using Chevie;
+
+var even = GreenTable.SpCharacteristicTwo(4);
+Console.WriteLine(string.Join(", ", even.ColumnNames)); // 1111, 22, (22), 211, 4(11), 4(2)
+Console.WriteLine(even.RowNames[5]);                    // C0:|
+Console.WriteLine(even[5, 4]);                          // q
+Console.WriteLine(even[5, 5].Evaluate(4));              // -4
+```
+
+Choose the characteristic when constructing the table. In characteristic
+two the classes `22` and `(22)` have the same Jordan partition and distinct
+geometric class indices. Parentheses around a block mark epsilon zero.
+`EpsilonZeroParts` records the marked size once per pair in each column.
+The suffixes in `4(11)` and `4(2)` distinguish two rational classes of a
+single geometric class.
+
+All entries and class sizes are polynomials in q. To specialize them, pass
+a power of two to `Evaluate`. In dimension two both axes have labels `11`
+and `2`. The one-argument `GreenTable.Sp` retains the odd-characteristic
+conventions.
 
 ## Symplectic unipotent characters in odd characteristic
 

@@ -70,6 +70,22 @@ use the following additional sources.
   `test/fixtures/oracles/classical-sp.json` fixture, which identifies
   Chevie.jl revision `a0a6890387c924be4e12cf6857c9ede87456be10` under MIT.
 
+## Symplectic Green functions in characteristic two
+
+- The XSP(4,2) symbols, active intervals and marked partitions follow
+  `src/unipotent/classical/springer/{ClassicalSpringer,ClassicalClassParameters}.ts`
+  at the pinned TsChevie revision. The normalization follows
+  `src/unipotent/green/SpringerGreen.ts`. These use the conventions of
+  Chevie.jl `src/Symbols.jl`, `src/Ucl.jl` and `src/tbl/weylbc.jl`.
+- `tests/Chevie.Tests/Fixtures/sp-green-p2.json` records the public
+  TsChevie Green table with characteristic-two class data. The generator
+  checks the Sp cases in `test/fixtures/oracles/classical-characteristic-two.json`
+  from Chevie.jl revision `a0a6890387c924be4e12cf6857c9ede87456be10`.
+  The [MIT notice](LICENSES/Chevie.jl.txt) covers Jean Michel and
+  contributors (2025). The upstream credits also include Jean Michel
+  and Goetz Pfeiffer (1994–2012) and Jean Michel, Frank Luebeck and
+  Goetz Pfeiffer (1994–2001).
+
 ## Reviewed references
 
 - [GAP3/CHEVIE](https://github.com/jmichel7/gap3-jm) revision

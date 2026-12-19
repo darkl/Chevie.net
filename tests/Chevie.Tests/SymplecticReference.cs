@@ -6,12 +6,13 @@ internal static class SymplecticReference
 {
     internal sealed record Green(int Dimension, string[] RowNames, string[] ColumnNames, int[][] RowPartitions,
         int[][][] RowBipartitions, int[][] ColumnPartitions, int[][] Classes, JsonElement[] ClassSizes,
-        JsonElement[][] Values);
+        JsonElement[][] Values, int[][]? EpsilonZeroParts = null);
 
     internal sealed record Characters(int Dimension, string[] RowNames, int[][] RowPartitions,
         int[][][] RowSymbols, JsonElement[][] Values);
 
     internal static readonly Green[] Tables = Load<Green>("sp-green.json");
+    internal static readonly Green[] CharacteristicTwo = Load<Green>("sp-green-p2.json");
     internal static readonly Characters[] Restrictions = Load<Characters>("sp-unipotent.json");
 
     private static T[] Load<T>(string file) => JsonSerializer.Deserialize<T[]>(
