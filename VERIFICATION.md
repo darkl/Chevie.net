@@ -19,6 +19,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.10` | 138 source/package tests including odd-characteristic Sp character values and a cuspidal Sp(4) example |
 | `0.1.0-alpha.11` | 150 source/package tests including characteristic-two Sp Green tables and a package-only Sp(4) example |
 | `0.1.0-alpha.12` | 162 source/package tests including characteristic-two Sp character values and a package-only cuspidal Sp(4) example |
+| `0.1.0-alpha.13` | 174 source/package tests including odd-characteristic GSp Green tables and a package-only GSp(4) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -107,14 +108,22 @@ type (2,2). The Sp(12) defect-five row has values ±q⁵/4 on forms of
 type (8,4). The generator also checks the five Chevie.jl character
 tables and their 15 specializations at q = 2, 4 and 8.
 
+`GSpGreenTests` checks all 6,181 Green entries and 139 class sizes for
+GSp(2) through GSp(12) in odd characteristic, including ordered labels,
+parameters and component indices. GSp(4) tests fusion of regular classes.
+GSp(12) checks the signs of the cuspidal row on the four rational forms
+of (6,4,2). The generator calls `greenTable` on the `csp` datum and
+compares the four Chevie.jl tables in dimensions 4, 6, 8 and 12 both
+symbolically and at q = 3, 5, 9, 25, 27 and 125.
+
 With the pinned checkout built as above, regenerate the symplectic data using
 
 ```sh
 node eng/oracles/sp-green.mjs ../ts-green
-git diff --exit-code -- 'tests/Chevie.Tests/Fixtures/sp-*.json'
+git diff --exit-code -- 'tests/Chevie.Tests/Fixtures/sp-*.json' tests/Chevie.Tests/Fixtures/gsp-green.json
 ```
 
-For odd characteristic the generator calls `greenTable` with `squareRoots: true` on the split
+For Sp in odd characteristic the generator calls `greenTable` with `squareRoots: true` on the split
 symplectic datum in characteristic 3 and calls `unipotentValues` on the
 same class data. It checks both tables against all seven compatible
 Chevie.jl fixture cases for dimensions 4, 6, 8 and 12, including the

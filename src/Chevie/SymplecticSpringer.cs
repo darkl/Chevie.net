@@ -1,5 +1,7 @@
 namespace Chevie;
 
+internal enum SymplecticFamily { SpOdd, SpCharacteristicTwo, GSpOdd }
+
 // Type C symbols and Jordan inversion follow TsChevie,
 // Chevie.jl Symbols.jl and weylbc.jl. Jean Michel & Goetz Pfeiffer (C) 1994–2012.
 // Copyright (c) 2025 Jean Michel and contributors, (c) 2026 Elad Zelingher.
@@ -15,8 +17,9 @@ internal static class SymplecticSpringer
     // s*j*(j+1)/2. Odd characteristic uses XSP(2,1) and characteristic
     // two uses XSP(4,2), with row spacing rho and lower-row offset s.
     internal static (Series[] Series, Support[] Supports) Build(int rank, SignedCharacters weyl,
-        bool characteristicTwo)
+        SymplecticFamily family)
     {
+        var characteristicTwo = family == SymplecticFamily.SpCharacteristicTwo;
         var s = characteristicTwo ? 2 : 1;
         var rho = 2 * s;
         var series = new List<Series>();
@@ -24,6 +27,9 @@ internal static class SymplecticSpringer
         for (var j = 0; s * j * (j + 1) / 2 <= rank; j++)
         {
             var relativeRank = rank - s * j * (j + 1) / 2;
+            // GSp has connected center. Only series with trivial action of
+            // the Sp center descend, exactly those with even cuspidal rank.
+            if (family == SymplecticFamily.GSpOdd && (rank - relativeRank) % 2 != 0) continue;
             var defect = j % 2 == 0 ? j + 1 : -j;
             var pairs = weyl.Bipartitions(relativeRank);
             var block = new Series(relativeRank, pairs, new LocalSystem[pairs.Length]);
@@ -56,15 +62,15 @@ internal static class SymplecticSpringer
                 if (intervals.Count == 0 || x - intervals[^1][^1] >= rho) intervals.Add([]);
                 intervals[^1].Add(x);
             }
-            // For split Sp all symbols are retained. Intervals beginning
-            // below s are fixed, and each other interval gives one generator.
+            // Intervals beginning below s are fixed. Each remaining
+            // interval gives one generator before the central quotient.
             var active = intervals.Where(interval => interval[0] >= s).ToArray();
             var (partition, marked) = characteristicTwo
                 ? CharacteristicTwoPartition(entries)
                 : (JordanPartition(entries), Array.Empty<int>());
             var support = new Support(partition, marked, FiberDimension(entries, s), group.Count(), offset);
-            var masks = new HashSet<int>();
-            foreach (var symbol in group)
+            var systems = group.ToArray();
+            var masks = systems.Select(symbol =>
             {
                 var mask = 0;
                 foreach (var interval in active)
@@ -72,15 +78,37 @@ internal static class SymplecticSpringer
                     var flipped = interval.Any(x => symbol.Top.Contains(x) != top.Contains(x));
                     mask = checked(2 * mask + (flipped ? 1 : 0));
                 }
-                if (mask >= support.Order || !masks.Add(mask))
-                    throw new ArithmeticException("Invalid symplectic component character.");
-                symbol.Series.Systems[symbol.Index] = new(support, mask);
-            }
+                return mask;
+            }).ToArray();
+            if (family == SymplecticFamily.GSpOdd)
+                masks = QuotientCharacters(masks, active.Length);
+            if (masks.Any(mask => mask >= support.Order) || masks.Distinct().Count() != support.Order)
+                throw new ArithmeticException("Invalid symplectic component characters.");
+            for (var i = 0; i < systems.Length; i++)
+                systems[i].Series.Systems[systems[i].Index] = new(support, masks[i]);
             supports.Add(support);
             offset += support.Order;
         }
         if (offset != symbols.Count) throw new ArithmeticException("Incomplete Springer correspondence.");
         return (series.ToArray(), supports.ToArray());
+    }
+
+    // The retained characters form the full dual of the quotient. A new
+    // generator is independent precisely when it doubles the number of
+    // distinct restrictions. Scan in interval order to preserve CHEVIE's
+    // component labels, packing the first generator into the highest bit.
+    private static int[] QuotientCharacters(int[] masks, int width)
+    {
+        var projected = new int[masks.Length];
+        var order = 1;
+        for (var bit = width - 1; bit >= 0 && order < masks.Length; bit--)
+        {
+            var candidate = masks.Select((mask, i) => 2 * projected[i] + ((mask >> bit) & 1)).ToArray();
+            if (candidate.Distinct().Count() != 2 * order) continue;
+            projected = candidate;
+            order *= 2;
+        }
+        return projected;
     }
 
     private static int FiberDimension(int[] entries, int s)

@@ -3,7 +3,7 @@ using static Chevie.SymplecticSpringer;
 
 namespace Chevie;
 
-// Common rational classes and Springer factors for split Sp.
+// Common rational classes and Springer factors for split Sp and GSp.
 // See TsChevie ClassicalFamily.ts and ClassicalBCData.ts (MIT, PROVENANCE.md).
 internal sealed class SymplecticTableData
 {
@@ -17,14 +17,14 @@ internal sealed class SymplecticTableData
     internal IReadOnlyList<string> ColumnNames { get; }
     internal IReadOnlyList<IReadOnlyList<int>> EpsilonZeroParts { get; }
 
-    internal SymplecticTableData(int dimension, bool characteristicTwo = false)
+    internal SymplecticTableData(int dimension, SymplecticFamily family = SymplecticFamily.SpOdd)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(dimension, 2);
         if (dimension % 2 != 0)
             throw new ArgumentOutOfRangeException(nameof(dimension), "A symplectic space has even dimension.");
-        this.characteristicTwo = characteristicTwo;
+        characteristicTwo = family == SymplecticFamily.SpCharacteristicTwo;
         Rank = dimension / 2;
-        (Series, var supports) = Build(Rank, Weyl, characteristicTwo);
+        (Series, var supports) = Build(Rank, Weyl, family);
         var classes = supports.SelectMany((s, i) =>
             Enumerable.Range(0, s.Order).Select(j => (Geometric: i, Component: j))).ToArray();
         Classes = Array.AsReadOnly(classes);
@@ -70,7 +70,7 @@ internal sealed class SymplecticTableData
     {
         if (Rank == 1)
         {
-            // The extra rank-zero Springer block occurs only in odd characteristic.
+            // The extra rank-zero Springer block occurs only for Sp in odd characteristic.
             string[] names = Series.Length == 1 ? ["11", "2"] : ["11", "2", "cuspidal"];
             var partitions = new[] { Freeze([1, 1]), Freeze([2]), Freeze([]) };
             return (Array.AsReadOnly(names), Array.AsReadOnly(partitions[..names.Length]), []);
@@ -104,7 +104,7 @@ internal sealed class SymplecticTableData
 
     internal static LaurentPolynomial NormalizeInQ(LaurentPolynomial value, int shift)
     {
-        if (shift % 2 != 0) throw new ArithmeticException("Expected an integral characteristic-two Springer shift.");
+        if (shift % 2 != 0) throw new ArithmeticException("Expected an integral Springer shift in q.");
         return shift == 0 || value.IsZero ? value : value * LaurentPolynomial.Variable.Pow(shift / 2);
     }
 

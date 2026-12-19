@@ -12,6 +12,7 @@ internal static class SymplecticReference
         int[][][] RowSymbols, JsonElement[][] Values);
 
     internal static readonly Green[] Tables = Load<Green>("sp-green.json");
+    internal static readonly Green[] Similitudes = Load<Green>("gsp-green.json");
     internal static readonly Green[] CharacteristicTwo = Load<Green>("sp-green-p2.json");
     internal static readonly Characters[] Restrictions = Load<Characters>("sp-unipotent.json");
     internal static readonly Characters[] CharacteristicTwoRestrictions = Load<Characters>("sp-unipotent-p2.json");

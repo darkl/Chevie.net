@@ -1,4 +1,4 @@
-// Sp Green and unipotent character tables in both characteristics. See PROVENANCE.md for licenses.
+// Sp Green and character tables and odd-characteristic GSp Green tables. See PROVENANCE.md.
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { greenTable, oracle, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
@@ -8,7 +8,7 @@ assert.equal(source.revision, 'a0a6890387c924be4e12cf6857c9ede87456be10');
 const references = cases.filter(c => c.family === 'sp');
 assert.equal(references.length, 7);
 
-// Sparse ascending terms in v for odd-characteristic Green entries and q otherwise.
+// Sparse ascending terms in v for odd-characteristic Sp Green entries and q otherwise.
 function terms(p, step) {
   assert(p.valuation >= 0);
   const result = [];
@@ -131,3 +131,37 @@ for (let dimension = 2; dimension <= 12; dimension += 2) {
 }
 save('sp-green-p2.json', evenTables);
 save('sp-unipotent-p2.json', evenCharacters);
+
+// The connected-center root datum for GSp is called csp in TsChevie.
+const similitudes = cases.filter(c => c.family === 'csp');
+assert.deepEqual(similitudes.map(c => c.dimension), [4, 6, 8, 12]);
+const gspTables = [];
+for (let dimension = 2; dimension <= 12; dimension += 2) {
+  const group = rootdatum('csp', dimension);
+  const t = greenTable(unipotentClasses(group, 3));
+  const { rowNames, columnNames, rowPartitions, columnPartitions } = t;
+  const rowBipartitions = t.rowBipartitions ?? [];
+  const classSizes = t.cardClass.map(p => terms(p, 1));
+  const values = t.scalar.map(row => row.map(p => terms(p, 1)));
+  for (const c of similitudes.filter(c => c.dimension === dimension)) {
+    assert.deepEqual(rowNames, c.greenRowNames);
+    assert.deepEqual(rowBipartitions, c.rowBipartitions);
+    assert.deepEqual(columnNames, c.columnNames);
+    assert.deepEqual(t.classes, c.rationalClasses);
+    assert.deepEqual(columnPartitions, c.rationalClasses.map(([i]) => c.geometricClasses[i].partition));
+    assert.deepEqual(classSizes, c.classSizes.map(p => fromOracle(p, 2)));
+    assert.deepEqual(values, c.green.map(row => row.map(p => fromOracle(p, 2))));
+    for (const sample of c.specializations) {
+      const actual = greenTable(group, Number(sample.fieldSize));
+      assert.deepEqual(actual.scalar, sample.green.map(row => row.map(({ a, b }) => {
+        assert.equal(b, '0');
+        return BigInt(a);
+      })));
+      assert.deepEqual(actual.cardClass.map(String), sample.classSizes);
+    }
+  }
+  console.log('GSp', dimension, rowNames.length, columnNames.length);
+  gspTables.push({ dimension, rowNames, columnNames, rowPartitions, rowBipartitions,
+    columnPartitions, classes: t.classes, classSizes, values });
+}
+save('gsp-green.json', gspTables);

@@ -70,6 +70,17 @@ use the following additional sources.
   `test/fixtures/oracles/classical-sp.json` fixture, which identifies
   Chevie.jl revision `a0a6890387c924be4e12cf6857c9ede87456be10` under MIT.
 
+## Symplectic similitudes in odd characteristic
+
+- The GSp construction follows the `csp` root datum in the pinned TsChevie
+  `src/rootdata/SplitRootData.ts` and the central torus reduction in
+  `src/unipotent/green/CentralTorusQuotient.ts`. Series selection and
+  component generator order follow `classicalSpringerData` and
+  `componentBasis` in `src/unipotent/classical/springer/ClassicalSpringer.ts`.
+- `tests/Chevie.Tests/Fixtures/gsp-green.json` records the public TsChevie
+  Green tables. The generator cross-checks the `csp` cases in the same
+  MIT-licensed Chevie.jl `classical-sp.json` reference cited above.
+
 ## Symplectic Green functions and unipotent character values in characteristic two
 
 - The XSP(4,2) symbols, active intervals and marked partitions follow

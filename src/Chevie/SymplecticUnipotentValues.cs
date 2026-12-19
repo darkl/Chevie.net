@@ -44,7 +44,8 @@ public sealed class SymplecticUnipotentValues
 
     internal SymplecticUnipotentValues(int dimension, bool characteristicTwo = false)
     {
-        var data = new SymplecticTableData(dimension, characteristicTwo);
+        var data = new SymplecticTableData(dimension,
+            characteristicTwo ? SymplecticFamily.SpCharacteristicTwo : SymplecticFamily.SpOdd);
         Classes = data.Classes;
         ColumnPartitions = data.ColumnPartitions;
         ColumnNames = data.ColumnNames;

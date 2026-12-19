@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.12 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.13 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -54,6 +54,7 @@ and memory.
 | `GreenTable.GL(n)`, `GreenTable.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `UnipotentValues.GL(n)`, `UnipotentValues.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
+| `GreenTable.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
@@ -153,6 +154,24 @@ the geometric and component class indices in column order.
 The calculation enumerates signed cycle types and Springer symbols for
 the requested rank. The number of local systems and the cost of exact
 block elimination grow rapidly with rank.
+
+## Symplectic similitudes in odd characteristic
+
+```csharp
+using Chevie;
+
+var gsp = GreenTable.GSp(4);
+Console.WriteLine(string.Join(", ", gsp.ColumnNames)); // 22(11), 22(2), 1111, 211, 4
+Console.WriteLine(gsp[0, 3].Evaluate(3));              // 16
+Console.WriteLine(gsp.ClassSizes[4].Evaluate(3));      // 5760
+```
+
+GSp(2n, q) has connected center. Only the Springer series on which the
+center of Sp acts trivially descend to GSp. Their Green functions have
+integral powers of q. The quotient can fuse rational forms of a Jordan
+type. In GSp(4), both regular Sp classes form one class of size
+q⁸ − q⁶ − q⁴ + q², while the two forms of (2,2) remain distinct.
+GSp(2) is GL(2) and uses its cycle partitions in `RowPartitions`.
 
 ## Symplectic Green functions in characteristic two
 

@@ -37,7 +37,7 @@ public sealed class CharacteristicTwoSymplecticGreenTable
 
     internal CharacteristicTwoSymplecticGreenTable(int dimension)
     {
-        var data = new SymplecticTableData(dimension, characteristicTwo: true);
+        var data = new SymplecticTableData(dimension, SymplecticFamily.SpCharacteristicTwo);
         (RowNames, RowPartitions, RowBipartitions) = data.GreenRowLabels();
         Classes = data.Classes;
         ColumnPartitions = data.ColumnPartitions;

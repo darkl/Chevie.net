@@ -47,6 +47,12 @@ if (sp.ColumnNames[5] != "4(11)" || sp.ColumnNames[6] != "4(2)" ||
     throw new InvalidOperationException("Installed package Sp(4) Green function check failed.");
 Console.WriteLine($"Sp(4) row {sp.RowNames[5]} gives {sp[5, 5]} and {sp[5, 6]} on the two regular classes, with v = √q.");
 
+var gsp = GreenTable.GSp(4);
+if (gsp.ColumnNames[4] != "4" || gsp[0, 3].Evaluate(3) != 16 ||
+    gsp.ClassSizes[4].Evaluate(3) != 5760)
+    throw new InvalidOperationException("Installed package GSp(4) Green function check failed.");
+Console.WriteLine($"GSp(4) has one regular class of size {gsp.ClassSizes[4]}.");
+
 var cuspidal = UnipotentValues.Sp(4);
 if (cuspidal.RowNames[5] != "(0,1,2|)" || cuspidal.ColumnNames[2] != "1111" ||
     cuspidal[5, 2] != half * q * (q - 1).Pow(2) || cuspidal[5, 3].Evaluate(3) != -3)

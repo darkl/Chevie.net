@@ -1,6 +1,6 @@
 namespace Chevie;
 
-/// <summary>Ordinary Green functions for GL and GU, with a factory for generalized Sp tables.</summary>
+/// <summary>Ordinary Green functions for GL and GU, with factories for generalized Sp and GSp tables.</summary>
 /// <remarks>
 /// GL and GU return polynomials in q. For split Sp in odd characteristic,
 /// <see cref="Sp"/> returns a <see cref="SymplecticGreenTable"/> in v = √q.
@@ -41,6 +41,15 @@ public sealed class GreenTable : UnipotentClassTable
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static CharacteristicTwoSymplecticGreenTable SpCharacteristicTwo(int dimension) => new(dimension);
+
+    /// <summary>Computes the generalized Green table for split GSp(dimension, q) in odd characteristic.</summary>
+    /// <remarks>
+    /// Supply the positive even dimension of the natural space. Symplectic similitudes
+    /// have connected center, so only Springer series trivial on the Sp center occur.
+    /// Entries and rational class sizes are polynomials in q.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
+    public static GSpGreenTable GSp(int dimension) => new(dimension);
 
     private GreenTable(int n, bool unitary) : base(n, unitary, TypeARows.TorusTypes) { }
 }
