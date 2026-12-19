@@ -3,7 +3,7 @@ using static Chevie.EvenOrthogonalColumns;
 
 namespace Chevie;
 
-/// <summary>Generalized Green functions of split SO⁺(2n, q) in odd characteristic.</summary>
+/// <summary>Generalized Green functions of SO⁺(2n, q) and SO⁻(2n, q) in odd characteristic.</summary>
 public sealed class EvenOrthogonalGreenTable
 {
     private readonly LaurentPolynomial[,] values;
@@ -11,19 +11,19 @@ public sealed class EvenOrthogonalGreenTable
     /// <summary>Relative Weyl class labels in generalized Springer series order.</summary>
     public IReadOnlyList<string> RowNames { get; }
 
-    /// <summary>Signed cycle types in row order. SO⁺(6) uses RowPartitions instead.</summary>
+    /// <summary>Signed cycle types in row order. SO⁻(4) and both forms in dimension six use RowPartitions instead.</summary>
     public IReadOnlyList<(IReadOnlyList<int> Positive, IReadOnlyList<int> Negative)> RowBipartitions { get; }
 
-    /// <summary>Split Weyl class index 0 or 1, null for unsplit rows. Empty for SO⁺(6).</summary>
+    /// <summary>Split Weyl class index 0 or 1, null for unsplit rows. Empty for SO⁺(6) and all nonsplit tables.</summary>
     public IReadOnlyList<int?> RowDegeneracies { get; }
 
-    /// <summary>Type A cycle partitions for SO⁺(6), empty partitions in other dimensions.</summary>
+    /// <summary>Type A cycle partitions for SO⁻(4) and both forms in dimension six, empty partitions otherwise.</summary>
     public IReadOnlyList<IReadOnlyList<int>> RowPartitions { get; }
 
-    /// <summary>Rational unipotent classes, including distinct labels for very-even supports.</summary>
+    /// <summary>Rational unipotent classes, including distinct labels for very-even supports in the split form.</summary>
     public IReadOnlyList<string> ColumnNames { get; }
 
-    /// <summary>Jordan partitions in column order. SO⁺(6) uses type A₃ partitions of four.</summary>
+    /// <summary>Jordan partitions in column order. Both forms in dimension six use partitions of four.</summary>
     public IReadOnlyList<IReadOnlyList<int>> ColumnPartitions { get; }
 
     /// <summary>Zero-based geometric and component class indices. Very-even pairs have distinct geometric indices.</summary>
@@ -35,24 +35,33 @@ public sealed class EvenOrthogonalGreenTable
     /// <summary>The exact Green value in q at a zero-based row and column.</summary>
     public LaurentPolynomial this[int row, int column] => values[row, column];
 
-    internal EvenOrthogonalGreenTable(int dimension)
+    internal EvenOrthogonalGreenTable(int dimension, BCFamily family)
     {
-        var data = new BCTableData(dimension, BCFamily.SOPlus);
+        var data = new BCTableData(dimension, family);
         var green = data.GreenValues(BCTableData.NormalizeInQ);
         var columns = new EvenOrthogonalColumns(data);
         ColumnNames = columns.Names;
         ColumnPartitions = columns.Partitions;
         Classes = columns.Classes;
         ClassSizes = columns.Sizes;
+        if (data.Rank == 2 && data.TwistedD)
+        {
+            // The exchanged factors give a single A₁ over the quadratic extension.
+            values = green;
+            (RowNames, RowPartitions) = RankOne(includeCuspidal: true);
+            RowBipartitions = [];
+            RowDegeneracies = [];
+            return;
+        }
+
         var (names, partitions, pairs) = data.GreenRowLabels();
-        var indices = data.RowDegeneracies();
         if (data.Rank >= 4)
         {
             values = green;
             RowNames = names;
             RowPartitions = partitions;
             RowBipartitions = pairs;
-            RowDegeneracies = Array.AsReadOnly(indices);
+            RowDegeneracies = data.TwistedD ? [] : Array.AsReadOnly(data.RowDegeneracies());
             return;
         }
 
@@ -66,13 +75,14 @@ public sealed class EvenOrthogonalGreenTable
             RowNames = Array.AsReadOnly([.. ProductNames(","), "cuspidal"]);
             RowPartitions = partitions;
             RowBipartitions = Reorder(pairs, rows);
-            RowDegeneracies = Reorder(indices, rows);
+            RowDegeneracies = Reorder(data.RowDegeneracies(), rows);
         }
         else
         {
-            // D₃ = A₃. Positive 21 and negative 21 act on the four diagonals
-            // as a transposition and a four-cycle. The second series has type A₁.
-            rows = [0, 2, 1, 4, 3, 5, 6];
+            // D₃ = A₃. In the twisted coset, negate all three coordinates
+            // to get the even signed action on the four diagonals. The central
+            // negative identity then labels 1111. The A₁ series keeps its order.
+            rows = data.TwistedD ? [1, 3, 0, 4, 2, 5, 6] : [0, 2, 1, 4, 3, 5, 6];
             var symmetric = new SymmetricCharacters();
             var principal = symmetric.Partitions(4);
             var relative = symmetric.Partitions(2);

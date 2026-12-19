@@ -11,6 +11,7 @@ internal static class BCReference
     internal sealed record Characters(int Dimension, string[] RowNames, int[][] RowPartitions,
         int[][][] RowSymbols, JsonElement[][] Values, int?[]? RowDegeneracies = null);
 
+    internal static readonly Green[] NonsplitOrthogonal = Load<Green>("so-minus-green.json");
     internal static readonly Green[] EvenOrthogonal = Load<Green>("so-plus-green.json");
     internal static readonly Green[] OddOrthogonal = Load<Green>("so-odd-green.json");
     internal static readonly Green[] Tables = Load<Green>("sp-green.json");

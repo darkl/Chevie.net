@@ -4,7 +4,7 @@ using static Chevie.BCSpringer;
 
 namespace Chevie;
 
-// Common rational classes and Springer factors for split types B, C and D.
+// Common rational classes and Springer factors for types B, C and D.
 // See TsChevie ClassicalFamily.ts, ClassicalBCData.ts and TypeDData.ts (MIT, PROVENANCE.md).
 internal sealed class BCTableData
 {
@@ -12,6 +12,7 @@ internal sealed class BCTableData
     private readonly bool characteristicTwo;
     private readonly char type;
     internal int Rank { get; }
+    internal bool TwistedD => Series[0].Basis.Kind == SignedBasisKind.TwistedD;
     private Series[] Series { get; }
     internal SignedCharacters Weyl { get; } = new();
     internal IReadOnlyList<(int Geometric, int Component)> Classes { get; }
@@ -21,7 +22,12 @@ internal sealed class BCTableData
 
     internal BCTableData(int dimension, BCFamily family = BCFamily.SpOdd)
     {
-        type = family switch { BCFamily.SOOdd => 'B', BCFamily.SOPlus => 'D', _ => 'C' };
+        type = family switch
+        {
+            BCFamily.SOOdd => 'B',
+            BCFamily.SOPlus or BCFamily.SOMinus => 'D',
+            _ => 'C'
+        };
         ArgumentOutOfRangeException.ThrowIfLessThan(dimension, type switch { 'D' => 4, 'B' => 3, _ => 2 });
         if (type == 'D' && dimension % 2 != 0)
             throw new ArgumentOutOfRangeException(nameof(dimension), "Type D requires an even dimension.");
@@ -69,6 +75,7 @@ internal sealed class BCTableData
         {
             var prefix = type == 'D' && rank < Rank ? 'B' : type;
             var name = GreenRowName(prefix, rank, pair);
+            if (TwistedD && rank == Rank) return "2" + name;
             return constituent is null ? name : name + "#" + constituent;
         }
         return (Array.AsReadOnly(labels.Select(x => Name(x.Rank, x.Pair, x.Constituent)).ToArray()),

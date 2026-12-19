@@ -2,7 +2,7 @@ using static Chevie.BCLabels;
 
 namespace Chevie;
 
-/// <summary>Rational class order shared by both split even-dimensional SO tables.</summary>
+/// <summary>Rational class order shared by even-dimensional SO tables.</summary>
 internal sealed class EvenOrthogonalColumns
 {
     internal IReadOnlyList<string> Names { get; }
@@ -25,14 +25,19 @@ internal sealed class EvenOrthogonalColumns
         }
 
         // D₂ = A₁ × A₁ puts both 22 supports before the regular 31 support.
-        // D₃ = A₃ orders the supports by partitions of four. Both isomorphisms
-        // preserve the order of the rational forms on each geometric support.
-        Order = data.Rank == 2 ? [0, 3, 4, 1, 2] : [0, 3, 1, 2, 6, 4, 5];
+        // Exchanging the factors leaves only diagonal supports in the nonsplit form.
+        // D₃ = A₃ orders the supports by partitions of four in both forms.
+        Order = data.Rank switch
+        {
+            2 when data.TwistedD => Enumerable.Range(0, data.Classes.Count).ToArray(),
+            2 => [0, 3, 4, 1, 2],
+            _ => [0, 3, 1, 2, 6, 4, 5]
+        };
         var groups = Order.GroupBy(j => data.Classes[j].Geometric).ToArray();
         Classes = Array.AsReadOnly(groups.SelectMany((group, i) =>
             group.Select(j => (i, data.Classes[j].Component))).ToArray());
         var typeA = data.Rank == 3 ? new SymmetricCharacters().Partitions(4) : null;
-        var supportNames = typeA is null ? ProductNames(",") : typeA.Select(PartitionLabels.Name).ToArray();
+        var supportNames = typeA is null ? ProductNames(",", data.TwistedD) : typeA.Select(PartitionLabels.Name).ToArray();
         Names = Array.AsReadOnly(Classes.Select(c =>
             ClassName(supportNames[c.Geometric], groups[c.Geometric].Count(), c.Component)).ToArray());
         Partitions = typeA is null ? Reorder(data.ColumnPartitions, Order)
@@ -40,10 +45,13 @@ internal sealed class EvenOrthogonalColumns
         Sizes = Reorder(sizes, Order);
     }
 
-    internal static string[] ProductNames(string separator)
+    internal static string[] ProductNames(string separator, bool diagonal = false)
     {
         var factors = new SymmetricCharacters().Partitions(2).Select(PartitionLabels.Name).ToArray();
-        return (from left in factors from right in factors select left + separator + right).ToArray();
+        return (from left in factors
+                from right in factors
+                where !diagonal || left == right
+                select left + separator + right).ToArray();
     }
 
     internal static IReadOnlyList<T> Reorder<T>(IReadOnlyList<T> items, int[] indices) =>

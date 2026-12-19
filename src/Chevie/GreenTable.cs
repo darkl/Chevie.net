@@ -2,7 +2,7 @@ namespace Chevie;
 
 /// <summary>Ordinary Green functions for GL and GU, with factories for generalized tables of types B, C and D.</summary>
 /// <remarks>
-/// GL, GU and split SO return polynomials in q. For split Sp in odd characteristic,
+/// GL, GU and SO return polynomials in q. For split Sp in odd characteristic,
 /// <see cref="Sp"/> returns a <see cref="SymplecticGreenTable"/> in v = √q.
 /// For odd q, <see cref="GSp"/> and <see cref="PSp"/> share the rational unipotent
 /// classes of GSp and PGSp. In characteristic two all three symplectic factories
@@ -112,7 +112,18 @@ public sealed class GreenTable : UnipotentClassTable
     /// </remarks>
     /// <param name="dimension">The even dimension 2n of the natural quadratic space.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is odd or less than four.</exception>
-    public static EvenOrthogonalGreenTable SOPlus(int dimension) => new(dimension);
+    public static EvenOrthogonalGreenTable SOPlus(int dimension) => new(dimension, BCFamily.SOPlus);
+
+    /// <summary>Computes generalized Green functions for nonsplit SO⁻(2n, q) in odd characteristic.</summary>
+    /// <remarks>
+    /// Principal rows in ranks at least four use signed cycles with an odd number of negative cycles.
+    /// Frobenius exchanges the two geometric classes for each very-even partition, so neither occurs.
+    /// SO⁻(4) uses the exchanged A₁ factors and SO⁻(6) uses unitary A₃ labels.
+    /// Evaluate entries and class sizes at an odd prime power q.
+    /// </remarks>
+    /// <param name="dimension">The even dimension 2n of the natural quadratic space.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is odd or less than four.</exception>
+    public static EvenOrthogonalGreenTable SOMinus(int dimension) => new(dimension, BCFamily.SOMinus);
 
     private GreenTable(int n, bool unitary) : base(n, unitary, TypeARows.TorusTypes) { }
 }

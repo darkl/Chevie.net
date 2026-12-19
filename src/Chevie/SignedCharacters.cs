@@ -29,14 +29,16 @@ internal readonly record struct Bipartition(int[] Positive, int[] Negative)
 // See PROVENANCE.md for the MIT notices.
 internal readonly record struct SignedParameter(Bipartition Pair, int? Constituent = null);
 
-internal sealed record SignedBasis(int Rank, bool Even, SignedParameter[] Characters, SignedParameter[] Cycles)
+internal enum SignedBasisKind { Signed, SplitD, TwistedD }
+
+internal sealed record SignedBasis(int Rank, SignedBasisKind Kind, SignedParameter[] Characters, SignedParameter[] Cycles)
 {
-    internal static SignedBasis Create(int rank, Bipartition[] pairs, bool even)
+    internal static SignedBasis Create(int rank, Bipartition[] pairs, SignedBasisKind kind)
     {
-        if (!even)
+        if (kind == SignedBasisKind.Signed)
         {
             var labels = pairs.Select(p => new SignedParameter(p)).ToArray();
-            return new(rank, false, labels, labels);
+            return new(rank, kind, labels, labels);
         }
 
         // The character and class parameters have different symmetry conditions.
@@ -45,6 +47,17 @@ internal sealed record SignedBasis(int Rank, bool Even, SignedParameter[] Charac
         foreach (var pair in pairs)
         {
             var (positive, negative) = pair;
+            if (kind == SignedBasisKind.TwistedD)
+            {
+                // Preferred extensions put the smallest unmatched beta entry in
+                // the lower row. Frobenius exchanges the two constituents of equal rows.
+                // See TsChevie TwistedDCharacters.ts and Chevie.jl weyl2d.jl
+                // (Frank Luebeck 1994–2001, MIT, see PROVENANCE.md).
+                var (upper, lower) = pair.SymbolRows(0, step: 1, lowerShift: 0);
+                if (upper.AsSpan().SequenceCompareTo(lower) > 0) characters.Add(new(pair));
+                if (negative.Length % 2 == 1) cycles.Add(new(pair));
+                continue;
+            }
             var comparison = positive.AsSpan().SequenceCompareTo(negative);
             if (comparison < 0) characters.Add(new(pair));
             if (comparison == 0)
@@ -61,7 +74,7 @@ internal sealed record SignedBasis(int Rank, bool Even, SignedParameter[] Charac
             }
             else cycles.Add(new(pair));
         }
-        return new(rank, true, characters.ToArray(), cycles.ToArray());
+        return new(rank, kind, characters.ToArray(), cycles.ToArray());
     }
 }
 
@@ -137,6 +150,7 @@ internal sealed class SignedCharacters
 
     internal (BigInteger[,] Characters, LaurentPolynomial[,] Pairing) Pairing(SignedBasis basis, int exponent)
     {
+        var typeD = basis.Kind != SignedBasisKind.Signed;
         var count = basis.Cycles.Length;
         var characters = new BigInteger[count, count];
         var weighted = new LaurentPolynomial[count];
@@ -145,9 +159,11 @@ internal sealed class SignedCharacters
         var order = BigInteger.One;
         for (var i = 1; i <= basis.Rank; i++)
         {
-            // The last invariant of W(D_n) has degree n.
-            var degree = basis.Even && i == basis.Rank ? i : 2 * i;
-            numerator *= q.Pow(degree) - 1;
+            // The graph involution negates the degree-n invariant of W(D_n).
+            // Only the graded numerator changes, since the coset has order |W(D_n)|.
+            var last = typeD && i == basis.Rank;
+            var degree = last ? i : 2 * i;
+            numerator *= q.Pow(degree) + (last && basis.Kind == SignedBasisKind.TwistedD ? 1 : -1);
             order *= degree;
         }
         for (var c = 0; c < count; c++)
@@ -155,7 +171,7 @@ internal sealed class SignedCharacters
             var cycle = basis.Cycles[c];
             var (positive, negative) = cycle.Pair;
             var bits = positive.Length + negative.Length;
-            if (basis.Even && cycle.Constituent is null) bits--;
+            if (typeD && cycle.Constituent is null) bits--;
             var centralizer = SymmetricCharacters.Centralizer(positive) * SymmetricCharacters.Centralizer(negative)
                 << bits;
             var determinant = LaurentPolynomial.One;

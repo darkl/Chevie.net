@@ -1,6 +1,6 @@
 namespace Chevie;
 
-internal enum BCFamily { SpOdd, SpCharacteristicTwo, GSpOdd, SOOdd, SOPlus }
+internal enum BCFamily { SpOdd, SpCharacteristicTwo, GSpOdd, SOOdd, SOPlus, SOMinus }
 
 // Type B/C/D symbols and Jordan inversion follow TsChevie,
 // Chevie.jl Symbols.jl, weylbc.jl and weyld.jl. Jean Michel & Goetz Pfeiffer (C) 1994–2012.
@@ -21,14 +21,14 @@ internal static class BCSpringer
     }
 
     // Type B uses XSP(2,0) with positive odd defects 2j+1 and cuspidal rank 2j(j+1).
-    // Split SO of type D uses XSP(2,0) with all even defects 2j and cuspidal rank 2j².
+    // SO of type D uses XSP(2,0) with all even defects 2j and cuspidal rank 2j².
     // Type C uses XSP(2,1) or XSP(4,2) with signed defects 1, -1, 3, -3, ...
     // and cuspidal rank s*j*(j+1)/2. Here rho is the spacing and s the lower shift.
     internal static (Series[] Series, Support[] Supports) Build(int rank, SignedCharacters weyl,
         BCFamily family)
     {
         var characteristicTwo = family == BCFamily.SpCharacteristicTwo;
-        var typeD = family == BCFamily.SOPlus;
+        var typeD = family is BCFamily.SOPlus or BCFamily.SOMinus;
         var orthogonal = typeD || family == BCFamily.SOOdd;
         var rho = characteristicTwo ? 4 : 2;
         var s = orthogonal ? 0 : rho / 2;
@@ -38,7 +38,7 @@ internal static class BCSpringer
         {
             var (cuspidalRank, defect) = family switch
             {
-                BCFamily.SOPlus => (2 * j * j, 2 * j),
+                BCFamily.SOPlus or BCFamily.SOMinus => (2 * j * j, 2 * j),
                 BCFamily.SOOdd => (2 * j * (j + 1), 2 * j + 1),
                 _ => (s * j * (j + 1) / 2, j % 2 == 0 ? j + 1 : -j)
             };
@@ -47,7 +47,10 @@ internal static class BCSpringer
             // GSp has connected center. Only series with trivial action of
             // the Sp center descend, exactly those with even cuspidal rank.
             if (family == BCFamily.GSpOdd && cuspidalRank % 2 != 0) continue;
-            var basis = SignedBasis.Create(relativeRank, weyl.Bipartitions(relativeRank), even: defect == 0);
+            // Only the principal series sees the type D graph action.
+            var kind = defect != 0 ? SignedBasisKind.Signed
+                : family == BCFamily.SOMinus ? SignedBasisKind.TwistedD : SignedBasisKind.SplitD;
+            var basis = SignedBasis.Create(relativeRank, weyl.Bipartitions(relativeRank), kind);
             var block = new Series(basis, new LocalSystem[basis.Characters.Length]);
             series.Add(block);
             for (var i = 0; i < basis.Characters.Length; i++)

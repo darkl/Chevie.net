@@ -70,6 +70,15 @@ if (splitCharacters[first, plus] != LaurentPolynomial.Zero || splitCharacters[fi
     throw new InvalidOperationException("Installed package SO⁺(8, 3) character check failed.");
 Console.WriteLine($"SO⁺(8, 3) character (2|2)#0 gives {splitCharacters[first, plus].Evaluate(3)} on 44+ and {splitCharacters[first, minus].Evaluate(3)} on 44-.");
 
+var nonsplit = GreenTable.SOMinus(8);
+var nonsplitRow = nonsplit.RowNames.ToList().IndexOf("2D4:1,1,1|1");
+var left = nonsplit.ColumnNames.ToList().IndexOf("3311(11)");
+var right = nonsplit.ColumnNames.ToList().IndexOf("3311(2)");
+if (nonsplit[nonsplitRow, left].Evaluate(3) != 124 || nonsplit[nonsplitRow, right].Evaluate(3) != 160 ||
+    nonsplit.ClassSizes[left] != nonsplit.ClassSizes[right])
+    throw new InvalidOperationException("Installed package SO⁻(8, 3) Green function check failed.");
+Console.WriteLine($"SO⁻(8, 3) gives {nonsplit[nonsplitRow, left].Evaluate(3)} on 3311(11) and {nonsplit[nonsplitRow, right].Evaluate(3)} on 3311(2).");
+
 var sp = GreenTable.Sp(4);
 var v = LaurentPolynomial.Variable;
 if (sp.ColumnNames[5] != "4(11)" || sp.ColumnNames[6] != "4(2)" ||

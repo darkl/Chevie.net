@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.26 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.27 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -56,6 +56,7 @@ and memory.
 | `UnipotentValues.GL(n)`, `UnipotentValues.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `GreenTable.SO(2 * n + 1)`, `UnipotentValues.SO(2 * n + 1)` | Split SO(2n + 1, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 3–13 |
 | `GreenTable.SOPlus(2 * n)`, `UnipotentValues.SOPlus(2 * n)` | Split SO⁺(2n, q), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
+| `GreenTable.SOMinus(2 * n)` | Nonsplit SO⁻(2n, q), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.GSp(2 * n)`, `UnipotentValues.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
@@ -227,6 +228,41 @@ Green series has partitions of two. Read `RowPartitions` in this
 dimension. In other dimensions use `RowBipartitions` for Green rows
 and `RowSymbols` with `RowDegeneracies` for characters.
 The dimension-two torus lies outside this factory's domain.
+
+## Nonsplit even-dimensional SO in odd characteristic
+
+Use `GreenTable.SOMinus(2 * n)` for the nonsplit quadratic space of
+dimension 2n, starting at dimension four. In ranks four and higher,
+the principal Green rows have prefix `2D` and an odd number of negative
+cycles. The other series use prefix `B` and the relative rank.
+Frobenius exchanges the two geometric classes of each very-even
+partition. Neither class occurs in the rational table, and
+`RowDegeneracies` is empty.
+
+The two rational forms of (3,3,1,1) have equal size in SO⁻(8, 3).
+The following Green row distinguishes them.
+
+```csharp
+using System;
+using System.Linq;
+using Chevie;
+
+var table = GreenTable.SOMinus(8);
+var row = table.RowNames.ToList().IndexOf("2D4:1,1,1|1");
+foreach (var name in new[] { "3311(11)", "3311(2)" })
+{
+    var j = table.ColumnNames.ToList().IndexOf(name);
+    Console.WriteLine($"{name} has size {table.ClassSizes[j].Evaluate(3)} and value {table[row, j].Evaluate(3)}");
+}
+// 3311(11) has size 193415040 and value 124
+// 3311(2) has size 193415040 and value 160
+```
+
+In SO⁻(4), Frobenius exchanges the two A₁ factors. The rows are `11`,
+`2` and `cuspidal`. SO⁻(6) uses unitary A₃ labels, including partitions
+of four on the class axis and an order-two series with partitions of two.
+Read `RowPartitions` in dimensions four and six and `RowBipartitions` in
+larger dimensions.
 
 ## Symplectic tables
 

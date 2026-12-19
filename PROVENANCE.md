@@ -174,6 +174,21 @@ use the following additional sources.
   See the [MIT notice](LICENSES/Chevie.jl.txt) for Jean Michel and
   contributors (2025).
 
+## Nonsplit even-dimensional special orthogonal Green functions in odd characteristic
+
+- Preferred Weyl extensions, signed cycle order and the action on the
+  degree-n invariant follow the pinned TsChevie sources
+  `src/unipotent/type-d/{TwistedDCharacters,TypeDData,TypeDSpringer}.ts`.
+  These use the type D sources above and Chevie.jl `tbl/weyl2d.jl`
+  (Frank Luebeck, 1994–2001).
+- `tests/Chevie.Tests/Fixtures/so-minus-green.json` records the public
+  TsChevie `so-` Green tables. The generator checks dimensions 8, 10 and
+  12 against the odd-characteristic SO⁻ cases of Chevie.jl in TsChevie’s
+  `test/fixtures/oracles/twisted-d-values.json`, revision
+  `a0a6890387c924be4e12cf6857c9ede87456be10`.
+  See the [MIT notice](LICENSES/Chevie.jl.txt) for Jean Michel and
+  contributors (2025).
+
 ## Reviewed references
 
 - [GAP3/CHEVIE](https://github.com/jmichel7/gap3-jm) revision

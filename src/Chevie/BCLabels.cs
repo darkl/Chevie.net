@@ -13,7 +13,7 @@ internal static class BCLabels
     internal static IReadOnlyList<IReadOnlyList<int>> EmptyPartitions(int count) =>
         Array.AsReadOnly(Enumerable.Repeat(Freeze([]), count).ToArray());
 
-    /// <summary>Rank one uses type A labels. Only the odd-characteristic Sp Green table adds a cuspidal row.</summary>
+    /// <summary>Type A₁ labels with an optional cuspidal row for Sp(2) and SO⁻(4) in odd characteristic.</summary>
     internal static (IReadOnlyList<string> Names, IReadOnlyList<IReadOnlyList<int>> Partitions)
         RankOne(bool includeCuspidal)
     {
