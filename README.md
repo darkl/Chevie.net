@@ -1,14 +1,15 @@
 # Chevie.Net
 
 Chevie.Net provides exact arithmetic, finite crystallographic Coxeter
-groups, rational Jordan classes for [GL](#rational-jordan-classes-for-gl)
-and [GU](#rational-jordan-classes-for-gu), and symbolic tables on unipotent
-classes in C#. Building and running the examples requires the .NET 10 SDK.
+groups, rational Jordan classes for [GL](#rational-jordan-classes-for-gl),
+[GU](#rational-jordan-classes-for-gu) and [Sp in odd characteristic](#rational-jordan-classes-for-sp),
+and symbolic tables on unipotent classes in C#. Building and running the
+examples requires the .NET 10 SDK.
 
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.57 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.58 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -831,6 +832,45 @@ To represent the same column, preserve `labelPower + originPower`
 modulo the class splitting index, here two. Use the supplied origin
 exponent before reducing it modulo the self-twist order. Changing only
 the origin in this example exchanges 3 and 0.
+
+## Rational Jordan classes for Sp
+
+For Sp(2n, q) with n ≥ 1 and q odd, supply a profile to `SpJordanClass`.
+Away from ±1, one `SpPrimary` describes a Frobenius orbit of traces
+y = x + x⁻¹. The degree d belongs to y. Sign +1 means that the two
+roots of X² − yX + 1 lie in the trace field. Sign −1 means they form a
+norm-one conjugate pair over its quadratic extension. Their centralizer
+factor uses GL for sign +1 and GU for sign −1 over qᵈ, regardless of the
+parity of d. A partition of size m occupies rank dm.
+
+For each eigenvalue ±1 present, use a single `SpSelfDualBlock` with the rank of
+that space and an exact column name from `GreenTable.Sp(2 * rank)`.
+The suffix in `2(2)` selects one of two rational forms of partition (2).
+The two roots have independent labels. `SimilitudePartner` records the
+action of a nonsquare similitude without identifying the two forms in Sp.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new SpJordanClass(6,
+    [new(1, -1, 1), new(1, 1, 1)], new SpSelfDualBlock(1, 1, "2(2)"));
+Console.WriteLine($"{label.Primary[0].Orbit} has sign {label.Primary[0].Block.Sign}.");
+Console.WriteLine($"{label.ClassMultiplicity.Evaluate(5)} classes of size {label.ClassSize.Evaluate(5)}.");
+Console.WriteLine($"Centralizer order {label.CentralizerOrder.Evaluate(5)}.");
+// x1 has sign 1.
+// 2 classes of size 1904175000000.
+// Centralizer order 240.
+```
+
+`TypeName` uses the canonical TsChevie profile order. The formal names
+x1, x2, … follow that order. Each occurrence needs a distinct trace orbit
+of exact degree d, excluding y = ±2. `OrbitCapacities` compares required
+counts with the available orbits of each degree and sign. Check
+`ClassMultiplicity` before using the class size at a given q. For example,
+the profile above is absent at q = 3 because no split trace of degree one
+is available. These inputs specify formal classes without choosing field
+elements.
 
 ## Tables on unipotent classes
 

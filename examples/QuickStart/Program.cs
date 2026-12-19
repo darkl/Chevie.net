@@ -282,6 +282,13 @@ if (nonsplitCharacters[symbol, left] != LaurentPolynomial.Zero || nonsplitCharac
     throw new InvalidOperationException("Installed package SO⁻(8, 3) character check failed.");
 Console.WriteLine($"SO⁻(8, 3) character (1,2,3|0) gives {nonsplitCharacters[symbol, left].Evaluate(3)} on 3311(11) and {nonsplitCharacters[symbol, right].Evaluate(3)} on 3311(2).");
 
+var spMixed = new SpJordanClass(6,
+    [new(1, -1, 1), new(1, 1, 1)], new SpSelfDualBlock(1, 1, "2(2)"));
+if (spMixed.ClassMultiplicity.Evaluate(3) != 0 || spMixed.ClassMultiplicity.Evaluate(5) != 2 ||
+    spMixed.CentralizerOrder.Evaluate(5) != 240 || spMixed.ClassSize.Evaluate(5) != 1904175000000L)
+    throw new InvalidOperationException("Installed package Sp(6) mixed class check failed.");
+Console.WriteLine($"Sp(6, 5) has two classes of size {spMixed.ClassSize.Evaluate(5)} with this mixed profile.");
+
 var sp = GreenTable.Sp(4);
 var v = LaurentPolynomial.Variable;
 if (sp.ColumnNames[5] != "4(11)" || sp.ColumnNames[6] != "4(2)" ||

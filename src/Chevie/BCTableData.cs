@@ -60,6 +60,30 @@ internal sealed class BCTableData
             .Select(c => Freeze(supports[c.Geometric].EpsilonZeroParts)).ToArray()) : [];
     }
 
+    // Odd-characteristic Sp. The local systems trivial on the center have even
+    // codimension. Their common kernel translates the rational component label.
+    internal string SpSimilitudePartner(int column)
+    {
+        var (geometric, component) = Classes[column];
+        var support = Supports[geometric];
+        var masks = Series.Where(s => (Rank - s.Rank) % 2 == 0).SelectMany(s => s.Systems)
+            .Where(system => system.Support == support).Select(system => system.Mask).ToArray();
+        var kernel = Enumerable.Range(1, support.Order - 1)
+            .SingleOrDefault(i => masks.All(mask => BitOperations.PopCount((uint)(mask & i)) % 2 == 0));
+        return ColumnNames[support.Offset + (component ^ kernel)];
+    }
+
+    // For a Jordan factor only the series containing the trivial local system
+    // contributes to this column's size. Skip the Green basis transform.
+    internal LaurentPolynomial SingleClassSize(int column)
+    {
+        var support = Supports[Classes[column].Geometric];
+        var series = Series.Single(s => s.Systems.Any(t => t.Support == support && t.Mask == 0));
+        var (_, y) = LocalRows(series.Basis, series.Systems.Select(t => t.Support).ToArray(), green: false);
+        ComputeClassSizes(series.Systems, y);
+        return sizes[column];
+    }
+
     /// <summary>Return the class sizes after all trivial local systems have contributed.</summary>
     internal IReadOnlyList<LaurentPolynomial> CheckedSizes()
     {

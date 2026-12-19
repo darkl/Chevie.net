@@ -77,45 +77,55 @@ internal sealed class TypeAJordanData
 
     private LaurentPolynomial ComputeCentralizer()
     {
-        var q = LaurentPolynomial.Variable;
         var result = LaurentPolynomial.One;
         foreach (var p in primary)
-        {
-            // The sum of squared column lengths is the sum of (2i+1) times row i, starting at i=0.
-            // A run of m equal rows gives factors q^(dk) − s^(dk), k = 1,...,m.
-            // The return on a GU multiplicity space is unitary precisely for odd degree d.
-            long exponent = 0;
-            var run = 0;
-            for (var i = 0; i < p.Partition.Count; i++)
-            {
-                var size = p.Partition[i];
-                run = i > 0 && size == p.Partition[i - 1] ? run + 1 : 1;
-                exponent += (2L * i + 1) * size - run;
-                result *= FixedPoints(p.Degree * run);
-            }
-            result *= q.Pow(checked((int)(p.Degree * exponent)));
-        }
+            result *= PrimaryCentralizer(p.Partition, p.Degree, unitary && p.Degree % 2 != 0);
         return result;
+    }
+
+    // A GU orbit has unitary return only in odd degree. For Sp the trace sign
+    // determines the return independently of the degree.
+    internal static LaurentPolynomial PrimaryCentralizer(IReadOnlyList<int> partition, int degree, bool unitaryReturn)
+    {
+        var q = LaurentPolynomial.Variable;
+        var result = LaurentPolynomial.One;
+        // Sum of squared column lengths = sum of (2i+1) times row i, starting at i=0.
+        // A run of m equal rows gives factors q^(dk) − s^k, k = 1,...,m.
+        long exponent = 0;
+        var run = 0;
+        for (var i = 0; i < partition.Count; i++)
+        {
+            var size = partition[i];
+            run = i > 0 && size == partition[i - 1] ? run + 1 : 1;
+            exponent += (2L * i + 1) * size - run;
+            result *= q.Pow(checked(degree * run)) - (unitaryReturn && run % 2 != 0 ? -1 : 1);
+        }
+        return result * q.Pow(checked((int)(degree * exponent)));
     }
 
     private LaurentPolynomial CountClasses(TypeAPrimary[] type)
     {
         var result = LaurentPolynomial.One;
-        var symmetry = BigInteger.One;
         foreach (var pool in type.GroupBy(p => p.Degree))
+            result *= CountAssignments(pool, OrbitCount(pool.Key), (a, b) => TypeAPrimary.CompareType(a, b) == 0);
+        return result;
+    }
+
+    // Within one orbit pool only permutations of identical partitions preserve the assignment.
+    internal static LaurentPolynomial CountAssignments<T>(IEnumerable<T> sorted, LaurentPolynomial available,
+        Func<T, T, bool> equal) where T : class
+    {
+        var result = LaurentPolynomial.One;
+        var symmetry = BigInteger.One;
+        var used = 0;
+        T? previous = null;
+        var run = 0;
+        foreach (var p in sorted)
         {
-            var available = OrbitCount(pool.Key);
-            var used = 0;
-            TypeAPrimary? previous = null;
-            var run = 0;
-            foreach (var p in pool)
-            {
-                result *= available - used++;
-                // Only permutations of identical partitions preserve the assignment.
-                run = previous != null && TypeAPrimary.CompareType(p, previous) == 0 ? run + 1 : 1;
-                symmetry *= run;
-                previous = p;
-            }
+            result *= available - used++;
+            run = previous != null && equal(p, previous) ? run + 1 : 1;
+            symmetry *= run;
+            previous = p;
         }
         return result * new Rational(1, symmetry);
     }

@@ -168,6 +168,20 @@ For ordered PSU values it uses the same API with `descent: 'psu'`
 to check the SU center, central translates and changes of Hermitian
 cut origin against the ordered SU terms.
 
+## Rational Jordan classes for Sp in odd characteristic
+
+The profile and trace conventions follow
+[TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7/src/unipotent/class-functions)
+(MIT, copyright 2026 Elad Zelingher, see [LICENSE](LICENSE)).
+The sources are `catalogs/{SymplecticClassCatalog,SymplecticClassParameters,SymplecticSelfDualProfiles}.ts`,
+`catalogs/{PrimaryProfiles,TraceOrbitCounts,TraceOrbits}.ts` and
+`symbolic/symplectic/SymplecticBlockClasses.ts`. The centralizer product
+uses `GeneralLinearClasses.ts` and the symplectic Springer data credited
+below. For the reference polynomials, `eng/oracles/sp-jordan.mjs` calls
+the product and size helpers in `catalogs/projective/ProjectiveSymplecticJordanData.ts`
+with scalar and similitude indices equal to one. This keeps the Sp
+centralizer and the original rational columns.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

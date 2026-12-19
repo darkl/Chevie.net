@@ -64,6 +64,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.55` | 870 source/package tests including PSU descent of irreducible GU restrictions |
 | `0.1.0-alpha.56` | 907 source/package tests including ordered SU constituents and exact regular scalars |
 | `0.1.0-alpha.57` | 942 source/package tests including ordered PSU descent and Hermitian origin changes |
+| `0.1.0-alpha.58` | 1010 source/package tests including odd-characteristic Sp Jordan profiles and class invariants |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -415,6 +416,28 @@ on an empty sum, a wrong twist generator and an invalid class label.
 ```sh
 node eng/oracles/ordered-su.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/ordered-su.json tests/Chevie.Tests/Fixtures/ordered-psu.json
+```
+
+## Rational Jordan classes for Sp in odd characteristic
+
+`SpJordanClassTests` checks all 8 and 44 symbolic profiles in dimensions
+2 and 4, plus ten selected profiles in dimensions 6–16. The inputs reverse
+the reference order of the factors, roots and parts. Tests compare the
+canonical name, formal eigenvalue order, field and norm degrees, rational
+columns, component indices and similitude partners. They check every
+coefficient of the orbit capacities, multiplicity, centralizer order and
+class size. The two complete catalogs also satisfy the polynomial identity
+that the sum of class size times multiplicity equals the group order.
+
+The pinned Sp catalog supplies labels and counts. For the size comparisons
+the generator uses the reference centralizer product with both quotient
+indices set to one and the order of Sp(2n, q). The fixtures include an
+even-degree nonsplit return, repeated trace factors, both self-dual roots
+and distinct rational forms of the same partition.
+
+```sh
+node eng/oracles/sp-jordan.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-jordan.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

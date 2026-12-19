@@ -16,14 +16,20 @@ internal sealed class TypeAPrimary
         ArgumentOutOfRangeException.ThrowIfLessThan(degree, 1);
         ArgumentNullException.ThrowIfNull(partition);
         GLOrbitLabels.ValidateIdentifier(orbit, nameof(orbit));
-        if (partition.Length == 0)
-            throw new ArgumentException("A primary partition requires at least one block.", nameof(partition));
-        parts = partition.OrderDescending().ToArray();
-        ArgumentOutOfRangeException.ThrowIfLessThan(parts[^1], 1, nameof(partition));
+        parts = CopyPartition(partition);
         Orbit = orbit;
         Degree = degree;
         Partition = Array.AsReadOnly(parts);
         Multiplicity = parts.Sum();
+    }
+
+    internal static int[] CopyPartition(int[] partition)
+    {
+        if (partition.Length == 0)
+            throw new ArgumentException("A primary partition requires at least one block.", nameof(partition));
+        var copy = partition.OrderDescending().ToArray();
+        ArgumentOutOfRangeException.ThrowIfLessThan(copy[^1], 1, nameof(partition));
+        return copy;
     }
 
     internal string TypeLabel => FormattableString.Invariant($"{Degree}:[{PartitionLabels.Cycles(parts)}]");
