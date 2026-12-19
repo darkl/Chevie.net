@@ -8,7 +8,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.56 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.57 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -452,6 +452,7 @@ block sizes at one eigenvalue in the orbit.
 | One irreducible restriction to SU | [`SUCharacterExpression`](#irreducible-restrictions-to-su) | Dual row, relative class label and supplied phases and exponents at q |
 | One ordered SU constituent | [`SUCharacterExpression.OrderedConstituent`](#ordered-su-constituents) | SU labels, self-twist order and permutation, regular Whittaker index and Hermitian cut origin |
 | One irreducible restriction on PSU | [`SUCharacterExpression.IrreduciblePSUValue`](#descent-from-su-to-psu) | SU labels for an irreducible restriction trivial on the SU center |
+| One ordered PSU constituent | [`OrderedSUCharacterExpression.SpecializePSU`](#ordered-psu-constituents) | Ordered SU row trivial on the SU center and a marked determinant-one lift |
 
 ```csharp
 using System;
@@ -762,8 +763,8 @@ remaining prime-field Gauss sum.
 `SUCharacterExpression.IrreduciblePSUValue` evaluates an irreducible GU
 restriction on PSU(n, q) = SU(n, q)/Z(SU(n, q)). Supply a determinant-one
 lift with the same inputs as for SU. The method checks the labels at q
-and returns the symbolic degree and ordered terms. A split restriction
-requires individual constituents and is unsupported here.
+and returns the symbolic degree and ordered terms. For a split restriction,
+select an [ordered PSU constituent](#ordered-psu-constituents).
 
 ```csharp
 using System;
@@ -792,6 +793,44 @@ exponent is 2 + 1 = 3. Both give the value E(8) + E(8)³, where E(8)
 is exp(2πi/8). The row fails the stronger PGU condition modulo 6.
 Exponents `[1, 1]` give an irreducible SU restriction but fail PSU
 descent with `ArgumentException`.
+
+### Ordered PSU constituents
+
+Select a split SU row with `OrderedConstituent` and call `SpecializePSU`
+on a marked SU lift. All constituents inherit the central character of
+the original GU row. The same condition modulo gcd(n, q + 1) applies
+before compression, even if the value is zero.
+
+In PSU(4, 3) the two dual factors below have partition size two.
+The weighted exponent is 2·0 + 2·2 = 4, so both constituents descend.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GUJordanClass(4, new GUPrimary("x", 1, 2), new GUPrimary("y", 1, 2));
+GUCharacterFactor[] factors = [new("a", 1, 2), new("b", 1, 2)];
+var first = new SUCharacterExpression(label, factors, labelPower: 0);
+var rebased = new SUCharacterExpression(label, factors, labelPower: 1);
+for (var index = 0; index < 2; index++)
+{
+    var a = first.OrderedConstituent(2, index, [1, 0], originPower: 0);
+    var b = rebased.OrderedConstituent(2, index, [1, 0], originPower: 1);
+    var original = a.SpecializePSU(3, phases: [0, new(1, 2)], exponents: [0, 2]);
+    var translated = b.SpecializePSU(3, phases: [new(1, 2), 0], exponents: [0, 2]);
+    Console.WriteLine($"Row {index} gives {original.Value} and {translated.Value}.");
+}
+// Row 0 gives 3 and 3.
+// Row 1 gives 0 and 0.
+```
+
+Multiplication by −1 exchanges the primary eigenvalues and preserves
+the unipotent part. With a fixed Hermitian cut origin, keep the same
+relative label and Whittaker index. The example also changes the origin.
+To represent the same column, preserve `labelPower + originPower`
+modulo the class splitting index, here two. Use the supplied origin
+exponent before reducing it modulo the self-twist order. Changing only
+the origin in this example exchanges 3 and 0.
 
 ## Tables on unipotent classes
 

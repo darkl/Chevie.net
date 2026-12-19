@@ -21,6 +21,13 @@ public class OrderedSUCharacterTests
     private sealed record Sample(Factor[] Factors, Primary[] Primary, int Q, int[] Exponents,
         int Order, int[] Permutation, int LabelPower, int OriginPower, int SquareClass, Row[] Rows);
 
+    private sealed record Descent(int Q, int[] Exponents, int Order, int LabelPower, int OriginPower,
+        int SquareClass, int CenterOrder, int ClassOrder, int NewLabel, int NewOrigin, bool Descends);
+
+    private static readonly Descent[] Descents = JsonSerializer.Deserialize<Descent[]>(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ordered-psu.json")),
+        new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
+
     private static readonly Sample[] Samples = JsonSerializer.Deserialize<Sample[]>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ordered-su.json")),
         new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
@@ -95,6 +102,85 @@ public class OrderedSUCharacterTests
                 Assert.Equal(expected.Contribution.Number(), exact.Contribution);
             }
         }
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void ChecksOrderedDescentOnCentralLiftsAndTransportedOrigins(int index)
+    {
+        Assert.Equal(Samples.Length, Descents.Length);
+        var s = Samples[index];
+        var d = Descents[index];
+        Assert.Equal((s.Q, s.Order, s.LabelPower, s.OriginPower, s.SquareClass),
+            (d.Q, d.Order, d.LabelPower, d.OriginPower, d.SquareClass));
+        Assert.Equal(s.Exponents, d.Exponents);
+        var su = Expression(s);
+        Assert.Equal(d.ClassOrder, su.ClassSplittingIndex(s.Q));
+        Assert.Equal(d.CenterOrder, (int)BigInteger.GreatestCommonDivisor(su.Lift.Class.Dimension, s.Q + 1));
+        Assert.Equal(0, (s.LabelPower + s.OriginPower - d.NewLabel - d.NewOrigin) % d.ClassOrder);
+        var rebased = Expression(s with { LabelPower = d.NewLabel });
+        var phases = s.Primary.Select(p => Rational.Parse(p.Phase)).ToArray();
+        var exponents = s.Exponents.Select(x => new BigInteger(x)).ToArray();
+        foreach (var row in s.Rows)
+        {
+            var f = su.OrderedConstituent(s.Order, row.Index, s.Permutation, s.OriginPower, s.SquareClass);
+            var ambient = f.Specialize(s.Q, phases, exponents);
+            Assert.Equal(row.Value.Number(), ambient.Value);
+            if (!d.Descends)
+            {
+                Assert.Throws<ArgumentException>("exponents", () => f.SpecializePSU(s.Q, phases, exponents));
+                continue;
+            }
+
+            var alternate = rebased.OrderedConstituent(s.Order, row.Index, s.Permutation, d.NewOrigin, s.SquareClass);
+            for (var k = 0; k < d.CenterOrder; k++)
+            {
+                var translated = phases.Select(x => x + new Rational(k, d.CenterOrder)).ToArray();
+                foreach (var marked in new[] { f, alternate })
+                {
+                    var result = marked.SpecializePSU(s.Q, translated, exponents);
+                    Assert.Equal(Polynomial(row.Degree).Evaluate(s.Q), result.Degree);
+                    Assert.Equal(row.Value.Number(), result.Value);
+                    Assert.Equal<SUTraceContribution>(ambient.Terms, result.Terms);
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void CentralTranslationExchangesPrimarySpacesButPreservesTheMarkedColumn()
+    {
+        var label = new GUJordanClass(4, new GUPrimary("x", 1, 2), new GUPrimary("y", 1, 2));
+        Cyclotomic Value(int index, int power, int origin, int shift) =>
+            new SUCharacterExpression(label, [new("a", 1, 2), new("b", 1, 2)], power)
+                .OrderedConstituent(2, index, [1, 0], origin)
+                .SpecializePSU(3, [new(shift, 4), new(shift + 2, 4)], [0, 2]).Value;
+
+        for (var j = 0; j < 2; j++)
+        {
+            var original = Value(j, 0, 0, 0);
+            Assert.Equal((Cyclotomic)(j == 0 ? 3 : 0), original);
+            Assert.Equal(original, Value(j, 0, 0, 2));
+            Assert.Equal(original, Value(j, 1, 1, 2));
+            Assert.NotEqual(original, Value(j, 0, 1, 2));
+        }
+    }
+
+    [Fact]
+    public void ProjectiveEvaluationKeepsTheCenterAndSelfTwistGuards()
+    {
+        var empty = new SUCharacterExpression(new GUJordanClass(2, new GUPrimary("b", 2, 1)),
+            [new("a", 1, 1), new("b", 1, 1)]).OrderedConstituent(2, 0, [1, 0], 0);
+        Assert.Empty(empty.Terms);
+        Assert.Equal(Cyclotomic.Zero, empty.Specialize(5, [new(1, 4)], [0, 3]).Value);
+        Assert.Throws<ArgumentException>("exponents", () => empty.SpecializePSU(5, [new(1, 4)], [0, 3]));
+
+        var cubic = new SUCharacterExpression(new GUJordanClass(3, new GUPrimary("x", 1, 3)),
+            [new("a", 1, 1), new("b", 1, 1), new("c", 1, 1)]);
+        var wrong = cubic.OrderedConstituent(3, 0, [2, 0, 1], 0);
+        Assert.Throws<ArgumentException>("exponents", () => wrong.SpecializePSU(5, [0], [0, 2, 4]));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Plane(2).OrderedConstituent(2, 0, [1, 0], 0).SpecializePSU(9, [0], [4]));
     }
 
     private static void CheckComponent(Component expected, SUTraceComponent actual)

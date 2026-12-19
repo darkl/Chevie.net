@@ -84,6 +84,19 @@ if (psuValue.Degree != q.Pow(3) + 1 || psuValue.Terms.Count != 2 ||
     throw new InvalidOperationException("Installed package PSU(3) descent check failed.");
 Console.WriteLine($"PSU(3) character of degree {psuValue.Degree} gives the same two terms on both lifts.");
 
+var psuMixed = new GUJordanClass(4, new GUPrimary("x", 1, 2), new GUPrimary("y", 1, 2));
+GUCharacterFactor[] psuFactors = [new("a", 1, 2), new("b", 1, 2)];
+var psuOriginal = new SUCharacterExpression(psuMixed, psuFactors, labelPower: 0);
+var psuRebased = new SUCharacterExpression(psuMixed, psuFactors, labelPower: 1);
+for (var j = 0; j < 2; j++)
+{
+    var a = psuOriginal.OrderedConstituent(2, j, [1, 0], 0).SpecializePSU(3, [0, half], [0, 2]);
+    var b = psuRebased.OrderedConstituent(2, j, [1, 0], 1).SpecializePSU(3, [half, 0], [0, 2]);
+    if (a.Value != (j == 0 ? 3 : 0) || a.Value != b.Value || !a.Terms.SequenceEqual(b.Terms))
+        throw new InvalidOperationException("Installed package ordered PSU(4) descent check failed.");
+}
+Console.WriteLine("Ordered PSU(4, 3) values are (3, 0) on both marked lifts.");
+
 var mixed = new GLJordanClass(6, new GLPrimary("b", 2, 1, 1), new GLPrimary("a", 1, 2));
 var column = UnipotentValues.GLOnClass(mixed);
 if (column.RowNames[3] != "222" || column[3] != q.Pow(2) + 1 || column[3].Evaluate(3) != 10)

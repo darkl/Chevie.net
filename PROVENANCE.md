@@ -164,6 +164,9 @@ gives the regular Whittaker normalization, Hermitian cut and trace
 formula in equations (1)–(5), with references to Bonnafé and
 Thiem–Vinroot. `eng/oracles/ordered-su.mjs` uses the public ordered
 SU API and includes cases from `test/ordered-su-values.test.ts`.
+For ordered PSU values it uses the same API with `descent: 'psu'`
+to check the SU center, central translates and changes of Hermitian
+cut origin against the ordered SU terms.
 
 ## Split GL Green functions and unipotent character values
 

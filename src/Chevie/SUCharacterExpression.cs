@@ -10,7 +10,8 @@ namespace Chevie;
 /// <see cref="RestrictionIndex"/> counts characters in the restriction of the supplied GU row.
 /// <see cref="IrreducibleValue"/> and <see cref="IrreduciblePSUValue"/> require restriction
 /// index one. Use <see cref="OrderedConstituent"/> to select a split SU constituent.
-/// Descent to PSU also requires trivial action of the SU center.
+/// Both <see cref="IrreduciblePSUValue"/> and <see cref="OrderedSUCharacterExpression.SpecializePSU"/>
+/// require trivial action of the SU center.
 /// A class may split even when the character restricts irreducibly. Construction retains
 /// the formal labels. <see cref="IrreducibleValue"/> checks both the determinant and
 /// the restriction index at the supplied field size.
@@ -135,7 +136,19 @@ public sealed class SUCharacterExpression
     private (LaurentPolynomial Degree, IReadOnlyList<GUCharacterTerm> Terms) RestrictionValue(
         BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents, bool descendToPSU)
     {
+        ValidateMarkedClass(fieldSize, phases);
+        if (CheckedSpectrum(fieldSize, exponents, descendToPSU).RestrictionIndex() != 1)
+            throw new NotSupportedException("The restriction splits. An individual SU constituent formula is required.");
+        return (Lift.Degree, Lift.Terms);
+    }
+
+    internal (long Prime, int Exponent) ValidateMarkedClass(BigInteger fieldSize, IReadOnlyList<Rational> phases) =>
         TypeAClassPhases.ValidateDeterminantOne(Lift.Class.Data, fieldSize, phases, LabelPower);
+
+    // All constituents inherit the central action of the original GU row.
+    internal TypeADualSpectrum CheckedSpectrum(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents,
+        bool descendToPSU)
+    {
         var spectrum = Lift.Expansion.CheckedSpectrum(fieldSize, exponents);
         if (descendToPSU)
         {
@@ -143,8 +156,6 @@ public sealed class SUCharacterExpression
             if (spectrum.CentralExponent % centerOrder != 0)
                 throw new ArgumentException("The SU center must act trivially for descent to PSU.", nameof(exponents));
         }
-        if (spectrum.RestrictionIndex() != 1)
-            throw new NotSupportedException("The restriction splits. An individual SU constituent formula is required.");
-        return (Lift.Degree, Lift.Terms);
+        return spectrum;
     }
 }

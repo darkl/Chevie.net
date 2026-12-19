@@ -63,6 +63,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.54` | 849 source/package tests and API compatibility with alpha.53 after the unitary character cleanup |
 | `0.1.0-alpha.55` | 870 source/package tests including PSU descent of irreducible GU restrictions |
 | `0.1.0-alpha.56` | 907 source/package tests including ordered SU constituents and exact regular scalars |
+| `0.1.0-alpha.57` | 942 source/package tests including ordered PSU descent and Hermitian origin changes |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -396,6 +397,24 @@ The tests include both rejections on a class with no matching terms.
 ```sh
 node eng/oracles/psu-ordinary.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/psu-ordinary.json
+```
+
+### Ordered PSU constituents
+
+The ordered PSU fixture records the center condition and the original
+and transported column labels for the 33 ordered SU cases. The generator
+checks TsChevie’s PSU degree, terms and compressed coordinates against
+the SU expression. Of 86 rows, 40 descend and 46 fail the center check.
+`OrderedSUCharacterTests` checks all 124 accepted row and scalar lift
+combinations, each with the original and a changed origin. It compares
+the exact degree, value and every contribution in order. A mixed
+PSU(4, 3) example distinguishes the two column labels when a scalar
+exchanges the eigenvalues. Additional checks cover a nontrivial center
+on an empty sum, a wrong twist generator and an invalid class label.
+
+```sh
+node eng/oracles/ordered-su.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/ordered-su.json tests/Chevie.Tests/Fixtures/ordered-psu.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

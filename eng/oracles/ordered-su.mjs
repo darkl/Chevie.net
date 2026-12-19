@@ -1,4 +1,4 @@
-// Ordered SU constituents from TsChevie (MIT, see PROVENANCE.md).
+// Ordered SU and PSU constituents from TsChevie (MIT, see PROVENANCE.md).
 import assert from 'node:assert/strict';
 import { coefficients } from './gl-character-data.mjs';
 import { unitaryTerms } from './gu-character-data.mjs';
@@ -12,6 +12,37 @@ const classes = new URL('unipotent/class-functions/', dist);
 const { specialUnitaryCharacterExpression, determinantOneJordanClass, symbolicConstant, Rational } = await import(new URL('index.js', dist));
 const { unitaryReturnSign } = await import(new URL('GeneralLinearClasses.js', classes));
 const { symbolicCycleElement } = await import(new URL('symbolic/signed-cycles/SignedCycleData.js', classes));
+
+// Keep the exact terms and values in the SU fixture. The companion fixture
+// records the central condition and the change of Hermitian origin for each case.
+const descents = [];
+function checkDescent(psu, rebased, selection, options, symbolic, value, descent) {
+  const f = psu.orderedConstituent(selection);
+  assert.deepEqual(f.degree, symbolic.degree);
+  assert.deepEqual(f.terms, symbolic.terms);
+  assert.deepEqual(f.components.map(c => c.coordinates), symbolic.components.map(c => c.coordinates));
+  if (!descent.descends) {
+    assert.throws(() => f.specialize(options), /scalar-trivial/);
+    return;
+  }
+
+  const alternate = rebased.orderedConstituent({ ...selection, originPower: descent.newOrigin });
+  for (let k = 0; k < descent.centerOrder; k++) {
+    const shift = new Rational(k, descent.centerOrder);
+    const eigenvalues = Object.fromEntries(Object.entries(options.eigenvalues)
+      .map(([name, phase]) => [name, phase.add(shift)]));
+    const input = { ...options, eigenvalues };
+    const translated = f.specialize(input);
+    assert.deepEqual(translated.projectiveLabel, value.label);
+    const transported = alternate.specialize(input);
+    assert.equal(transported.projectiveLabel.power, descent.newLabel);
+    for (const result of [translated, transported]) {
+      assert(result.value.equals(value.value));
+      assert(result.degree.equals(value.degree));
+      assert.deepEqual(result.terms, value.terms);
+    }
+  }
+}
 
 const samples = [];
 function family(row, column, q, exponents, order, permutation, selections) {
@@ -30,12 +61,28 @@ function family(row, column, q, exponents, order, permutation, selections) {
     const marked = determinantOneJordanClass(group, parameter, labelPower);
     const su = specialUnitaryCharacterExpression(group, { factors }, marked);
     assert.equal(su.restrictionIndex(q, exponents), order);
+    const character = { factors, descent: 'psu' };
+    const psu = specialUnitaryCharacterExpression(group, character, marked);
+    const central = psu.characterConditions.at(-1);
+    assert.equal(central.kind, 'scalar-trivial');
+    const centerOrder = Number(central.modulus.evaluate(q).toBigInt());
+    const weight = central.weights.reduce((sum, m, i) => sum + m * exponents[i], 0);
+    const classOrder = Number(marked.splittingIndex.evaluate(q).toBigInt());
+    // Move one unit from the cut origin into the relative column label.
+    const newOrigin = originPower - 1;
+    const newLabel = (labelPower + 1) % classOrder;
+    const rebased = specialUnitaryCharacterExpression(group, character,
+      determinantOneJordanClass(group, parameter, newLabel));
+    const descent = { q, exponents, order, labelPower, originPower, squareClass,
+      centerOrder, classOrder, newLabel, newOrigin, descends: weight % centerOrder === 0 };
+    descents.push(descent);
     const rows = Array.from({ length: order }, (_, index) => {
       const selection = { order, index, originPower, determinantPermutation: permutation,
         additiveCharacterSquareClass: squareClass };
       const f = su.orderedConstituent(selection);
       const v = f.specialize(options);
       assert.equal(v.label.power, labelPower);
+      checkDescent(psu, rebased, selection, options, f, v, descent);
       assert.equal(v.terms.length, f.terms.length);
       const components = f.components.map(c => ({
         order: c.order, coefficient: coefficients(c.coefficient), regularScalar: c.regularScalar,
@@ -90,6 +137,8 @@ family(lines(6), regular(6), 5, [0, 1, 2, 3, 4, 5], 6, [1, 2, 3, 4, 5, 0], [[0, 
 
 writeFileSync(new URL('../../tests/Chevie.Tests/Fixtures/ordered-su.json', import.meta.url),
   '[\n' + samples.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
+writeFileSync(new URL('../../tests/Chevie.Tests/Fixtures/ordered-psu.json', import.meta.url),
+  '[\n' + descents.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
 const rows = samples.flatMap(s => s.rows);
 console.log('Families:', samples.length, 'rows:', rows.length, 'components:', rows.flatMap(r => r.components).length,
   'terms:', rows.flatMap(r => r.terms).length);

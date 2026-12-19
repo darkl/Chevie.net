@@ -7,7 +7,8 @@ namespace Chevie;
 /// <remarks>
 /// Construct with <see cref="SUCharacterExpression.OrderedConstituent"/>. The row index uses the
 /// unitary regular Whittaker datum. The supplied class origin is marked by a Hermitian isometry.
-/// <see cref="Specialize"/> checks the full self-twist order and translation on signed dual slots.
+/// Both <see cref="Specialize"/> and <see cref="SpecializePSU"/> check the full self-twist order
+/// and translation on signed dual slots. The latter also checks the SU center.
 /// </remarks>
 public sealed class OrderedSUCharacterExpression
 {
@@ -84,12 +85,37 @@ public sealed class OrderedSUCharacterExpression
     /// <exception cref="InvalidOperationException">A remaining prime-field Gauss sum exceeds the term limit.</exception>
     /// <exception cref="OverflowException">A required cyclotomic conductor exceeds the supported integer range.</exception>
     public (Rational Degree, Cyclotomic Value, IReadOnlyList<SUTraceContribution> Terms) Specialize(
-        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents) =>
+        SpecializeCore(fieldSize, phases, exponents, descendToPSU: false);
+
+    /// <summary>Evaluates this ordered constituent on a PSU(n, q) class using a marked SU lift.</summary>
+    /// <param name="fieldSize">A prime power q in the range 2 through 2^53 − 1.</param>
+    /// <param name="phases">Rational phases modulo one in the primary order of the supplied SU lift.</param>
+    /// <param name="exponents">Dual exponents in the original GU factor order.</param>
+    /// <returns>The degree, exact value and ordered contributions on the lift, with no scalar multiplicity.</returns>
+    /// <remarks>
+    /// The original dual exponents weighted by partition size must sum to zero modulo gcd(n, q + 1).
+    /// Central multiplication preserves the unipotent part. Keep the Whittaker index and Hermitian
+    /// cut mark fixed across lifts. When changing the column origin, adjust
+    /// <see cref="SUCharacterExpression.LabelPower"/> to preserve its sum with the supplied origin
+    /// exponent modulo the class splitting index. Use the exponent before reduction modulo <see cref="Order"/>.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">Either list is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The field size or relative class label is invalid.</exception>
+    /// <exception cref="ArgumentException">The SU center acts nontrivially or an SU specialization check fails.</exception>
+    /// <exception cref="InvalidOperationException">A remaining prime-field Gauss sum exceeds the term limit.</exception>
+    /// <exception cref="OverflowException">A required cyclotomic conductor exceeds the supported integer range.</exception>
+    public (Rational Degree, Cyclotomic Value, IReadOnlyList<SUTraceContribution> Terms) SpecializePSU(
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents) =>
+        SpecializeCore(fieldSize, phases, exponents, descendToPSU: true);
+
+    private (Rational Degree, Cyclotomic Value, IReadOnlyList<SUTraceContribution> Terms) SpecializeCore(
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents, bool descendToPSU)
     {
-        var field = TypeAClassPhases.ValidateDeterminantOne(Source.Lift.Class.Data, fieldSize, phases, Source.LabelPower);
+        var field = Source.ValidateMarkedClass(fieldSize, phases);
         if (field.Prime == 2 && AdditiveCharacterSquareClass < 0)
             throw new ArgumentException("All additive scales are squares in characteristic two.", nameof(AdditiveCharacterSquareClass));
-        var spectrum = Source.Lift.Expansion.CheckedSpectrum(fieldSize, exponents);
+        var spectrum = Source.CheckedSpectrum(fieldSize, exponents, descendToPSU);
         var dual = domain.ValidateTwist(spectrum);
         var byName = Source.Lift.Class.Primary.Select((p, i) => (p.Orbit, Phase: phases[i]))
             .ToDictionary(x => x.Orbit, x => x.Phase);
