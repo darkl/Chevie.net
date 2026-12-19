@@ -46,6 +46,13 @@ if (so[torus, form].Evaluate(3) != 4 || so.ClassSizes[form].Evaluate(3) != 240)
     throw new InvalidOperationException("Installed package SO(5, 3) Green function check failed.");
 Console.WriteLine($"SO(5, 3) has Green value {so[torus, form].Evaluate(3)} on class 311(2).");
 
+var soCharacters = UnipotentValues.SO(5);
+var soCuspidal = soCharacters.RowNames.ToList().IndexOf("(0,1,2|)");
+if (soCharacters.ColumnNames[form] != "311(2)" || soCharacters[soCuspidal, form] != q ||
+    soCharacters.ClassSizes[form] != so.ClassSizes[form])
+    throw new InvalidOperationException("Installed package SO(5, 3) cuspidal character check failed.");
+Console.WriteLine($"SO(5, 3) has cuspidal value {soCharacters[soCuspidal, form].Evaluate(3)} on class 311(2).");
+
 var sp = GreenTable.Sp(4);
 var v = LaurentPolynomial.Variable;
 if (sp.ColumnNames[5] != "4(11)" || sp.ColumnNames[6] != "4(2)" ||

@@ -5,7 +5,7 @@ namespace Chevie;
 // Odd-defect symbols and family Fourier blocks follow TsChevie's ClassicalSymbols.ts
 // and Chevie.jl Symbols.jl and Families.jl (MIT, see PROVENANCE.md).
 // Copyright (c) 2025 Jean Michel and contributors, (c) 2026 Elad Zelingher.
-internal static class SymplecticCharacters
+internal static class BCCharacters
 {
     internal sealed record Symbol(int[] Upper, int[] Lower)
     {

@@ -95,20 +95,10 @@ public class SymplecticUnipotentTests
 
     private static void CheckTable(Characters rows, Green columns, SymplecticUnipotentValues table)
     {
-        var dimension = rows.Dimension;
-        Assert.Equal(rows.RowNames, table.RowNames);
-        Assert.Equal(rows.RowSymbols.Length, table.RowSymbols.Count);
-        Assert.Equal(rows.RowPartitions.Length, table.RowPartitions.Count);
         CheckColumns(columns, table.ColumnNames, table.ColumnPartitions, table.Classes, table.ClassSizes,
             table.EpsilonZeroParts);
-        for (var i = 0; i < rows.RowNames.Length; i++)
-        {
-            Assert.Equal(rows.RowPartitions[i], table.RowPartitions[i]);
-            if (dimension == 2) continue;
-            Assert.Equal(rows.RowSymbols[i][0], table.RowSymbols[i].Upper);
-            Assert.Equal(rows.RowSymbols[i][1], table.RowSymbols[i].Lower);
-        }
-        CheckValues(columns, table.RowNames, rows.Values, (i, j) => table[i, j]);
+        CheckCharacterRows(rows, columns, table.RowNames, table.RowPartitions, table.RowSymbols,
+            (i, j) => table[i, j]);
     }
 
     [Fact]

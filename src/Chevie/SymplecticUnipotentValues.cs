@@ -1,5 +1,3 @@
-using static Chevie.BCLabels;
-
 namespace Chevie;
 
 /// <summary>Unipotent characters of split Sp, GSp and PGSp on rational unipotent classes.</summary>
@@ -50,24 +48,7 @@ public sealed class SymplecticUnipotentValues
         ColumnNames = data.ColumnNames;
         EpsilonZeroParts = data.EpsilonZeroParts;
 
-        var almost = data.AlmostCharacters();
+        (RowNames, RowPartitions, RowSymbols, values) = data.CharacterRows();
         ClassSizes = data.CheckedSizes();
-
-        if (data.Rank == 1)
-        {
-            // In type A₁ the Steinberg row precedes the trivial row.
-            (RowNames, RowPartitions) = RankOne(includeCuspidal: false);
-            RowSymbols = [];
-            values = [almost[1], almost[0]];
-            return;
-        }
-
-        var symbols = SymplecticCharacters.Symbols(data.Rank, data.Weyl);
-        RowNames = Array.AsReadOnly(symbols.Select(s => s.Name).ToArray());
-        RowSymbols = Array.AsReadOnly(symbols.Select(s => (Freeze(s.Upper), Freeze(s.Lower))).ToArray());
-        RowPartitions = EmptyPartitions(symbols.Length);
-        if (family == BCFamily.SpCharacteristicTwo && almost.Length != symbols.Length)
-            throw new ArithmeticException("The characteristic-two series must cover every symbol.");
-        values = SymplecticCharacters.Transform(symbols, almost);
     }
 }

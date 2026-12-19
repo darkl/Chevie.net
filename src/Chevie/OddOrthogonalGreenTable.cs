@@ -34,9 +34,8 @@ public sealed class OddOrthogonalGreenTable
         var data = new BCTableData(dimension, BCFamily.SOOdd);
         (RowNames, RowPartitions, RowBipartitions) = data.GreenRowLabels();
         Classes = data.Classes;
-        // TsChevie presents the adjoint rank-one datum as type A₁ on both axes.
-        ColumnPartitions = data.Rank == 1 ? RowPartitions : data.ColumnPartitions;
-        ColumnNames = data.Rank == 1 ? RowNames : data.ColumnNames;
+        ColumnPartitions = data.ColumnPartitions;
+        ColumnNames = data.ColumnNames;
         values = data.GreenValues(BCTableData.NormalizeInQ);
         ClassSizes = data.CheckedSizes();
     }

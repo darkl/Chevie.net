@@ -30,6 +30,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.21` | 253 source/package tests including characteristic-two adjoint PSp character values and a package-only PGSp(4, 4) example |
 | `0.1.0-alpha.22` | 253 source/package tests with rank-one label and read-only partition checks extended to the GSp and PGSp factories |
 | `0.1.0-alpha.23` | 267 source/package tests including split odd-dimensional SO Green functions and a package-only SO(5, 3) example |
+| `0.1.0-alpha.24` | 282 source/package tests including odd-dimensional SO character restrictions and a package-only SO(5, 3) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -92,15 +93,22 @@ unipotent count q^(2n²) for rank n. SO(3) uses the rank-one type A
 labels. SO(5) checks both class sizes for (3,1,1). SO(9) checks the
 four signs of the cuspidal Green row on (5,3,1).
 
+`OddOrthogonalUnipotentTests` compares all 8,447 character values in
+the same dimensions, including the ordered symbols and rank-one
+partitions. The two tables share their class fixture after the generator
+checks all columns and sizes. SO(9) tests that the additional Green
+row on (5,3,1) contributes zero to the restrictions. SO(13) checks
+the quarter coefficients of the defect-five cuspidal degree.
+
 The generator calls TsChevie on the split `so` datum. In odd dimension
 SO has trivial center, so the Chevie.jl `pso` cases provide independent
 checks in dimensions 5, 7, 9, 11 and 13. These include symbolic coefficients
 and evaluations at q = 3, 5, 27 and 49 (125 in place of 49 for SO(13)).
-With the pinned checkout built as above, regenerate the fixture using
+With the pinned checkout built as above, regenerate both fixtures using
 
 ```sh
 node eng/oracles/so-green.mjs ../ts-green
-git diff --exit-code -- tests/Chevie.Tests/Fixtures/so-odd-green.json
+git diff --exit-code -- 'tests/Chevie.Tests/Fixtures/so-odd-*.json'
 ```
 
 ## Symplectic coefficient parity

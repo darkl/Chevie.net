@@ -34,10 +34,16 @@ internal sealed class BCTableData
             Enumerable.Range(0, s.Order).Select(j => (Geometric: i, Component: j))).ToArray();
         Classes = Array.AsReadOnly(classes);
         sizes = new LaurentPolynomial[classes.Length];
-        ColumnPartitions = Array.AsReadOnly(classes.Select(c => Freeze(supports[c.Geometric].Partition)).ToArray());
+        // The adjoint rank-one datum has type A₁ labels on both Green and character tables.
+        if (type == 'B' && Rank == 1)
+            (ColumnNames, ColumnPartitions) = RankOne(includeCuspidal: false);
+        else
+        {
+            ColumnPartitions = Array.AsReadOnly(classes.Select(c => Freeze(supports[c.Geometric].Partition)).ToArray());
+            ColumnNames = RationalClassNames(supports, Classes, characteristicTwo);
+        }
         EpsilonZeroParts = characteristicTwo ? Array.AsReadOnly(classes
             .Select(c => Freeze(supports[c.Geometric].EpsilonZeroParts)).ToArray()) : [];
-        ColumnNames = RationalClassNames(supports, Classes, characteristicTwo);
     }
 
     /// <summary>Return the class sizes after all trivial local systems have contributed.</summary>
@@ -84,8 +90,29 @@ internal sealed class BCTableData
         return shift == 0 || value.IsZero ? value : value * LaurentPolynomial.Variable.Pow(shift / 2);
     }
 
+    /// <summary>Apply the family Fourier transform to the almost characters in rational class order.</summary>
+    internal (IReadOnlyList<string> Names, IReadOnlyList<IReadOnlyList<int>> Partitions,
+        IReadOnlyList<(IReadOnlyList<int> Upper, IReadOnlyList<int> Lower)> Symbols,
+        LaurentPolynomial[][] Values) CharacterRows()
+    {
+        var almost = AlmostCharacters();
+        if (Rank == 1)
+        {
+            // In type A₁ the Steinberg row precedes the trivial row.
+            var (names, partitions) = RankOne(includeCuspidal: false);
+            return (names, partitions, [], [almost[1], almost[0]]);
+        }
+
+        var symbols = BCCharacters.Symbols(Rank, Weyl);
+        if (characteristicTwo && almost.Length != symbols.Length)
+            throw new ArithmeticException("The characteristic-two series must cover every symbol.");
+        return (Array.AsReadOnly(symbols.Select(s => s.Name).ToArray()), EmptyPartitions(symbols.Length),
+            Array.AsReadOnly(symbols.Select(s => (Freeze(s.Upper), Freeze(s.Lower))).ToArray()),
+            BCCharacters.Transform(symbols, almost));
+    }
+
     /// <summary>Compute the almost characters in the source order of the family Fourier transform.</summary>
-    internal LaurentPolynomial[][] AlmostCharacters()
+    private LaurentPolynomial[][] AlmostCharacters()
     {
         // In odd characteristic only the principal Springer series contributes.
         if (!characteristicTwo) return Expand(Series[0], green: false);

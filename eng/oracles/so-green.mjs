@@ -1,7 +1,7 @@
 // Split SO(2n+1) in odd characteristic. See PROVENANCE.md for sources and licenses.
 import assert from 'node:assert/strict';
 import { terms, fromOracle, save } from './bc-fixtures.mjs';
-import { greenTable, oracle, rootdatum, unipotentClasses } from './ts-reference.mjs';
+import { greenTable, oracle, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
 
 // Odd-dimensional SO has trivial center. Chevie.jl calls its adjoint datum pso.
 const lower = oracle('classical-bc'), higher = oracle('classical-bc-higher');
@@ -20,7 +20,7 @@ function signedCycles(factors) {
   return cycles[0] === 1 ? [[1], []] : [[], [1]];
 }
 
-const tables = [];
+const tables = [], characters = [];
 for (let dimension = 3; dimension <= 13; dimension += 2) {
   const classes = unipotentClasses(rootdatum('so', dimension), 3);
   const t = greenTable(classes);
@@ -28,8 +28,18 @@ for (let dimension = 3; dimension <= 13; dimension += 2) {
   const rowBipartitions = t.rowBipartitions ?? [];
   const classSizes = t.cardClass.map(p => terms(p, 1));
   const values = t.scalar.map(row => row.map(p => terms(p, 1)));
+  const u = unipotentValues(classes);
+  const rowSymbols = u.rowSymbols?.map(s => s.rows) ?? [];
+  const restrictions = u.scalar.map(row => row.map(p => terms(p, 1)));
+  // Store the rational columns once, after checking both ordered tables.
+  assert.deepEqual(u.columnNames, columnNames);
+  assert.deepEqual(u.columnPartitions, columnPartitions);
+  assert.deepEqual(u.classes, t.classes);
+  assert.deepEqual(u.cardClass.map(p => terms(p, 1)), classSizes);
   for (const c of references.filter(c => c.dimension === dimension)) {
     assert.equal(rowNames.length, c.greenRows);
+    assert.equal(u.rowNames.length, c.unipotentRows);
+    assert.deepEqual(rowSymbols, c.unipotentSymbols);
     assert.deepEqual(rowBipartitions, c.torusBipartitions.flatMap(series => series.map(signedCycles)));
     assert.deepEqual(columnNames, c.columnNames);
     assert.deepEqual(t.classes, c.rationalClasses);
@@ -39,14 +49,22 @@ for (let dimension = 3; dimension <= 13; dimension += 2) {
     if (c.fieldSize === 'symbolic') {
       assert.deepEqual(classSizes, c.classSizes.map(p => fromOracle(p, 1)));
       assert.deepEqual(values, c.green.map(row => row.map(p => fromOracle(p, 1))));
+      assert.deepEqual(restrictions, c.unipotent.map(row => row.map(p => fromOracle(p, 1))));
     } else {
-      const sample = greenTable(rootdatum('so', dimension), Number(c.fieldSize));
+      const group = rootdatum('so', dimension);
+      const sample = greenTable(group, Number(c.fieldSize));
+      const specialized = unipotentValues(group, Number(c.fieldSize));
+      assert.deepEqual(specialized.scalar.map(row => row.map(String)), c.unipotent);
+      assert.deepEqual(specialized.cardClass.map(String), c.classSizes);
       assert.deepEqual(sample.scalar.map(row => row.map(String)), c.green);
       assert.deepEqual(sample.cardClass.map(String), c.classSizes);
     }
   }
-  console.log('SO', dimension, rowNames.length, columnNames.length);
+  console.log('SO', dimension, rowNames.length, u.rowNames.length, columnNames.length);
+  characters.push({ dimension, rowNames: u.rowNames, rowPartitions: u.rowPartitions,
+    rowSymbols, values: restrictions });
   tables.push({ dimension, rowNames, columnNames, rowPartitions, rowBipartitions, columnPartitions,
     classes: t.classes, classSizes, values });
 }
 save('so-odd-green.json', tables);
+save('so-odd-unipotent.json', characters);

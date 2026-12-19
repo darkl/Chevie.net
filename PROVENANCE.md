@@ -130,7 +130,7 @@ use the following additional sources.
   and Goetz Pfeiffer (1994–2012) and Jean Michel, Frank Luebeck and
   Goetz Pfeiffer (1994–2001).
 
-## Odd-dimensional special orthogonal Green functions in odd characteristic
+## Odd-dimensional special orthogonal tables in odd characteristic
 
 - The XSP(2,0) symbols, Jordan partitions and ordered component characters
   follow the pinned TsChevie `src/unipotent/classical/springer/ClassicalSpringer.ts`
@@ -138,8 +138,13 @@ use the following additional sources.
   normalization use the same B/C and Green sources listed above for Sp.
   The partition inversion also credits Jean Michel, Frank Lübeck and
   Goetz Pfeiffer (1994–2001).
-- `tests/Chevie.Tests/Fixtures/so-odd-green.json` records the public
-  TsChevie `so` tables. The generator checks them against the odd-dimensional
+- The odd-defect symbols, restriction to the principal Springer series
+  and family Fourier transform follow TsChevie’s `ClassicalBCData.ts`,
+  `ClassicalFamily.ts` and `characters/ClassicalSymbols.ts` under
+  `src/unipotent/classical/`. These use the same Chevie.jl symbol and
+  family conventions cited above for Sp.
+- `so-odd-green.json` and `so-odd-unipotent.json` in `tests/Chevie.Tests/Fixtures`
+  record the public TsChevie `so` tables. The generator checks them against the odd-dimensional
   `pso` cases of Chevie.jl in TsChevie’s `test/fixtures/oracles/classical-bc.json`
   (revision `00aacd4d90da277a3ea1567802c254d94c052cc9`) and
   `classical-bc-higher.json` (revision `a0a6890387c924be4e12cf6857c9ede87456be10`).

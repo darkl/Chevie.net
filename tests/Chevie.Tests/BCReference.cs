@@ -15,6 +15,7 @@ internal static class BCReference
     internal static readonly Green[] Tables = Load<Green>("sp-green.json");
     internal static readonly Green[] Similitudes = Load<Green>("gsp-green.json");
     internal static readonly Green[] CharacteristicTwo = Load<Green>("sp-green-p2.json");
+    internal static readonly Characters[] OddOrthogonalRestrictions = Load<Characters>("so-odd-unipotent.json");
     internal static readonly Characters[] Restrictions = Load<Characters>("sp-unipotent.json");
     internal static readonly Characters[] SimilitudeRestrictions = Load<Characters>("gsp-unipotent.json");
     internal static readonly Characters[] CharacteristicTwoRestrictions = Load<Characters>("sp-unipotent-p2.json");
@@ -62,6 +63,24 @@ internal static class BCReference
             Assert.Equal(expected.RowBipartitions[i][1], bipartitions[i].Negative);
         }
         CheckValues(expected, names, expected.Values, value);
+    }
+
+    internal static void CheckCharacterRows(Characters rows, Green columns, IReadOnlyList<string> names,
+        IReadOnlyList<IReadOnlyList<int>> partitions,
+        IReadOnlyList<(IReadOnlyList<int> Upper, IReadOnlyList<int> Lower)> symbols,
+        Func<int, int, LaurentPolynomial> value)
+    {
+        Assert.Equal(rows.RowNames, names);
+        Assert.Equal(rows.RowSymbols.Length, symbols.Count);
+        Assert.Equal(rows.RowPartitions.Length, partitions.Count);
+        for (var i = 0; i < names.Count; i++)
+        {
+            Assert.Equal(rows.RowPartitions[i], partitions[i]);
+            if (rows.Dimension / 2 == 1) continue;
+            Assert.Equal(rows.RowSymbols[i][0], symbols[i].Upper);
+            Assert.Equal(rows.RowSymbols[i][1], symbols[i].Lower);
+        }
+        CheckValues(columns, names, rows.Values, value);
     }
 
     // The caller selects InV for odd-characteristic Sp Green values and q everywhere else.

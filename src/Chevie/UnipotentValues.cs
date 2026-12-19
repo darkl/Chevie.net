@@ -92,5 +92,15 @@ public sealed class UnipotentValues : UnipotentClassTable
     public static SymplecticUnipotentValues PSpCharacteristicTwo(int dimension) =>
         SpCharacteristicTwo(dimension);
 
+    /// <summary>Computes unipotent character values of split SO(dimension, q) for odd dimension and odd q.</summary>
+    /// <remarks>
+    /// Columns and class sizes follow <see cref="GreenTable.SO"/>. Rows include all positive
+    /// odd defects. SO(3) uses the type A₁ labels 11 and 2 with the Steinberg row first.
+    /// Evaluate the exact polynomials at an odd prime power q.
+    /// </remarks>
+    /// <param name="dimension">Dimension 2n + 1 of the orthogonal space, with n at least one.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is even or less than three.</exception>
+    public static OddOrthogonalUnipotentValues SO(int dimension) => new(dimension);
+
     private UnipotentValues(int n, bool unitary) : base(n, unitary, TypeARows.Characters) { }
 }
