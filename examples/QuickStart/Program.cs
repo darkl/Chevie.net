@@ -53,6 +53,15 @@ if (soCharacters.ColumnNames[form] != "311(2)" || soCharacters[soCuspidal, form]
     throw new InvalidOperationException("Installed package SO(5, 3) cuspidal character check failed.");
 Console.WriteLine($"SO(5, 3) has cuspidal value {soCharacters[soCuspidal, form].Evaluate(3)} on class 311(2).");
 
+var split = GreenTable.SOPlus(8);
+var splitRow = split.RowNames.ToList().IndexOf("D4:4|#0");
+var plus = split.ColumnNames.ToList().IndexOf("44+");
+var minus = split.ColumnNames.ToList().IndexOf("44-");
+if (split[splitRow, plus].Evaluate(3) != -8 || split[splitRow, minus].Evaluate(3) != 10 ||
+    split.ClassSizes[plus] != split.ClassSizes[minus])
+    throw new InvalidOperationException("Installed package SO⁺(8, 3) Green function check failed.");
+Console.WriteLine($"SO⁺(8, 3) gives {split[splitRow, plus].Evaluate(3)} on 44+ and {split[splitRow, minus].Evaluate(3)} on 44-.");
+
 var sp = GreenTable.Sp(4);
 var v = LaurentPolynomial.Variable;
 if (sp.ColumnNames[5] != "4(11)" || sp.ColumnNames[6] != "4(2)" ||

@@ -4,8 +4,8 @@ using static Chevie.BCSpringer;
 
 namespace Chevie;
 
-// Common rational classes and Springer factors for split types B and C.
-// See TsChevie ClassicalFamily.ts and ClassicalBCData.ts (MIT, PROVENANCE.md).
+// Common rational classes and Springer factors for split types B, C and D.
+// See TsChevie ClassicalFamily.ts, ClassicalBCData.ts and TypeDData.ts (MIT, PROVENANCE.md).
 internal sealed class BCTableData
 {
     private readonly LaurentPolynomial[] sizes;
@@ -21,8 +21,10 @@ internal sealed class BCTableData
 
     internal BCTableData(int dimension, BCFamily family = BCFamily.SpOdd)
     {
-        type = family == BCFamily.SOOdd ? 'B' : 'C';
-        ArgumentOutOfRangeException.ThrowIfLessThan(dimension, type == 'B' ? 3 : 2);
+        type = family switch { BCFamily.SOOdd => 'B', BCFamily.SOPlus => 'D', _ => 'C' };
+        ArgumentOutOfRangeException.ThrowIfLessThan(dimension, type switch { 'D' => 4, 'B' => 3, _ => 2 });
+        if (type == 'D' && dimension % 2 != 0)
+            throw new ArgumentOutOfRangeException(nameof(dimension), "Type D requires an even dimension.");
         if (type == 'B' && dimension % 2 == 0)
             throw new ArgumentOutOfRangeException(nameof(dimension), "Type B requires an odd dimension.");
         if (type == 'C' && dimension % 2 != 0)
@@ -62,11 +64,20 @@ internal sealed class BCTableData
             return (names, partitions, []);
         }
 
-        var labels = Series.SelectMany(s => s.Labels.Select(p => (s.Rank, Pair: p))).ToArray();
-        return (Array.AsReadOnly(labels.Select(x => GreenRowName(type, x.Rank, x.Pair)).ToArray()),
+        var labels = Series.SelectMany(s => s.Basis.Cycles.Select(p => (s.Rank, p.Pair, p.Constituent))).ToArray();
+        string Name(int rank, Bipartition pair, int? constituent)
+        {
+            var prefix = type == 'D' && rank < Rank ? 'B' : type;
+            var name = GreenRowName(prefix, rank, pair);
+            return constituent is null ? name : name + "#" + constituent;
+        }
+        return (Array.AsReadOnly(labels.Select(x => Name(x.Rank, x.Pair, x.Constituent)).ToArray()),
             EmptyPartitions(labels.Length),
             Array.AsReadOnly(labels.Select(x => (Freeze(x.Pair.Positive), Freeze(x.Pair.Negative))).ToArray()));
     }
+
+    internal int?[] RowDegeneracies() =>
+        Series.SelectMany(s => s.Basis.Cycles.Select(p => p.Constituent)).ToArray();
 
     /// <summary>Concatenate Green blocks in Springer order, applying q^((rank − relative rank)/2) in q or √q.</summary>
     internal T[,] GreenValues<T>(Func<LaurentPolynomial, int, T> normalize)
@@ -140,7 +151,8 @@ internal sealed class BCTableData
     {
         var systems = block.Systems;
         var shift = Rank - block.Rank;
-        var (characters, pairing) = Weyl.Pairing(block.Rank, checked(Rank * Rank - shift));
+        var positiveRoots = checked(Rank * (type == 'D' ? Rank - 1 : Rank));
+        var (characters, pairing) = Weyl.Pairing(block.Basis, positiveRoots - shift);
         var (x, y) = GreenKernel.Factor(pairing, systems.Select(s => s.Support.Dimension).ToArray(),
             systems.Select(s => s.Support.Offset).ToArray());
         var source = green ? GreenKernel.Transform(characters, x) : x;

@@ -28,7 +28,7 @@ internal static class BCLabels
         IReadOnlyList<(int Geometric, int Component)> classes, bool characteristicTwo)
     {
         var names = supports.Select(s => characteristicTwo
-            ? MarkedName(s) : PartitionLabels.Name(s.Partition)).ToArray();
+            ? MarkedName(s) : PartitionLabels.Name(s.Partition) + s.Suffix).ToArray();
         return Array.AsReadOnly(classes.Select(c =>
             ClassName(names[c.Geometric], supports[c.Geometric].Order, c.Component)).ToArray());
     }
@@ -43,7 +43,7 @@ internal static class BCLabels
             return support.EpsilonZeroParts.Contains(block.Key) ? "(" + label + ")" : label;
         }));
 
-    private static string ClassName(string name, int order, int component)
+    internal static string ClassName(string name, int order, int component)
     {
         if (order == 1) return name;
         var bits = BitOperations.Log2((uint)order);

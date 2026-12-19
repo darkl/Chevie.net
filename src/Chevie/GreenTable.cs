@@ -1,8 +1,8 @@
 namespace Chevie;
 
-/// <summary>Ordinary Green functions for GL and GU, with factories for generalized tables of types B and C.</summary>
+/// <summary>Ordinary Green functions for GL and GU, with factories for generalized tables of types B, C and D.</summary>
 /// <remarks>
-/// GL, GU and odd-dimensional SO return polynomials in q. For split Sp in odd characteristic,
+/// GL, GU and split SO return polynomials in q. For split Sp in odd characteristic,
 /// <see cref="Sp"/> returns a <see cref="SymplecticGreenTable"/> in v = √q.
 /// For odd q, <see cref="GSp"/> and <see cref="PSp"/> share the rational unipotent
 /// classes of GSp and PGSp. In characteristic two all three symplectic factories
@@ -102,6 +102,17 @@ public sealed class GreenTable : UnipotentClassTable
     /// <param name="dimension">Dimension 2n + 1 of the orthogonal space, with n at least one.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is even or less than three.</exception>
     public static OddOrthogonalGreenTable SO(int dimension) => new(dimension);
+
+    /// <summary>Compute generalized Green functions for split SO⁺(2n, q) in odd characteristic.</summary>
+    /// <remarks>
+    /// Entries and rational class sizes are polynomials in q. The two split Weyl classes
+    /// are indexed by <see cref="EvenOrthogonalGreenTable.RowDegeneracies"/>.
+    /// Very-even Jordan partitions have separate + and − columns in ranks at least four.
+    /// Dimensions four and six use the A₁ × A₁ and A₃ conventions respectively.
+    /// </remarks>
+    /// <param name="dimension">The even dimension 2n of the natural quadratic space.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is odd or less than four.</exception>
+    public static EvenOrthogonalGreenTable SOPlus(int dimension) => new(dimension);
 
     private GreenTable(int n, bool unitary) : base(n, unitary, TypeARows.TorusTypes) { }
 }

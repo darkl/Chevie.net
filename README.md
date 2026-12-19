@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.24 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.25 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -44,7 +44,7 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 
 Each factory takes a **dimension** and builds a full table. For the adjoint
 PSp datum use the dimension of the covering symplectic space. Indices
-start at zero. The algorithms work for arbitrary positive rank
+start at zero. The algorithms work at every rank in the stated domains
 and include the one-dimensional GL and GU tori. The last column below gives
 the range of the checked-in coefficient comparisons. Larger tables are
 computed by the same algorithms and can require substantially more time
@@ -55,6 +55,7 @@ and memory.
 | `GreenTable.GL(n)`, `GreenTable.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `UnipotentValues.GL(n)`, `UnipotentValues.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `GreenTable.SO(2 * n + 1)`, `UnipotentValues.SO(2 * n + 1)` | Split SO(2n + 1, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 3–13 |
+| `GreenTable.SOPlus(2 * n)` | Split SO⁺(2n, q), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.GSp(2 * n)`, `UnipotentValues.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
@@ -174,6 +175,42 @@ SO(3) follows TsChevie’s type A₁ convention. Both axes use the labels
 `11` and `2` and the corresponding partitions of two. Use `RowPartitions`
 for both tables in this rank. The Steinberg character precedes the
 trivial character.
+
+## Split even-dimensional SO in odd characteristic
+
+Use `GreenTable.SOPlus(2 * n)` for the split quadratic space in dimension
+2n, starting at dimension four. The table includes every generalized
+Springer series. In ranks four and higher the principal rows have prefix
+`D` and the remaining rows have prefix `B` with the relative rank.
+
+A very-even Jordan partition has only even parts, each of even multiplicity.
+It gives two geometric classes with equal sizes. Their labels end in
+`+` and `-`. A separate pair of labels, `#0` and `#1`, distinguishes the
+two Weyl classes for an all-positive cycle type with only even lengths.
+`RowDegeneracies` records these indices. The following example shows how
+one split row distinguishes the two classes with partition (4,4).
+
+```csharp
+using System;
+using System.Linq;
+using Chevie;
+
+var table = GreenTable.SOPlus(8);
+var row = table.RowNames.ToList().IndexOf("D4:4|#0");
+foreach (var label in new[] { "44+", "44-" })
+{
+    var column = table.ColumnNames.ToList().IndexOf(label);
+    Console.WriteLine($"{label} gives {table[row, column].Evaluate(3)}");
+}
+// 44+ gives -8
+// 44- gives 10
+```
+
+SO⁺(4) uses A₁ × A₁ labels. Its two classes of partition (2,2) are
+`11,2` and `2,11`. SO⁺(6) uses A₃ labels and partitions of four on the
+principal rows and columns. Its order-two series has partitions of two.
+Read `RowPartitions` in this dimension and `RowBipartitions` otherwise.
+The dimension-two torus lies outside this factory's domain.
 
 ## Symplectic tables
 

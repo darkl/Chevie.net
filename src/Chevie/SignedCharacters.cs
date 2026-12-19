@@ -7,7 +7,7 @@ namespace Chevie;
 internal readonly record struct Bipartition(int[] Positive, int[] Negative)
 {
     // Pad the shorter partition to realize the prescribed defect with the
-    // fewest entries. Beta sets use step one and type B/C Springer rows use step two or four.
+    // fewest entries. Beta sets use step one and classical Springer rows use step two or four.
     internal (int[] Upper, int[] Lower) SymbolRows(int defect, int step, int lowerShift)
     {
         var (first, second) = defect < 0 ? (Negative, Positive) : (Positive, Negative);
@@ -21,6 +21,47 @@ internal readonly record struct Bipartition(int[] Positive, int[] Negative)
                 row[i] = step * i + shift + (count - i <= parts.Length ? parts[count - i - 1] : 0);
             return row;
         }
+    }
+}
+
+// Restriction to the even signed subgroup follows TsChevie EvenSignedCharacters.ts
+// and Chevie.jl weyld.jl (Jean Michel, Frank Luebeck, Goetz Pfeiffer 1994–2001).
+// See PROVENANCE.md for the MIT notices.
+internal readonly record struct SignedParameter(Bipartition Pair, int? Constituent = null);
+
+internal sealed record SignedBasis(int Rank, bool Even, SignedParameter[] Characters, SignedParameter[] Cycles)
+{
+    internal static SignedBasis Create(int rank, Bipartition[] pairs, bool even)
+    {
+        if (!even)
+        {
+            var labels = pairs.Select(p => new SignedParameter(p)).ToArray();
+            return new(rank, false, labels, labels);
+        }
+
+        // The character and class parameters have different symmetry conditions.
+        var characters = new List<SignedParameter>();
+        var cycles = new List<SignedParameter>();
+        foreach (var pair in pairs)
+        {
+            var (positive, negative) = pair;
+            var comparison = positive.AsSpan().SequenceCompareTo(negative);
+            if (comparison < 0) characters.Add(new(pair));
+            if (comparison == 0)
+            {
+                characters.Add(new(pair, 0));
+                characters.Add(new(pair, 1));
+            }
+
+            if (negative.Length % 2 != 0) continue;
+            if (negative.Length == 0 && positive.All(x => x % 2 == 0))
+            {
+                cycles.Add(new(pair, 0));
+                cycles.Add(new(pair, 1));
+            }
+            else cycles.Add(new(pair));
+        }
+        return new(rank, true, characters.ToArray(), cycles.ToArray());
     }
 }
 
@@ -78,30 +119,51 @@ internal sealed class SignedCharacters
         return cache[key] = sum;
     }
 
-    internal (BigInteger[,] Characters, LaurentPolynomial[,] Pairing) Pairing(int rank, int exponent)
+    // Equal bipartitions restrict to two irreducibles. Their difference is
+    // supported on split cycles and uses the character on the halved partition.
+    private BigInteger RestrictedCharacter(SignedParameter shape, SignedParameter cycles)
     {
-        var labels = Bipartitions(rank);
-        var characters = new BigInteger[labels.Length, labels.Length];
-        var weighted = new LaurentPolynomial[labels.Length];
+        var value = Character(shape.Pair, cycles.Pair, 0);
+        if (shape.Constituent is null) return value;
+        if (cycles.Constituent is not null)
+        {
+            var half = cycles.Pair.Positive.Select(x => x / 2).ToArray();
+            var difference = symmetric.Character(shape.Pair.Positive, half) << half.Length;
+            value += shape.Constituent == cycles.Constituent ? difference : -difference;
+        }
+        if (!value.IsEven) throw new ArithmeticException("Nonintegral split Weyl character.");
+        return value / 2;
+    }
+
+    internal (BigInteger[,] Characters, LaurentPolynomial[,] Pairing) Pairing(SignedBasis basis, int exponent)
+    {
+        var count = basis.Cycles.Length;
+        var characters = new BigInteger[count, count];
+        var weighted = new LaurentPolynomial[count];
         var q = LaurentPolynomial.Variable;
         var numerator = LaurentPolynomial.One;
         var order = BigInteger.One;
-        for (var i = 1; i <= rank; i++)
+        for (var i = 1; i <= basis.Rank; i++)
         {
-            numerator *= q.Pow(2 * i) - 1;
-            order *= 2 * i;
+            // The last invariant of W(D_n) has degree n.
+            var degree = basis.Even && i == basis.Rank ? i : 2 * i;
+            numerator *= q.Pow(degree) - 1;
+            order *= degree;
         }
-        for (var c = 0; c < labels.Length; c++)
+        for (var c = 0; c < count; c++)
         {
-            var (positive, negative) = labels[c];
+            var cycle = basis.Cycles[c];
+            var (positive, negative) = cycle.Pair;
+            var bits = positive.Length + negative.Length;
+            if (basis.Even && cycle.Constituent is null) bits--;
             var centralizer = SymmetricCharacters.Centralizer(positive) * SymmetricCharacters.Centralizer(negative)
-                << (positive.Length + negative.Length);
+                << bits;
             var determinant = LaurentPolynomial.One;
             foreach (var part in positive) determinant *= q.Pow(part) - 1;
             foreach (var part in negative) determinant *= q.Pow(part) + 1;
             weighted[c] = numerator.DivideExact(determinant) * new Rational(order / centralizer);
-            for (var i = 0; i < labels.Length; i++)
-                characters[i, c] = Character(labels[i], labels[c], 0);
+            for (var i = 0; i < count; i++)
+                characters[i, c] = RestrictedCharacter(basis.Characters[i], cycle);
         }
         return (characters, GreenKernel.Pairing(characters, weighted, order, exponent));
     }

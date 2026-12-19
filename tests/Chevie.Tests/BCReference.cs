@@ -6,11 +6,12 @@ internal static class BCReference
 {
     internal sealed record Green(int Dimension, string[] RowNames, string[] ColumnNames, int[][] RowPartitions,
         int[][][] RowBipartitions, int[][] ColumnPartitions, int[][] Classes, JsonElement[] ClassSizes,
-        JsonElement[][] Values, int[][]? EpsilonZeroParts = null);
+        JsonElement[][] Values, int[][]? EpsilonZeroParts = null, int?[]? RowDegeneracies = null);
 
     internal sealed record Characters(int Dimension, string[] RowNames, int[][] RowPartitions,
         int[][][] RowSymbols, JsonElement[][] Values);
 
+    internal static readonly Green[] EvenOrthogonal = Load<Green>("so-plus-green.json");
     internal static readonly Green[] OddOrthogonal = Load<Green>("so-odd-green.json");
     internal static readonly Green[] Tables = Load<Green>("sp-green.json");
     internal static readonly Green[] Similitudes = Load<Green>("gsp-green.json");
@@ -27,7 +28,8 @@ internal static class BCReference
     // Both kinds of table use the rational columns recorded in the Green fixture.
     internal static void CheckColumns(Green expected, IReadOnlyList<string> names,
         IReadOnlyList<IReadOnlyList<int>> partitions, IReadOnlyList<(int Geometric, int Component)> classes,
-        IReadOnlyList<LaurentPolynomial> sizes, IReadOnlyList<IReadOnlyList<int>>? epsilonZeroParts = null)
+        IReadOnlyList<LaurentPolynomial> sizes, IReadOnlyList<IReadOnlyList<int>>? epsilonZeroParts = null,
+        int? positiveRoots = null)
     {
         Assert.Equal(expected.ColumnNames, names);
         Assert.Equal(expected.ClassSizes.Select(Decode), sizes);
@@ -43,7 +45,7 @@ internal static class BCReference
                 Assert.Equal(expected.EpsilonZeroParts[j], epsilonZeroParts![j]);
         }
         var rank = expected.Dimension / 2;
-        Assert.Equal(LaurentPolynomial.Variable.Pow(2 * rank * rank),
+        Assert.Equal(LaurentPolynomial.Variable.Pow(2 * (positiveRoots ?? rank * rank)),
             sizes.Aggregate(LaurentPolynomial.Zero, (sum, p) => sum + p));
     }
 
@@ -58,7 +60,7 @@ internal static class BCReference
         for (var i = 0; i < names.Count; i++)
         {
             Assert.Equal(expected.RowPartitions[i], partitions[i]);
-            if (expected.Dimension / 2 == 1) continue;
+            if (expected.RowBipartitions.Length == 0) continue;
             Assert.Equal(expected.RowBipartitions[i][0], bipartitions[i].Positive);
             Assert.Equal(expected.RowBipartitions[i][1], bipartitions[i].Negative);
         }

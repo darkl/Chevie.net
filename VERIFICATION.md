@@ -31,6 +31,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.22` | 253 source/package tests with rank-one label and read-only partition checks extended to the GSp and PGSp factories |
 | `0.1.0-alpha.23` | 267 source/package tests including split odd-dimensional SO Green functions and a package-only SO(5, 3) example |
 | `0.1.0-alpha.24` | 282 source/package tests including odd-dimensional SO character restrictions and a package-only SO(5, 3) example |
+| `0.1.0-alpha.25` | 296 source/package tests including split even-dimensional SO Green functions and a package-only SO⁺(8, 3) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -109,6 +110,23 @@ With the pinned checkout built as above, regenerate both fixtures using
 ```sh
 node eng/oracles/so-green.mjs ../ts-green
 git diff --exit-code -- 'tests/Chevie.Tests/Fixtures/so-odd-*.json'
+```
+
+## Split even-dimensional SO Green coefficient parity
+
+`EvenOrthogonalGreenTests` compares all 4,431 polynomial entries and
+115 rational class sizes in dimensions 4, 6, 8, 10 and 12. It checks
+both axes, including split Weyl indices, geometric and component class
+indices, the A₁ × A₁ and A₃ conventions, and the total q^(2n(n−1)).
+Separate tests fix the signs on very-even classes for ranks four and six.
+The Chevie.jl comparison uses the split SO cases in dimensions 8, 10
+and 12 and converts even powers of √q to powers of q.
+
+Regenerate the fixture from the same built TsChevie checkout.
+
+```sh
+node eng/oracles/so-plus-green.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/so-plus-green.json
 ```
 
 ## Symplectic coefficient parity

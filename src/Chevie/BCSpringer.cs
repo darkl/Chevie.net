@@ -1,46 +1,58 @@
 namespace Chevie;
 
-internal enum BCFamily { SpOdd, SpCharacteristicTwo, GSpOdd, SOOdd }
+internal enum BCFamily { SpOdd, SpCharacteristicTwo, GSpOdd, SOOdd, SOPlus }
 
-// Type B/C symbols and Jordan inversion follow TsChevie,
-// Chevie.jl Symbols.jl and weylbc.jl. Jean Michel & Goetz Pfeiffer (C) 1994–2012.
+// Type B/C/D symbols and Jordan inversion follow TsChevie,
+// Chevie.jl Symbols.jl, weylbc.jl and weyld.jl. Jean Michel & Goetz Pfeiffer (C) 1994–2012.
 // Partition inversion also credits Jean Michel, Frank Luebeck and Goetz Pfeiffer (C) 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors, (c) 2026 Elad Zelingher.
 // MIT licenses and file references are listed in PROVENANCE.md.
 internal static class BCSpringer
 {
-    internal sealed record Support(int[] Partition, int[] EpsilonZeroParts, int Dimension, int Order, int Offset);
+    internal sealed record Support(int[] Partition, int[] EpsilonZeroParts, int Dimension, int Order, int Offset, string Suffix = "");
     internal sealed record LocalSystem(Support Support, int Mask);
-    internal sealed record Series(int Rank, Bipartition[] Labels, LocalSystem[] Systems);
-    private sealed record Symbol(Series Series, int Index, int[] Top, int[] Union, int[] Intersection);
+    internal sealed record Series(SignedBasis Basis, LocalSystem[] Systems)
+    {
+        internal int Rank => Basis.Rank;
+    }
+    private sealed record Symbol(Series Series, int Index, int[] Top, int[] Union, int[] Intersection)
+    {
+        internal int? Constituent => Series.Basis.Characters[Index].Constituent;
+    }
 
     // Type B uses XSP(2,0) with positive odd defects 2j+1 and cuspidal rank 2j(j+1).
+    // Split SO of type D uses XSP(2,0) with all even defects 2j and cuspidal rank 2j².
     // Type C uses XSP(2,1) or XSP(4,2) with signed defects 1, -1, 3, -3, ...
     // and cuspidal rank s*j*(j+1)/2. Here rho is the spacing and s the lower shift.
     internal static (Series[] Series, Support[] Supports) Build(int rank, SignedCharacters weyl,
         BCFamily family)
     {
         var characteristicTwo = family == BCFamily.SpCharacteristicTwo;
-        var orthogonal = family == BCFamily.SOOdd;
+        var typeD = family == BCFamily.SOPlus;
+        var orthogonal = typeD || family == BCFamily.SOOdd;
         var rho = characteristicTwo ? 4 : 2;
         var s = orthogonal ? 0 : rho / 2;
         var series = new List<Series>();
         var symbols = new List<Symbol>();
         for (var j = 0; ; j++)
         {
-            var cuspidalRank = orthogonal ? 2 * j * (j + 1) : s * j * (j + 1) / 2;
+            var (cuspidalRank, defect) = family switch
+            {
+                BCFamily.SOPlus => (2 * j * j, 2 * j),
+                BCFamily.SOOdd => (2 * j * (j + 1), 2 * j + 1),
+                _ => (s * j * (j + 1) / 2, j % 2 == 0 ? j + 1 : -j)
+            };
             if (cuspidalRank > rank) break;
             var relativeRank = rank - cuspidalRank;
             // GSp has connected center. Only series with trivial action of
             // the Sp center descend, exactly those with even cuspidal rank.
             if (family == BCFamily.GSpOdd && cuspidalRank % 2 != 0) continue;
-            var defect = orthogonal ? 2 * j + 1 : (j % 2 == 0 ? j + 1 : -j);
-            var pairs = weyl.Bipartitions(relativeRank);
-            var block = new Series(relativeRank, pairs, new LocalSystem[pairs.Length]);
+            var basis = SignedBasis.Create(relativeRank, weyl.Bipartitions(relativeRank), even: defect == 0);
+            var block = new Series(basis, new LocalSystem[basis.Characters.Length]);
             series.Add(block);
-            for (var i = 0; i < pairs.Length; i++)
+            for (var i = 0; i < basis.Characters.Length; i++)
             {
-                var (top, bottom) = pairs[i].SymbolRows(defect, step: rho, lowerShift: s);
+                var (top, bottom) = basis.Characters[i].Pair.SymbolRows(defect, step: rho, lowerShift: s);
                 symbols.Add(new(block, i, top, top.Union(bottom).Order().ToArray(),
                     top.Intersect(bottom).ToArray()));
             }
@@ -72,11 +84,26 @@ internal static class BCSpringer
             var (partition, marked) = characteristicTwo
                 ? CharacteristicTwoPartition(entries)
                 : (JordanPartition(entries, orthogonal), Array.Empty<int>());
-            var support = new Support(partition, marked, FiberDimension(entries, rho, s), group.Count(), offset);
-            // In type B the last interval fixes the common sign of all intervals.
+            var dimension = FiberDimension(entries, rho, s);
+            if (typeD && singles.Length == 0)
+            {
+                // A periodic symbol gives two geometric supports with trivial component
+                // groups. The constituent assigned to + alternates with the half-rank.
+                var plus = 1 - (rank / 2 % 2);
+                foreach (var symbol in group.OrderByDescending(x => x.Constituent == plus))
+                {
+                    var suffix = symbol.Constituent == plus ? "+" : "-";
+                    var split = new Support(partition, marked, dimension, 1, offset++, suffix);
+                    symbol.Series.Systems[symbol.Index] = new(split, 0);
+                    supports.Add(split);
+                }
+                continue;
+            }
+            var support = new Support(partition, marked, dimension, group.Count(), offset);
+            // In types B and D the last interval fixes the common sign of all intervals.
             // With three distinct odd blocks of multiplicity one, CHEVIE uses
             // the product of the two generators followed by the first generator.
-            var changeBasis = orthogonal && support.Order == 4 &&
+            var changeBasis = orthogonal && (support.Order == 4 || typeD && support.Order == 8) &&
                 partition.Where(x => x % 2 != 0).GroupBy(x => x).All(g => g.Count() == 1);
             var width = orthogonal ? active.Length - 1 : active.Length;
             var systems = group.ToArray();
@@ -88,6 +115,13 @@ internal static class BCSpringer
                 for (var i = 0; i < width; i++)
                     mask = checked(2 * mask + (Flipped(active[i]) != invert ? 1 : 0));
                 if (!changeBasis) return mask;
+                // Four single odd blocks in D inherit the Spin quotient ordering.
+                // CHEVIE indexes characters from the all-ones mask down to zero.
+                if (support.Order == 8 && typeD)
+                {
+                    ReadOnlySpan<int> permutation = [2, 6, 4, 1, 5, 0, 3, 7];
+                    return 7 - permutation[7 - mask];
+                }
                 var first = mask >> 1;
                 var second = mask & 1;
                 return 2 * (first ^ second) + first;
@@ -127,10 +161,12 @@ internal static class BCSpringer
     {
         long m = entries.Length / 2;
         var sum = entries.Reverse().Select((x, i) => (long)x * i).Sum();
-        return checked((int)(sum - rho * m * (m - 1) * (4 * m + 1) / 6 - s * m * m));
+        // The distinguished symbol has defect zero for D and one for B/C.
+        var defect = entries.Length % 2;
+        return checked((int)(sum - rho * m * (m - 1) * (4 * m - 5 + 6 * defect) / 6 - s * m * m));
     }
 
-    // Repeated entries encode equal even blocks in type B and equal odd blocks in type C.
+    // Repeated entries encode equal even blocks in types B and D and equal odd blocks in type C.
     private static int[] JordanPartition(int[] entries, bool orthogonal)
     {
         var parts = new List<int>();

@@ -152,6 +152,22 @@ use the following additional sources.
   and contributors (2025) and credit Jean Michel and Goetz Pfeiffer
   (1994–2012) for the B/C source.
 
+## Split even-dimensional special orthogonal Green functions in odd characteristic
+
+- The even signed Weyl group characters, split cycle indices and generalized
+  Springer correspondence follow the pinned MIT-licensed TsChevie sources
+  `src/unipotent/type-d/{EvenSignedCharacters,TypeDSpringer,TypeDData}.ts`,
+  `classical/characters/ClassicalSymbols.ts` and the classical Springer
+  sources cited above. The type D formulas follow Chevie.jl `Symbols.jl`
+  and `tbl/weyld.jl` (Jean Michel, Frank Luebeck and Goetz Pfeiffer, 1994–2001).
+- `tests/Chevie.Tests/Fixtures/so-plus-green.json` records the public
+  TsChevie `so` tables, including the A₁ × A₁ and A₃ label conventions.
+  The generator checks dimensions 8, 10 and 12 against the Chevie.jl
+  reference in TsChevie’s `test/fixtures/oracles/split-so-values.json`,
+  revision `a0a6890387c924be4e12cf6857c9ede87456be10`.
+  See the [MIT notice](LICENSES/Chevie.jl.txt) for Jean Michel and
+  contributors (2025).
+
 ## Reviewed references
 
 - [GAP3/CHEVIE](https://github.com/jmichel7/gap3-jm) revision
