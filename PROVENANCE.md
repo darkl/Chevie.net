@@ -295,6 +295,18 @@ averages use the coordinate sign to the powers a + b and
 b + [b < 0] + 1, respectively, following the
 [combined formula](https://github.com/darkl/TsChevie/blob/b571793bf14802032bca49727c4fa7492c8331e7/docs/symplectic-character-formulas.md#the-formula).
 
+### Specialization of ordinary Sp expressions
+
+The exact values follow the pinned MIT TsChevie
+`irreducible/even-symplectic/EvenCharacterSpecialization.ts`,
+`symbolic/EigenvalueSpecialization.ts` and
+`irreducible/odd-symplectic/InvolutionSeries.ts`. The evaluator combines
+Frobenius, norm and reciprocal powers in ℚ/ℤ before converting a term
+to a root of unity. For ordered rows it uses the positive real or
+positive imaginary Gauss root in the normalization cited above.
+Square factors enter the cyclotomic coordinates as in
+`src/algebra/CyclotomicHalfPolynomial.ts`.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

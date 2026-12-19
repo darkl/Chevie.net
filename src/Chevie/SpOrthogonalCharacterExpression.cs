@@ -79,5 +79,26 @@ public class SpOrthogonalCharacterExpression
     /// <param name="exponents">One exponent per named factor. Neither fixed dual space takes a mark.</param>
     public void ValidateParameters(BigInteger fieldSize, IReadOnlyList<Rational> phases,
         IReadOnlyList<BigInteger> exponents) =>
+        Validate(fieldSize, phases, exponents);
+
+    private (long Prime, int Exponent) Validate(BigInteger fieldSize, IReadOnlyList<Rational> phases,
+        IReadOnlyList<BigInteger> exponents) =>
         SpCharacterDomain.Validate(Class, Factors.Select(f => (f.Degree, f.Sign)).ToArray(), fieldSize, phases, exponents);
+
+    /// <summary>Evaluates this ordered character at the supplied field size and marks.</summary>
+    /// <param name="fieldSize">An odd prime power q at most 2^53 − 1.</param>
+    /// <param name="phases">One rational phase modulo one per orbit in <see cref="SpJordanClass.Primary"/> order.</param>
+    /// <param name="exponents">One integer per named dual factor in supplied order.</param>
+    /// <returns>Integral degree and the exact value in the branch selected by q modulo four.</returns>
+    /// <exception cref="ArgumentNullException">A mark list is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The field size is outside the supported domain.</exception>
+    /// <exception cref="ArgumentException">A mark count, orbit size, signed return or separation check fails.</exception>
+    /// <exception cref="OverflowException">A required cyclotomic conductor exceeds the supported integer range.</exception>
+    public (BigInteger Degree, CyclotomicRadicalValue Value) Specialize(
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
+    {
+        var field = Validate(fieldSize, phases, exponents);
+        var marks = new SpSpecialization(Class, fieldSize, phases, exponents);
+        return marks.OrderedSum(this, field);
+    }
 }

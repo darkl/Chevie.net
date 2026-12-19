@@ -366,6 +366,12 @@ foreach (var branch in spCombined.Branches)
     Console.WriteLine($"Sp(14) at q = {branch.QMod4} mod 4 gives 8A = {8 * term.RationalPart}.");
 }
 
+var spAtNine = spCombined.Specialize(9, phases: [new(1, 8)], exponents: [1]);
+var eighthRoot = Cyclotomic.RootOfUnity(8);
+if (spAtNine.Value.Radicand != 1 || spAtNine.Value.Constant != 616734 * (eighthRoot + eighthRoot.Conjugate()))
+    throw new InvalidOperationException("Installed package Sp(14, 9) specialization check failed.");
+Console.WriteLine($"Sp(14, 9) mixed character value {spAtNine.Value}.");
+
 var spLabel = new SpJordanClass(8, [new(2, -1, 1)], new SpSelfDualBlock(-1, 2, "22(11)"));
 var spExpression = new SpDeligneLusztigExpression(spLabel, [0, 1], ["eta", "psi", "tau"]);
 if (!spExpression.CharacterModuli.SequenceEqual([q.Pow(2) + 1, q - 1, q - 1]) ||

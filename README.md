@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.69 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.70 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -979,7 +979,9 @@ An empty `Terms` list means the torus misses the class.
 
 The ordinary character constructors produce symbolic expressions.
 Use `ValidateParameters` to check a choice of marks at an odd prime
-power q up to 2⁵³ − 1. The coefficients stay symbolic.
+power q up to 2⁵³ − 1. The coefficients stay symbolic. Call
+[`Specialize`](#exact-sp-character-values) with the same arguments
+to compute the exact degree and value.
 
 | Input | Order | Entries |
 | --- | --- | --- |
@@ -1156,9 +1158,9 @@ only when the caller supplied a `SpUniformResidual`.
 
 With j = 0 use `SpLeviCharacterExpression`. Together these entry points
 cover the ordinary parameter families for split Sp in odd characteristic
-on supplied Jordan profiles. They return symbolic expressions. Field
-specialization, class enumeration and projective descent are separate
-operations outside these entry points.
+on supplied Jordan profiles. Specialization uses marks for the
+supplied class and character. Class enumeration and projective
+descent are outside these entry points.
 
 Each term multiplies the free determinant characters in `Arguments`
 by the fixed `QuadraticPowers` and the coefficient A(q) + G B(q).
@@ -1236,6 +1238,45 @@ foreach (var branch in row.Branches)
 // q = 1 mod 4 gives 8A = q^7 - q^4, 8B = q^5 - q^4.
 // q = 3 mod 4 gives 8A = -q^7 - q^4, 8B = q^5 + q^4.
 ```
+
+### Exact Sp character values
+
+`Specialize(fieldSize, phases, exponents)` checks both lists in
+[mark order](#sp-marks-and-expansion-limits), even for an empty sum.
+It leaves the symbolic row unchanged. The degree is a `BigInteger`.
+Regular and Levi rows return a `Cyclotomic` value and a list of
+contributions in symbolic order. A term multiplies its signed
+`Coefficient` by its character factor `Theta`.
+
+Ordered rows select the branch for q modulo four. Their
+`CyclotomicRadicalValue` is `Constant` plus `RadicalCoefficient`
+times the positive square root of `Radicand`. For q = pᶠ the square
+factor p^floor(f/2) enters the coefficient. At q ≡ 3 modulo four
+the coefficient includes i. A square field size or a vanishing
+radical term gives radicand one and the entire value in `Constant`.
+
+```csharp
+using System;
+using Chevie;
+
+var split = new SpJordanClass(2, [new(1, 1, 1)]);
+var regular = new SpRegularCharacterExpression(split, [], ["eta"]);
+var result = regular.Specialize(7, phases: [new(1, 6)], exponents: [1]);
+Console.WriteLine($"Degree {result.Degree}, value {result.Value} from {result.Terms.Count} terms.");
+
+var label = new SpJordanClass(2, [], new SpSelfDualBlock(1, 1, "2(11)"));
+var ordered = new SpOrthogonalCharacterExpression(label, new([1], [0]), []);
+Console.WriteLine($"At q = 9 the value is {ordered.Specialize(9, [], []).Value}.");
+Console.WriteLine($"At q = 27 the value is {ordered.Specialize(27, [], []).Value}.");
+// Degree 8, value 1 from 2 terms.
+// At q = 9 the value is 2.
+// At q = 27 the value is (1/2) + (-3/2*E(4))*sqrt(3).
+```
+
+The evaluator combines each term's phases modulo one before constructing
+a root of unity. Cyclotomic arithmetic uses dense polynomials. Large
+conductors can be expensive, and a reduced order or common conductor
+above `Int32.MaxValue` raises `OverflowException`.
 
 ## Tables on unipotent classes
 

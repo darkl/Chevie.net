@@ -146,4 +146,21 @@ public sealed class SpLeviCharacterExpression
     public void ValidateParameters(BigInteger fieldSize, IReadOnlyList<Rational> phases,
         IReadOnlyList<BigInteger> exponents) =>
         SpCharacterDomain.Validate(Class, Factors.Select(f => (f.Degree, f.Sign)).ToArray(), fieldSize, phases, exponents);
+
+    /// <summary>Evaluates this Levi character at the supplied field size and marks.</summary>
+    /// <param name="fieldSize">An odd prime power q at most 2^53 − 1.</param>
+    /// <param name="phases">One rational phase modulo one per orbit in <see cref="SpJordanClass.Primary"/> order.</param>
+    /// <param name="exponents">One integer per named dual factor in supplied order.</param>
+    /// <returns>Integral degree, cyclotomic value and contributions in symbolic order.</returns>
+    /// <exception cref="ArgumentNullException">A mark list is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The field size is outside the supported domain.</exception>
+    /// <exception cref="ArgumentException">A mark count, orbit size, signed return or separation check fails.</exception>
+    /// <exception cref="OverflowException">A required cyclotomic conductor exceeds the supported integer range.</exception>
+    public (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Specialize(
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
+    {
+        ValidateParameters(fieldSize, phases, exponents);
+        var marks = new SpSpecialization(Class, fieldSize, phases, exponents);
+        return marks.Sum(Degree, Terms.Select(t => (t.Coefficient, marks.DeterminantPhase(t.Arguments))));
+    }
 }

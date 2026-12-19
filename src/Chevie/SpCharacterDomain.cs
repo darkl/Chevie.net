@@ -15,12 +15,13 @@ internal static class SpCharacterDomain
         return (copy, (linearRank - split) % 2 == 0 ? 1 : -1);
     }
 
-    internal static void Validate(SpJordanClass label, IReadOnlyList<(int Degree, int Sign)> coordinates,
+    internal static (long Prime, int Exponent) Validate(SpJordanClass label, IReadOnlyList<(int Degree, int Sign)> coordinates,
         BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
     {
         ArgumentNullException.ThrowIfNull(phases);
         ArgumentNullException.ThrowIfNull(exponents);
-        if (TypeAClassPhases.ValidateFieldSize(fieldSize).Prime == 2)
+        var field = TypeAClassPhases.ValidateFieldSize(fieldSize);
+        if (field.Prime == 2)
             throw new ArgumentOutOfRangeException(nameof(fieldSize), "An odd prime power is required.");
         if (phases.Count != label.Primary.Count)
             throw new ArgumentException("Supply one phase per trace orbit.", nameof(phases));
@@ -41,6 +42,7 @@ internal static class SpCharacterDomain
             var phase = new Rational(exponents[i], BigInteger.Pow(fieldSize, degree) - sign);
             CheckOrbit(points, fieldSize, phase, degree, sign, nameof(exponents));
         }
+        return field;
     }
 
     private static void CheckOrbit(HashSet<Rational> points, BigInteger q, Rational phase, int degree,

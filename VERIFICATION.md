@@ -76,6 +76,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.67` | 1528 source/package tests including ordered Sp characters with uniform dual −1 factors |
 | `0.1.0-alpha.68` | 1622 source/package tests including the full dual −1 Fourier transform for Sp |
 | `0.1.0-alpha.69` | 1729 source/package tests including simultaneous nonuniform Sp factors at dual ±1 |
+| `0.1.0-alpha.70` | 1812 source/package tests including exact Sp character specialization on marked classes |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -603,6 +604,26 @@ height-three local trace.
 ```sh
 node eng/oracles/sp-involution-series.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/{sp-involution-series,sp-nonuniform-orthogonal,sp-combined-symbols}.json
+```
+
+## Exact ordinary Sp values on marked classes
+
+The specialization generator takes only labels and marks from the
+symbolic fixtures. It computes fresh values with the pinned TsChevie
+ordinary and involution series APIs. The 80 expressions have 110 valid
+mark sets and 57 rejected ones. Tests compare exact degrees, values and
+235 ordered contributions for regular and Levi expressions. Ordered
+rows include 36 values with nonzero radical coefficients.
+
+The extension fields of sizes 9, 25 and 27 test extraction of square
+factors and the sign of the imaginary Gauss root. The Sp(14) mixed
+classes use nonuniform rows on both sides. The checks also include
+reciprocals inside split norms, unitary returns and invalid marks on
+torus misses.
+
+```sh
+node eng/oracles/sp-specializations.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-specializations.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

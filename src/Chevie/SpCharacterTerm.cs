@@ -14,6 +14,9 @@ namespace Chevie;
 public readonly record struct SpDeterminantPower(string? Orbit, long FieldDegree, int FrobeniusPower,
     int? Root, int? NormFromDegree, int? NormToDegree, bool InvertedInNorm, int Exponent)
 {
+    internal static SpDeterminantPower FromAtom(SpTorusCharacterAtom atom) =>
+        new(atom.Orbit, atom.FieldDegree, atom.FrobeniusPower, atom.Root, null, null, false, atom.Inverted ? -1 : 1);
+
     // Preserve TsChevie expressionKey order by node kind, then nested argument
     // and decimal fields. Terminate fields before the next digit in ordinal order.
     internal string Key()
