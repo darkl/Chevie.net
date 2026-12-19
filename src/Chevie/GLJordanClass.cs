@@ -3,9 +3,10 @@ namespace Chevie;
 // Adapted from TsChevie's GL class and primary counting routines (MIT, see PROVENANCE.md).
 /// <summary>A rational Jordan class of GL(n, q) with formal Frobenius orbit labels.</summary>
 /// <remarks>
-/// Each name represents a nonzero eigenvalue. Specializing the names over a field requires
-/// the declared periods and the inequalities in <see cref="OrbitConditions"/>. The class
-/// polynomials depend only on the degrees and partitions and are computed on first use.
+/// Each name represents a nonzero eigenvalue in the field of order q^d, where d is its
+/// declared period under x ↦ x^q. A realization must satisfy <see cref="OrbitConditions"/>.
+/// The polynomials depend only on degrees and partitions. Check <see cref="ClassMultiplicity"/>
+/// for availability at a particular q before interpreting <see cref="ClassSize"/>.
 /// </remarks>
 public sealed class GLJordanClass
 {

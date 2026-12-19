@@ -6,19 +6,22 @@ namespace Chevie;
 // (MIT, see PROVENANCE.md).
 /// <summary>A symbolic GL(n, q) character restricted to a marked determinant-one class in SL(n, q).</summary>
 /// <remarks>
-/// Use <see cref="IrreducibleValue"/> for an individual SL character. The GL restriction
-/// is irreducible precisely when no nonidentity determinant twist preserves the dual row.
-/// Independently, the same ambient class may contain several SL classes.
-/// Use <see cref="IrreduciblePSLValue"/> to require trivial action of the SL center as well.
-/// For split restrictions select an <see cref="OrderedConstituent"/> and call
-/// <see cref="OrderedSLCharacterExpression.SpecializePSL"/> for projective descent.
+/// <see cref="ClassSplittingIndex"/> counts SL classes in the supplied GL class of determinant one.
+/// <see cref="RestrictionIndex"/> counts characters in the restriction of the supplied GL row.
+/// When the latter is one, <see cref="IrreducibleValue"/> and <see cref="IrreduciblePSLValue"/>
+/// return symbolic expressions. For a split restriction, select a row with <see cref="OrderedConstituent"/>
+/// and use <see cref="OrderedSLCharacterExpression.Specialize"/> or
+/// <see cref="OrderedSLCharacterExpression.SpecializePSL"/> for an exact value.
+/// Both PSL methods require the original row to act trivially on the SL center.
 /// </remarks>
 public sealed class SLCharacterExpression
 {
     /// <summary>The ambient GL expression. For a split restriction this gives the sum of all constituents.</summary>
     public GLCharacterExpression Lift { get; }
 
-    /// <summary>Power of the determinant generator relative to the chosen ambient class representative.</summary>
+    /// <summary>Supplied determinant exponent relative to the chosen class origin.</summary>
+    /// <remarks>The caller chooses the origin. Evaluation checks that the label lies between zero
+    /// and <see cref="ClassSplittingIndex"/> minus one. The eigenvalue phases alone do not fix it.</remarks>
     public int LabelPower { get; }
 
     /// <summary>
@@ -75,15 +78,17 @@ public sealed class SLCharacterExpression
     public int RestrictionIndex(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents)
     {
         ValidateFieldSize(fieldSize);
-        return CheckedRestrictionIndex(fieldSize, exponents, descendToPSL: false);
+        return CheckedSpectrum(fieldSize, exponents, descendToPSL: false).RestrictionIndex();
     }
 
     /// <summary>Selects a Whittaker-ordered SL constituent before choosing the field size.</summary>
-    /// <param name="order">The full number h of constituents of the restriction.</param>
+    /// <param name="order">The declared number h of constituents, checked against <see cref="RestrictionIndex"/> at q.</param>
     /// <param name="index">Zero-based eigenspace index. The Whittaker line fixes index zero.</param>
-    /// <param name="determinantPermutation">Translation by 1/h on dual slots in factor then Frobenius order.</param>
+    /// <param name="determinantPermutation">Zero-based images under translation by 1/h.
+    /// List the dual slots in factor order and then in Frobenius order within each factor.</param>
     /// <param name="originPower">Determinant exponent of a Jordan basis for the origin's unipotent part.
-    /// Use zero for concatenated standard upper Jordan chains. The exponent is reduced modulo h.</param>
+    /// Use the same origin as <see cref="LabelPower"/>. Concatenated standard upper Jordan chains
+    /// give zero. The returned expression stores the exponent modulo h.</param>
     /// <param name="additiveCharacterSquareClass">Square class of the absolute-trace scale, 1 or −1.</param>
     /// <param name="maximumTerms">Limit on the combined expansion and any remaining prime-field Gauss sum.</param>
     /// <returns>A symbolic SL expression. Specialization checks the exact self-twist and the class label.</returns>
@@ -119,10 +124,10 @@ public sealed class SLCharacterExpression
     /// <param name="exponents">One integer exponent per factor in <see cref="GLCharacterExpression.Factors"/> order.</param>
     /// <returns>The degree and ordered terms of the irreducible restriction, still symbolic in q and the orbit names.</returns>
     /// <remarks>
-    /// The SL center has order h = gcd(n, q − 1). Multiplying the representative by a
+    /// The SL center has order z = gcd(n, q − 1). Multiplying the representative by a
     /// central scalar c multiplies argument j by c raised to the size of dual partition j.
     /// The center acts trivially precisely when the weighted sum of exponents is divisible
-    /// by h. This condition applies even to an empty sum.
+    /// by z. This condition applies even to an empty sum.
     /// </remarks>
     /// <exception cref="ArgumentNullException">Either list is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The field size is invalid or the class label is outside its fibre.</exception>
@@ -136,13 +141,14 @@ public sealed class SLCharacterExpression
         BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents, bool descendToPSL)
     {
         ValidateMarkedClass(fieldSize, phases);
-        if (CheckedRestrictionIndex(fieldSize, exponents, descendToPSL) != 1)
+        if (CheckedSpectrum(fieldSize, exponents, descendToPSL).RestrictionIndex() != 1)
             throw new NotSupportedException("The restriction splits. An individual SL constituent formula is required.");
         return (Lift.Degree, Lift.Terms);
     }
 
     // Every constituent has the same central action as the original GL row.
-    internal int CheckedRestrictionIndex(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents, bool descendToPSL)
+    internal GLCharacterSpectrum CheckedSpectrum(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents,
+        bool descendToPSL)
     {
         var spectrum = new GLCharacterSpectrum(Lift.Factors, fieldSize, exponents);
         if (descendToPSL)
@@ -151,7 +157,7 @@ public sealed class SLCharacterExpression
             if (spectrum.CentralExponent % centerOrder != 0)
                 throw new ArgumentException("The SL center must act trivially for descent to PSL.", nameof(exponents));
         }
-        return spectrum.RestrictionIndex();
+        return spectrum;
     }
 
     internal (long Prime, int Exponent) ValidateMarkedClass(BigInteger fieldSize, IReadOnlyList<Rational> phases)

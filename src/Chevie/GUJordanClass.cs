@@ -3,9 +3,11 @@ namespace Chevie;
 // Adapted from TsChevie's UnitaryClassCatalog.ts (MIT, see PROVENANCE.md).
 /// <summary>A rational Jordan class of the full unitary isometry group GU(n, q).</summary>
 /// <remarks>
-/// Each name represents a nonzero eigenvalue under x ↦ x^(−q). Realizing the label requires
-/// the declared periods and the inequalities in <see cref="OrbitConditions"/>. The class
-/// polynomials depend only on the degrees and partitions and are computed on first use.
+/// Each name represents a nonzero eigenvalue of declared period d under x ↦ x^(−q).
+/// A realization must satisfy <see cref="GUPrimary.FieldDegree"/>, <see cref="GUPrimary.NormToDegree"/>
+/// and <see cref="OrbitConditions"/>. The polynomials depend only on degrees and partitions.
+/// Check <see cref="ClassMultiplicity"/> for availability at a particular q before interpreting
+/// <see cref="ClassSize"/>.
 /// </remarks>
 public sealed class GUJordanClass
 {

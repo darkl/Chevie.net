@@ -52,6 +52,9 @@ public class OrderedSLCharacterTests
         var sl = Expression(s);
         var phases = s.Primary.Select(p => Rational.Parse(p.Phase)).ToArray();
         var exponents = s.Exponents.Select(x => new BigInteger(x)).ToArray();
+        // Use negative representatives of the same dual orbits, including nontrivial periods.
+        var shifted = s.Factors.Select((factor, i) =>
+            exponents[i] - (BigInteger.Pow(s.Q, factor.Degree) - 1)).ToArray();
         Assert.Throws<NotSupportedException>(() => sl.IrreducibleValue(s.Q, phases, exponents));
         Assert.Equal(s.Order, s.Rows.Length);
         foreach (var row in s.Rows)
@@ -72,6 +75,9 @@ public class OrderedSLCharacterTests
                 CheckComponent(row.Components[i], f.Components[i]);
 
             var result = f.Specialize(s.Q, phases, exponents);
+            var equivalent = f.Specialize(s.Q, phases, shifted);
+            Assert.Equal(result.Value, equivalent.Value);
+            Assert.Equal<SLTraceContribution>(result.Terms, equivalent.Terms);
             Assert.Equal(f.Degree.Evaluate(s.Q), result.Degree);
             Assert.Equal(row.Value.Number(), result.Value);
             Assert.Equal(row.Terms.Length, f.Terms.Count);

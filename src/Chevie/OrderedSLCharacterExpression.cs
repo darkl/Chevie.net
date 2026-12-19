@@ -5,9 +5,10 @@ namespace Chevie;
 // Adapted from OrderedLinearCharacter.ts in TsChevie (MIT, see PROVENANCE.md).
 /// <summary>An individual SL constituent with fixed Whittaker ordering and class origin.</summary>
 /// <remarks>
-/// Construct with <see cref="SLCharacterExpression.OrderedConstituent"/>. The expression is
-/// conditional on the supplied determinant permutation. <see cref="Specialize"/> verifies it
-/// against the actual dual exponents before evaluating any component.
+/// Construct with <see cref="SLCharacterExpression.OrderedConstituent"/>. Both <see cref="Specialize"/>
+/// and <see cref="SpecializePSL"/> check the full self-twist order and the supplied permutation
+/// against the dual exponents. The relative label and its Jordan basis origin are caller supplied.
+/// <see cref="SpecializePSL"/> also checks the action of the SL center on the original GL row.
 /// </remarks>
 public sealed class OrderedSLCharacterExpression
 {
@@ -26,7 +27,10 @@ public sealed class OrderedSLCharacterExpression
     /// <summary>Translation by 1/h in factor order, then Frobenius order.</summary>
     public IReadOnlyList<int> DeterminantPermutation { get; }
 
-    /// <summary>Jordan-basis determinant exponent of the chosen class origin, reduced modulo h.</summary>
+    /// <summary>Jordan-basis determinant exponent of the chosen class origin, reduced modulo <see cref="Order"/>.</summary>
+    /// <remarks>The Fourier weight uses the relative class label plus this exponent minus <see cref="Index"/>.
+    /// Retain the original exponent if you plan to change origins. The class splitting index can differ
+    /// from the self-twist order.</remarks>
     public int OriginPower { get; }
 
     /// <summary>Square class of the scale of the absolute-trace additive character.</summary>
@@ -41,7 +45,8 @@ public sealed class OrderedSLCharacterExpression
     /// <summary>Divisor components in increasing order, beginning with the ambient GL term.</summary>
     public IReadOnlyList<SLTraceComponent> Components { get; }
 
-    /// <summary>Ordered symbolic terms, retaining zero Fourier weights and formal Gauss factors.</summary>
+    /// <summary>Symbolic terms in divisor order and then GL term order, including zero weights.
+    /// Each specialization returns one <see cref="SLTraceContribution"/> per term in the same order.</summary>
     public IReadOnlyList<SLTraceTerm> Terms { get; }
 
     internal OrderedSLCharacterExpression(SLCharacterExpression source, int order, int index,
@@ -124,8 +129,8 @@ public sealed class OrderedSLCharacterExpression
         var field = Source.ValidateMarkedClass(fieldSize, phases);
         if (field.Prime == 2 && AdditiveCharacterSquareClass < 0)
             throw new ArgumentException("All additive scales are squares in characteristic two.", nameof(AdditiveCharacterSquareClass));
-        var actualOrder = Source.CheckedRestrictionIndex(fieldSize, exponents, descendToPSL);
-        var dual = domain.ValidateTwist(fieldSize, exponents, actualOrder);
+        var spectrum = Source.CheckedSpectrum(fieldSize, exponents, descendToPSL);
+        var dual = domain.ValidateTwist(fieldSize, spectrum);
         var byName = Source.Lift.Class.Primary.Select((p, i) => (p.Orbit, Phase: phases[i]))
             .ToDictionary(x => x.Orbit, x => x.Phase);
         var result = new List<SLTraceContribution>(Terms.Count);

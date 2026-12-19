@@ -54,6 +54,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.45` | 625 source/package tests including ordered SL constituents and exact Gauss products |
 | `0.1.0-alpha.46` | 652 source/package tests including ordered PSL descent and determinant mark transport |
 | `0.1.0-alpha.47` | 674 source/package tests including GU Jordan classes and signed Frobenius orbit conditions |
+| `0.1.0-alpha.48` | 674 source/package tests including equivalent dual exponents for all ordered SL rows and API compatibility with alpha.47 |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -209,6 +210,8 @@ components and 182 ordered terms, including compressed partitions,
 dual coordinates, Whittaker intervals, rational polynomial weights,
 formal Gauss products and exact cyclotomic evaluations. The generator
 also checks that summing all h rows recovers the ambient GL value.
+For each ordered row the C# tests subtract q^d − 1 from each degree-d
+exponent and verify that every contribution and the total stay unchanged.
 
 Changing only the determinant origin in SL(2, 3) exchanges the two
 unequal third roots of unity. Other cases cover nonsquare additive

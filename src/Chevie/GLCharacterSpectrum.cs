@@ -6,7 +6,8 @@ namespace Chevie;
 // and ScalarStabilizer.ts (MIT, see PROVENANCE.md).
 internal sealed class GLCharacterSpectrum
 {
-    private readonly Dictionary<(int Degree, BigInteger Residue), GLCharacterFactor> points = [];
+    private readonly Dictionary<int, BigInteger> moduli = [];
+    private readonly Dictionary<(int Degree, BigInteger Residue), (GLCharacterFactor Factor, int Slot)> points = [];
     private readonly BigInteger fieldSize;
 
     internal BigInteger CentralExponent { get; }
@@ -23,17 +24,31 @@ internal sealed class GLCharacterSpectrum
         for (var i = 0; i < factors.Count; i++)
         {
             var factor = factors[i];
-            var modulus = BigInteger.Pow(fieldSize, factor.Degree) - 1;
+            if (!moduli.TryGetValue(factor.Degree, out var modulus))
+            {
+                modulus = BigInteger.Pow(fieldSize, factor.Degree) - 1;
+                moduli.Add(factor.Degree, modulus);
+            }
             var residue = exponents[i] % modulus;
             if (residue.Sign < 0) residue += modulus;
             CentralExponent += factor.Multiplicity * residue;
             for (var j = 0; j < factor.Degree; j++)
             {
-                if (!points.TryAdd((factor.Degree, residue), factor))
+                if (!points.TryAdd((factor.Degree, residue), (factor, points.Count)))
                     throw new ArgumentException("Dual orbits must have their full periods and be disjoint.", nameof(exponents));
                 residue = residue * fieldSize % modulus;
             }
         }
+    }
+
+    // Restore the original factor and Frobenius order independently of dictionary traversal.
+    // Only ordered constituents need the exact phases of all validated slots.
+    internal Rational[] SlotPhases()
+    {
+        var phases = new Rational[points.Count];
+        foreach (var ((degree, residue), point) in points)
+            phases[point.Slot] = new Rational(residue, moduli[degree]);
+        return phases;
     }
 
     // A rational determinant twist commutes with Frobenius, preserving each period d.
@@ -41,8 +56,7 @@ internal sealed class GLCharacterSpectrum
     // one point determines k modulo q - 1, so only the supplied points need testing.
     internal int RestrictionIndex()
     {
-        var steps = points.Keys.Select(p => p.Degree).Distinct().ToDictionary(
-            d => d, d => (BigInteger.Pow(fieldSize, d) - 1) / (fieldSize - 1));
+        var steps = moduli.ToDictionary(p => p.Key, p => p.Value / (fieldSize - 1));
         var first = points.Keys.First();
         var count = 0;
         foreach (var target in points.Keys)
@@ -56,12 +70,11 @@ internal sealed class GLCharacterSpectrum
         bool PreservesPartitions(BigInteger k)
         {
             if (k.Sign < 0) k += fieldSize - 1;
-            foreach (var ((degree, residue), factor) in points)
+            foreach (var ((degree, residue), point) in points)
             {
-                var step = steps[degree];
-                var shifted = (residue + k * step) % (step * (fieldSize - 1));
+                var shifted = (residue + k * steps[degree]) % moduli[degree];
                 if (!points.TryGetValue((degree, shifted), out var other) ||
-                    !factor.Partition.SequenceEqual(other.Partition)) return false;
+                    !point.Factor.Partition.SequenceEqual(other.Factor.Partition)) return false;
             }
             return true;
         }

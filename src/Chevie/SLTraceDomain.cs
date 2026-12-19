@@ -88,17 +88,20 @@ internal sealed class SLTraceDomain
     }
 
     // A permutation of the right order may still be the wrong generator.
-    internal Rational[] ValidateTwist(BigInteger q, IReadOnlyList<BigInteger> exponents, int actualOrder)
+    internal Rational[] ValidateTwist(BigInteger q, GLCharacterSpectrum exponents)
     {
-        if ((q - 1) % order != 0 || actualOrder != order)
+        if ((q - 1) % order != 0 || exponents.RestrictionIndex() != order)
             throw new ArgumentException("The selected order must equal the full rational stabilizer order.", nameof(exponents));
 
-        var phases = factors.Select((f, i) => new Rational(exponents[i], BigInteger.Pow(q, f.Degree) - 1)).ToArray();
-        var expanded = slots.Select(s => phases[s.Factor] * BigInteger.Pow(q, s.Power)).ToArray();
+        var expanded = exponents.SlotPhases();
+        var phases = new Rational[factors.Count];
         var shift = new Rational(1, order);
         for (var i = 0; i < slots.Length; i++)
+        {
             if (!(expanded[i] + shift - expanded[permutation[i]]).IsInteger)
                 throw new ArgumentException("The permutation must translate dual phases by 1/h.", nameof(exponents));
+            if (slots[i].Power == 0) phases[slots[i].Factor] = expanded[i];
+        }
         return phases;
     }
 }

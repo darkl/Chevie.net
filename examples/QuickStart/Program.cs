@@ -73,10 +73,13 @@ if (slConstituent.Value != e3 || slConstituent.Degree != 1 || ordered.Components
     throw new InvalidOperationException("Installed package ordered SL(2) check failed.");
 Console.WriteLine($"The SL(2, 3) constituent of index {ordered.Index} has value {slConstituent.Value} on class label {sl.LabelPower}.");
 
-var pslConstituent = ordered.SpecializePSL(3, phases: [new Rational(1, 2)], exponents: [2]);
-if (pslConstituent.Value != slConstituent.Value || pslConstituent.Degree != 1)
+// The lift and its negative have the same unipotent part. Keep the label, origin and index.
+var pslConstituent = ordered.SpecializePSL(3, phases: [0], exponents: [2]);
+var translated = ordered.SpecializePSL(3, phases: [new Rational(1, 2)], exponents: [2]);
+if (pslConstituent.Value != slConstituent.Value || pslConstituent.Degree != 1 ||
+    translated.Value != pslConstituent.Value)
     throw new InvalidOperationException("Installed package ordered PSL(2) descent check failed.");
-Console.WriteLine($"The central translate gives the same ordered PSL(2, 3) value {pslConstituent.Value}.");
+Console.WriteLine($"Both lifts give {pslConstituent.Value} for PSL(2, 3) constituent {ordered.Index}.");
 
 var projective = new SLCharacterExpression(new GLJordanClass(2, new GLPrimary("b", 2, 1)),
     [new("eta", 2, 1)]);

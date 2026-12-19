@@ -8,7 +8,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.47 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.48 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -270,9 +270,19 @@ Console.WriteLine(value.Terms[0].Coefficient);
 // -1
 ```
 
-Here the regular unipotent GL class contains two SL classes. In general
-`ClassSplittingIndex(q)` is the gcd of q − 1 and all Jordan block sizes.
-Valid label powers start at zero and are strictly below this index.
+The regular unipotent GL class contains two SL classes. Independently,
+the GL row restricts to one character for exponent 1 and splits into two
+for exponent 2. The following counts govern the choice of labels and
+the descent to PSL.
+
+| Quantity | What it counts | How it is used |
+| --- | --- | --- |
+| `ClassSplittingIndex(q)` | SL classes within a determinant-one GL class | The supplied `labelPower` lies between zero and this index minus one. |
+| `RestrictionIndex(q, exponents)` | Constituents of the GL restriction | Supply this number h as `order` and select an `index` from 0 to h − 1. |
+| z = gcd(n, q − 1) | Scalars in the SL center | Both PSL methods check the weighted dual exponent sum modulo z. |
+
+The class splitting index is the gcd of q − 1 and all Jordan block sizes.
+It can be computed before choosing the eigenvalue phases.
 
 Supply one rational phase modulo one per primary in class order, and one
 integer exponent per dual factor in row order. Phase zero denotes the
@@ -283,9 +293,9 @@ phases weighted by the primary multiplicities must be integral.
 `RestrictionIndex` counts the determinant twists that preserve the dual
 orbits and their full partitions. Adding a common integer multiple of
 `DeterminantTwist` to the exponent vector leaves the restriction unchanged.
-In the example, exponent 1 gives one character with value −1 on both
-classes. Exponent 2 gives two constituents. `IrreducibleValue` throws
-`NotSupportedException` for such a split, even if the sum in `Lift` vanishes.
+Exponent 1 gives value −1 on both classes. For exponent 2,
+`IrreducibleValue` throws `NotSupportedException` even if the sum
+in `Lift` vanishes.
 
 These checks use a supplied prime power q from 2 through 2^53 − 1 and
 verify the declared periods and disjointness on both sides. The returned
@@ -302,33 +312,43 @@ using System;
 using Chevie;
 
 var label = new GLJordanClass(2, new GLPrimary("x", 1, 2));
-var sl = new SLCharacterExpression(label, [new("eta", 2, 1)]);
+var sl = new SLCharacterExpression(label, [new("eta", 2, 1)], labelPower: 0);
 var first = sl.OrderedConstituent(2, 0, [1, 0], originPower: 0);
 var second = sl.OrderedConstituent(2, 1, [1, 0], originPower: 0);
 Console.WriteLine(first.Degree);
 Console.WriteLine(first.Components[1].Coefficient);
 var a = first.Specialize(3, phases: [0], exponents: [2]);
 var b = second.Specialize(3, phases: [0], exponents: [2]);
-Console.WriteLine(a.Value == Cyclotomic.RootOfUnity(3));
+Console.WriteLine(a.Degree);
+Console.WriteLine(a.Value);
 Console.WriteLine(b.Value == a.Value.Conjugate());
+Console.WriteLine(a.Value + b.Value);
 // 1/2*q - 1/2
 // 1/2
+// 1
+// E(3)
 // True
-// True
+// -1
 ```
 
-The permutation acts on dual slots in factor order, then Frobenius
-order. At q = 3, the dual phases 2/8 and 6/8 are exchanged by adding
-1/2. `Specialize` checks this translation by 1/h and the full
+The first two outputs are the symbolic degree and the weight of the
+order-two component. At q = 3 the degree is one. The first value is a
+primitive cube root of unity, the second is its conjugate, and their
+sum recovers the GL value −1.
+
+Supply the permutation as zero-based images of the dual slots in factor
+order, then Frobenius order. At q = 3, adding 1/2 exchanges the dual
+phases 2/8 and 6/8. `Specialize` checks this translation by 1/h and the full
 restriction index, including when a Fourier coefficient vanishes.
 
 Index zero is fixed by the Whittaker normalization. `WhittakerIntervals`
 gives the degree-weighted column lengths of the dual partitions.
 The class label is relative to a chosen representative. Supply
 `originPower` as the determinant exponent of a Jordan basis of its
-unipotent part, modulo h. Concatenated standard upper Jordan chains
-give origin zero. The Fourier exponent is `labelPower + originPower − index`.
-Changing the origin to one exchanges the two values above.
+unipotent part. Concatenated standard upper Jordan chains give origin
+zero. The expression stores the exponent modulo h. The Fourier exponent
+is `labelPower + originPower − index`. Changing only `originPower` to one
+exchanges the two values above.
 
 `Components` lists the divisors d of h that divide every Jordan block
 size. Each component retains its GL(n/d) expression, compressed dual
@@ -365,12 +385,12 @@ Console.WriteLine(value.Terms[0].Coefficient);
 // -1
 ```
 
-The SL center has order h = gcd(n, q − 1). Multiplying a representative
+The SL center has order z = gcd(n, q − 1). Multiplying a representative
 by a central scalar c multiplies argument j by c raised to the size of
 dual partition j. The value is independent of the representative when
-the sum of the exponents weighted by those sizes is zero modulo h.
+the sum of the exponents weighted by those sizes is zero modulo z.
 
-In PSL(2, 5), h = 2. The phases 1/6 and 2/3 differ by the central
+In PSL(2, 5), z = 2. The phases 1/6 and 2/3 differ by the central
 scalar −1. Both give the same value 1 for exponent 2 in the symbolic
 sum −η(b) − η(F(b)). Exponent 1 fails the center check. The GL center
 has order 4 here, so exponent 2 would also fail the PGL descent check.
@@ -390,20 +410,26 @@ using System;
 using Chevie;
 
 var label = new GLJordanClass(4, new GLPrimary("b", 2, 2));
-var sl = new SLCharacterExpression(label, [new("eta", 2, 2)], labelPower: 0);
-var first = sl.OrderedConstituent(2, 0, [1, 0], originPower: 1);
-var second = sl.OrderedConstituent(2, 1, [1, 0], originPower: 1);
-Console.WriteLine(first.SpecializePSL(3, phases: [new Rational(1, 4)], exponents: [2]).Value);
-Console.WriteLine(second.SpecializePSL(3, phases: [new Rational(1, 4)], exponents: [2]).Value);
-// 0
-// 3
+var companion = new SLCharacterExpression(label, [new("eta", 2, 2)], labelPower: 0);
+var standard = new SLCharacterExpression(label, [new("eta", 2, 2)], labelPower: 1);
+for (var index = 0; index < 2; index++)
+{
+    var row = companion.OrderedConstituent(2, index, [1, 0], originPower: 1);
+    var rebased = standard.OrderedConstituent(2, index, [1, 0], originPower: 0);
+    var original = row.SpecializePSL(3, phases: [new Rational(1, 4)], exponents: [2]);
+    var translated = rebased.SpecializePSL(3, phases: [new Rational(3, 4)], exponents: [2]);
+    Console.WriteLine($"Index {index} gives {original.Value} on the first lift and {translated.Value} on the second.");
+}
+// Index 0 gives 0 on the first lift and 0 on the second.
+// Index 1 gives 3 on the first lift and 3 on the second.
 ```
 
 Multiplying the lift by −1 changes the phase to 3/4 and leaves the
 unipotent part unchanged. Keep the same determinant mark and constituent
 index. If you also change the origin, compensate in the relative class
-label so its sum with the original Jordan determinant exponent stays
-fixed modulo the class splitting index. Here switching from the companion
+label so its sum with the Jordan determinant exponent stays fixed
+modulo the class splitting index. Use the supplied exponent before
+reduction modulo h. Here switching from the companion
 origin to standard chains requires `originPower: 0` and `labelPower: 1`.
 Leaving the label at zero exchanges the two values. The caller supplies
 both markings because the eigenvalue phases alone do not determine them.
@@ -425,10 +451,12 @@ Console.WriteLine(label.TypeName);
 Console.WriteLine(label.CentralizerOrder.Evaluate(3));
 Console.WriteLine(label.ClassSize.Evaluate(3));
 Console.WriteLine(label.ClassMultiplicity.Evaluate(3));
+Console.WriteLine(label.ClassMultiplicity.Evaluate(2));
 // 1:[2] | 2:[1]
 // 96
 // 544320
 // 8
+// 0
 ```
 
 The two eigenvalues in orbit `b` give a split factor q² − 1. The
