@@ -1,6 +1,6 @@
 namespace Chevie;
 
-internal enum BCFamily { SpOdd, SpCharacteristicTwo, GSpOdd, SOOdd, SOPlus, SOMinus }
+internal enum BCFamily { SpOdd, SpCharacteristicTwo, GSpOdd, SOOdd, SOCharacteristicTwo, SOPlus, SOMinus }
 
 // Type B/C/D symbols and Jordan inversion follow TsChevie,
 // Chevie.jl Symbols.jl, weylbc.jl and weyld.jl. Jean Michel & Goetz Pfeiffer (C) 1994–2012.

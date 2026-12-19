@@ -1,4 +1,4 @@
-// Symplectic Green and unipotent character fixtures. See PROVENANCE.md.
+// Symplectic fixtures and odd-dimensional SO Green comparisons. See PROVENANCE.md.
 import assert from 'node:assert/strict';
 import { terms, fromOracle, save } from './bc-fixtures.mjs';
 import { greenTable, oracle, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
@@ -67,6 +67,11 @@ assert.deepEqual(evenSimilitudes.map(c => c.dimension), [2, 4, 6, 8]);
 const evenAdjoint = evenSource.cases.filter(c => c.family === 'psp' && c.characteristic === 2);
 assert.deepEqual(evenAdjoint.map(c => c.dimension), [2, 4, 6, 12]);
 
+const oddSOReferences = evenSource.cases.filter(c =>
+  c.family === 'so' && c.characteristic === 2 && c.dimension % 2 === 1);
+assert.deepEqual(oddSOReferences.map(c => c.dimension), [3, 5, 7, 9]);
+assert.throws(() => rootdatum('so', 1), /at least 3/);
+
 function evenGreen(dimension, classes, references) {
   const t = greenTable(classes);
   const { rowNames, columnNames, rowPartitions, columnPartitions } = t;
@@ -125,7 +130,14 @@ for (let dimension = 2; dimension <= 12; dimension += 2) {
   const sp = evenTablesFor('sp', dimension, evenReferences);
   assert.deepEqual(evenTablesFor('csp', dimension, evenSimilitudes), sp);
   assert.deepEqual(evenTablesFor('psp', dimension, evenAdjoint), sp);
-  console.log('Characteristic two Sp, GSp and PGSp', dimension, sp.green.rowNames.length,
+  // The polar quotient preserves every Green entry and rational column.
+  // Check the public SO table independently before reusing the Sp fixture.
+  const oddDimension = dimension + 1;
+  const so = unipotentClasses(rootdatum('so', oddDimension), 2);
+  assert.deepEqual(evenGreen(oddDimension, so, oddSOReferences), {
+    ...sp.green, dimension: oddDimension, rowNames: sp.green.rowNames.map(name => name.replace(/^C/, 'B'))
+  });
+  console.log('Characteristic two Sp, GSp and PGSp', dimension, 'and SO Green', oddDimension, sp.green.rowNames.length,
     sp.characters.rowNames.length, sp.green.columnNames.length);
   evenTables.push(sp.green);
   evenCharacters.push(sp.characters);

@@ -152,6 +152,19 @@ use the following additional sources.
   and contributors (2025) and credit Jean Michel and Goetz Pfeiffer
   (1994–2012) for the B/C source.
 
+## Odd-dimensional special orthogonal Green tables in characteristic two
+
+- The shared XSP(4,2) correspondence for types B and C and the marked
+  partitions of the symplectic polar quotient follow the pinned TsChevie
+  `src/unipotent/classical/springer/ClassicalSpringer.ts` and
+  `ClassicalClassParameters.ts`. The Green calculation uses the same
+  B/C sources cited above for Sp.
+- The generator verifies the type B row labels and all shared entries of
+  `sp-green-p2.json` against the public TsChevie `so` tables. It also checks
+  the odd-dimensional `so` cases in `test/fixtures/oracles/classical-characteristic-two.json`
+  from Chevie.jl revision `a0a6890387c924be4e12cf6857c9ede87456be10`
+  under the [MIT notice](LICENSES/Chevie.jl.txt) cited above.
+
 ## Split even-dimensional special orthogonal tables in odd characteristic
 
 - The even signed Weyl group characters, split cycle indices and generalized

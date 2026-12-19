@@ -101,7 +101,19 @@ public sealed class GreenTable : UnipotentClassTable
     /// </remarks>
     /// <param name="dimension">Dimension 2n + 1 of the orthogonal space, with n at least one.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is even or less than three.</exception>
-    public static OddOrthogonalGreenTable SO(int dimension) => new(dimension);
+    public static OddOrthogonalGreenTable SO(int dimension) => new(dimension, BCFamily.SOOdd);
+
+    /// <summary>Computes the generalized Green table of split SO(2n + 1, q) in characteristic two.</summary>
+    /// <remarks>
+    /// The polar quotient identifies the rational group with Sp(2n, q). Class partitions,
+    /// epsilon markings, sizes and Green entries agree with <see cref="SpCharacteristicTwo"/>
+    /// in dimension 2n. Relative Weyl classes retain type B labels from rank two.
+    /// SO(3) uses type A₁ labels on both axes. Evaluate the polynomials at a power of two.
+    /// </remarks>
+    /// <param name="dimension">Odd dimension 2n + 1 of the quadratic space, with n at least one.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is even or less than three.</exception>
+    public static OddOrthogonalGreenTable SOCharacteristicTwo(int dimension) =>
+        new(dimension, BCFamily.SOCharacteristicTwo);
 
     /// <summary>Compute generalized Green functions for split SO⁺(2n, q) in odd characteristic.</summary>
     /// <remarks>

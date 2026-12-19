@@ -9,6 +9,7 @@ public class OddOrthogonalGreenTests
     public void MatchesEverySeriesAndRationalClass(int dimension)
     {
         var table = GreenTable.SO(dimension);
+        Assert.Empty(table.EpsilonZeroParts);
         var reference = OddOrthogonal.Single(t => t.Dimension == dimension);
         CheckColumns(reference, table.ColumnNames, table.ColumnPartitions, table.Classes, table.ClassSizes);
         CheckGreenRows(reference, table.RowNames, table.RowPartitions, table.RowBipartitions,

@@ -46,6 +46,14 @@ if (so[torus, form].Evaluate(3) != 4 || so.ClassSizes[form].Evaluate(3) != 240)
     throw new InvalidOperationException("Installed package SO(5, 3) Green function check failed.");
 Console.WriteLine($"SO(5, 3) has Green value {so[torus, form].Evaluate(3)} on class 311(2).");
 
+var soEvenField = GreenTable.SOCharacteristicTwo(5);
+var soRow = soEvenField.RowNames.ToList().IndexOf("B2:1,1|");
+var soMarked = soEvenField.ColumnNames.ToList().IndexOf("(22)");
+if (soEvenField[soRow, soMarked].Evaluate(4) != 25 || soEvenField.ClassSizes[soMarked].Evaluate(4) != 255 ||
+    !soEvenField.EpsilonZeroParts[soMarked].SequenceEqual(new[] { 2 }))
+    throw new InvalidOperationException("Installed package SO(5, 4) Green function check failed.");
+Console.WriteLine($"SO(5, 4) has Green value {soEvenField[soRow, soMarked].Evaluate(4)} on class (22).");
+
 var soCharacters = UnipotentValues.SO(5);
 var soCuspidal = soCharacters.RowNames.ToList().IndexOf("(0,1,2|)");
 if (soCharacters.ColumnNames[form] != "311(2)" || soCharacters[soCuspidal, form] != q ||

@@ -24,7 +24,7 @@ internal sealed class BCTableData
     {
         type = family switch
         {
-            BCFamily.SOOdd => 'B',
+            BCFamily.SOOdd or BCFamily.SOCharacteristicTwo => 'B',
             BCFamily.SOPlus or BCFamily.SOMinus => 'D',
             _ => 'C'
         };
@@ -35,9 +35,13 @@ internal sealed class BCTableData
             throw new ArgumentOutOfRangeException(nameof(dimension), "Type B requires an odd dimension.");
         if (type == 'C' && dimension % 2 != 0)
             throw new ArgumentOutOfRangeException(nameof(dimension), "A symplectic space has even dimension.");
-        characteristicTwo = family == BCFamily.SpCharacteristicTwo;
+
+        // At even q, SO(2n+1) acts on its 2n-dimensional symplectic polar quotient.
+        // Use the same XSP(4,2) systems as Sp while retaining type B row labels.
+        var springerFamily = family == BCFamily.SOCharacteristicTwo ? BCFamily.SpCharacteristicTwo : family;
+        characteristicTwo = springerFamily == BCFamily.SpCharacteristicTwo;
         Rank = dimension / 2;
-        (Series, var supports) = Build(Rank, Weyl, family);
+        (Series, var supports) = Build(Rank, Weyl, springerFamily);
         var classes = supports.SelectMany((s, i) =>
             Enumerable.Range(0, s.Order).Select(j => (Geometric: i, Component: j))).ToArray();
         Classes = Array.AsReadOnly(classes);
