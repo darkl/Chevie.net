@@ -44,6 +44,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.35` | 426 source/package tests including odd-dimensional Spin character values and the Spin(5, 9) cuspidal character |
 | `0.1.0-alpha.36` | 426 source/package tests with shared low-rank SO⁺ ordering in characteristic two and consolidated Spin class projection |
 | `0.1.0-alpha.37` | 452 source/package tests including rational Jordan classes and a mixed GL(4, 3) example |
+| `0.1.0-alpha.38` | 478 source/package tests including unipotent characters on supplied GL classes and a mixed GL(6, 3) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -112,6 +113,21 @@ To regenerate the fixture from the checkout built above, run
 ```sh
 node eng/oracles/gl-jordan.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/gl-jordan.json
+```
+
+### Unipotent characters on supplied GL classes
+
+The 17 columns in `gl-unipotent-columns.json` cover selected inputs
+from GL(1) through GL(8), including semisimple and mixed classes.
+`GLUnipotentColumnTests` checks ordered names, partitions and all 116
+polynomials against the pinned ordinary character expansion with trivial
+torus character. A separate regression compares all unipotent columns
+through dimension six with `UnipotentValues.GL(n)`. A regular elliptic
+class in GL(11) checks the alternating hook values beyond the fixture.
+
+```sh
+node eng/oracles/gl-unipotent-columns.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/gl-unipotent-columns.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

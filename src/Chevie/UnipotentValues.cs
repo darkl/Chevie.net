@@ -1,6 +1,6 @@
 namespace Chevie;
 
-/// <summary>Irreducible unipotent character values restricted to unipotent classes.</summary>
+/// <summary>Unipotent character tables on unipotent classes and evaluation on supplied GL classes.</summary>
 public sealed class UnipotentValues : UnipotentClassTable
 {
     /// <summary>Computes the symbolic unipotent character values of split GL(n, q).</summary>
@@ -12,6 +12,17 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is less than one.</exception>
     public static UnipotentValues GL(int n) => new(n, unitary: false);
+
+    /// <summary>Computes all unipotent irreducible character values on one supplied GL(n, q) class.</summary>
+    /// <param name="label">A rational Jordan class with named Frobenius orbits.</param>
+    /// <returns>One column of polynomials in q in the row order of <see cref="GL(int)"/>.</returns>
+    /// <remarks>
+    /// Semisimple and mixed classes are allowed. The trivial torus character makes the values
+    /// independent of the orbit names. The declared periods and distinctness conditions still
+    /// apply when realizing the class over a finite field.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The class label is null.</exception>
+    public static GLUnipotentColumn GLOnClass(GLJordanClass label) => new(label);
 
     /// <summary>Computes unipotent character restrictions for the unitary isometry group GU(n, q).</summary>
     /// <remarks>

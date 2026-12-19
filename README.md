@@ -7,7 +7,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.37 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.38 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -75,6 +75,36 @@ extension fields, each tuple `(left, right, power)` in `OrbitConditions`
 requires left ≠ F^power(right), where F(x) = x^q. These conditions
 describe exact periods and disjoint orbits. The constructor validates
 the input without choosing field elements.
+
+### Unipotent characters on a supplied GL class
+
+`UnipotentValues.GLOnClass` accepts any `GLJordanClass` of positive
+dimension, including semisimple and mixed classes. It returns one
+`GLUnipotentColumn` in the same character order as `UnipotentValues.GL(n)`.
+Use `RowPartitions` to identify a row and the zero-based indexer to
+obtain its polynomial in q.
+
+```csharp
+using System;
+using Chevie;
+
+var mixed = new GLJordanClass(6, new GLPrimary("b", 2, 1, 1), new GLPrimary("a", 1, 2));
+var column = UnipotentValues.GLOnClass(mixed);
+Console.WriteLine(column.RowNames[3]);
+Console.WriteLine(column[3]);
+Console.WriteLine(column[3].Evaluate(3));
+// 222
+// q^2 + 1
+// 10
+```
+
+In this example the degree-two orbit contributes four dimensions and
+the size-two block contributes two. The character indexed by (2, 2, 2)
+has value 10 on this class in GL(6, 3). For an orbit of degree d the
+calculation uses the local GL Green functions at qᵈ. The trivial torus
+character makes the result independent of the names and order of the
+orbits. The original label remains available as `column.Class`, including
+its conditions for realizing the class over a particular field.
 
 ## Tables on unipotent classes
 

@@ -17,6 +17,16 @@ supply the identifier, normalization and Frobenius conventions for named
 representatives. The generator `eng/oracles/gl-jordan.mjs` uses these
 helpers to produce the test fixture `gl-jordan.json`.
 
+The unipotent character column specializes the same revision's
+`irreducible/type-a/{GeneralLinearCharacter,LinearCharacterExpansion}.ts`
+and `symbolic/signed-cycles/{LinearBlocks,SignedBlockMatching}.ts`
+to a single degree-one dual factor with trivial character. The C#
+implementation groups assignments by relative cycle partitions and
+uses the split Green tables below. The generator
+`eng/oracles/gl-unipotent-columns.mjs` sums the coefficients returned
+by `generalLinearCharacterExpression` with every torus character value
+equal to one.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

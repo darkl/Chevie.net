@@ -23,6 +23,12 @@ if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) !=
     throw new InvalidOperationException("Installed package GL(4) Jordan class check failed.");
 Console.WriteLine($"GL(4, 3) Jordan type {jordan.TypeName} has {jordan.ClassMultiplicity.Evaluate(3)} classes of size {jordan.ClassSize.Evaluate(3)}.");
 
+var mixed = new GLJordanClass(6, new GLPrimary("b", 2, 1, 1), new GLPrimary("a", 1, 2));
+var column = UnipotentValues.GLOnClass(mixed);
+if (column.RowNames[3] != "222" || column[3] != q.Pow(2) + 1 || column[3].Evaluate(3) != 10)
+    throw new InvalidOperationException("Installed package GL(6) mixed class check failed.");
+Console.WriteLine($"GL(6, 3) character {column.RowNames[3]} has value {column[3].Evaluate(3)} on mixed type {mixed.TypeName}.");
+
 var green = GreenTable.GL(3);
 var value = green[1, 0];
 if (value != 1 - q.Pow(3) || value.Evaluate(2) != -7)
