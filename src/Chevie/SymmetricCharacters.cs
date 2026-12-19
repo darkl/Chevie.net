@@ -1,8 +1,9 @@
+using System.Globalization;
 using System.Numerics;
 
 namespace Chevie;
 
-// Murnaghan–Nakayama recursion for the Weyl characters used by split type A.
+// Murnaghan–Nakayama recursion for the Weyl characters used by split type A and signed cycle characters.
 // Based on TsChevie's SymmetricCharacters.ts (MIT, see PROVENANCE.md).
 internal sealed class SymmetricCharacters
 {
@@ -32,6 +33,12 @@ internal sealed class SymmetricCharacters
 
         Visit(n, n, 0);
         return partitions[n] = result.ToArray();
+    }
+
+    internal static string PartitionName(int[] parts)
+    {
+        var digits = parts.Select(i => i.ToString(CultureInfo.InvariantCulture));
+        return parts.Length > 0 && parts[0] >= 10 ? "(" + string.Join(",", digits) + ")" : string.Concat(digits);
     }
 
     internal static BigInteger Centralizer(int[] cycles)
@@ -65,7 +72,7 @@ internal sealed class SymmetricCharacters
 
     // A border strip occupies consecutive rows. Adjacent nonempty intervals
     // overlap in exactly one column (connected, with no 2-by-2 square).
-    private static int RibbonHeight(int[] outer, int[] inner)
+    internal static int RibbonHeight(int[] outer, int[] inner)
     {
         if (inner.Length > outer.Length) return 0;
         var height = 0;

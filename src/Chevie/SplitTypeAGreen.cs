@@ -23,7 +23,9 @@ internal static class SplitTypeAGreen
 
         var pairing = Pairing(weyl, partitions, characters);
         var dimensions = partitions.Select(p => p.Select((part, i) => i * part).Sum()).ToArray();
-        var (x, sizes) = Factor(pairing, dimensions);
+        // One local system per support, so Y is diagonal.
+        var (x, y) = GreenKernel.Factor(pairing, dimensions, Enumerable.Range(0, count).ToArray());
+        var sizes = Enumerable.Range(0, count).Select(i => y[i, i]).ToArray();
 
         return (partitions, characters, x, sizes);
     }
@@ -31,18 +33,7 @@ internal static class SplitTypeAGreen
     internal static (int[][] Partitions, LaurentPolynomial[,] Values, LaurentPolynomial[] Sizes) Compute(int n)
     {
         var (partitions, characters, x, sizes) = Factorization(n);
-        var count = partitions.Length;
-        // Transpose the Weyl character table to put torus cycle types on rows.
-        var values = new LaurentPolynomial[count, count];
-        for (var c = 0; c < count; c++)
-            for (var j = 0; j < count; j++)
-            {
-                var sum = LaurentPolynomial.Zero;
-                for (var i = 0; i < count; i++)
-                    if (!characters[i, c].IsZero && !x[i, j].IsZero)
-                        sum += new Rational(characters[i, c]) * x[i, j];
-                values[c, j] = sum;
-            }
+        var values = GreenKernel.Transform(characters, x);
         return (partitions, values, sizes);
     }
 
@@ -61,73 +52,6 @@ internal static class SplitTypeAGreen
             weighted[c] = numerator.DivideExact(determinant) * new Rational(size);
         }
 
-        // M_ij = q^N / |W| times the class sum of chi_i chi_j times the graded regular value.
-        var normalization = new LaurentPolynomial([new Rational(1, weyl.Order)], weyl.PositiveRootCount);
-        var pairing = new LaurentPolynomial[count, count];
-        for (var i = 0; i < count; i++)
-            for (var j = 0; j <= i; j++)
-            {
-                var sum = LaurentPolynomial.Zero;
-                for (var c = 0; c < count; c++)
-                {
-                    var weight = characters[i, c] * characters[j, c];
-                    if (!weight.IsZero) sum += new Rational(weight) * weighted[c];
-                }
-                pairing[i, j] = pairing[j, i] = Integral(sum * normalization);
-            }
-        return pairing;
-    }
-
-    // Lusztig–Shoji: M = X diag(sizes) X^t. Split GL has one local system
-    // per class, so Y is diagonal even within equal Springer dimensions.
-    // Solve directly over exact polynomials, keeping both axes in caller order.
-    private static (LaurentPolynomial[,] X, LaurentPolynomial[] Sizes) Factor(
-        LaurentPolynomial[,] residual, int[] dimensions)
-    {
-        var count = dimensions.Length;
-        var order = Enumerable.Range(0, count).OrderByDescending(i => dimensions[i]).ToArray();
-        var x = new LaurentPolynomial[count, count];
-        var sizes = new LaurentPolynomial[count];
-        for (var step = 0; step < count; step++)
-        {
-            var k = order[step];
-            var diagonal = LaurentPolynomial.Variable.Pow(dimensions[k]);
-            sizes[k] = Integral(residual[k, k].DivideExact(diagonal * diagonal));
-            var divisor = sizes[k] * diagonal;
-            for (var row = 0; row < step; row++) x[order[row], k] = LaurentPolynomial.Zero;
-            x[k, k] = diagonal;
-            for (var row = step + 1; row < count; row++)
-            {
-                var i = order[row];
-                x[i, k] = Integral(residual[i, k].DivideExact(divisor));
-                if (dimensions[i] == dimensions[k] && !x[i, k].IsZero)
-                    throw new ArithmeticException("Non-diagonal split type-A Springer block.");
-            }
-
-            // Remove this column's contribution from the remaining symmetric block.
-            for (var row = step + 1; row < count; row++)
-            {
-                var i = order[row];
-                if (x[i, k].IsZero) continue;
-                var scaled = x[i, k] * sizes[k];
-                for (var col = step + 1; col <= row; col++)
-                {
-                    var j = order[col];
-                    if (!x[j, k].IsZero)
-                        residual[j, i] = residual[i, j] = residual[i, j] - scaled * x[j, k];
-                }
-            }
-        }
-        return (x, sizes);
-    }
-
-    private static LaurentPolynomial Integral(LaurentPolynomial value)
-    {
-        if (value.Valuation < 0)
-            throw new ArithmeticException("Negative exponent in split type-A factorization.");
-        for (var i = value.Valuation; i <= value.Degree; i++)
-            if (!value[i].IsInteger)
-                throw new ArithmeticException("Nonintegral split type-A coefficient.");
-        return value;
+        return GreenKernel.Pairing(characters, weighted, weyl.Order, weyl.PositiveRootCount);
     }
 }

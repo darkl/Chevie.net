@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Chevie;
 
 // Unitary conventions from TsChevie and Chevie.jl (MIT, see PROVENANCE.md).
@@ -17,12 +15,6 @@ internal static class UnitaryTypeA
             for (var i = 0; i < values.GetLength(0); i++)
                 values[i, j] = values[i, j].Substitute(minusQ);
         }
-    }
-
-    internal static string PartitionName(int[] parts)
-    {
-        var digits = parts.Select(i => i.ToString(CultureInfo.InvariantCulture));
-        return parts.Length > 0 && parts[0] >= 10 ? "(" + string.Join(",", digits) + ")" : string.Concat(digits);
     }
 
     // The two runners of an even-length beta-set give the 2-quotient.
@@ -60,7 +52,7 @@ internal static class UnitaryTypeA
 
         var relative = rank == 1
             ? (first.Length == 0 ? "11" : "2")
-            : PartitionName(first) + "." + PartitionName(second);
+            : SymmetricCharacters.PartitionName(first) + "." + SymmetricCharacters.PartitionName(second);
         return size <= 1 ? relative : cuspidal + ":" + relative;
     }
 }

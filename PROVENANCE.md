@@ -43,6 +43,28 @@ additional sources.
   `a0a6890387c924be4e12cf6857c9ede87456be10` and additionally credits
   Jean Michel & Goetz Pfeiffer (C) 1994–2012 under the same MIT license.
 
+## Symplectic Green functions in odd characteristic
+
+- The C# implementation follows the same pinned MIT TsChevie revision.
+  Under `src/unipotent/`, the Green normalization and component expansion
+  follow `green/{GreenKernel,SpringerGreen}.ts` and
+  `classical/{ClassicalFamily,ClassicalBCData}.ts`. The signed characters,
+  symbols and Jordan types follow `classical/characters/{SignedCharacters,ClassicalSymbols}.ts`
+  and `classical/springer/{ClassicalSpringer,ClassicalClassParameters}.ts`.
+  The common C# kernel solves the polynomial blocks by fraction-free
+  elimination.
+- Chevie.jl conventions come from `src/Ucl.jl`, `src/Symbols.jl` and
+  `src/tbl/weylbc.jl`, retaining Jean Michel & Goetz Pfeiffer (C) 1994–2012.
+  The colored partition order follows Combinat.jl 0.1.6. The corresponding
+  MIT licenses for [Chevie.jl](LICENSES/Chevie.jl.txt),
+  [GenLinearAlgebra.jl](LICENSES/GenLinearAlgebra.jl.txt) and
+  [Combinat.jl](LICENSES/Combinat.jl.txt) retain copyright 2025 Jean Michel
+  and contributors.
+- `tests/Chevie.Tests/Fixtures/sp-green.json` records the pinned public
+  TsChevie API output. The generator checks the Sp cases in its
+  `test/fixtures/oracles/classical-sp.json` fixture, which identifies
+  Chevie.jl revision `a0a6890387c924be4e12cf6857c9ede87456be10` under MIT.
+
 ## Reviewed references
 
 - [GAP3/CHEVIE](https://github.com/jmichel7/gap3-jm), revision

@@ -41,7 +41,7 @@ public sealed class UnipotentValues : UnipotentClassTable
                 for (var j = 0; j < partitions.Length; j++)
                     x[i, j] = -x[i, j];
 
-        return new(partitions, x, sizes, UnitaryTypeA.PartitionName, UnitaryTypeA.CharacterName);
+        return new(partitions, x, sizes, SymmetricCharacters.PartitionName, UnitaryTypeA.CharacterName);
     }
 
     private UnipotentValues(int[][] partitions, LaurentPolynomial[,] values, LaurentPolynomial[] sizes,

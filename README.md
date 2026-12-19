@@ -1,12 +1,13 @@
 # Chevie.Net
 
-Exact arithmetic, finite crystallographic Coxeter groups, Green functions,
-and unipotent character values for GL and GU in C#. Requires the .NET 10 SDK.
+Exact arithmetic, finite crystallographic Coxeter groups, Green functions
+for GL, GU and split symplectic groups in odd characteristic, and unipotent
+character values for GL and GU in C#. Requires the .NET 10 SDK.
 
 ```sh
 bash eng/verify.sh
 # In a consuming project, use the package produced by verification:
-dotnet add package Chevie.Net --version 0.1.0-alpha.7 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.8 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -38,6 +39,7 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 | Coxeter families | A (rank ≥ 0), B/C (rank ≥ 1), D (rank ≥ 2), E6/E7/E8, F4, G2; products; custom finite integral Cartan matrices |
 | Coxeter operations | Roots, generator permutations, exact orders and reflection degrees, Poincaré polynomials, words, reduced words, multiplication, inverses, lengths, longest elements, Bruhat order |
 | Green functions | GL(n, q) and GU(n, q) for positive n, with symbolic class sizes and partition labels |
+| Generalized Green functions | Split Sp(2n, q) for odd q and positive n, with rational class sizes and all Springer series |
 | Unipotent characters | Symbolic values on unipotent classes of GL(n, q) and GU(n, q) |
 
 ## Unipotent character values for GL and GU
@@ -105,6 +107,36 @@ arithmetic. It builds the entire table, with one row and one column per
 partition of n. Time and memory grow quickly with the number of partitions.
 The package-only [QuickStart](examples/QuickStart/Program.cs) runs as part
 of `bash eng/verify.sh`.
+
+## Symplectic Green functions in odd characteristic
+
+```csharp
+using Chevie;
+
+var sp = GreenTable.Sp(4);
+Console.WriteLine(sp.ColumnNames[5]);      // 4(11)
+Console.WriteLine(sp[5, 5]);               // v
+Console.WriteLine(sp[5, 6]);               // -v
+Console.WriteLine(sp[5, 5].InV.Evaluate(3)); // 3 at q = 9
+```
+
+Pass the positive even dimension of the natural symplectic space. The
+result includes generalized Green functions with half-integral powers of
+q. Each entry exposes its exact polynomial in v = √q through `InV`.
+For example, `sp[5, 3].InV[5]` is the coefficient of q^(5/2). The
+`ClassSizes` polynomials use q directly.
+
+Rows are grouped by generalized Springer series. `RowBipartitions` gives
+the positive and negative cycle lengths in the relative Weyl group.
+Sp(2) retains the rank-one labels `11`, `2` and `cuspidal` in `RowNames`
+and exposes their partitions in `RowPartitions`. Columns distinguish the
+rational forms of each Jordan type. For instance, the two columns above
+type (4) in Sp(4) have opposite values in the example. `Classes` gives
+the geometric and component class indices in column order.
+
+The calculation enumerates signed cycle types and Springer symbols for
+the requested rank. The number of local systems and the cost of exact
+block elimination grow rapidly with rank.
 
 ## Coxeter conventions
 

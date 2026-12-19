@@ -14,6 +14,7 @@ then fixed that public argument-validation failure.
 | `0.1.0-alpha.5` | 83 source/package tests including exact GU Green tables, with a package-only GU(3) example |
 | `0.1.0-alpha.6` | 97 source/package tests including GL unipotent character values and a package-only GL(3) character example |
 | `0.1.0-alpha.7` | 110 source/package tests including GU character restrictions and a package-only GU(3) example |
+| `0.1.0-alpha.8` | 121 source/package tests including odd-characteristic Sp and a package-only Sp(4) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -66,6 +67,28 @@ data. The GU checks cover 20 field branches in dimensions 2–6, 8 and 10.
 They require even exponents in v = √q and integral coefficients with all
 nonconstant cyclotomic coordinates zero before converting to powers of q.
 Normal test runs use the checked-in data and need only .NET.
+
+## Symplectic coefficient parity
+
+`SymplecticGreenTests` checks all 17,603 generalized Green entries and
+231 rational class sizes for Sp(2) through Sp(12) in odd characteristic.
+Each sparse term pairs a nonnegative exponent with a rational coefficient
+string. Green exponents count powers of v = √q and class-size exponents
+count powers of q. Checks include the rank-one labels, all signed cycle
+types in higher ranks, both class indices, Jordan partitions and the
+class-size sum q^(2n²) for Sp(2n).
+
+With the pinned checkout built as above, regenerate the symplectic data using
+
+```sh
+node eng/oracles/sp-green.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-green.json
+```
+
+The generator calls `greenTable` with `squareRoots: true` on the split
+symplectic datum in characteristic 3. It also compares all seven compatible
+Chevie.jl fixture cases for dimensions 4, 6, 8 and 12, including the
+characteristic 5 check in dimension 4.
 
 ## External exact parity
 

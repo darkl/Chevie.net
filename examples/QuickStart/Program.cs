@@ -38,3 +38,9 @@ var gu = UnipotentValues.GU(3);
 if (gu[1, 0] != q.Pow(2) - q || gu[1, 1] != -q || gu[1, 1].Evaluate(3) != -3)
     throw new InvalidOperationException("Installed package GU(3) unipotent character check failed.");
 Console.WriteLine($"GU(3) character {gu.RowNames[1]} has degree {gu[1, 0]} and value {gu[1, 1]} on class {gu.ColumnNames[1]}.");
+
+var sp = GreenTable.Sp(4);
+if (sp[5, 5].InV != LaurentPolynomial.Variable || sp[5, 6].InV != -LaurentPolynomial.Variable ||
+    sp[5, 5].InV.Evaluate(3) != 3)
+    throw new InvalidOperationException("Installed package Sp(4) Green function check failed.");
+Console.WriteLine($"Sp(4) row {sp.RowNames[5]} gives {sp[5, 5]} and {sp[5, 6]} on the two regular classes, with v = √q.");

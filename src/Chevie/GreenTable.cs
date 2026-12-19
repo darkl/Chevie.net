@@ -32,7 +32,21 @@ public sealed class GreenTable : UnipotentClassTable
 
         var (partitions, values, sizes) = SplitTypeAGreen.Compute(n);
         UnitaryTypeA.ApplyEnnola(values, sizes);
-        return new(partitions, values, sizes, UnitaryTypeA.PartitionName);
+        return new(partitions, values, sizes, SymmetricCharacters.PartitionName);
+    }
+
+    /// <summary>Computes the generalized Green table for split Sp(dimension, q) in odd characteristic.</summary>
+    /// <remarks>
+    /// Supply the even dimension of the natural space, twice the rank. Entries are exact
+    /// polynomials in v = √q. Class sizes use q. All generalized Springer series are included.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
+    public static SymplecticGreenTable Sp(int dimension)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(dimension, 2);
+        if (dimension % 2 != 0)
+            throw new ArgumentOutOfRangeException(nameof(dimension), "A symplectic space has even dimension.");
+        return new SymplecticGreenTable(dimension / 2);
     }
 
     private GreenTable(int[][] partitions, LaurentPolynomial[,] values, LaurentPolynomial[] sizes,
