@@ -85,6 +85,18 @@ use the following additional sources.
   cross-checks the `csp` cases in the same
   MIT-licensed Chevie.jl `classical-sp.json` reference cited above.
 
+## Adjoint PSp Green functions in odd characteristic
+
+- The `psp` datum follows the pinned TsChevie `src/rootdata/SplitRootData.ts`.
+  Its Green convention appears in `docs/green-values.md` and
+  `test/classical-values.test.ts`. The distinction between rational
+  adjoint points and the finite image of Sp follows
+  `docs/unipotent-mixed-values.md` and `docs/symplectic-character-formulas.md`.
+- The central quotient and Springer construction use the same sources as
+  GSp above. The generator verifies `gsp-green.json` against the adjoint
+  TsChevie output and the `psp` cases in the MIT-licensed Chevie.jl
+  `classical-sp.json` reference.
+
 ## Symplectic Green functions and unipotent character values in characteristic two
 
 - The XSP(4,2) symbols, active intervals and marked partitions follow

@@ -1,6 +1,6 @@
 namespace Chevie;
 
-/// <summary>Ordinary Green functions for GL and GU, with factories for generalized Sp and GSp tables.</summary>
+/// <summary>Ordinary Green functions for GL and GU, with factories for generalized symplectic tables.</summary>
 /// <remarks>
 /// GL and GU return polynomials in q. For split Sp in odd characteristic,
 /// <see cref="Sp"/> returns a <see cref="SymplecticGreenTable"/> in v = √q.
@@ -56,6 +56,17 @@ public sealed class GreenTable : UnipotentClassTable
     /// <param name="dimension">Positive even dimension of the natural space, twice the symplectic rank.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static GSpGreenTable GSp(int dimension) => new(dimension);
+
+    /// <summary>Computes the Green table of the split adjoint PSp root datum in odd characteristic.</summary>
+    /// <remarks>
+    /// This follows TsChevie's <c>rootdatum("psp", dimension)</c>. Its full rational points
+    /// form PGSp(dimension, q). The finite image Sp(dimension, q)/{±I} has index two
+    /// and can distinguish classes that fuse here. Quotienting <see cref="GSp"/> by
+    /// its scalar torus preserves the Green values, rational class order and class sizes.
+    /// </remarks>
+    /// <param name="dimension">Positive even dimension of the covering symplectic space, twice the rank.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
+    public static GSpGreenTable PSp(int dimension) => GSp(dimension);
 
     /// <summary>Computes the generalized Green table for split GSp(dimension, q) in characteristic two.</summary>
     /// <remarks>

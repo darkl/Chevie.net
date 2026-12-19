@@ -24,6 +24,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.15` | 186 source/package tests including shared symplectic class checks and rank-one label conventions |
 | `0.1.0-alpha.16` | 197 source/package tests including characteristic-two GSp Green tables and a package-only GSp(4) example |
 | `0.1.0-alpha.17` | 208 source/package tests including characteristic-two GSp character values and a package-only GSp(4) example |
+| `0.1.0-alpha.18` | 220 source/package tests including odd-characteristic adjoint PSp Green tables and a package-only rank-one example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -127,6 +128,15 @@ GSp(2) through GSp(12) in odd characteristic, including ordered labels,
 parameters and component indices. GSp(4) tests fusion of regular classes.
 GSp(12) checks the signs of the cuspidal row on the four rational forms
 of (6,4,2).
+
+For the adjoint PSp datum, `GSpGreenTests` checks the same 6,181 entries
+and 139 class sizes. The generator compares the ordered `psp` and `csp`
+tables in each even dimension from 2 through 12. It checks relative
+ranks, central characters and local system counts against the Sp series
+with trivial central character. The four Chevie.jl `psp` cases in
+dimensions 4, 6, 8 and 12 supply independent symbolic and numerical
+checks at q = 3, 5, 9, 25, 27 and 125. The rank-one test checks the
+regular class fusion in the full adjoint group.
 
 `SymplecticUnipotentTests` compares all 7,986 character values through
 GSp(12), with ordered symbols, rank-one partitions and the rational

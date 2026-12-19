@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.17 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.18 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -55,6 +55,7 @@ and memory.
 | `UnipotentValues.GL(n)`, `UnipotentValues.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
+| `GreenTable.PSp(2 * n)` | Split adjoint PSp datum with rational points PGSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.GSpCharacteristicTwo(2 * n)` | Split GSp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
@@ -194,6 +195,30 @@ with Sp in the same dimension. The two Sp(4) classes of type (2,1,1)
 fuse into one GSp(4) class of size q⁴ − 1, with cuspidal value (q − q²)/2.
 The two regular classes also fuse, while the two forms of (2,2) remain
 distinct. GSp(2) is GL(2).
+
+### Adjoint PSp Green functions in odd characteristic
+
+`GreenTable.PSp` follows TsChevie’s `rootdatum('psp', 2*n)`. The full
+rational points of this adjoint group are PGSp(2n, q). The finite
+image PSp(2n, q) = Sp(2n, q)/{±I} has index two in PGSp for odd q.
+Conjugation within that subgroup can distinguish classes that fuse
+in the full group. For example, at n = 1 and q = 3 the finite image
+has two regular classes of size 4. The adjoint table has one of size 8.
+
+```csharp
+using System;
+using Chevie;
+
+var adjoint = GreenTable.PSp(2);
+Console.WriteLine(string.Join(", ", adjoint.ColumnNames)); // 11, 2
+Console.WriteLine(adjoint.ClassSizes[1].Evaluate(3));      // 8
+Console.WriteLine(adjoint[0, 0].Evaluate(3));              // 4
+```
+
+The surviving Springer series have trivial action of the Sp center.
+The scalar torus quotient from GSp to the adjoint group preserves
+unipotent class sizes and Green values. The two factories therefore
+share `GSpGreenTable` and its rational column order.
 
 ### Sp in characteristic two
 

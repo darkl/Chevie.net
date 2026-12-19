@@ -53,6 +53,12 @@ if (gsp.ColumnNames[4] != "4" || gsp[0, 3].Evaluate(3) != 16 ||
     throw new InvalidOperationException("Installed package GSp(4) Green function check failed.");
 Console.WriteLine($"GSp(4) has one regular class of size {gsp.ClassSizes[4]}.");
 
+var adjoint = GreenTable.PSp(2);
+if (adjoint.ColumnNames.Count != 2 || adjoint.ColumnNames[1] != "2" ||
+    adjoint.ClassSizes[1].Evaluate(3) != 8 || adjoint[0, 0].Evaluate(3) != 4)
+    throw new InvalidOperationException("Installed package adjoint PSp Green function check failed.");
+Console.WriteLine($"PGSp(2, 3) has one regular unipotent class of size {adjoint.ClassSizes[1].Evaluate(3)}.");
+
 var cuspidal = UnipotentValues.Sp(4);
 if (cuspidal.RowNames[5] != "(0,1,2|)" || cuspidal.ColumnNames[2] != "1111" ||
     cuspidal[5, 2] != half * q * (q - 1).Pow(2) || cuspidal[5, 3].Evaluate(3) != -3)

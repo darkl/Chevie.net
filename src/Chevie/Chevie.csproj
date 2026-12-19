@@ -4,7 +4,7 @@
     <PackageId>Chevie.Net</PackageId>
     <Version>$(CheviePackageVersion)</Version>
     <Authors>Chevie.Net contributors</Authors>
-    <Description>Exact arithmetic, finite crystallographic Coxeter groups, Green functions and unipotent character values for GL, GU, split Sp and GSp.</Description>
+    <Description>Exact arithmetic, finite crystallographic Coxeter groups, Green functions and unipotent character values for GL, GU, split Sp and GSp, plus odd-characteristic Green functions for the adjoint PSp datum.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/darkl/Chevie.Net</RepositoryUrl>

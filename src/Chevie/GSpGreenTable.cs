@@ -1,6 +1,6 @@
 namespace Chevie;
 
-/// <summary>Generalized Green functions for split symplectic similitudes in odd characteristic.</summary>
+/// <summary>Generalized Green functions for split GSp and its adjoint quotient in odd characteristic.</summary>
 public sealed class GSpGreenTable
 {
     private readonly LaurentPolynomial[,] values;
@@ -8,13 +8,13 @@ public sealed class GSpGreenTable
     /// <summary>Relative Weyl class labels in generalized Springer series order.</summary>
     public IReadOnlyList<string> RowNames { get; }
 
-    /// <summary>Signed cycle types. GSp(2) uses the type A labels in RowPartitions instead.</summary>
+    /// <summary>Signed cycle types. Rank one uses the type A labels in RowPartitions instead.</summary>
     public IReadOnlyList<(IReadOnlyList<int> Positive, IReadOnlyList<int> Negative)> RowBipartitions { get; }
 
-    /// <summary>Type A cycle partitions for GSp(2), empty partitions in higher ranks.</summary>
+    /// <summary>Type A cycle partitions in rank one, empty partitions in higher ranks.</summary>
     public IReadOnlyList<IReadOnlyList<int>> RowPartitions { get; }
 
-    /// <summary>Rational GSp classes with component labels after the central quotient.</summary>
+    /// <summary>Rational class labels shared by GSp and the full rational adjoint group PGSp.</summary>
     public IReadOnlyList<string> ColumnNames { get; }
 
     /// <summary>Jordan partitions in column order, repeated for distinct rational forms.</summary>
