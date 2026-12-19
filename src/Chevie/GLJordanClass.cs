@@ -144,7 +144,7 @@ public sealed class GLJordanClass
         return count * new Rational(1, degree);
     }
 
-    private static int Mobius(int n)
+    internal static int Mobius(int n)
     {
         var sign = 1;
         for (var p = 2; p <= n / p; p++)

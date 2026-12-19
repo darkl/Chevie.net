@@ -51,6 +51,11 @@ public sealed class SLCharacterExpression
     public int ClassSplittingIndex(BigInteger fieldSize)
     {
         ValidateFieldSize(fieldSize);
+        return SplittingIndex(fieldSize);
+    }
+
+    private int SplittingIndex(BigInteger fieldSize)
+    {
         var order = fieldSize - 1;
         foreach (var p in Lift.Class.Primary)
             foreach (var size in p.Partition)
@@ -70,6 +75,24 @@ public sealed class SLCharacterExpression
         ValidateFieldSize(fieldSize);
         return new GLCharacterSpectrum(Lift.Factors, fieldSize, exponents).RestrictionIndex();
     }
+
+    /// <summary>Selects a Whittaker-ordered SL constituent before choosing the field size.</summary>
+    /// <param name="order">The full number h of constituents of the restriction.</param>
+    /// <param name="index">Zero-based eigenspace index. The Whittaker line fixes index zero.</param>
+    /// <param name="determinantPermutation">Translation by 1/h on dual slots in factor then Frobenius order.</param>
+    /// <param name="originPower">Determinant exponent of a Jordan basis for the origin's unipotent part.
+    /// Use zero for concatenated standard upper Jordan chains. The exponent is reduced modulo h.</param>
+    /// <param name="additiveCharacterSquareClass">Square class of the absolute-trace scale, 1 or −1.</param>
+    /// <param name="maximumTerms">Limit on the combined expansion and any remaining prime-field Gauss sum.</param>
+    /// <returns>A symbolic SL expression. Specialization checks the exact self-twist and the class label.</returns>
+    /// <exception cref="ArgumentNullException">The permutation is null.</exception>
+    /// <exception cref="ArgumentException">The permutation fails the cycle, partition or Frobenius checks.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An index, order, square class or term limit is invalid.</exception>
+    /// <exception cref="InvalidOperationException">The expansion exceeds the term limit.</exception>
+    public OrderedSLCharacterExpression OrderedConstituent(int order, int index,
+        IReadOnlyList<int> determinantPermutation, int originPower, int additiveCharacterSquareClass = 1,
+        int maximumTerms = 100_000) =>
+        new(this, order, index, determinantPermutation, originPower, additiveCharacterSquareClass, maximumTerms);
 
     /// <summary>Checks the supplied labels and returns the symbolic degree and ordered terms of one SL character.</summary>
     /// <param name="fieldSize">A prime power q in the range 2 through 2^53 − 1.</param>
@@ -110,10 +133,7 @@ public sealed class SLCharacterExpression
     private (LaurentPolynomial Degree, IReadOnlyList<GLCharacterTerm> Terms) RestrictionValue(
         BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents, bool descendToPSL)
     {
-        var order = ClassSplittingIndex(fieldSize);
-        ValidateClass(fieldSize, phases);
-        if (LabelPower >= order)
-            throw new ArgumentOutOfRangeException(nameof(LabelPower), "The label is outside the rational class fibre.");
+        ValidateMarkedClass(fieldSize, phases);
         var spectrum = new GLCharacterSpectrum(Lift.Factors, fieldSize, exponents);
         if (descendToPSL)
         {
@@ -124,6 +144,15 @@ public sealed class SLCharacterExpression
         if (spectrum.RestrictionIndex() != 1)
             throw new NotSupportedException("The restriction splits. An individual SL constituent formula is required.");
         return (Lift.Degree, Lift.Terms);
+    }
+
+    internal (long Prime, int Exponent) ValidateMarkedClass(BigInteger fieldSize, IReadOnlyList<Rational> phases)
+    {
+        var field = ValidateFieldSize(fieldSize);
+        ValidateClass(fieldSize, phases);
+        if (LabelPower >= SplittingIndex(fieldSize))
+            throw new ArgumentOutOfRangeException(nameof(LabelPower), "The label is outside the rational class fibre.");
+        return field;
     }
 
     // SpecialLinearSpectrum in TypeACycles.ts. In Q/Z the norm is the sum of the
@@ -163,7 +192,7 @@ public sealed class SLCharacterExpression
     }
 
     // Match the exact integer domain of TsChevie's algebra/FiniteField.ts.
-    private static void ValidateFieldSize(BigInteger fieldSize)
+    private static (long Prime, int Exponent) ValidateFieldSize(BigInteger fieldSize)
     {
         if (fieldSize < 2 || fieldSize > (BigInteger.One << 53) - 1)
             throw new ArgumentOutOfRangeException(nameof(fieldSize));
@@ -173,9 +202,15 @@ public sealed class SLCharacterExpression
         {
             p = 3;
             while (p * p <= q && q % p != 0) p += 2;
-            if (p * p > q) return;
+            if (p * p > q) return (q, 1);
         }
-        while (q % p == 0) q /= p;
+        var exponent = 0;
+        while (q % p == 0)
+        {
+            q /= p;
+            exponent++;
+        }
         if (q != 1) throw new ArgumentOutOfRangeException(nameof(fieldSize), "A prime power is required.");
+        return (p, exponent);
     }
 }

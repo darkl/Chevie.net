@@ -61,6 +61,12 @@ if (sl.ClassSplittingIndex(3) != 2 || sl.RestrictionIndex(3, [2]) != 2 ||
     throw new InvalidOperationException("Installed package SL(2) restriction check failed.");
 Console.WriteLine($"The irreducible SL(2, 3) restriction has value {restriction.Terms[0].Coefficient} on both regular unipotent classes.");
 
+var ordered = sl.OrderedConstituent(2, 1, [1, 0], originPower: 0);
+var slConstituent = ordered.Specialize(3, phases: [0], exponents: [2]);
+if (slConstituent.Value != e3 || slConstituent.Degree != 1 || ordered.Components[1].Gauss != new SLGaussProduct(2, 1))
+    throw new InvalidOperationException("Installed package ordered SL(2) check failed.");
+Console.WriteLine($"The SL(2, 3) constituent of index {ordered.Index} has value {slConstituent.Value} on class label {sl.LabelPower}.");
+
 var projective = new SLCharacterExpression(new GLJordanClass(2, new GLPrimary("b", 2, 1)),
     [new("eta", 2, 1)]);
 var psl = projective.IrreduciblePSLValue(5, phases: [new Rational(1, 6)], exponents: [2]);

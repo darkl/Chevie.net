@@ -7,7 +7,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.44 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.45 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -52,6 +52,7 @@ to each calculation below.
 | One ordinary GL character value | [`GLCharacterExpression`](#ordinary-irreducible-characters-on-a-supplied-gl-class) | Ordered dual orbit labels and partitions |
 | One ordinary PGL character value | [`PGLCharacterExpression`](#ordinary-pgl-characters-by-descent) | Dual row trivial on the center and the scalar stabilizer order of the GL lift |
 | One irreducible restriction to SL | [`SLCharacterExpression`](#irreducible-restrictions-to-sl) | Dual row, relative class label and supplied phases and exponents at q |
+| One ordered SL constituent | [`SLCharacterExpression.OrderedConstituent`](#ordered-sl-constituents) | SL labels, self-twist order and permutation, Whittaker index and determinant origin |
 | One ordinary PSL character value | [`SLCharacterExpression.IrreduciblePSLValue`](#descent-from-sl-to-psl) | SL labels for an irreducible restriction trivial on the SL center |
 
 Supply one name per Frobenius orbit of nonzero eigenvalues. Each
@@ -287,6 +288,58 @@ classes. Exponent 2 gives two constituents. `IrreducibleValue` throws
 These checks use a supplied prime power q from 2 through 2^53 − 1 and
 verify the declared periods and disjointness on both sides. The returned
 degree and terms retain symbolic q and the formal character arguments.
+
+### Ordered SL constituents
+
+When the restriction splits into h characters, select a row with
+`OrderedConstituent`. This example gives the two conjugate values
+of a split cuspidal restriction on a regular unipotent class of SL(2, 3).
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GLJordanClass(2, new GLPrimary("x", 1, 2));
+var sl = new SLCharacterExpression(label, [new("eta", 2, 1)]);
+var first = sl.OrderedConstituent(2, 0, [1, 0], originPower: 0);
+var second = sl.OrderedConstituent(2, 1, [1, 0], originPower: 0);
+Console.WriteLine(first.Degree);
+Console.WriteLine(first.Components[1].Coefficient);
+var a = first.Specialize(3, phases: [0], exponents: [2]);
+var b = second.Specialize(3, phases: [0], exponents: [2]);
+Console.WriteLine(a.Value == Cyclotomic.RootOfUnity(3));
+Console.WriteLine(b.Value == a.Value.Conjugate());
+// 1/2*q - 1/2
+// 1/2
+// True
+// True
+```
+
+The permutation acts on dual slots in factor order, then Frobenius
+order. At q = 3, the dual phases 2/8 and 6/8 are exchanged by adding
+1/2. `Specialize` checks this translation by 1/h and the full
+restriction index, including when a Fourier coefficient vanishes.
+
+Index zero is fixed by the Whittaker normalization. `WhittakerIntervals`
+gives the degree-weighted column lengths of the dual partitions.
+The class label is relative to a chosen representative. Supply
+`originPower` as the determinant exponent of a Jordan basis of its
+unipotent part, modulo h. Concatenated standard upper Jordan chains
+give origin zero. The Fourier exponent is `labelPower + originPower − index`.
+Changing the origin to one exchanges the two values above.
+
+`Components` lists the divisors d of h that divide every Jordan block
+size. Each component retains its GL(n/d) expression, compressed dual
+coordinates and polynomial weight. For d > 1, `Gauss` records the product
+over the nontrivial characters of the order-d subgroup, raised to n/d.
+The default additive character uses the absolute trace. Supply
+`additiveCharacterSquareClass: -1` for a nonsquare scale in odd
+characteristic. `Terms` retains zero weights and the component order.
+
+The default `maximumTerms` of 100,000 bounds the combined expansion
+and any remaining prime-field Gauss sum. Exact specialization uses
+dense cyclotomic arithmetic, so large conductors can be expensive.
+The symbolic expression is available before choosing q.
 
 ### Descent from SL to PSL
 

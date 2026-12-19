@@ -51,6 +51,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.42` | 558 source/package tests with shared GL orbit validation and torus matching, plus strict API compatibility with alpha.41 |
 | `0.1.0-alpha.43` | 578 source/package tests including irreducible SL restrictions and split guards |
 | `0.1.0-alpha.44` | 595 source/package tests including PSL descent and central translates |
+| `0.1.0-alpha.45` | 625 source/package tests including ordered SL constituents and exact Gauss products |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -195,6 +196,28 @@ dimension, subject to its term limits.
 ```sh
 node eng/oracles/sl-ordinary.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/sl-ordinary.json
+```
+
+### Ordered SL constituents
+
+`OrderedSLCharacterTests` compares 64 ordered rows in 25 marked cases
+against the pinned TsChevie implementation. Dimensions 2, 3, 4 and 6
+cover self-twist orders 2, 3, 4 and 6. The tests compare 142 divisor
+components and 182 ordered terms, including compressed partitions,
+dual coordinates, Whittaker intervals, rational polynomial weights,
+formal Gauss products and exact cyclotomic evaluations. The generator
+also checks that summing all h rows recovers the ambient GL value.
+
+Changing only the determinant origin in SL(2, 3) exchanges the two
+unequal third roots of unity. Other cases cover nonsquare additive
+scales over the field of order nine, a zero quartic weight and the
+absence of higher traces on indivisible blocks. Invalid permutations,
+incomplete stabilizers and class labels are rejected independently
+of the surviving weights.
+
+```sh
+node eng/oracles/ordered-sl.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/ordered-sl.json
 ```
 
 ### Descent from SL to PSL

@@ -72,6 +72,14 @@ The generator `eng/oracles/psl-ordinary.mjs` records the symbolic
 terms and checks exact values under central translation and determinant
 twisting using TsChevie’s `specialLinearCharacterExpression`.
 
+The ordered SL formulas follow the pinned TsChevie files
+`irreducible/type-a/{OrderedLinearCharacter,OrderedLinearTypes,LinearTraceDomain,LinearTraceComponents,LinearTraceGauss}.ts`.
+The Fourier weights use Ramanujan sums. The Gauss product pairs
+inverse characters and applies the Hasse–Davenport lifting formula
+to the quadratic sum. The generator `eng/oracles/ordered-sl.mjs`
+uses the public ordered SL API and cases from `test/ordered-sl-values.test.ts`,
+including the Whittaker and determinant-origin conventions.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)
