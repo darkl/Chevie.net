@@ -34,7 +34,7 @@ internal static class TypeAUnipotentColumn
 
     // Lusztig–Srinivasan sign for a single degree-one dual orbit (Thiem–Vinroot).
     private static bool NegativeUnitaryRow(int n, int[] partition) =>
-        (n / 2 + partition.Sum(k => (long)k * (k - 1) / 2)) % 2 != 0;
+        (n / 2 + TypeACharacterExpansion.PartitionPairs(partition)) % 2 != 0;
 
     // For trivial theta, assigning cycles to the marked components cancels the permutation
     // factors for equal cycles in the Weyl average. Each length d*r has d phases, cancelling

@@ -42,6 +42,13 @@ if (guDl.CharacterModuli[0] != q.Pow(2) - 1 || guDl.CharacterModuli[1] != q.Pow(
     throw new InvalidOperationException("Installed package GU(5) Deligne–Lusztig check failed.");
 Console.WriteLine($"GU(5) Deligne–Lusztig sum has {guDl.Terms.Count} terms and trivial-character value {guDl.TrivialCharacterValue}.");
 
+var guOrdinary = new GUCharacterExpression(new GUJordanClass(2, new GUPrimary("b", 2, 1)),
+    [new GUCharacterFactor("eta", 2, 1)]);
+if (guOrdinary.Degree != q + 1 || guOrdinary.Factors[0].Modulus != q.Pow(2) - 1 ||
+    guOrdinary.Terms.Count != 2 || guOrdinary.Terms[1].Arguments[0][0] != new GUNormPower("b", 2, 2, 0, 1, -1))
+    throw new InvalidOperationException("Installed package GU(2) ordinary character check failed.");
+Console.WriteLine($"GU(2) principal series of degree {guOrdinary.Degree} gives eta(b) + eta(b^(-q)).");
+
 var mixed = new GLJordanClass(6, new GLPrimary("b", 2, 1, 1), new GLPrimary("a", 1, 2));
 var column = UnipotentValues.GLOnClass(mixed);
 if (column.RowNames[3] != "222" || column[3] != q.Pow(2) + 1 || column[3].Evaluate(3) != 10)

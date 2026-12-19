@@ -1,0 +1,57 @@
+namespace Chevie;
+
+/// <summary>A symbolic ordinary irreducible character of GU(n, q) evaluated on one rational Jordan class.</summary>
+/// <remarks>
+/// Supply one factor per distinct dual orbit under signed Frobenius. Each period is a declared condition.
+/// Both class and dual labels are formal. The value is the sum of <see cref="Terms"/> in
+/// order of first appearance of each argument tuple, with zero coefficients omitted.
+/// </remarks>
+public sealed class GUCharacterExpression
+{
+    private readonly TypeACharacterExpansion expansion;
+
+    /// <summary>The class being evaluated, including its separate orbit conditions.</summary>
+    public GUJordanClass Class { get; }
+
+    /// <summary>Dual character labels in the supplied order, parallel to each term's arguments.</summary>
+    public IReadOnlyList<GUCharacterFactor> Factors { get; }
+
+    /// <summary>Pairs of zero-based indices whose equal-length dual orbits must be disjoint.</summary>
+    public IEnumerable<(int Left, int Right)> DistinctOrbitPairs => expansion.DistinctOrbitPairs;
+
+    /// <summary>The character degree as a polynomial in q, independent of the supplied class.</summary>
+    public LaurentPolynomial Degree { get; }
+
+    /// <summary>Exact signed coefficients and formal character arguments. The empty sum is zero.</summary>
+    public IReadOnlyList<GUCharacterTerm> Terms { get; }
+
+    /// <summary>Evaluates the dual partition label by a signed symmetric-group average of torus sums.</summary>
+    /// <param name="label">A rational Jordan class in GU(n, q).</param>
+    /// <param name="factors">Distinct dual orbit labels of total weighted dimension n.</param>
+    /// <param name="maximumTerms">Positive bound on both torus choices and matched points before collection.</param>
+    /// <remarks>
+    /// The unitary Weyl sign converts the torus average to an irreducible character.
+    /// Argument j in each term belongs to factor j. The dual names must be distinct within
+    /// this row. Their disjointness conditions are separate from the class orbit conditions.
+    /// See <see cref="DistinctOrbitPairs"/> and <see cref="GUJordanClass.OrbitConditions"/>.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The class, factor list or a factor is null.</exception>
+    /// <exception cref="ArgumentException">Dual names repeat or the total dimension differs from n.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The term limit is nonpositive.</exception>
+    /// <exception cref="InvalidOperationException">A term limit is exceeded.</exception>
+    public GUCharacterExpression(GUJordanClass label, IReadOnlyList<GUCharacterFactor> factors,
+        int maximumTerms = 100_000)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        ArgumentNullException.ThrowIfNull(factors);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
+        Class = label;
+        Factors = GLOrbitLabels.Snapshot(factors, label.Dimension, f => (f.Character, f.Degree, f.Multiplicity),
+            nameof(factors), "Dual character names must be distinct.", "The dual row must fill the class dimension.");
+
+        expansion = new(label.Dimension, label.Data, Factors.Select(f => f.Data).ToArray());
+        Terms = expansion.Expand<GUNormPower, GUCharacterTerm>(maximumTerms, GUCharacterTerm.Normalize,
+            static (coefficient, arguments) => new(coefficient, arguments));
+        Degree = expansion.CharacterDegree();
+    }
+}

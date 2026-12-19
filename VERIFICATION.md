@@ -57,6 +57,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.48` | 674 source/package tests including equivalent dual exponents for all ordered SL rows and API compatibility with alpha.47 |
 | `0.1.0-alpha.49` | 707 source/package tests including unipotent character values on supplied GU classes |
 | `0.1.0-alpha.50` | 750 source/package tests including formal GU Deligne–Lusztig expressions |
+| `0.1.0-alpha.51` | 804 source/package tests including ordinary GU character expressions |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -304,6 +305,22 @@ of R_T(1) from `lusztigInduction` applied to `UnipotentValues.GUOnClass`.
 ```sh
 node eng/oracles/gu-deligne-lusztig.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/gu-deligne-lusztig.json
+```
+
+### Ordinary GU characters on supplied classes
+
+`GUCharacterExpressionTests` checks 42 expressions in dimensions 1–6, 8
+and 9 against TsChevie. The tests compare the dual partitions, period
+moduli, distinct-orbit conditions, degrees, 139 ordered terms and 324
+signed norm powers. Examples include principal and cuspidal GU(2) rows,
+the cuspidal unipotent partition [2, 1] in GU(3), mixed orbit periods
+and inverse conjugates inside restricted norms. For one selected class
+in each dimension 1–7, the tests recover every unipotent value and degree
+by taking a single period-one factor with trivial character.
+
+```sh
+node eng/oracles/gu-ordinary.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/gu-ordinary.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

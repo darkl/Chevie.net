@@ -8,7 +8,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.50 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.51 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -545,6 +545,51 @@ Setting all atoms to one gives `TrivialCharacterValue`. If the semisimple
 part misses the torus, `Terms` is empty and this value is zero. The
 `maximumTerms` limit (default 100,000) counts matching points including
 all conjugates. Exceeding it throws `InvalidOperationException`.
+
+### Ordinary irreducible characters on a supplied GU class
+
+`GUCharacterExpression` evaluates one ordinary irreducible row on a
+`GUJordanClass`. Each `GUCharacterFactor` gives a distinct formal character
+name, its declared period d under multiplication by −q on dual exponents,
+and a nonincreasing partition λ. The cyclic modulus is q^d − (−1)^d.
+The factors must contribute a total dimension of n, counting d times the
+size of each λ. These partitions label the dual centralizer characters
+independently of the Jordan blocks on the class.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GUJordanClass(2, new GUPrimary("b", 2, 1));
+var value = new GUCharacterExpression(label, [new GUCharacterFactor("eta", 2, 1)]);
+Console.WriteLine(value.Degree);
+Console.WriteLine(value.Factors[0].Modulus);
+foreach (var term in value.Terms)
+{
+    var p = term.Arguments[0][0];
+    Console.WriteLine($"{term.Coefficient} * eta(F^{p.FrobeniusPower}({p.Orbit})^{p.Exponent})");
+}
+// q + 1
+// q^2 - 1
+// 1 * eta(F^0(b)^1)
+// 1 * eta(F^1(b)^-1)
+```
+
+Writing F(x) = x^q, this principal series value is **η(b) + η(b^(−q))**.
+In general, multiply the `GUNormPower` entries in `Arguments[j]` and
+apply the character in `Factors[j]` to that product. Each entry starts
+with the named representative x. If `InverseConjugatePower` is positive,
+start with 1/F^k(x) for that power k instead. Take the norm from
+`FieldDegree` to `NormDegree`, apply F to the power `FrobeniusPower`,
+then raise the result to the signed `Exponent`.
+
+The signed periods and the disjointness of equal-period orbits listed by
+`DistinctOrbitPairs` are assumptions on the formal parameters. For a
+single period-one factor, setting its character to one gives the
+corresponding row of `UnipotentValues.GUOnClass` by summing the
+coefficients. An empty sum is zero. The default `maximumTerms` of
+100,000 bounds both the torus choices and the matched points before
+collection.
 
 ## Tables on unipotent classes
 

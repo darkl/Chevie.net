@@ -119,6 +119,16 @@ uses `deligneLusztigExpression` and `cyclicTorusCharacterParameters` for
 the ordered symbolic data and `lusztigInduction` for the decomposition
 with trivial torus character.
 
+The ordinary GU evaluator follows the same TsChevie revision (MIT).
+`irreducible/type-a/{UnitaryCharacter,LinearCharacterDomain,LinearCharacterExpansion}.ts`
+supply the signed dual labels, centralizer degree factors, Weyl sign and
+determinant formulas. The signed norm conversion follows
+`docs/type-a-character-values.md` and the product order follows
+`symbolic/SymbolicElementArithmetic.ts`. See the Thiem–Vinroot reference
+above for the normalization. The generator `eng/oracles/gu-ordinary.mjs`
+records exact terms and character degrees from `unitaryCharacterExpression`,
+including cases from `test/unitary-ordinary.test.ts`.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)
