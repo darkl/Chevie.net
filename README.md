@@ -1,12 +1,12 @@
 # Chevie.Net
 
-Exact arithmetic, finite crystallographic Coxeter groups, and Green functions
-for GL and GU in C#. Requires the .NET 10 SDK.
+Exact arithmetic, finite crystallographic Coxeter groups, GL and GU Green
+functions, and unipotent character values for GL in C#. Requires the .NET 10 SDK.
 
 ```sh
 bash eng/verify.sh
 # In a consuming project, use the package produced by verification:
-dotnet add package Chevie.Net --version 0.1.0-alpha.5 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.6 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -38,6 +38,27 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 | Coxeter families | A (rank ≥ 0), B/C (rank ≥ 1), D (rank ≥ 2), E6/E7/E8, F4, G2; products; custom finite integral Cartan matrices |
 | Coxeter operations | Roots, generator permutations, exact orders and reflection degrees, Poincaré polynomials, words, reduced words, multiplication, inverses, lengths, longest elements, Bruhat order |
 | Green functions | GL(n, q) and GU(n, q) for positive n, with symbolic class sizes and partition labels |
+| Unipotent characters | Symbolic values on unipotent classes of split GL(n, q) |
+
+## Unipotent character values for GL
+
+```csharp
+using Chevie;
+
+var characters = UnipotentValues.GL(3);
+Console.WriteLine(characters[1, 0]);             // q^2 + q
+Console.WriteLine(characters[1, 1]);             // q
+Console.WriteLine(characters[1, 1].Evaluate(3)); // 3
+```
+
+Rows index irreducible unipotent characters from Steinberg to trivial.
+Columns index unipotent Jordan types, starting with the identity. In the
+example, the character indexed by (2, 1) has degree q² + q and takes the
+value q on the class of type (2, 1). The common `UnipotentClassTable`
+base exposes the same partition labels, class sizes and zero-based
+indexing as the Green tables. Both GL computations use the same
+Lusztig–Shoji factorization. The character values are its factor X,
+before the Weyl character transform used for Green functions.
 
 ## Green functions for GL and GU
 
@@ -88,7 +109,7 @@ the B/C bond at nodes 0 and 1.
 default limit of 100,000 before enumeration; pass an explicit `maxElements` to
 change that bound. Group construction generates roots, not all group elements.
 Infinite and non-crystallographic types, full root data and isogenies, reflection
-subgroups, character/Hecke tables, and other unipotent data remain unimplemented.
+subgroups, full character tables, Hecke tables, and other unipotent data remain unimplemented.
 
 See [VERIFICATION.md](VERIFICATION.md) for exact reference comparisons and how to
 repeat them using an external CHEVIE installation.

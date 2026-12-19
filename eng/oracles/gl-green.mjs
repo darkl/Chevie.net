@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { generate, oracle } from './type-a-green.mjs';
+import { generate, oracle, unipotentValues } from './type-a-green.mjs';
 
 const oracles = ['type-a', 'type-a-higher'].flatMap(name => {
   const { source, cases } = oracle(name);
@@ -16,12 +16,16 @@ function fromOracle(terms) {
   return result;
 }
 
-generate('gl', 'gl-green.json', ({ n, rowPartitions, columnPartitions, values, classSizes }) => {
-  if (n >= 2 && n <= 9) {
-    const oracle = oracles.find(c => c.dimension === n);
-    assert.deepEqual(rowPartitions, oracle.torusPartitions);
-    assert.deepEqual(columnPartitions, oracle.classPartitions);
-    assert.deepEqual(values, oracle.green.map(row => row.map(fromOracle)));
-    assert.deepEqual(classSizes, oracle.classSizes.map(fromOracle));
-  }
-});
+function checkSplitTable(rowKey, valueKey) {
+  return ({ n, rowPartitions, columnPartitions, values, classSizes }) => {
+    if (n < 2 || n > 9) return;
+    const reference = oracles.find(c => c.dimension === n);
+    assert.deepEqual(rowPartitions, reference[rowKey]);
+    assert.deepEqual(columnPartitions, reference.classPartitions);
+    assert.deepEqual(values, reference[valueKey].map(row => row.map(fromOracle)));
+    assert.deepEqual(classSizes, reference.classSizes.map(fromOracle));
+  };
+}
+
+generate('gl', 'gl-green.json', checkSplitTable('torusPartitions', 'green'));
+generate('gl', 'gl-unipotent.json', checkSplitTable('characterPartitions', 'unipotent'), unipotentValues);

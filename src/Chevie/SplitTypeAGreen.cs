@@ -7,7 +7,10 @@ namespace Chevie;
 // MIT licenses and file references are listed in PROVENANCE.md.
 internal static class SplitTypeAGreen
 {
-    internal static (int[][] Partitions, LaurentPolynomial[,] Values, LaurentPolynomial[] Sizes) Compute(int n)
+    // X already contains the unipotent character restrictions. Only Green
+    // functions need the additional transpose-character-table transform.
+    internal static (int[][] Partitions, BigInteger[,] Characters, LaurentPolynomial[,] X,
+        LaurentPolynomial[] Sizes) Factorization(int n)
     {
         var weyl = CoxeterGroup.A(n - 1);
         var symmetric = new SymmetricCharacters();
@@ -22,6 +25,13 @@ internal static class SplitTypeAGreen
         var dimensions = partitions.Select(p => p.Select((part, i) => i * part).Sum()).ToArray();
         var (x, sizes) = Factor(pairing, dimensions);
 
+        return (partitions, characters, x, sizes);
+    }
+
+    internal static (int[][] Partitions, LaurentPolynomial[,] Values, LaurentPolynomial[] Sizes) Compute(int n)
+    {
+        var (partitions, characters, x, sizes) = Factorization(n);
+        var count = partitions.Length;
         // Transpose the Weyl character table to put torus cycle types on rows.
         var values = new LaurentPolynomial[count, count];
         for (var c = 0; c < count; c++)

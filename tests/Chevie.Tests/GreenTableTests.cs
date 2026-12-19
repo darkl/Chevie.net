@@ -1,53 +1,23 @@
-using System.Text.Json;
 using Chevie;
 
 namespace Chevie.Tests;
 
 public class GreenTableTests
 {
-    private sealed record Reference(int N, string[] RowNames, string[] ColumnNames,
-        int[][] RowPartitions, int[][] ColumnPartitions, string[][] ClassSizes, string[][][] Values);
-
-    private static Reference[] Load(string file) => JsonSerializer.Deserialize<Reference[]>(
-        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", file)),
-        new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
-
-    private static readonly Reference[] SplitTables = Load("gl-green.json");
-    private static readonly Reference[] UnitaryTables = Load("gu-green.json");
-
-    private static LaurentPolynomial Polynomial(string[] coefficients) =>
-        new(coefficients.Select(Rational.Parse));
+    private static readonly TypeAReference[] SplitTables = TypeAReference.Load("gl-green.json");
+    private static readonly TypeAReference[] UnitaryTables = TypeAReference.Load("gu-green.json");
 
     [Theory]
     [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)]
     [InlineData(6)] [InlineData(7)] [InlineData(8)] [InlineData(9)] [InlineData(10)]
     public void MatchesEverySymbolicCoefficientAndAxis(int n)
-        => CheckTable("GL", SplitTables.Single(t => t.N == n), GreenTable.GL(n));
+        => SplitTables.Single(t => t.N == n).Check("GL", GreenTable.GL(n));
 
     [Theory]
     [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)]
     [InlineData(6)] [InlineData(7)] [InlineData(8)] [InlineData(9)] [InlineData(10)]
     public void UnitaryMatchesEverySymbolicCoefficientAndAxis(int n)
-        => CheckTable("GU", UnitaryTables.Single(t => t.N == n), GreenTable.GU(n));
-
-    private static void CheckTable(string family, Reference expected, GreenTable actual)
-    {
-        Assert.Equal(expected.RowNames, actual.RowNames);
-        Assert.Equal(expected.ColumnNames, actual.ColumnNames);
-        Assert.Equal(expected.RowPartitions.Length, actual.RowPartitions.Count);
-        Assert.Equal(expected.ColumnPartitions.Length, actual.ColumnPartitions.Count);
-        Assert.Equal(expected.ClassSizes.Select(Polynomial), actual.ClassSizes);
-        for (var i = 0; i < expected.Values.Length; i++)
-        {
-            Assert.Equal(expected.RowPartitions[i], actual.RowPartitions[i]);
-            Assert.Equal(expected.ColumnPartitions[i], actual.ColumnPartitions[i]);
-            for (var j = 0; j < expected.Values[i].Length; j++)
-            {
-                var value = Polynomial(expected.Values[i][j]);
-                Assert.True(value == actual[i, j], $"{family}({expected.N}) [{i}, {j}] expected {value}, got {actual[i, j]}");
-            }
-        }
-    }
+        => UnitaryTables.Single(t => t.N == n).Check("GU", GreenTable.GU(n));
 
     [Fact]
     public void UnitaryRankOneRetainsSplitRowSigns()

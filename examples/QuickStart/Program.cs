@@ -28,3 +28,8 @@ if (unitary[1, 0] != 1 + q.Pow(3) || unitary[1, 0].Evaluate(2) != 9 ||
     unitary.ClassSizes[2].Evaluate(2) != 54)
     throw new InvalidOperationException("Installed package GU(3) Green function check failed.");
 Console.WriteLine($"GU(3) torus 21, class 111 gives {unitary[1, 0]} (at q = 2, {unitary[1, 0].Evaluate(2)}).");
+
+var characters = UnipotentValues.GL(3);
+if (characters[1, 0] != q.Pow(2) + q || characters[1, 1] != q || characters[1, 1].Evaluate(3) != 3)
+    throw new InvalidOperationException("Installed package GL(3) unipotent character check failed.");
+Console.WriteLine($"GL(3) character 21 has degree {characters[1, 0]} and value {characters[1, 1]} on class 21.");

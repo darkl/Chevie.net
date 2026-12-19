@@ -5,7 +5,7 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The GL and GU implementations and test data have the following
 additional sources.
 
-## Split GL Green functions
+## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)
   (MIT, copyright 2026 Elad Zelingher, same [license](LICENSE)) supplies
@@ -17,8 +17,11 @@ additional sources.
   retaining Jean Michel & Goetz Pfeiffer (C) 1994–2001) and GenLinearAlgebra.jl.
   Both are copyright 2025 Jean Michel and contributors. Their MIT notices
   from TsChevie are included in [LICENSES](LICENSES) and in the NuGet package.
-- `tests/Chevie.Tests/Fixtures/gl-green.json` contains only symbolic GL output
-  from the pinned TsChevie API. The generator checks GL(2) through GL(9)
+- As in `TypeAValues.ts`, the unipotent character restrictions use the X
+  factor of the pairing directly, before the Green row transform.
+- `gl-green.json` and `gl-unipotent.json` under `tests/Chevie.Tests/Fixtures`
+  contain symbolic GL output from the pinned TsChevie API. The generator
+  checks GL(2) through GL(9)
   against the Chevie.jl cases in TsChevie's `test/fixtures/oracles/type-a.json`
   and `type-a-higher.json` at the Julia revision below. Chevie.jl's MIT notice
   applies to those fixtures. No test data is included in the NuGet package.
