@@ -68,6 +68,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.59` | 1074 source/package tests including signed Sp torus expressions and rational Green factors |
 | `0.1.0-alpha.60` | 1074 source/package tests and API compatibility with alpha.59 after consolidating signed torus charts |
 | `0.1.0-alpha.61` | 1106 source/package tests including unipotent character values on Sp Jordan classes for odd q |
+| `0.1.0-alpha.62` | 1167 source/package tests including regular toral Sp expressions and marked orbit checks |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -498,6 +499,26 @@ in ranks one through three.
 ```sh
 node eng/oracles/sp-unipotent-columns.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-unipotent-columns.json
+```
+
+### Regular toral Sp characters
+
+`SpRegularCharacterTests` compares 58 expressions in ranks one through
+eight against TsChevie. Each `index` in `sp-regular-characters.json` selects
+the class, word and ordered coordinates in `sp-deligne-lusztig.json`.
+Each `point` selects the full atom tuple at that zero-based term index
+in the same case. The ordinary API determines the order and signed
+coefficient of each of the 143 terms independently of the matching order.
+
+Checks cover the degree polynomials, split and nonsplit signs, mixed
+classes and 12 empty sums. The reference accepts 11 sets of marks and
+rejects 16. These include short or overlapping reciprocal orbits and an
+invalid character on a class missed by the torus. The field sizes serve
+only to validate marks. Coefficients are compared symbolically.
+
+```sh
+node eng/oracles/sp-regular-characters.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-regular-characters.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

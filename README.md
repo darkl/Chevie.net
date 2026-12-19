@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.61 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.62 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -846,9 +846,10 @@ origin exponent before reducing it modulo the self-twist order.
 ## Rational Jordan classes for Sp
 
 For Sp(2n, q) with n ≥ 1 and q odd, supply a profile to `SpJordanClass`.
-Use it for the class invariants below, for
-[unipotent character values](#unipotent-characters-on-a-supplied-sp-class) or for a
-[formal Deligne–Lusztig value](#formal-delignelusztig-values-for-sp).
+Use the same profile for class invariants,
+[unipotent characters](#unipotent-characters-on-a-supplied-sp-class),
+[formal Deligne–Lusztig values](#formal-delignelusztig-values-for-sp)
+and [regular toral characters](#regular-toral-characters-of-sp).
 
 Away from ±1, one `SpPrimary` describes a Frobenius orbit of traces
 y = x + x⁻¹. The degree d belongs to y. Sign +1 means that the two
@@ -965,6 +966,42 @@ factor uses GU over q² in both cases.
 An empty `Terms` list means the torus misses the class. By default the
 constructor stops with an exception above 100,000 distinct matching
 points. Use `maximumTerms` to choose another positive limit.
+
+### Regular toral characters of Sp
+
+For odd q, `SpRegularCharacterExpression` gives the ordinary irreducible
+associated with a torus character in general position. It takes the same
+profile, word and character names as `SpDeligneLusztigExpression`.
+With s positive cycles in rank n, the sign (−1)^(n − s) makes the degree
+positive. The original induction remains available as `DeligneLusztig`.
+The signed `Terms` follow the ordinary character order on argument tuples.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new SpJordanClass(6,
+    [new(1, -1, 1), new(1, 1, 1)], new SpSelfDualBlock(1, 1, "2(2)"));
+var row = new SpRegularCharacterExpression(label, [0], ["eta", "psi", "tau"]);
+row.ValidateParameters(7, phases: [new(1, 6), new(1, 8)], exponents: [1, 1, 2]);
+Console.WriteLine($"Sign {row.Sign}, degree {row.Degree.Evaluate(7)} at q = 7.");
+Console.WriteLine($"{row.Terms.Count} terms, first coefficient {row.Terms[0].Coefficient}.");
+// Sign -1, degree 47059200 at q = 7.
+// 8 terms, first coefficient -1.
+```
+
+The formula is symbolic. To check a particular choice, supply the
+class phases in `label.Primary` order and the character exponents in
+`row.DeligneLusztig.Characters` order. Here x1 is split and x2 is
+nonsplit, while the character moduli are q + 1, q − 1 and q − 1.
+
+For a cycle of length d and sign ε, the phase k/(qᵈ − ε) must have
+2d distinct images under Frobenius and inversion. These orbits must
+be disjoint. At q = 7, replacing the last exponent by 5 would make
+τ the inverse of ψ and fail validation. The class phases satisfy the
+same orbit checks independently, with their declared signed returns.
+Validation leaves the coefficients and marked arguments symbolic.
+Nonregular series require other character formulas.
 
 ## Tables on unipotent classes
 

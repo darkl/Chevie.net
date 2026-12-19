@@ -210,6 +210,22 @@ describes the preferred extension and compatibility under Frobenius powers.
 The generator `eng/oracles/sp-unipotent-columns.mjs` records the actual
 character values returned by `unipotentCharacterValues` on supplied profiles.
 
+### Regular toral characters of Sp
+
+The regular toral case uses the multiplicity-one factors of the pinned
+TsChevie `symplecticCharacterExpression` with characteristic parameter 0
+and residual rank zero. The sign and reciprocal orbit conditions follow
+`irreducible/even-symplectic/{DualCharacterDomain,EvenCharacterSpecialization}.ts`.
+The ordering follows `SymplecticCharacterExpression.ts` in that directory
+and `symbolic/SymbolicElementArithmetic.ts`. These MIT sources implement
+the [ordinary row conventions](https://github.com/darkl/TsChevie/blob/b571793bf14802032bca49727c4fa7492c8331e7/docs/symplectic-character-formulas.md)
+for signed Levi induction. The torus case uses the Deligne–Lusztig
+irreducibility theorem for characters in general position.
+
+The generator `eng/oracles/sp-regular-characters.mjs` uses that ordinary
+character API for degrees, ordered terms and validation of supplied marks.
+Atom tuples refer to the symbolic Sp Deligne–Lusztig fixture above.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

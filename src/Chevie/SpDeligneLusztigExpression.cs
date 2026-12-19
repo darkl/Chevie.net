@@ -17,17 +17,22 @@ public readonly record struct SpTorusCharacterAtom(
 /// <summary>A product of formal character evaluations multiplied by a Green coefficient.</summary>
 public sealed class SpDeligneLusztigTerm
 {
-    /// <summary>The product of the centralizer Green factors, in q.</summary>
+    /// <summary>The product of the centralizer Green factors in q, including the degree sign for a regular character.</summary>
     public LaurentPolynomial Coefficient { get; }
 
     /// <summary>One atom per signed torus cycle, including evaluations at the constants ±1.</summary>
     public IReadOnlyList<SpTorusCharacterAtom> Atoms { get; }
 
     internal SpDeligneLusztigTerm(LaurentPolynomial coefficient, SpTorusCharacterAtom[] atoms)
+        : this(coefficient, Array.AsReadOnly(atoms.ToArray())) { }
+
+    private SpDeligneLusztigTerm(LaurentPolynomial coefficient, IReadOnlyList<SpTorusCharacterAtom> atoms)
     {
         Coefficient = coefficient;
-        Atoms = Array.AsReadOnly(atoms.ToArray());
+        Atoms = atoms;
     }
+
+    internal SpDeligneLusztigTerm Negated() => new(-Coefficient, Atoms);
 }
 
 /// <summary>The symbolic Deligne–Lusztig value R_T^Sp(θ) on a supplied odd-characteristic Jordan profile.</summary>

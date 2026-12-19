@@ -12,7 +12,13 @@ internal sealed class SpTorusGreen
     internal Func<int[], LaurentPolynomial> Linear(SpPrimary block)
     {
         if (block.Partition[0] == 1)
-            return cycles => IdentityDegree(block.Multiplicity, block.Degree, block.Sign, cycles);
+            return cycles =>
+            {
+                var parity = block.Sign == 1 ? block.Multiplicity - cycles.Length
+                    : block.Multiplicity / 2 + cycles.Count(c => c % 2 == 0);
+                var value = OrderQuotient(block.Multiplicity, block.Degree, block.Sign, cycles);
+                return parity % 2 == 0 ? value : -value;
+            };
 
         return cycles => linear.Column(block)[cycles.Select(Math.Abs).OrderDescending().ToArray()];
     }
@@ -22,7 +28,11 @@ internal sealed class SpTorusGreen
     internal Func<int[], LaurentPolynomial> SelfDual(SpSelfDualBlock block, int cuspidalRank = 0)
     {
         if (cuspidalRank == 0 && block.Partition[0] == 1)
-            return cycles => IdentityDegree(block.Rank, 1, null, cycles);
+            return cycles =>
+            {
+                var (sign, degree) = SpDegree(block.Rank, cycles);
+                return sign * degree;
+            };
 
         return cycles =>
         {
@@ -38,9 +48,16 @@ internal sealed class SpTorusGreen
         };
     }
 
-    // At the identity use the signed quotient of prime-to-p orders. The
-    // linear return sign is +1 for GL, −1 for GU and absent for Sp.
-    private static LaurentPolynomial IdentityDegree(int rank, int degree, int? linearSign, int[] cycles)
+    // The quotient of prime-to-p orders is monic. The sign of the Sp
+    // induction is determined by the number of split torus cycles.
+    internal static (int Sign, LaurentPolynomial Degree) SpDegree(int rank, int[] cycles)
+    {
+        var parity = rank - cycles.Count(c => c > 0);
+        return (parity % 2 == 0 ? 1 : -1, OrderQuotient(rank, 1, null, cycles));
+    }
+
+    // The linear return sign is +1 for GL, −1 for GU and absent for Sp.
+    private static LaurentPolynomial OrderQuotient(int rank, int degree, int? linearSign, int[] cycles)
     {
         var q = LaurentPolynomial.Variable;
         var numerator = LaurentPolynomial.One;
@@ -53,13 +70,6 @@ internal sealed class SpTorusGreen
         var denominator = LaurentPolynomial.One;
         foreach (var cycle in cycles)
             denominator *= q.Pow(degree * Math.Abs(cycle)) - Math.Sign(cycle);
-        var parity = linearSign switch
-        {
-            1 => rank - cycles.Length,
-            -1 => rank / 2 + cycles.Count(c => c % 2 == 0),
-            _ => rank - cycles.Count(c => c > 0)
-        };
-        var value = numerator.DivideExact(denominator);
-        return parity % 2 == 0 ? value : -value;
+        return numerator.DivideExact(denominator);
     }
 }

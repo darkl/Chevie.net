@@ -291,6 +291,13 @@ if (spMixed.ClassMultiplicity.Evaluate(3) != 0 || spMixed.ClassMultiplicity.Eval
     throw new InvalidOperationException("Installed package Sp(6) mixed class check failed.");
 Console.WriteLine($"Sp(6, 5) has two classes of size {spMixed.ClassSize.Evaluate(5)} with this mixed profile.");
 
+var spRegular = new SpRegularCharacterExpression(spMixed, [0], ["eta", "psi", "tau"]);
+spRegular.ValidateParameters(7, phases: [new(1, 6), new(1, 8)], exponents: [1, 1, 2]);
+if (spRegular.Sign != -1 || spRegular.Degree.Evaluate(7) != 47059200 ||
+    spRegular.Terms.Count != 8 || spRegular.Terms[0].Coefficient != -1)
+    throw new InvalidOperationException("Installed package Sp(6) regular toral character check failed.");
+Console.WriteLine($"Sp(6, 7) regular toral degree {spRegular.Degree.Evaluate(7)} with {spRegular.Terms.Count} terms.");
+
 var spLabel = new SpJordanClass(8, [new(2, -1, 1)], new SpSelfDualBlock(-1, 2, "22(11)"));
 var spExpression = new SpDeligneLusztigExpression(spLabel, [0, 1], ["eta", "psi", "tau"]);
 if (!spExpression.CharacterModuli.SequenceEqual([q.Pow(2) + 1, q - 1, q - 1]) ||

@@ -4,26 +4,14 @@ namespace Chevie.Tests;
 
 public class SpDeligneLusztigTests
 {
-    private sealed record Factor(int Degree, int Sign, int[] Partition);
-    private sealed record Block(string Root, int Rank, string UnipotentLabel);
-    private sealed record Cycle(int[] Indices, int Sign, string Character, string[] Modulus);
-    private sealed record Atom(string Character, string? Orbit, long FieldDegree, int Power, bool Inverted, int? Root);
-    private sealed record Term(string[] Coefficient, Atom[] Atoms);
-    private sealed record Sample(int Dimension, int[] Word, Factor[] Primary, Block[] SelfDual,
-        string TypeName, Cycle[] Torus, Term[] Terms, string[] Trivial);
-
-    private static readonly Sample[] Samples = Read<Sample>("sp-deligne-lusztig.json");
-
-    public static TheoryData<int> Cases => new(Enumerable.Range(0, Samples.Length));
+    public static TheoryData<int> Cases => new(Enumerable.Range(0, SpTorusFixture.Samples.Length));
 
     [Theory]
     [MemberData(nameof(Cases))]
     public void MatchesOrderedSignedCyclesAndEveryFormalTerm(int index)
     {
-        var s = Samples[index];
-        var label = new SpJordanClass(s.Dimension,
-            s.Primary.Select(p => new SpPrimary(p.Degree, p.Sign, p.Partition)).ToArray(),
-            s.SelfDual.Select(b => new SpSelfDualBlock(SpRoot(b.Root), b.Rank, b.UnipotentLabel)).ToArray());
+        var s = SpTorusFixture.Samples[index];
+        var label = s.Label();
         var names = s.Torus.Select(c => c.Character).ToArray();
         var f = new SpDeligneLusztigExpression(label, s.Word, names);
         Assert.Same(label, f.Class);
@@ -39,9 +27,7 @@ public class SpDeligneLusztigTests
         {
             var term = s.Terms[i];
             Assert.Equal(Polynomial(term.Coefficient), f.Terms[i].Coefficient);
-            Assert.Equal(term.Atoms.Select((a, j) => new SpTorusCharacterAtom(
-                a.Character, s.Torus[j].Indices.Length, s.Torus[j].Sign, a.Orbit,
-                a.Root.HasValue ? 1 : a.FieldDegree, a.Power, a.Inverted, a.Root)), f.Terms[i].Atoms);
+            Assert.Equal(s.Atoms(i), f.Terms[i].Atoms);
         }
         Assert.Equal(Polynomial(s.Trivial), f.TrivialCharacterValue);
     }
