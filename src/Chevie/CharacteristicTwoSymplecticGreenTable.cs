@@ -1,6 +1,6 @@
 namespace Chevie;
 
-/// <summary>Generalized Green functions for split Sp and GSp in characteristic two.</summary>
+/// <summary>Generalized Green functions for split Sp, GSp and PGSp in characteristic two.</summary>
 public sealed class CharacteristicTwoSymplecticGreenTable
 {
     private readonly LaurentPolynomial[,] values;

@@ -91,6 +91,12 @@ if (evenGsp[row, regular].Evaluate(2) != -2 || evenGsp.ClassSizes[regular].Evalu
     throw new InvalidOperationException("Installed package characteristic-two GSp(4) Green function check failed.");
 Console.WriteLine($"GSp(4) at q = 2 has Green value {evenGsp[row, regular].Evaluate(2)} on class 4(2).");
 
+var evenAdjoint = GreenTable.PSpCharacteristicTwo(4);
+if (evenAdjoint.RowNames[5] != "C0:|" || evenAdjoint.ColumnNames[5] != "4(2)" ||
+    evenAdjoint[5, 5].Evaluate(4) != -4 || evenAdjoint.ClassSizes[5].Evaluate(4) != 30600)
+    throw new InvalidOperationException("Installed package PGSp(4, 4) Green function check failed.");
+Console.WriteLine($"PGSp(4, 4) has Green value {evenAdjoint[5, 5].Evaluate(4)} on class 4(2).");
+
 var evenCharacters = UnipotentValues.SpCharacteristicTwo(4);
 if (evenCharacters.RowNames[5] != "(0,1,2|)" || evenCharacters.EpsilonZeroParts[2].Single() != 2 ||
     evenCharacters[5, 1] != half * q || evenCharacters[5, 2] != half * (q - q.Pow(2)) ||

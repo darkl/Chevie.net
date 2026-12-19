@@ -115,6 +115,11 @@ use the following additional sources.
   system for both Sp and GSp in characteristic two. The same series
   indices in `ClassicalBCData.ts` select the almost characters for the
   Fourier transform in both groups.
+- The adjoint Green table uses the `psp` datum. The identification of
+  Sp and PGSp on rational points in characteristic two follows TsChevie
+  `docs/unipotent-mixed-values.md`. The generator verifies the complete
+  adjoint Green table against `sp-green-p2.json` and checks the `psp`
+  Green cases in the same Chevie.jl reference below.
 - `sp-green-p2.json` and `sp-unipotent-p2.json` in `tests/Chevie.Tests/Fixtures`
   record the shared Sp and GSp tables in characteristic two. The generator
   compares both public TsChevie outputs and checks the `sp` and `csp` cases

@@ -14,6 +14,30 @@ public class SymplecticGreenCharacteristicTwoTests
     public void GSpMatchesEverySignedCycleAndMarkedClass(int dimension) =>
         CheckTable(dimension, GreenTable.GSpCharacteristicTwo(dimension));
 
+    [Theory]
+    [InlineData(2)] [InlineData(4)] [InlineData(6)] [InlineData(8)] [InlineData(10)] [InlineData(12)]
+    public void AdjointPSpMatchesEverySignedCycleAndMarkedClass(int dimension) =>
+        CheckTable(dimension, GreenTable.PSpCharacteristicTwo(dimension));
+
+    [Fact]
+    public void AdjointPSpRetainsBothRegularFormsOverTheFieldOfFourElements()
+    {
+        var table = GreenTable.PSpCharacteristicTwo(4);
+        CheckMarkedClasses(table);
+        Assert.Equal((4, 0), table.Classes[4]);
+        Assert.Equal((4, 1), table.Classes[5]);
+        Assert.Equal(new Rational(30600), table.ClassSizes[4].Evaluate(4));
+        Assert.Equal(table.ClassSizes[4], table.ClassSizes[5]);
+        Assert.Equal("C0:|", table.RowNames[5]);
+        Assert.Equal(new Rational(4), table[5, 4].Evaluate(4));
+        Assert.Equal(new Rational(-4), table[5, 5].Evaluate(4));
+    }
+
+    [Theory]
+    [InlineData(-2)] [InlineData(0)] [InlineData(1)] [InlineData(5)]
+    public void AdjointPSpRequiresPositiveEvenDimension(int dimension) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => GreenTable.PSpCharacteristicTwo(dimension));
+
     private static void CheckTable(int dimension, CharacteristicTwoSymplecticGreenTable table)
     {
         var reference = CharacteristicTwo.Single(t => t.Dimension == dimension);

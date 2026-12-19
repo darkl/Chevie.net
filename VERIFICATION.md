@@ -26,6 +26,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.17` | 208 source/package tests including characteristic-two GSp character values and a package-only GSp(4) example |
 | `0.1.0-alpha.18` | 220 source/package tests including odd-characteristic adjoint PSp Green tables and a package-only rank-one example |
 | `0.1.0-alpha.19` | 231 source/package tests including odd-characteristic adjoint PSp character values and a package-only PGSp(4, 3) example |
+| `0.1.0-alpha.20` | 242 source/package tests including characteristic-two adjoint PSp Green tables and a package-only PGSp(4, 4) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -113,6 +114,13 @@ agreement of all coefficients, ordered labels, parameters, rational
 class indices and epsilon markings. It also compares GSp in dimensions
 2, 4, 6 and 8 against Chevie.jl symbolically and at q = 2, 4 and 8.
 GSp(4) retains both regular forms with opposite cuspidal Green values.
+
+For the adjoint datum the generator compares all 10,321 Green entries
+and 177 class sizes through rank 6 with the ordered Sp fixture, including
+the signed cycles, class indices and epsilon markings. It also checks
+the Chevie.jl `psp` Green tables in dimensions 2, 4, 6 and 12 symbolically
+and at q = 2, 4 and 8. In PGSp(4, 4) the two regular classes each have
+size 30,600 and the cuspidal Green row takes values 4 and −4.
 
 In characteristic two `SymplecticUnipotentTests` checks 10,321 character
 values and 177 rational class sizes for each of Sp and GSp through

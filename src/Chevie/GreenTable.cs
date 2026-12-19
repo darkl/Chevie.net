@@ -80,5 +80,17 @@ public sealed class GreenTable : UnipotentClassTable
     public static CharacteristicTwoSymplecticGreenTable GSpCharacteristicTwo(int dimension) =>
         SpCharacteristicTwo(dimension);
 
+    /// <summary>Computes the generalized Green table of the split adjoint PSp datum in characteristic two.</summary>
+    /// <remarks>
+    /// The rational group is PGSp(dimension, q). For even q the central isogeny from Sp
+    /// induces an isomorphism on rational points. All Springer series, epsilon markings
+    /// and rational classes agree with <see cref="SpCharacteristicTwo"/>.
+    /// Evaluate Green entries and class sizes at a power of two.
+    /// </remarks>
+    /// <param name="dimension">Positive even dimension of the covering symplectic space, twice the rank.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
+    public static CharacteristicTwoSymplecticGreenTable PSpCharacteristicTwo(int dimension) =>
+        SpCharacteristicTwo(dimension);
+
     private GreenTable(int n, bool unitary) : base(n, unitary, TypeARows.TorusTypes) { }
 }

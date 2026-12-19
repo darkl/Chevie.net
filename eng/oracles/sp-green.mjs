@@ -1,4 +1,4 @@
-// Sp and GSp tables and odd-characteristic adjoint PSp tables. See PROVENANCE.md.
+// Symplectic Green and unipotent character fixtures. See PROVENANCE.md.
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { greenTable, oracle, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
@@ -90,6 +90,8 @@ const evenReferences = evenSource.cases.filter(c => c.family === 'sp' && c.chara
 assert.deepEqual(evenReferences.map(c => c.dimension), [2, 4, 6, 8, 12]);
 const evenSimilitudes = evenSource.cases.filter(c => c.family === 'csp' && c.characteristic === 2);
 assert.deepEqual(evenSimilitudes.map(c => c.dimension), [2, 4, 6, 8]);
+const evenAdjoint = evenSource.cases.filter(c => c.family === 'psp' && c.characteristic === 2);
+assert.deepEqual(evenAdjoint.map(c => c.dimension), [2, 4, 6, 12]);
 
 function evenGreen(dimension, classes, references) {
   const t = greenTable(classes);
@@ -145,11 +147,13 @@ function evenTablesFor(family, dimension, references) {
 
 const evenTables = [], evenCharacters = [];
 for (let dimension = 2; dimension <= 12; dimension += 2) {
-  // Share fixtures only after comparing both complete ordered tables for each root datum.
+  // Verify the adjoint Green table independently before sharing the Sp fixture.
   const sp = evenTablesFor('sp', dimension, evenReferences);
   const gsp = evenTablesFor('csp', dimension, evenSimilitudes);
   assert.deepEqual(gsp, sp);
-  console.log('Characteristic two Sp and GSp', dimension, sp.green.rowNames.length,
+  const projective = unipotentClasses(rootdatum('psp', dimension), 2);
+  assert.deepEqual(evenGreen(dimension, projective, evenAdjoint), sp.green);
+  console.log('Characteristic two Sp, GSp and adjoint Green tables', dimension, sp.green.rowNames.length,
     sp.characters.rowNames.length, sp.green.columnNames.length);
   evenTables.push(sp.green);
   evenCharacters.push(sp.characters);
