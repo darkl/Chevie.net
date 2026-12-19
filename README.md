@@ -8,7 +8,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.51 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.52 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -590,6 +590,50 @@ corresponding row of `UnipotentValues.GUOnClass` by summing the
 coefficients. An empty sum is zero. The default `maximumTerms` of
 100,000 bounds both the torus choices and the matched points before
 collection.
+
+### Ordinary PGU characters by descent
+
+`PGUCharacterExpression` uses a GU lift of a class in the full quotient
+by the q + 1 norm-one scalars. The lifted character must be trivial on
+that center. Its degree and ordered terms then descend unchanged.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GUJordanClass(2, new GUPrimary("b", 2, 1));
+var value = new PGUCharacterExpression(label, [new GUCharacterFactor("eta", 1, 2)],
+    scalarOrder: 2);
+value.ValidateCharacterExponents(3, [2]);
+value.ValidateLift(3, [new Rational(1, 8)]);
+value.ValidateLift(3, [new Rational(3, 8)]);
+Console.WriteLine(value.ScalarModulus);
+Console.WriteLine(value.ScalarWeights[0]);
+Console.WriteLine(value.Degree);
+Console.WriteLine(value.Terms[0].Coefficient);
+// q + 1
+// 2
+// 1
+// 1
+```
+
+The term is η(b/F(b)), with F(b) = b^q. At q = 3 the two supplied phases
+differ by 1/4, a norm-one scalar of order four. The quadratic determinant
+character has value −1 on both lifts. Exponent 1 fails descent because
+its weighted exponent 2 is nonzero modulo 4.
+
+Construction checks the formal GU labels and requires `ScalarOrder` to
+divide n. The following checks leave the expression symbolic.
+
+- `ValidateCharacterExponents` takes a prime power q and one exponent per
+  dual factor. It checks full, disjoint orbits under multiplication by −q.
+  A common norm-one scalar c multiplies argument j by c raised to the size
+  of dual partition j. The sum of the exponents weighted by these
+  `ScalarWeights` must vanish modulo q + 1.
+- `ValidateLift` takes q and one rational phase modulo one per primary
+  orbit in input order. It checks signed periods, disjointness and the
+  exact order of the norm-one scalars preserving the spectrum with its
+  Jordan partitions. This order contributes no multiplier to the value.
 
 ## Tables on unipotent classes
 

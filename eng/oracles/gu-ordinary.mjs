@@ -1,6 +1,7 @@
 // Exact GU determinant arguments from TsChevie (MIT, see PROVENANCE.md).
 import assert from 'node:assert/strict';
 import { coefficients } from './gl-character-data.mjs';
+import { unitaryTerms } from './gu-character-data.mjs';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -11,37 +12,6 @@ const classes = new URL('unipotent/class-functions/', dist);
 const { unitaryCharacterExpression, symbolicConstant } = await import(new URL('index.js', dist));
 const { unitaryReturnSign } = await import(new URL('GeneralLinearClasses.js', classes));
 const { symbolicCycleElement } = await import(new URL('symbolic/signed-cycles/SignedCycleData.js', classes));
-
-// Preserve the reference tree, including inverses inside a restricted norm.
-function powers(argument) {
-  if (argument.kind === 'constant') {
-    assert.equal(argument.value, 1);
-    return [];
-  }
-  const factors = argument.kind === 'product' ? argument.factors : [argument];
-  return factors.map(node => {
-    const exponent = node.kind === 'power' ? node.exponent : 1;
-    if (node.kind === 'power') node = node.value;
-    const frobeniusPower = node.kind === 'frobenius' ? node.power : 0;
-    if (node.kind === 'frobenius') node = node.value;
-    const fieldDegree = node.kind === 'norm' ? node.fromDegree : node.degree;
-    const normDegree = node.kind === 'norm' ? node.toDegree : node.degree;
-    let inverseConjugatePower = 0;
-    if (node.kind === 'norm') {
-      node = node.value;
-      if (node.kind === 'power') {
-        assert.equal(node.exponent, -1);
-        assert.equal(node.value.kind, 'frobenius');
-        inverseConjugatePower = node.value.power;
-        assert.equal(inverseConjugatePower % 2, 1);
-        node = node.value.value;
-      }
-    }
-    assert.equal(node.kind, 'eigenvalue');
-    assert.equal(node.degree, fieldDegree);
-    return { orbit: node.name, fieldDegree, normDegree, inverseConjugatePower, frobeniusPower, exponent };
-  });
-}
 
 function sample(row, column) {
   const factors = row.map(([character, degree, partition]) => ({ character, degree, partition }));
@@ -57,9 +27,7 @@ function sample(row, column) {
     .map(c => [c.left, c.right]);
   assert.deepEqual(e.characterConditions.slice(0, factors.length), factors.map((f, coordinate) =>
     ({ kind: 'full-unitary-orbit', coordinate, degree: f.degree })));
-  const terms = e.terms.map(t => ({
-    coefficient: coefficients(t.coefficient), arguments: t.theta.argument.map(powers),
-  }));
+  const terms = unitaryTerms(e);
   return { n, factors, primary, coordinates, distinct, degree: coefficients(e.degree), terms };
 }
 

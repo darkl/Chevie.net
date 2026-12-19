@@ -55,7 +55,7 @@ public sealed class SLCharacterExpression
     /// <exception cref="ArgumentOutOfRangeException">The field size is outside the domain.</exception>
     public int ClassSplittingIndex(BigInteger fieldSize)
     {
-        ValidateFieldSize(fieldSize);
+        TypeAClassPhases.ValidateFieldSize(fieldSize);
         return SplittingIndex(fieldSize);
     }
 
@@ -77,7 +77,7 @@ public sealed class SLCharacterExpression
     /// <exception cref="ArgumentException">The exponent count is wrong or the dual orbits are short or overlap.</exception>
     public int RestrictionIndex(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents)
     {
-        ValidateFieldSize(fieldSize);
+        TypeAClassPhases.ValidateFieldSize(fieldSize);
         return CheckedSpectrum(fieldSize, exponents, descendToPSL: false).RestrictionIndex();
     }
 
@@ -162,7 +162,7 @@ public sealed class SLCharacterExpression
 
     internal (long Prime, int Exponent) ValidateMarkedClass(BigInteger fieldSize, IReadOnlyList<Rational> phases)
     {
-        var field = ValidateFieldSize(fieldSize);
+        var field = TypeAClassPhases.ValidateFieldSize(fieldSize);
         ValidateClass(fieldSize, phases);
         if (LabelPower >= SplittingIndex(fieldSize))
             throw new ArgumentOutOfRangeException(nameof(LabelPower), "The label is outside the rational class fibre.");
@@ -173,58 +173,10 @@ public sealed class SLCharacterExpression
     // Frobenius conjugates. A single determinant equation links all primary factors.
     private void ValidateClass(BigInteger fieldSize, IReadOnlyList<Rational> phases)
     {
-        ArgumentNullException.ThrowIfNull(phases);
-        var primary = Lift.Class.Primary;
-        if (phases.Count != primary.Count)
-            throw new ArgumentException("Supply one phase per primary orbit.", nameof(phases));
-
-        var seen = new HashSet<Rational>();
+        var spectrum = TypeAClassPhases.Spectrum(Lift.Class.Data, fieldSize, phases);
         var determinant = Rational.Zero;
-        for (var i = 0; i < primary.Count; i++)
-        {
-            var p = primary[i];
-            var start = ModuloOne(phases[i]);
-            var phase = start;
-            for (var j = 0; j < p.Degree; j++)
-            {
-                if (!seen.Add(phase))
-                    throw new ArgumentException("Primary orbits must have full periods and be disjoint.", nameof(phases));
-                determinant += p.Multiplicity * phase;
-                phase = ModuloOne(fieldSize * phase);
-            }
-            if (phase != start)
-                throw new ArgumentException("The phase is outside its declared field.", nameof(phases));
-        }
+        foreach (var (phase, primary) in spectrum) determinant += primary.Multiplicity * phase;
         if (!determinant.IsInteger)
             throw new ArgumentException("The product of the weighted norms must be one.", nameof(phases));
-
-        static Rational ModuloOne(Rational x)
-        {
-            var residue = x.Numerator % x.Denominator;
-            return new Rational(residue.Sign < 0 ? residue + x.Denominator : residue, x.Denominator);
-        }
-    }
-
-    // Match the exact integer domain of TsChevie's algebra/FiniteField.ts.
-    private static (long Prime, int Exponent) ValidateFieldSize(BigInteger fieldSize)
-    {
-        if (fieldSize < 2 || fieldSize > (BigInteger.One << 53) - 1)
-            throw new ArgumentOutOfRangeException(nameof(fieldSize));
-        var q = (long)fieldSize;
-        long p = 2;
-        if (q % 2 != 0)
-        {
-            p = 3;
-            while (p * p <= q && q % p != 0) p += 2;
-            if (p * p > q) return (q, 1);
-        }
-        var exponent = 0;
-        while (q % p == 0)
-        {
-            q /= p;
-            exponent++;
-        }
-        if (q != 1) throw new ArgumentOutOfRangeException(nameof(fieldSize), "A prime power is required.");
-        return (p, exponent);
     }
 }

@@ -2,43 +2,16 @@ using System.Numerics;
 
 namespace Chevie;
 
-// Decorated dual Frobenius orbits from TsChevie's LinearCharacterDomain.ts
-// and ScalarStabilizer.ts (MIT, see PROVENANCE.md).
-internal sealed class GLCharacterSpectrum
+// Split determinant twists and ordered slots use the validated GL spectrum.
+internal sealed class GLCharacterSpectrum : TypeADualSpectrum
 {
-    private readonly Dictionary<int, BigInteger> moduli = [];
-    private readonly Dictionary<(int Degree, BigInteger Residue), (GLCharacterFactor Factor, int Slot)> points = [];
     private readonly BigInteger fieldSize;
-
-    internal BigInteger CentralExponent { get; }
 
     internal GLCharacterSpectrum(IReadOnlyList<GLCharacterFactor> factors, BigInteger fieldSize,
         IReadOnlyList<BigInteger> exponents)
+        : base(factors.Select(f => f.Data).ToArray(), fieldSize, exponents, unitary: false)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(fieldSize, new BigInteger(2));
-        ArgumentNullException.ThrowIfNull(exponents);
-        if (exponents.Count != factors.Count)
-            throw new ArgumentException("Supply one exponent per dual orbit.", nameof(exponents));
-
         this.fieldSize = fieldSize;
-        for (var i = 0; i < factors.Count; i++)
-        {
-            var factor = factors[i];
-            if (!moduli.TryGetValue(factor.Degree, out var modulus))
-            {
-                modulus = BigInteger.Pow(fieldSize, factor.Degree) - 1;
-                moduli.Add(factor.Degree, modulus);
-            }
-            var residue = exponents[i] % modulus;
-            if (residue.Sign < 0) residue += modulus;
-            CentralExponent += factor.Multiplicity * residue;
-            for (var j = 0; j < factor.Degree; j++)
-            {
-                if (!points.TryAdd((factor.Degree, residue), (factor, points.Count)))
-                    throw new ArgumentException("Dual orbits must have their full periods and be disjoint.", nameof(exponents));
-                residue = residue * fieldSize % modulus;
-            }
-        }
     }
 
     // Restore the original factor and Frobenius order independently of dictionary traversal.

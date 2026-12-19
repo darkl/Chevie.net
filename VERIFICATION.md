@@ -58,6 +58,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.49` | 707 source/package tests including unipotent character values on supplied GU classes |
 | `0.1.0-alpha.50` | 750 source/package tests including formal GU Deligne–Lusztig expressions |
 | `0.1.0-alpha.51` | 804 source/package tests including ordinary GU character expressions |
+| `0.1.0-alpha.52` | 824 source/package tests including ordinary PGU descent and norm-one scalar checks |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -321,6 +322,21 @@ by taking a single period-one factor with trivial character.
 ```sh
 node eng/oracles/gu-ordinary.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/gu-ordinary.json
+```
+
+### Ordinary PGU characters by descent
+
+`PGUCharacterExpressionTests` compares 16 expressions in dimensions
+1–4 and 6 against TsChevie, with 30 ordered terms. The tests check the
+scalar weights of each argument, 28 accepted and 30 rejected exponent
+lists, and 18 accepted and 12 rejected lifts. They distinguish signed
+dual periods from ordinary Frobenius periods and compare the values
+on scalar-related lifts in PGU(2, 3) and PGU(4, 3). Replacing a Jordan
+partition by another of equal size can change the scalar order.
+
+```sh
+node eng/oracles/pgu-ordinary.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/pgu-ordinary.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

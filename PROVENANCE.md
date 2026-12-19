@@ -129,6 +129,16 @@ above for the normalization. The generator `eng/oracles/gu-ordinary.mjs`
 records exact terms and character degrees from `unitaryCharacterExpression`,
 including cases from `test/unitary-ordinary.test.ts`.
 
+Full PGU descent follows TsChevie’s
+`irreducible/type-a/{UnitaryCharacterDescent,LinearCharacterDomain}.ts`
+and `catalogs/projective/ScalarStabilizer.ts` (MIT). The latter checks
+the scalar order using eigenvalue phases decorated by Jordan partitions.
+The generator `eng/oracles/pgu-ordinary.mjs` uses
+`projectiveUnitaryCharacterExpression` and checks scalar-related lifts
+of the PGU(2, 3) and PGU(4, 3) examples from `test/unitary-ordinary.test.ts`.
+Both GU generators use `eng/oracles/gu-character-data.mjs` to preserve
+the order and nesting of norm arguments.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)
