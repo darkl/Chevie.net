@@ -1,12 +1,12 @@
 # Chevie.Net
 
-Exact arithmetic, finite crystallographic Coxeter groups, and split GL Green
-functions in C#. Requires the .NET 10 SDK.
+Exact arithmetic, finite crystallographic Coxeter groups, and Green functions
+for GL and GU in C#. Requires the .NET 10 SDK.
 
 ```sh
 bash eng/verify.sh
 # In a consuming project, use the package produced by verification:
-dotnet add package Chevie.Net --version 0.1.0-alpha.4 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.5 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -37,9 +37,9 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 | Exact arithmetic | Arbitrary precision rationals; rational polynomials and Laurent polynomials; cyclotomic fields, mixed conductors, inverses, conjugation, canonical equality |
 | Coxeter families | A (rank ≥ 0), B/C (rank ≥ 1), D (rank ≥ 2), E6/E7/E8, F4, G2; products; custom finite integral Cartan matrices |
 | Coxeter operations | Roots, generator permutations, exact orders and reflection degrees, Poincaré polynomials, words, reduced words, multiplication, inverses, lengths, longest elements, Bruhat order |
-| Green functions | Split GL(n, q) for positive n, with symbolic class sizes and partition labels |
+| Green functions | GL(n, q) and GU(n, q) for positive n, with symbolic class sizes and partition labels |
 
-## Split GL Green functions
+## Green functions for GL and GU
 
 ```csharp
 using Chevie;
@@ -48,14 +48,26 @@ var green = GreenTable.GL(3);
 Console.WriteLine(green[1, 0]);             // -q^3 + 1
 Console.WriteLine(green[1, 0].Evaluate(2)); // -7
 Console.WriteLine(green.ClassSizes[0]);     // 1
+
+var unitary = GreenTable.GU(3);
+Console.WriteLine(unitary[1, 0]);                  // q^3 + 1
+Console.WriteLine(unitary[1, 0].Evaluate(2));      // 9
+Console.WriteLine(unitary.ClassSizes[2].Evaluate(2)); // 54
 ```
 
 The argument is the natural dimension n. Rows index torus cycle types and
 columns index unipotent Jordan types. Both use increasing lexicographic order
 on partitions, with zero-based indices. Here the row is (2, 1) and the column
 is (1, 1, 1). Use `RowPartitions` and `ColumnPartitions` for the parts and
-`RowNames` and `ColumnNames` for display. GL(1) uses empty partitions,
-labels `Id` and `1`, and the single value 1.
+`RowNames` and `ColumnNames` for display. GL(1) and GU(1) use empty
+partitions, labels `Id` and `1`, and the single value 1.
+
+GU(n, q) denotes the isometries of a nondegenerate Hermitian form over the
+field of order q². GU(2) retains the GL(2) signs because the A₁ diagram
+action is trivial. For n ≥ 3 the Ennola substitution q → −q applies to
+both Green polynomials and class sizes. A unitary class label with a
+multi-digit part uses parentheses, so (10, 1) has row label `101` and
+column label `(10,1)`.
 
 The computation uses the type A Weyl group of rank n − 1 and exact polynomial
 arithmetic. It builds the entire table, with one row and one column per

@@ -22,3 +22,9 @@ var value = green[1, 0];
 if (value != 1 - q.Pow(3) || value.Evaluate(2) != -7)
     throw new InvalidOperationException("Installed package GL(3) Green function check failed.");
 Console.WriteLine($"GL(3) torus {green.RowNames[1]}, class {green.ColumnNames[0]} gives {value} (at q = 2, {value.Evaluate(2)}).");
+
+var unitary = GreenTable.GU(3);
+if (unitary[1, 0] != 1 + q.Pow(3) || unitary[1, 0].Evaluate(2) != 9 ||
+    unitary.ClassSizes[2].Evaluate(2) != 54)
+    throw new InvalidOperationException("Installed package GU(3) Green function check failed.");
+Console.WriteLine($"GU(3) torus 21, class 111 gives {unitary[1, 0]} (at q = 2, {unitary[1, 0].Evaluate(2)}).");

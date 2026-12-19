@@ -2,7 +2,7 @@
 
 The existing MIT license and Elad Zelingher copyright are preserved unchanged.
 The arithmetic and Coxeter foundations were written from mathematical
-definitions. The split GL implementation and test data have the following
+definitions. The GL and GU implementations and test data have the following
 additional sources.
 
 ## Split GL Green functions
@@ -22,6 +22,21 @@ additional sources.
   against the Chevie.jl cases in TsChevie's `test/fixtures/oracles/type-a.json`
   and `type-a-higher.json` at the Julia revision below. Chevie.jl's MIT notice
   applies to those fixtures. No test data is included in the NuGet package.
+
+## Unitary Green functions
+
+- The same MIT-licensed TsChevie revision supplies the unitary conventions
+  in `src/unipotent/type-a/{UnitaryProvider,CyclicTypeAValues,TypeADegrees}.ts`
+  and label formatting in `src/unipotent/classical/characters/PartitionNames.ts`.
+  These follow Chevie.jl's `src/Ucl.jl` and `src/tbl/weyl2a.jl`, retaining
+  Frank Luebeck & Jean Michel (C) 1992–2001 and copyright 2025 Jean Michel
+  and contributors. See [the MIT notice](LICENSES/Chevie.jl.txt).
+- `tests/Chevie.Tests/Fixtures/gu-green.json` records the public TsChevie
+  unitary isometry tables. The generator cross-checks them against
+  `test/fixtures/oracles/unitary-values.json` from the pinned TsChevie tree.
+  That fixture identifies Chevie.jl revision
+  `a0a6890387c924be4e12cf6857c9ede87456be10` and additionally credits
+  Jean Michel & Goetz Pfeiffer (C) 1994–2012 under the same MIT license.
 
 ## Reviewed references
 

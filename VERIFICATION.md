@@ -11,6 +11,7 @@ then fixed that public argument-validation failure.
 | `0.1.0-alpha.2` | 27 source/package tests; 126 exact live GAP3/CHEVIE root-of-unity powers |
 | `0.1.0-alpha.3` | 56 source/package tests; package-only arithmetic, cyclotomic, and B3 examples |
 | `0.1.0-alpha.4` | 70 source/package tests including exact GL Green tables, with a package-only GL(3) example |
+| `0.1.0-alpha.5` | 83 source/package tests including exact GU Green tables, with a package-only GU(3) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -23,13 +24,16 @@ Run `bash eng/verify.sh` for serial source tests, a fresh package installation,
 the same tests against that installed package, and a package-only consumer.
 The installed-package restore uses a new cache each run. CI uses the same script.
 
-## Split GL coefficient parity
+## GL and GU coefficient parity
 
 `GreenTableTests` compares all 3,582 entries and 138 class sizes for n = 1
-through 10, including signs, degrees, partition order and display labels.
+through 10 in each family, including signs, degrees, partition order and display labels.
 Each polynomial is a dense array of decimal integer strings in ascending
 order from degree zero. GL(11) also checks the flag polynomial, total
-unipotent count and regular column beyond the fixtures.
+unipotent count and regular column beyond the fixtures. GU(11) checks
+the total unipotent count and the distinct labels for the partition (10, 1).
+Separate tests check the unchanged GU(2) signs and the GU(3) class size
+with lowest term −q.
 
 To regenerate the test data, build a clean checkout of
 [TsChevie](https://github.com/darkl/TsChevie) at the pinned revision with
@@ -40,11 +44,16 @@ git clone https://github.com/darkl/TsChevie.git ../ts-green
 git -C ../ts-green checkout --detach b571793bf14802032bca49727c4fa7492c8331e7
 (cd ../ts-green && npm ci && npm exec -- tsc -p tsconfig.json)
 node eng/oracles/gl-green.mjs ../ts-green
-git diff --exit-code -- tests/Chevie.Tests/Fixtures/gl-green.json
+node eng/oracles/gu-green.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures
 ```
 
-The generator calls `greenTable(rootdatum('gl', n))` and checks every compatible
-symbolic GL case against the pinned Chevie.jl fixtures before writing the file.
+The generators call `greenTable(rootdatum('gl', n))` and
+`greenTable(rootdatum('u', n))` independently. They compare the symbolic
+results with compatible Chevie.jl fixtures before writing either family's
+data. The GU checks cover 20 field branches in dimensions 2–6, 8 and 10.
+They require even exponents in v = √q and integral coefficients with all
+nonconstant cyclotomic coordinates zero before converting to powers of q.
 Normal test runs use the checked-in data and need only .NET.
 
 ## External exact parity
