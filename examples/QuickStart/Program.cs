@@ -16,3 +16,9 @@ if (group.Order != 48 || group.PositiveRootCount != 9 || group.LongestElement.Le
     !element.IsBruhatLessThanOrEqualTo(group.LongestElement))
     throw new InvalidOperationException("Installed package Coxeter check failed.");
 Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount} positive roots; word [0, 1, 2] has length {element.Length}.");
+
+var green = GreenTable.GL(3);
+var value = green[1, 0];
+if (value != 1 - q.Pow(3) || value.Evaluate(2) != -7)
+    throw new InvalidOperationException("Installed package GL(3) Green function check failed.");
+Console.WriteLine($"GL(3) torus {green.RowNames[1]}, class {green.ColumnNames[0]} gives {value} (at q = 2, {value.Evaluate(2)}).");

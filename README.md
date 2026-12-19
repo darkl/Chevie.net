@@ -1,12 +1,12 @@
 # Chevie.Net
 
-Exact arithmetic and finite crystallographic Coxeter groups in C#. Requires the
-.NET 10 SDK. This is the foundation of a modern CHEVIE implementation.
+Exact arithmetic, finite crystallographic Coxeter groups, and split GL Green
+functions in C#. Requires the .NET 10 SDK.
 
 ```sh
 bash eng/verify.sh
 # In a consuming project, use the package produced by verification:
-dotnet add package Chevie.Net --version 0.1.0-alpha.3 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.4 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -37,6 +37,33 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 | Exact arithmetic | Arbitrary precision rationals; rational polynomials and Laurent polynomials; cyclotomic fields, mixed conductors, inverses, conjugation, canonical equality |
 | Coxeter families | A (rank ≥ 0), B/C (rank ≥ 1), D (rank ≥ 2), E6/E7/E8, F4, G2; products; custom finite integral Cartan matrices |
 | Coxeter operations | Roots, generator permutations, exact orders and reflection degrees, Poincaré polynomials, words, reduced words, multiplication, inverses, lengths, longest elements, Bruhat order |
+| Green functions | Split GL(n, q) for positive n, with symbolic class sizes and partition labels |
+
+## Split GL Green functions
+
+```csharp
+using Chevie;
+
+var green = GreenTable.GL(3);
+Console.WriteLine(green[1, 0]);             // -q^3 + 1
+Console.WriteLine(green[1, 0].Evaluate(2)); // -7
+Console.WriteLine(green.ClassSizes[0]);     // 1
+```
+
+The argument is the natural dimension n. Rows index torus cycle types and
+columns index unipotent Jordan types. Both use increasing lexicographic order
+on partitions, with zero-based indices. Here the row is (2, 1) and the column
+is (1, 1, 1). Use `RowPartitions` and `ColumnPartitions` for the parts and
+`RowNames` and `ColumnNames` for display. GL(1) uses empty partitions,
+labels `Id` and `1`, and the single value 1.
+
+The computation uses the type A Weyl group of rank n − 1 and exact polynomial
+arithmetic. It builds the entire table, with one row and one column per
+partition of n. Time and memory grow quickly with the number of partitions.
+The package-only [QuickStart](examples/QuickStart/Program.cs) runs as part
+of `bash eng/verify.sh`.
+
+## Coxeter conventions
 
 Generators and permutation indices are zero based. Words act on roots from left
 to right: in `a * b`, apply `a` then `b`. Roots are ordered by increasing height,
@@ -49,7 +76,7 @@ the B/C bond at nodes 0 and 1.
 default limit of 100,000 before enumeration; pass an explicit `maxElements` to
 change that bound. Group construction generates roots, not all group elements.
 Infinite and non-crystallographic types, full root data and isogenies, reflection
-subgroups, character/Hecke tables, and unipotent data remain unimplemented.
+subgroups, character/Hecke tables, and other unipotent data remain unimplemented.
 
 See [VERIFICATION.md](VERIFICATION.md) for exact reference comparisons and how to
 repeat them using an external CHEVIE installation.

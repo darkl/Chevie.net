@@ -4,7 +4,7 @@
     <PackageId>Chevie.Net</PackageId>
     <Version>$(CheviePackageVersion)</Version>
     <Authors>Chevie.Net contributors</Authors>
-    <Description>Exact arithmetic and Coxeter foundations for a modern CHEVIE implementation.</Description>
+    <Description>Exact arithmetic, finite crystallographic Coxeter groups and split GL Green functions.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/darkl/Chevie.Net</RepositoryUrl>
@@ -14,6 +14,7 @@
   <ItemGroup>
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSES/*.txt" Pack="true" PackagePath="LICENSES/" />
     <None Include="../../PROVENANCE.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 </Project>

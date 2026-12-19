@@ -1,10 +1,27 @@
 # Provenance and publication boundary
 
 The existing MIT license and Elad Zelingher copyright are preserved unchanged.
-The C# implementation, tests, and build scripts in this milestone are newly
-written from mathematical definitions. No reference source, generated table,
-fixture collection, or upstream binary is redistributed in this repository or
-package. Small mathematical identities and invariants are used for tests.
+The arithmetic and Coxeter foundations were written from mathematical
+definitions. The split GL implementation and test data have the following
+additional sources.
+
+## Split GL Green functions
+
+- [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)
+  (MIT, copyright 2026 Elad Zelingher, same [license](LICENSE)) supplies
+  the algorithm and public reference. Under `src/unipotent/`, the relevant
+  files are `classical/characters/SymmetricCharacters.ts`, `green/GreenKernel.ts`,
+  and `type-a/{TypeAProducts,TypeAFactorization,TypeAValues,TypeAProvider}.ts`.
+  The C# version uses exact polynomial elimination for the diagonal split GL case.
+- The conventions follow Chevie.jl (`src/Ucl.jl` and `src/tbl/weyla.jl`,
+  retaining Jean Michel & Goetz Pfeiffer (C) 1994–2001) and GenLinearAlgebra.jl.
+  Both are copyright 2025 Jean Michel and contributors. Their MIT notices
+  from TsChevie are included in [LICENSES](LICENSES) and in the NuGet package.
+- `tests/Chevie.Tests/Fixtures/gl-green.json` contains only symbolic GL output
+  from the pinned TsChevie API. The generator checks GL(2) through GL(9)
+  against the Chevie.jl cases in TsChevie's `test/fixtures/oracles/type-a.json`
+  and `type-a-higher.json` at the Julia revision below. Chevie.jl's MIT notice
+  applies to those fixtures. No test data is included in the NuGet package.
 
 ## Reviewed references
 
