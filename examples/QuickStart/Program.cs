@@ -67,6 +67,15 @@ if (su.DeterminantTwist[0] != 1 - q || su.ClassSplittingIndex(5) != 2 ||
     throw new InvalidOperationException("Installed package SU(2) restriction check failed.");
 Console.WriteLine($"SU(2) restriction of degree {suValue.Degree} has coefficient 1 on the regular unipotent class.");
 
+var psu = new SUCharacterExpression(new GUJordanClass(3, new GUPrimary("x", 1, 1), new GUPrimary("y", 2, 1)),
+    [new("a", 1, 1), new("b", 2, 1)]);
+var psuValue = psu.IrreduciblePSUValue(5, [new(1, 6), new(1, 24)], [2, 1]);
+var psuTranslate = psu.IrreduciblePSUValue(5, [new(1, 2), new(3, 8)], [2, 1]);
+if (psuValue.Degree != q.Pow(3) + 1 || psuValue.Terms.Count != 2 ||
+    !psuValue.Terms.SequenceEqual(psuTranslate.Terms))
+    throw new InvalidOperationException("Installed package PSU(3) descent check failed.");
+Console.WriteLine($"PSU(3) character of degree {psuValue.Degree} gives the same two terms on both lifts.");
+
 var mixed = new GLJordanClass(6, new GLPrimary("b", 2, 1, 1), new GLPrimary("a", 1, 2));
 var column = UnipotentValues.GLOnClass(mixed);
 if (column.RowNames[3] != "222" || column[3] != q.Pow(2) + 1 || column[3].Evaluate(3) != 10)

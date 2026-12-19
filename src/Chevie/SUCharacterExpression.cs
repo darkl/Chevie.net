@@ -8,7 +8,8 @@ namespace Chevie;
 /// <remarks>
 /// <see cref="ClassSplittingIndex"/> counts SU classes in the supplied GU class of determinant one.
 /// <see cref="RestrictionIndex"/> counts characters in the restriction of the supplied GU row.
-/// <see cref="IrreducibleValue"/> returns a single character value only for restriction index one.
+/// <see cref="IrreducibleValue"/> and <see cref="IrreduciblePSUValue"/> require restriction
+/// index one. Descent to PSU also requires trivial action of the SU center.
 /// A class may split even when the character restricts irreducibly. Construction retains
 /// the formal labels. <see cref="IrreducibleValue"/> checks both the determinant and
 /// the restriction index at the supplied field size.
@@ -87,10 +88,40 @@ public sealed class SUCharacterExpression
     /// <exception cref="ArgumentException">An orbit, input count or determinant condition fails.</exception>
     /// <exception cref="NotSupportedException">A nontrivial determinant twist fixes the row and the restriction splits.</exception>
     public (LaurentPolynomial Degree, IReadOnlyList<GUCharacterTerm> Terms) IrreducibleValue(
-        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents) =>
+        RestrictionValue(fieldSize, phases, exponents, descendToPSU: false);
+
+    /// <summary>Returns an irreducible SU restriction on a PSU class given by a determinant-one lift.</summary>
+    /// <param name="fieldSize">A prime power q in the range 2 through 2^53 − 1.</param>
+    /// <param name="phases">One rational phase modulo one per orbit of the lift in <see cref="GUJordanClass.Primary"/> order.</param>
+    /// <param name="exponents">One integer exponent per dual factor in <see cref="GUCharacterExpression.Factors"/> order.</param>
+    /// <returns>The symbolic GU degree and ordered terms, independent of the choice of SU lift.</returns>
+    /// <remarks>
+    /// The SU center has order z = gcd(n, q + 1). Multiplying the lift by a central scalar c
+    /// multiplies argument j by c raised to the size of dual partition j. The weighted sum
+    /// of exponents must vanish modulo z, even when the expression has no terms.
+    /// Keep the relative class label fixed when translating all phases by a multiple of 1/z.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">Either list is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The field size or relative class label is invalid.</exception>
+    /// <exception cref="ArgumentException">An SU label is invalid or the SU center acts nontrivially.</exception>
+    /// <exception cref="NotSupportedException">The restriction splits and requires an individual constituent formula.</exception>
+    public (LaurentPolynomial Degree, IReadOnlyList<GUCharacterTerm> Terms) IrreduciblePSUValue(
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents) =>
+        RestrictionValue(fieldSize, phases, exponents, descendToPSU: true);
+
+    private (LaurentPolynomial Degree, IReadOnlyList<GUCharacterTerm> Terms) RestrictionValue(
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents, bool descendToPSU)
     {
         TypeAClassPhases.ValidateDeterminantOne(Lift.Class.Data, fieldSize, phases, LabelPower);
-        if (Lift.Expansion.CheckedSpectrum(fieldSize, exponents).RestrictionIndex() != 1)
+        var spectrum = Lift.Expansion.CheckedSpectrum(fieldSize, exponents);
+        if (descendToPSU)
+        {
+            var centerOrder = BigInteger.GreatestCommonDivisor(Lift.Class.Dimension, fieldSize + 1);
+            if (spectrum.CentralExponent % centerOrder != 0)
+                throw new ArgumentException("The SU center must act trivially for descent to PSU.", nameof(exponents));
+        }
+        if (spectrum.RestrictionIndex() != 1)
             throw new NotSupportedException("The restriction splits. An individual SU constituent formula is required.");
         return (Lift.Degree, Lift.Terms);
     }

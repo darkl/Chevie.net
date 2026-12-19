@@ -150,6 +150,11 @@ determinant equation. The dual stabilizer calculation follows
 `eng/oracles/su-ordinary.mjs` uses `determinantOneJordanClass` and
 `specialUnitaryCharacterExpression` to check the class and row conditions.
 
+For PSU, the same sources give the SU center order and the scalar
+condition on the original dual exponents. `eng/oracles/psu-ordinary.mjs`
+uses the `psu` descent option of `specialUnitaryCharacterExpression`
+and compares the exact character products across central translates.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

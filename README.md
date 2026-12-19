@@ -8,7 +8,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.54 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.55 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -450,6 +450,7 @@ block sizes at one eigenvalue in the orbit.
 | One ordinary GU character value | [`GUCharacterExpression`](#ordinary-irreducible-characters-on-a-supplied-gu-class) | Ordered dual orbits under multiplication by −q and their partitions |
 | One ordinary PGU character value | [`PGUCharacterExpression`](#ordinary-pgu-characters-by-descent) | Dual row trivial on the center and the scalar stabilizer order of the GU lift |
 | One irreducible restriction to SU | [`SUCharacterExpression`](#irreducible-restrictions-to-su) | Dual row, relative class label and supplied phases and exponents at q |
+| One irreducible restriction on PSU | [`SUCharacterExpression.IrreduciblePSUValue`](#descent-from-su-to-psu) | SU labels for an irreducible restriction trivial on the SU center |
 
 ```csharp
 using System;
@@ -692,6 +693,42 @@ For a split restriction, `Lift` gives the sum of all constituents.
   Adding an integer multiple of `DeterminantTwist` preserves the
   restriction. Its entry for period d is (−1)^(d−1)(q^d − (−1)^d)/(q + 1),
   giving 1 − q for period two.
+
+### Descent from SU to PSU
+
+`SUCharacterExpression.IrreduciblePSUValue` evaluates an irreducible GU
+restriction on PSU(n, q) = SU(n, q)/Z(SU(n, q)). Supply a determinant-one
+lift with the same inputs as for SU. The method checks the labels at q
+and returns the symbolic degree and ordered terms. A split restriction
+requires individual constituents and is unsupported here.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GUJordanClass(3, new GUPrimary("x", 1, 1), new GUPrimary("y", 2, 1));
+var su = new SUCharacterExpression(label, [new("a", 1, 1), new("b", 2, 1)]);
+var first = su.IrreduciblePSUValue(5, [new(1, 6), new(1, 24)], [2, 1]);
+var second = su.IrreduciblePSUValue(5, [new(1, 2), new(3, 8)], [2, 1]);
+Console.WriteLine(first.Degree);
+Console.WriteLine(first.Terms.Count);
+Console.WriteLine(second.Terms.Count);
+// q^3 + 1
+// 2
+// 2
+```
+
+The SU center has order z = gcd(n, q + 1). Adding 1/z to each phase
+multiplies the lift by a central scalar and preserves the relative class
+label. Each dual exponent contributes its value times the size of its
+partition. The sum must vanish modulo z for the scalar factors to cancel
+in every term. This check also applies to an empty sum.
+
+Here z = 3. The two lifts differ by a phase of 1/3 and the weighted
+exponent is 2 + 1 = 3. Both give the value E(8) + E(8)³, where E(8)
+is exp(2πi/8). The row fails the stronger PGU condition modulo 6.
+Exponents `[1, 1]` give an irreducible SU restriction but fail PSU
+descent with `ArgumentException`.
 
 ## Tables on unipotent classes
 

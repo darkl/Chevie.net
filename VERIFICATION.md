@@ -61,6 +61,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.52` | 824 source/package tests including ordinary PGU descent and norm-one scalar checks |
 | `0.1.0-alpha.53` | 849 source/package tests including irreducible GU restrictions to SU |
 | `0.1.0-alpha.54` | 849 source/package tests and API compatibility with alpha.53 after the unitary character cleanup |
+| `0.1.0-alpha.55` | 870 source/package tests including PSU descent of irreducible GU restrictions |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -356,6 +357,23 @@ value at the supplied phases.
 ```sh
 node eng/oracles/su-ordinary.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/su-ordinary.json
+```
+
+### Descent from SU to PSU
+
+`PSUCharacterExpressionTests` compares 19 expressions in dimensions
+1–4 and 6 with TsChevie. The tests check the ordered norm powers and
+polynomial coefficients of 41 terms, including inverse conjugation
+inside a norm. For 26 accepted exponent lists they check each exact
+cyclotomic character product and the total on all central translates
+(61 lifts including the originals) and after a determinant twist.
+Fourteen irreducible restrictions fail the SU center condition.
+Seven further restrictions have trivial central action but split.
+The tests include both rejections on a class with no matching terms.
+
+```sh
+node eng/oracles/psu-ordinary.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/psu-ordinary.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic
