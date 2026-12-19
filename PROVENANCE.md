@@ -242,6 +242,15 @@ applies the same expansion at the identity for the degree polynomial.
 `eng/oracles/sp-levi-characters.mjs` records the ordered symbolic results
 and mark checks from the ordinary TsChevie API.
 
+For positive residual rank, the row order and mixed classes follow
+`SymplecticCharacterExpression.ts` and `EvenMixedPositions.ts` in the same
+source tree. The singleton Fourier family criterion and signed Weyl
+characters use `src/unipotent/classical/characters/{ClassicalSymbols,SignedCharacters}.ts`.
+By transitivity of Lusztig induction, the C# implementation can expand
+each such residual row in trivial torus characters with weights
+χ(w)/|C_W(w)|, one per signed cycle type. The same oracle script records
+the family membership and compares against the direct TsChevie formula.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

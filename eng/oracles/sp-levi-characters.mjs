@@ -1,4 +1,4 @@
-// Odd-characteristic Sp rows with only GL and GU dual factors (MIT, see PROVENANCE.md).
+// Odd-characteristic Sp rows with GL, GU and optional uniform residual factors (MIT, see PROVENANCE.md).
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -7,7 +7,7 @@ import { rootdatum } from './ts-reference.mjs';
 import { coefficients } from './gl-character-data.mjs';
 
 const dist = pathToFileURL(resolve(process.argv[2], 'dist') + '/');
-const { symplecticClassTypes, symplecticCharacterExpression, Rational } =
+const { symplecticClassTypes, symplecticCharacterExpression, unipotentCharacters, Rational } =
   await import(new URL('index.js', dist));
 const { symplecticLeviSign } = await import(new URL(
   'unipotent/class-functions/irreducible/even-symplectic/DualCharacterDomain.js', dist));
@@ -39,16 +39,16 @@ function power(node) {
 }
 
 const samples = [];
-function sample(dual, blocks, roots = [], checks = []) {
+function sample(dual, blocks, roots = [], checks = [], residual = { rank: 0, characterIndex: 0 }) {
   const factors = dual.map(([character, degree, sign, ...partition]) =>
     ({ character, degree, sign, partition }));
   const primary = blocks.map(([degree, sign, ...partition]) => ({ degree, sign, partition }));
   const selfDual = roots.map(([root, rank, unipotentLabel]) => ({ root, rank, unipotentLabel }));
-  const rank = factors.reduce((n, f) => n + f.degree * f.partition.reduce((a, b) => a + b), 0);
+  const rank = factors.reduce((n, f) => n + f.degree * f.partition.reduce((a, b) => a + b), residual.rank);
   const group = rootdatum('sp', 2 * rank);
   const info = symplecticClassTypes(group).classInfo({ primary, selfDual });
-  const row = symplecticCharacterExpression(group, { characteristic: 0, factors }, info.parameter);
-  assert.equal(row.character.residual.rank, 0);
+  const row = symplecticCharacterExpression(group, { characteristic: 0, factors, residual }, info.parameter);
+  assert.deepEqual(row.character.residual, residual);
   const terms = row.terms.map(t => ({
     coefficient: coefficients(t.coefficient),
     arguments: t.theta.argument.map(a => (a.kind === 'product' ? a.factors : [a]).map(power)),
@@ -107,3 +107,64 @@ const marks = samples.flatMap(s => s.marks);
 console.log('Rows:', samples.length, 'terms:', samples.flatMap(s => s.terms).length,
   'zero:', samples.filter(s => !s.terms.length).length, 'accepted:', marks.filter(m => m.valid).length,
   'rejected:', marks.filter(m => !m.valid).length);
+
+// The ordinary formula accepts a residual unipotent row in catalog order.
+// A singleton Fourier family has no nonuniform almost-character columns.
+const domain = [];
+for (let rank = 1; rank <= 5; rank++) {
+  const catalog = unipotentCharacters(rootdatum('sp', 2 * rank));
+  const uniform = new Set(catalog.families.filter(f => f.characterIndices.length === 1)
+    .map(f => f.characterIndices[0]));
+  domain.push(catalog.characters.map(({ name, parameter }, index) => ({
+    rowName: parameter.kind === 'partition' ? name : parameter.symbol.toString(),
+    uniform: uniform.has(index),
+  })));
+}
+writeFileSync(new URL('../../tests/Chevie.Tests/Fixtures/sp-residual-domain.json', import.meta.url),
+  '[\n' + domain.map(rows => JSON.stringify(rows)).join(',\n') + '\n]\n');
+
+samples.length = 0;
+function residual(rank, characterIndex, dual, blocks, roots = [], checks = []) {
+  const { rowName, uniform } = domain[rank - 1][characterIndex];
+  assert(uniform);
+  sample(dual, blocks, roots, checks, { rank, characterIndex });
+  samples.at(-1).residual = { rank, characterIndex, rowName };
+}
+
+// Rank one retains the A1 order, Steinberg before trivial.
+for (const index of [0, 1]) {
+  for (const sign of [1, -1]) {
+    const dual = [['eta', 1, sign, 1]];
+    residual(1, index, dual, [[1, sign, 1]], [['plus', 1, '11']], [
+      [5, [[1, 5 - sign]], [1]], [5, [[1, 5 - sign]], [(5 - sign) / 2], short],
+    ]);
+    residual(1, index, dual, [[1, sign, 2]]);
+    residual(1, index, dual, [], [['minus', 1, '2(2)'], ['plus', 1, '2(11)']]);
+    residual(1, index, dual, [[2, -1, 1]], [], [[3, [[1, 10]], [0], short]]);
+    residual(1, index, [['eta', 1, sign, 2]], [[1, sign, 2]], [['minus', 1, '11']]);
+  }
+  residual(1, index, [['zeta', 1, 1, 1], ['alpha', 1, 1, 1]], [[1, 1, 1], [1, 1, 1]],
+    [['plus', 1, '2(2)']], [[7, [[1, 6], [1, 3]], [1, 2]], [7, [[1, 6], [1, 3]], [1, -1], overlap]]);
+}
+for (const index of [2, 3]) {
+  residual(2, index, [['eta', 1, -1, 1]], [], [['plus', 1, '2(11)'], ['minus', 2, '211(2)']]);
+  residual(2, index, [['psi', 1, 1, 1, 1]], [[1, 1, 2]], [['minus', 2, '22(11)']]);
+  residual(2, index, [['psi', 2, -1, 1]], [[2, -1, 1], [1, 1, 1, 1]]);
+  residual(2, index, [['zeta', 1, -1, 2], ['alpha', 1, 1, 1]], [[1, 1, 1], [1, -1, 2]],
+    [['plus', 2, '22(2)']], [[5, [[1, 4], [1, 6]], [1, 1]], [5, [[1, 6], [1, 4]], [1, 1], /declared field/]]);
+}
+for (const index of [1, 3, 5, 8]) {
+  residual(3, index, [['eta', 1, -1, 1]], [[1, -1, 1]], [['plus', 3, '111111']]);
+  residual(3, index, [['eta', 1, 1, 1]], [[1, 1, 2]], [['plus', 1, '2(11)'], ['minus', 1, '2(2)']]);
+  residual(3, index, [], [[1, -1, 1]], [['minus', 2, '22(2)']]);
+}
+residual(4, 7, [['psi', 1, -1, 2, 1]], [[1, -1, 2, 1], [2, 1, 1]], [['minus', 2, '22(11)']]);
+residual(4, 8, [['psi', 1, -1, 2, 1]], [[1, -1, 2, 1]], [['plus', 4, '11111111']]);
+residual(5, 22, [['psi', 1, 1, 1]], [[1, 1, 1]], [['plus', 2, '211(11)'], ['minus', 3, '42(11,2)']]);
+
+writeFileSync(new URL('../../tests/Chevie.Tests/Fixtures/sp-uniform-residual.json', import.meta.url),
+  '[\n' + samples.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
+const residualMarks = samples.flatMap(s => s.marks);
+console.log('Uniform residual rows:', samples.length, 'terms:', samples.flatMap(s => s.terms).length,
+  'zero:', samples.filter(s => !s.terms.length).length, 'accepted:', residualMarks.filter(m => m.valid).length,
+  'rejected:', residualMarks.filter(m => !m.valid).length);

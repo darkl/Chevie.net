@@ -70,6 +70,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.61` | 1106 source/package tests including unipotent character values on Sp Jordan classes for odd q |
 | `0.1.0-alpha.62` | 1167 source/package tests including regular toral Sp expressions and marked orbit checks |
 | `0.1.0-alpha.63` | 1221 source/package tests including Sp ordinary rows with GL and GU dual factors |
+| `0.1.0-alpha.64` | 1273 source/package tests including Sp ordinary rows with uniform residual factors |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -537,9 +538,18 @@ Additional tests check the regular toral boundary, partition normalization,
 immutability and the separate limits on torus choices, matches and
 collected argument tuples.
 
+For positive residual rank the same suite checks 45 more expressions
+through ambient rank seven, including 149 terms and ten zero expressions.
+The reference accepts eight sets of marks and rejects twelve. The tests
+compare mixed classes, both rank-one row origins, signs, degrees and
+ordered determinant products. The catalog fixture checks all 91 rows
+in ranks one through five, with 19 singleton rows and 72 rejections.
+These ranks bound the fixtures only. A separate test compares pure
+residual rows with `UnipotentValues.SpOnClass`.
+
 ```sh
 node eng/oracles/sp-levi-characters.mjs ../ts-green
-git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-levi-characters.json
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/{sp-levi-characters,sp-residual-domain,sp-uniform-residual}.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.63 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.64 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -849,8 +849,9 @@ For Sp(2n, q) with n ≥ 1 and q odd, supply a profile to `SpJordanClass`.
 Use the same profile for class invariants,
 [unipotent characters](#unipotent-characters-on-a-supplied-sp-class),
 [formal Deligne–Lusztig values](#formal-delignelusztig-values-for-sp),
-[regular toral characters](#regular-toral-characters-of-sp) and
-[ordinary characters with GL and GU factors](#sp-characters-with-gl-and-gu-dual-factors).
+[regular toral characters](#regular-toral-characters-of-sp),
+[ordinary characters with GL and GU factors](#sp-characters-with-gl-and-gu-dual-factors)
+and [uniform residual rows](#uniform-residual-sp-characters).
 
 Away from ±1, one `SpPrimary` describes a Frobenius orbit of traces
 y = x + x⁻¹. The degree d belongs to y. Sign +1 means that the two
@@ -1044,8 +1045,39 @@ Argument i is a product of powers for character i. Split cycles retain
 formal norms. Unitary cycles give alternating Frobenius powers, with
 equal powers combined. The default `maximumTerms` of 100,000 bounds
 the torus expansion, matching points per choice and distinct argument
-tuples before cancellation. Dual factors at ±1 of positive rank and
-nonuniform symplectic contributions are outside this formula.
+tuples before cancellation.
+
+### Uniform residual Sp characters
+
+For a positive-rank factor at +1 on the dual side, supply an
+`SpUniformResidual` of rank r. Choose its zero-based index in the full
+`UnipotentValues.Sp(2 * r)` row order. At rank one, index 0 selects
+Steinberg (`11`) and index 1 selects the trivial character (`2`).
+Only singleton Fourier families are uniform. Other rows throw
+`NotSupportedException` because they require nonuniform corrections.
+The formula excludes a positive-rank orthogonal factor at dual −1.
+
+This Sp(4) example pairs the rank-one Steinberg row with a GU(1) factor.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new SpJordanClass(4, [new(1, -1, 1)], new SpSelfDualBlock(1, 1, "11"));
+var residual = new SpUniformResidual(rank: 1, characterIndex: 0);
+var row = new SpLeviCharacterExpression(label, residual, [new("eta", 1, -1, 1)]);
+row.ValidateParameters(5, phases: [new(1, 6)], exponents: [1]);
+Console.WriteLine($"Row {residual.RowName}, sign {row.Sign}, degree {row.Degree}.");
+Console.WriteLine($"{row.Terms.Count} terms, first coefficient {row.Terms[0].Coefficient}.");
+// Row 11, sign -1, degree q^4 - q^3 + q^2 - q.
+// 3 terms, first coefficient -q + 1.
+```
+
+The named GL and GU factors now fill rank n − r. They alone determine
+the exponent list and determinant order. The residual split rank cancels
+in the Levi sign. Its signed torus choices count toward `maximumTerms`.
+When r = n, pass an empty factor list. The result then has no determinant
+arguments and agrees with the selected row of `UnipotentValues.SpOnClass`.
 
 ## Tables on unipotent classes
 

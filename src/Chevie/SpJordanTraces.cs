@@ -97,9 +97,7 @@ internal static class SpJordanTraces
         foreach (var pair in weyl.Bipartitions(block.Rank - t))
         {
             var cycles = pair.SignedLengths();
-            var order = SymmetricCharacters.Centralizer(pair.Positive) * SymmetricCharacters.Centralizer(pair.Negative)
-                << cycles.Length;
-            yield return (cycles, value(cycles) * new Rational(1, order));
+            yield return (cycles, value(cycles) * new Rational(1, pair.Centralizer()));
         }
     }
 

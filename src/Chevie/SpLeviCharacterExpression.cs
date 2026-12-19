@@ -39,16 +39,20 @@ public sealed class SpCharacterFactor
     }
 }
 
-/// <summary>An ordinary Sp character in odd characteristic with only GL and GU factors in its dual centralizer.</summary>
+/// <summary>An ordinary Sp character in odd characteristic with GL, GU and optional uniform residual factors.</summary>
 /// <remarks>
 /// The dual orbits must be full and disjoint up to inversion. A repeated eigenvalue pair
-/// contributes one factor with a partition of its multiplicity. The residual symplectic
-/// rank is zero. The class may have independent rational labels at +1 and −1.
+/// contributes one factor with a partition of its multiplicity. A positive-rank
+/// residual factor uses <see cref="SpUniformResidual"/>. The class may have
+/// independent rational labels at +1 and −1.
 /// </remarks>
 public sealed class SpLeviCharacterExpression
 {
     /// <summary>The supplied rational Jordan class.</summary>
     public SpJordanClass Class { get; }
+
+    /// <summary>The selected uniform residual row, or null for residual rank zero.</summary>
+    public SpUniformResidual? Residual { get; }
 
     /// <summary>Dual orbit labels in the order of the determinant arguments.</summary>
     public IReadOnlyList<SpCharacterFactor> Factors { get; }
@@ -71,18 +75,37 @@ public sealed class SpLeviCharacterExpression
     /// <exception cref="ArgumentOutOfRangeException">The term limit is nonpositive.</exception>
     /// <exception cref="InvalidOperationException">An expansion or matching limit is exceeded.</exception>
     public SpLeviCharacterExpression(SpJordanClass label, IReadOnlyList<SpCharacterFactor> factors,
-        int maximumTerms = 100_000)
+        int maximumTerms = 100_000) : this(label, null, factors, maximumTerms) { }
+
+    /// <summary>Induces a uniform residual character together with the marked GL and GU factors.</summary>
+    /// <param name="label">A Jordan class in Sp(2n, q) for odd q.</param>
+    /// <param name="residual">A uniform row of rank r, or null for rank zero.</param>
+    /// <param name="factors">Named factors of total weighted size n − r, in determinant order.</param>
+    /// <param name="maximumTerms">Positive limit on combined torus choices, points per choice and distinct argument tuples.</param>
+    /// <remarks>
+    /// The residual character contributes trivial torus coordinates and no determinant argument.
+    /// If r equals n, supply an empty factor list. A nonzero value then has one term with no arguments.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">The class, factors or a factor is null.</exception>
+    /// <exception cref="ArgumentException">A name repeats or the factors do not fill the remaining rank.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The residual rank exceeds n or the term limit is nonpositive.</exception>
+    /// <exception cref="InvalidOperationException">An expansion or matching limit is exceeded.</exception>
+    public SpLeviCharacterExpression(SpJordanClass label, SpUniformResidual? residual,
+        IReadOnlyList<SpCharacterFactor> factors, int maximumTerms = 100_000)
     {
         ArgumentNullException.ThrowIfNull(label);
         ArgumentNullException.ThrowIfNull(factors);
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
         Class = label;
-        var rank = label.Dimension / 2;
-        Factors = GLOrbitLabels.Snapshot(factors, rank, f => (f.Character, f.Degree, f.Multiplicity),
-            nameof(factors), "Dual character names must be distinct.", "The dual factors must fill the symplectic rank.");
+        Residual = residual;
+        // The residual split rank cancels in the sign of Levi induction.
+        var linearRank = label.Dimension / 2 - (residual?.Rank ?? 0);
+        if (linearRank < 0) throw new ArgumentOutOfRangeException(nameof(residual));
+        Factors = GLOrbitLabels.Snapshot(factors, linearRank, f => (f.Character, f.Degree, f.Multiplicity),
+            nameof(factors), "Dual character names must be distinct.", "The dual factors must fill the remaining rank.");
         var split = Factors.Sum(f => f.Sign == 1 ? f.Multiplicity : f.Multiplicity / 2);
-        Sign = (rank - split) % 2 == 0 ? 1 : -1;
-        (Degree, Terms) = SpLeviExpansion.Compute(label, Factors, Sign, maximumTerms);
+        Sign = (linearRank - split) % 2 == 0 ? 1 : -1;
+        (Degree, Terms) = SpLeviExpansion.Compute(label, Factors, residual, Sign, maximumTerms);
     }
 
     /// <summary>Checks full, disjoint reciprocal orbits separately on the class and dual sides.</summary>

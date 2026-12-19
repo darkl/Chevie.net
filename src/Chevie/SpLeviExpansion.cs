@@ -1,15 +1,16 @@
 namespace Chevie;
 
-// Residual rank zero in TsChevie SymplecticCharacterExpression.ts and
+// Uniform Levi series in TsChevie SymplecticCharacterExpression.ts and
 // EvenCharacterExpansion.ts (MIT, see PROVENANCE.md).
 internal static class SpLeviExpansion
 {
     private sealed record Choice(SpTorusPoints.Cycle[] Cycles, Rational Weight);
 
     internal static (LaurentPolynomial Degree, IReadOnlyList<SpCharacterTerm> Terms) Compute(
-        SpJordanClass label, IReadOnlyList<SpCharacterFactor> factors, int sign, int maximumTerms)
+        SpJordanClass label, IReadOnlyList<SpCharacterFactor> factors, SpUniformResidual? residual,
+        int sign, int maximumTerms)
     {
-        var choices = TorusChoices(factors, maximumTerms);
+        var choices = TorusChoices(factors, residual, maximumTerms);
         var degree = LaurentPolynomial.Zero;
         var sums = new SortedDictionary<string, (SpDeterminantPower[][] Arguments, LaurentPolynomial Value)>(
             StringComparer.Ordinal);
@@ -22,7 +23,7 @@ internal static class SpLeviExpansion
 
         void Visit(int index, Rational weight)
         {
-            if (index < factors.Count)
+            if (index < choices.Length)
             {
                 foreach (var choice in choices[index])
                 {
@@ -54,10 +55,11 @@ internal static class SpLeviExpansion
 
     // A relative part k gives length dk with sign ε^k. For GU the preferred
     // row sign is independent of d because the return field already has size q^d.
-    private static List<Choice>[] TorusChoices(IReadOnlyList<SpCharacterFactor> factors, int maximumTerms)
+    private static List<Choice>[] TorusChoices(IReadOnlyList<SpCharacterFactor> factors,
+        SpUniformResidual? residual, int maximumTerms)
     {
         var symmetric = new SymmetricCharacters();
-        var choices = new List<Choice>[factors.Count];
+        var choices = new List<Choice>[factors.Count + (residual is null ? 0 : 1)];
         var count = 1;
         for (var i = 0; i < factors.Count; i++)
         {
@@ -77,6 +79,19 @@ internal static class SpLeviExpansion
                 choices[i].Add(new(slots, weight));
             }
             count *= choices[i].Count;
+        }
+        if (residual is not null)
+        {
+            // Append the trivial-character cycles last. Their points contribute
+            // Green factors, while only the named prefix enters Determinants.
+            choices[^1] = [];
+            foreach (var (cycles, weight) in residual.TorusExpansion())
+            {
+                if (choices[^1].Count >= maximumTerms / count)
+                    throw new InvalidOperationException("The combined torus expansion exceeds maximumTerms.");
+                var slots = cycles.Select(k => new SpTorusPoints.Cycle(Math.Abs(k), Math.Sign(k), string.Empty));
+                choices[^1].Add(new(slots.ToArray(), weight));
+            }
         }
         return choices;
     }

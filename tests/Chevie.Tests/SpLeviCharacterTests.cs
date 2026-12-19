@@ -10,22 +10,39 @@ public class SpLeviCharacterTests
         bool Inverted, int Exponent);
     private sealed record Term(string[] Coefficient, Power[][] Arguments);
     private sealed record Mark(int Q, string[] Phases, int[] Exponents, bool Valid);
+    private sealed record Residual(int Rank, int CharacterIndex, string RowName);
     private sealed record Sample(int Dimension, SpTorusFixture.Factor[] Primary, SpTorusFixture.Block[] SelfDual,
-        string TypeName, Factor[] Factors, int Sign, string[] Degree, Term[] Terms, Mark[] Marks);
+        string TypeName, Factor[] Factors, int Sign, string[] Degree, Term[] Terms, Mark[] Marks, Residual? Residual);
 
     private static readonly Sample[] Samples = Read<Sample>("sp-levi-characters.json");
+    private static readonly Sample[] Positive = Read<Sample>("sp-uniform-residual.json");
+    public static TheoryData<int> PositiveCases => new(Enumerable.Range(0, Positive.Length));
     public static TheoryData<int> Cases => new(Enumerable.Range(0, Samples.Length));
 
     [Theory]
     [MemberData(nameof(Cases))]
-    public void MatchesOrderedLeviArgumentsAndEveryCoefficient(int index)
+    public void MatchesOrderedLeviArgumentsAndEveryCoefficient(int index) => Check(Samples[index], null);
+
+    [Theory]
+    [MemberData(nameof(PositiveCases))]
+    public void MatchesOrderedUniformResidualRows(int index)
     {
-        var s = Samples[index];
+        var sample = Positive[index];
+        var expected = Assert.IsType<Residual>(sample.Residual);
+        var residual = new SpUniformResidual(expected.Rank, expected.CharacterIndex);
+        Assert.Equal(expected.RowName, residual.RowName);
+        Check(sample, residual);
+    }
+
+    private static void Check(Sample s, SpUniformResidual? residual)
+    {
         var label = new SpJordanClass(s.Dimension,
             s.Primary.Select(p => new SpPrimary(p.Degree, p.Sign, p.Partition)).ToArray(),
             s.SelfDual.Select(b => new SpSelfDualBlock(SpRoot(b.Root), b.Rank, b.UnipotentLabel)).ToArray());
-        var row = new SpLeviCharacterExpression(label,
-            s.Factors.Select(f => new SpCharacterFactor(f.Character, f.Degree, f.Sign, f.Partition)).ToArray());
+        var factors = s.Factors.Select(f => new SpCharacterFactor(f.Character, f.Degree, f.Sign, f.Partition)).ToArray();
+        var row = residual is null ? new SpLeviCharacterExpression(label, factors)
+            : new SpLeviCharacterExpression(label, residual, factors);
+        Assert.Same(residual, row.Residual);
         Assert.Same(label, row.Class);
         Assert.Equal(s.TypeName, row.Class.TypeName);
         Assert.Equal(s.Factors.Select(f => f.Character), row.Factors.Select(f => f.Character));
@@ -52,6 +69,73 @@ public class SpLeviCharacterTests
             var exponents = mark.Exponents.Select(x => new BigInteger(x)).ToArray();
             if (mark.Valid) row.ValidateParameters(mark.Q, phases, exponents);
             else Assert.Throws<ArgumentException>(() => row.ValidateParameters(mark.Q, phases, exponents));
+        }
+    }
+
+    private sealed record DomainRow(string RowName, bool Uniform);
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    public void AcceptsExactlyTheSingletonFourierFamiliesInCatalogOrder(int rank)
+    {
+        var catalog = Read<DomainRow[]>("sp-residual-domain.json")[rank - 1];
+        for (var i = 0; i < catalog.Length; i++)
+        {
+            if (catalog[i].Uniform)
+            {
+                var residual = new SpUniformResidual(rank, i);
+                Assert.Equal(catalog[i].RowName, residual.RowName);
+                Assert.Equal(i, residual.CharacterIndex);
+                Assert.Equal(rank, residual.Rank);
+            }
+            else Assert.Throws<NotSupportedException>(() => new SpUniformResidual(rank, i));
+        }
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SpUniformResidual(rank, catalog.Length));
+    }
+
+    [Fact]
+    public void ChecksResidualRankRowAndBudgetAndLeavesTheTrivialSlotsUnmarked()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SpUniformResidual(0, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SpUniformResidual(1, -1));
+        var label = new SpJordanClass(4, [new(1, -1, 1)], new SpSelfDualBlock(1, 1, "11"));
+        var residual = new SpUniformResidual(1, 0);
+        Assert.Throws<ArgumentException>(() => new SpLeviCharacterExpression(label, residual, []));
+        Assert.Throws<ArgumentException>(() => new SpLeviCharacterExpression(label, residual, [new("eta", 1, -1, 2)]));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new SpLeviCharacterExpression(label, new SpUniformResidual(3, 1), []));
+        Assert.Throws<InvalidOperationException>(() =>
+            new SpLeviCharacterExpression(label, residual, [new("eta", 1, -1, 1)], 1));
+        var row = new SpLeviCharacterExpression(label, residual, [new("eta", 1, -1, 1)]);
+        Assert.Same(residual, row.Residual);
+        row.ValidateParameters(3, [new(1, 4)], [1]);
+        Assert.Throws<ArgumentException>(() => row.ValidateParameters(3, [new(1, 4)], [1, 0]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => row.ValidateParameters(4, [new(1, 5)], [1]));
+        Assert.All(row.Terms, term => Assert.Single(term.Arguments));
+    }
+
+    [Fact]
+    public void PureUniformRowsAgreeWithTheUnipotentColumnAndHaveNoArguments()
+    {
+        var label = new SpJordanClass(6, [new(1, -1, 1)], new(1, 1, "2(11)"), new(-1, 1, "2(2)"));
+        var column = UnipotentValues.SpOnClass(label);
+        foreach (var index in new[] { 1, 3, 5, 8 })
+        {
+            var row = new SpLeviCharacterExpression(label, new SpUniformResidual(3, index), []);
+            Assert.Equal(column.RowNames[index], row.Residual!.RowName);
+            Assert.Equal(1, row.Sign);
+            row.ValidateParameters(3, [new(1, 4)], []);
+            if (column[index].IsZero) Assert.Empty(row.Terms);
+            else
+            {
+                var term = Assert.Single(row.Terms);
+                Assert.Empty(term.Arguments);
+                Assert.Equal(column[index], term.Coefficient);
+            }
         }
     }
 

@@ -9,6 +9,11 @@ internal readonly record struct Bipartition(int[] Positive, int[] Negative)
     // The signed torus matcher sorts relative lengths in increasing order.
     internal int[] SignedLengths() => Positive.Concat(Negative.Select(k => -k)).Order().ToArray();
 
+    // Each signed cycle contributes an independent sign to its Weyl centralizer.
+    internal BigInteger Centralizer() =>
+        SymmetricCharacters.Centralizer(Positive) * SymmetricCharacters.Centralizer(Negative)
+            << (Positive.Length + Negative.Length);
+
     // Pad the shorter partition to realize the prescribed defect with the
     // fewest entries. Beta sets use step one and classical Springer rows use step two or four.
     internal (int[] Upper, int[] Lower) SymbolRows(int defect, int step, int lowerShift)

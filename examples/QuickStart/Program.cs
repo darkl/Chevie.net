@@ -306,6 +306,15 @@ if (spLevi.Sign != -1 || spLevi.Degree.Evaluate(5) != 33058509120L || spLevi.Ter
     throw new InvalidOperationException("Installed package Sp(8) Levi character check failed.");
 Console.WriteLine($"Sp(8, 5) Levi character degree {spLevi.Degree.Evaluate(5)} with {spLevi.Terms.Count} terms.");
 
+var spResidual = new SpUniformResidual(rank: 1, characterIndex: 0);
+var withResidual = new SpLeviCharacterExpression(
+    new SpJordanClass(4, [new(1, -1, 1)], new SpSelfDualBlock(1, 1, "11")), spResidual, [new("eta", 1, -1, 1)]);
+withResidual.ValidateParameters(5, phases: [new(1, 6)], exponents: [1]);
+if (spResidual.RowName != "11" || withResidual.Sign != -1 || withResidual.Degree != q.Pow(4) - q.Pow(3) + q.Pow(2) - q ||
+    withResidual.Terms.Count != 3 || withResidual.Terms[0].Coefficient != 1 - q)
+    throw new InvalidOperationException("Installed package Sp(4) uniform residual character check failed.");
+Console.WriteLine($"Sp(4) residual row {spResidual.RowName} gives degree {withResidual.Degree}.");
+
 var spLabel = new SpJordanClass(8, [new(2, -1, 1)], new SpSelfDualBlock(-1, 2, "22(11)"));
 var spExpression = new SpDeligneLusztigExpression(spLabel, [0, 1], ["eta", "psi", "tau"]);
 if (!spExpression.CharacterModuli.SequenceEqual([q.Pow(2) + 1, q - 1, q - 1]) ||

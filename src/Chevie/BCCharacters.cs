@@ -81,6 +81,11 @@ internal static class BCCharacters
         return new(index, PartitionLabels.Cycles(entries) + symbol.Suffix, selected, denominator);
     }
 
+    // In type C, a single unmatched entry forces defect one and a singleton
+    // Fourier family. Larger families also contain higher-defect symbols.
+    internal static bool IsUniform(Symbol symbol) =>
+        symbol.Upper.Length == symbol.Lower.Length + 1 && ParameterOf(symbol, 0, twisted: false).Denominator.IsOne;
+
     // The source contains the contributing almost characters in defect order.
     // On odd-characteristic unipotent classes only the principal series contributes.
     // All symbols occur on the output axis, including cuspidal rows.
