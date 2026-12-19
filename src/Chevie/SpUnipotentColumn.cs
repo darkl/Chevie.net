@@ -4,7 +4,8 @@ namespace Chevie;
 /// <remarks>
 /// Construct with <see cref="UnipotentValues.SpOnClass"/>. The primary partitions,
 /// trace degrees and signs, and the two rational self-dual labels determine the values.
-/// Individual eigenvalues are unnecessary.
+/// Individual eigenvalues are unnecessary. The zero-based row index also selects
+/// the same character in <see cref="SpResidualCharacter"/> at rank <c>label.Dimension / 2</c>.
 /// </remarks>
 public sealed class SpUnipotentColumn
 {

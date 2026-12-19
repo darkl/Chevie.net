@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 
 namespace Chevie;
@@ -37,7 +36,7 @@ public sealed class SpRegularCharacterExpression
     /// <param name="word">A type C Weyl word in the convention of <see cref="SpDeligneLusztigExpression"/>.</param>
     /// <param name="characters">Distinct torus character identifiers in cycle order, starting with an ASCII
     /// letter and continuing with ASCII letters, digits or underscores.</param>
-    /// <param name="maximumTerms">Positive bound on matched torus points before zero coefficients are removed.</param>
+    /// <param name="maximumTerms">Limit on matched points before zero coefficients are removed. The default is 100,000.</param>
     /// <exception cref="ArgumentNullException">The label, word, names or an individual name is null.</exception>
     /// <exception cref="ArgumentException">Character identifiers are invalid, repeated or of the wrong count.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A generator is invalid or the limit is nonpositive.</exception>
@@ -52,7 +51,7 @@ public sealed class SpRegularCharacterExpression
         // Every cycle occupies its own dual factor, so distinct points have distinct
         // argument tuples. The ordinary basis orders these independently of matching.
         var terms = DeligneLusztig.Terms.Where(t => !t.Coefficient.IsZero)
-            .Order(Comparer<SpDeligneLusztigTerm>.Create(CompareArguments))
+            .OrderBy(ArgumentKey, StringComparer.Ordinal)
             .Select(t => Sign == 1 ? t : t.Negated()).ToArray();
         Terms = Array.AsReadOnly(terms);
     }
@@ -60,7 +59,8 @@ public sealed class SpRegularCharacterExpression
     /// <summary>Checks the class and regular character marks exactly, including when the torus misses the class.</summary>
     /// <param name="fieldSize">An odd prime power q at most 2^53 − 1.</param>
     /// <param name="phases">One rational phase modulo one per eigenvalue xᵢ in <see cref="SpJordanClass.Primary"/> order.</param>
-    /// <param name="exponents">One integer k per torus character in cycle order, taken modulo q^d − ε.</param>
+    /// <param name="exponents">One integer k modulo q^d − ε per character in <see cref="SpDeligneLusztigExpression.Characters"/>
+    /// order, with cycles ordered by their least weight index.</param>
     /// <remarks>
     /// For a signed cycle (d, ε), the dual phase k/(q^d − ε) must have 2d distinct
     /// images under Frobenius and inversion. The same condition applies separately
@@ -74,24 +74,9 @@ public sealed class SpRegularCharacterExpression
         SpCharacterDomain.Validate(Class, DeligneLusztig.TorusDegrees.Zip(DeligneLusztig.TorusSigns).ToArray(),
             fieldSize, phases, exponents);
 
-    // The expressionKey order for a single marked coordinate is constant,
-    // eigenvalue, Frobenius, then reciprocal (ordered by its inner expression).
-    // All occurrences of a given eigenvalue have the same field degree.
-    private static int CompareArguments(SpDeligneLusztigTerm left, SpDeligneLusztigTerm right)
-    {
-        for (var i = 0; i < left.Atoms.Count; i++)
-        {
-            var a = left.Atoms[i];
-            var b = right.Atoms[i];
-            var order = a.Root.GetValueOrDefault(2).CompareTo(b.Root.GetValueOrDefault(2));
-            if (order == 0) order = a.Inverted.CompareTo(b.Inverted);
-            if (order == 0) order = (a.FrobeniusPower > 0).CompareTo(b.FrobeniusPower > 0);
-            if (order == 0) order = string.CompareOrdinal(a.Orbit, b.Orbit);
-            if (order == 0 && a.FrobeniusPower != b.FrobeniusPower)
-                order = string.CompareOrdinal(a.FrobeniusPower.ToString(CultureInfo.InvariantCulture),
-                    b.FrobeniusPower.ToString(CultureInfo.InvariantCulture));
-            if (order != 0) return order;
-        }
-        return 0;
-    }
+    // A regular coordinate is one determinant power with no norm.
+    // Use the same formal ordering as a multiplicity-one Levi factor.
+    private static string ArgumentKey(SpDeligneLusztigTerm term) =>
+        string.Join('|', term.Atoms.Select(a => new SpDeterminantPower(a.Orbit, a.FieldDegree,
+            a.FrobeniusPower, a.Root, null, null, false, a.Inverted ? -1 : 1).Key()));
 }

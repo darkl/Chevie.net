@@ -57,47 +57,55 @@ internal static class SpLeviExpansion
         }
     }
 
-    // A relative part k gives length dk with sign ε^k. For GU the preferred
-    // row sign is independent of d because the return field already has size q^d.
     private static List<Choice>[] TorusChoices(IReadOnlyList<SpCharacterFactor> factors,
         SpResidualCharacter? residual, int localLimit, int maximumTerms)
     {
         var symmetric = new SymmetricCharacters();
         var choices = new List<Choice>[factors.Count + (residual is null ? 0 : 1)];
-        var count = 1;
+        // Bound the Cartesian product without multiplying potentially large counts.
+        var remaining = maximumTerms;
         for (var i = 0; i < factors.Count; i++)
         {
-            var f = factors[i];
-            var shape = f.Partition.ToArray();
-            var negate = f.Sign == -1 && TypeAUnipotentColumn.NegativeUnitaryRow(f.Multiplicity, shape);
-            choices[i] = [];
-            foreach (var parts in symmetric.Partitions(f.Multiplicity))
-            {
-                var trace = symmetric.Character(shape, parts);
-                if (trace.IsZero) continue;
-                if (choices[i].Count >= maximumTerms / count)
-                    throw new InvalidOperationException("The Levi torus expansion exceeds maximumTerms.");
-                var weight = new Rational(negate ? -trace : trace, SymmetricCharacters.Centralizer(parts));
-                var slots = parts.Select(k => new SpTorusPoints.Cycle(f.Degree * k,
-                    k % 2 == 0 ? 1 : f.Sign, f.Character)).ToArray();
-                choices[i].Add(new(slots, weight));
-            }
-            count *= choices[i].Count;
+            choices[i] = Collect(LinearChoices(factors[i], symmetric), remaining);
+            remaining /= choices[i].Count;
         }
         if (residual is not null)
         {
-            // Append the trivial-character cycles last. Their points contribute
-            // Green factors, while only the named prefix enters Determinants.
-            choices[^1] = [];
-            foreach (var (cycles, weight, series) in residual.Expansion(localLimit))
-            {
-                if (choices[^1].Count >= maximumTerms / count)
-                    throw new InvalidOperationException("The combined torus expansion exceeds maximumTerms.");
-                var slots = cycles.Select(k => new SpTorusPoints.Cycle(Math.Abs(k), Math.Sign(k), string.Empty));
-                choices[^1].Add(new(slots.ToArray(), weight, series));
-            }
+            // Keep the residual cycles after all named determinant coordinates.
+            var expansion = residual.Expansion(localLimit).Select(term =>
+                new Choice(term.Cycles.Select(SpTorusPoints.Cycle.Residual).ToArray(), term.Weight, term.Series));
+            choices[^1] = Collect(expansion, remaining);
         }
         return choices;
+
+        static List<Choice> Collect(IEnumerable<Choice> expansion, int limit)
+        {
+            var result = new List<Choice>();
+            foreach (var choice in expansion)
+            {
+                if (result.Count >= limit)
+                    throw new InvalidOperationException("The combined torus expansion exceeds maximumTerms.");
+                result.Add(choice);
+            }
+            return result;
+        }
+    }
+
+    // A relative part k gives length dk with sign ε^k. For GU the preferred
+    // row sign is independent of d because the return field already has size q^d.
+    private static IEnumerable<Choice> LinearChoices(SpCharacterFactor factor, SymmetricCharacters symmetric)
+    {
+        var shape = factor.Partition.ToArray();
+        var negate = factor.Sign == -1 && TypeAUnipotentColumn.NegativeUnitaryRow(factor.Multiplicity, shape);
+        foreach (var parts in symmetric.Partitions(factor.Multiplicity))
+        {
+            var trace = symmetric.Character(shape, parts);
+            if (trace.IsZero) continue;
+            var weight = new Rational(negate ? -trace : trace, SymmetricCharacters.Centralizer(parts));
+            var slots = parts.Select(k => new SpTorusPoints.Cycle(factor.Degree * k,
+                SpTorusPoints.ReturnSign(factor.Sign, k), factor.Character)).ToArray();
+            yield return new(slots, weight);
+        }
     }
 
     private static (string Key, SpDeterminantPower[][] Arguments) Determinants(SpDeligneLusztigTerm term,

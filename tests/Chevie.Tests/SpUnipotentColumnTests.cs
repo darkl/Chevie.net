@@ -4,24 +4,22 @@ namespace Chevie.Tests;
 
 public class SpUnipotentColumnTests
 {
-    private sealed record Factor(int Degree, int Sign, int[] Partition);
-    private sealed record Block(string Root, int Rank, string UnipotentLabel);
-    private sealed record Sample(int Dimension, Factor[] Primary, Block[] SelfDual, string TypeName, string[][] Rows);
+    private sealed record Sample(int Dimension, SpTorusFixture.Factor[] Primary, SpTorusFixture.Block[] SelfDual,
+        string TypeName, string[][] Rows)
+    {
+        internal SpJordanClass Label() => SpTorusFixture.ClassOf(Dimension, Primary, SelfDual);
+    }
 
     private static readonly Sample[] Samples = Read<Sample>("sp-unipotent-columns.json");
 
     public static TheoryData<int> Cases => new(Enumerable.Range(0, Samples.Length));
-
-    private static SpJordanClass ClassOf(Sample s) => new(s.Dimension,
-        s.Primary.Select(p => new SpPrimary(p.Degree, p.Sign, p.Partition)).ToArray(),
-        s.SelfDual.Select(b => new SpSelfDualBlock(SpRoot(b.Root), b.Rank, b.UnipotentLabel)).ToArray());
 
     [Theory]
     [MemberData(nameof(Cases))]
     public void MatchesAllOrderedCharactersOnTheRationalProfile(int index)
     {
         var s = Samples[index];
-        var label = ClassOf(s);
+        var label = s.Label();
         var column = UnipotentValues.SpOnClass(label);
         Assert.Same(label, column.Class);
         Assert.Equal(s.TypeName, column.Class.TypeName);
@@ -35,7 +33,7 @@ public class SpUnipotentColumnTests
     public void ResidualCharactersWithoutLinearFactorsRecoverEveryRow(int index)
     {
         var s = Samples[index];
-        var label = ClassOf(s);
+        var label = s.Label();
         for (var i = 0; i < s.Rows.Length; i++)
         {
             var residual = new SpResidualCharacter(s.Dimension / 2, i);

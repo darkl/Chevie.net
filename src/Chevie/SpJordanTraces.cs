@@ -93,7 +93,7 @@ internal static class SpJordanTraces
         var value = green.Linear(block);
         foreach (var parts in symmetric.Partitions(block.Multiplicity))
         {
-            var relative = parts.Select(k => k % 2 == 0 ? k : block.Sign * k).ToArray();
+            var relative = parts.Select(k => k * SpTorusPoints.ReturnSign(block.Sign, k)).ToArray();
             var weight = new Rational(1, SymmetricCharacters.Centralizer(parts));
             yield return (relative.Select(k => block.Degree * k).ToArray(), value(relative) * weight);
         }

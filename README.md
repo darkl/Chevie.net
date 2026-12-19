@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.65 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.66 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -846,13 +846,21 @@ origin exponent before reducing it modulo the self-twist order.
 ## Rational Jordan classes for Sp
 
 For Sp(2n, q) with n ≥ 1 and q odd, supply a profile to `SpJordanClass`.
-Use the same profile for class invariants,
-[unipotent characters](#unipotent-characters-on-a-supplied-sp-class),
-[formal Deligne–Lusztig values](#formal-delignelusztig-values-for-sp),
-[regular toral characters](#regular-toral-characters-of-sp),
-[ordinary characters with GL and GU factors](#sp-characters-with-gl-and-gu-dual-factors),
-[uniform residual rows](#uniform-residual-sp-characters) and
-[nonuniform residual rows](#nonuniform-residual-sp-characters).
+The same profile supplies the class invariants and each character calculation.
+
+| Calculation | Entry point | Row or coordinate order |
+| --- | --- | --- |
+| [All unipotent rows](#unipotent-characters-on-a-supplied-sp-class) | `UnipotentValues.SpOnClass` | `UnipotentValues.Sp(2 * n)` |
+| [Formal torus induction](#formal-delignelusztig-values-for-sp) | `SpDeligneLusztigExpression` | Signed cycles by least weight index |
+| [Regular toral irreducible](#regular-toral-characters-of-sp) | `SpRegularCharacterExpression` | Same cycle order |
+| [GL and GU dual factors](#sp-characters-with-gl-and-gu-dual-factors) | `SpLeviCharacterExpression` | Named factors in supplied order |
+| [Any residual row at dual +1](#nonuniform-residual-sp-characters) | `SpResidualCharacter` | Full unipotent catalog of the residual rank |
+| [Uniform rows only](#uniform-residual-sp-characters) | `SpUniformResidual` | Same indices, restricted to singleton Fourier families |
+
+The ordinary evaluator supports GL and GU factors and a residual factor
+at dual +1. **Orthogonal factors at dual −1 remain unimplemented.**
+On the class side both eigenvalues +1 and −1 can occur, each with its own
+rational unipotent label.
 
 Away from ±1, one `SpPrimary` describes a Frobenius orbit of traces
 y = x + x⁻¹. The degree d belongs to y. Sign +1 means that the two
@@ -966,9 +974,34 @@ For example, a nonsplit trace of degree two can receive a negative
 two-cycle or, given multiplicity two, a positive four-cycle. Its Green
 factor uses GU over q² in both cases.
 
-An empty `Terms` list means the torus misses the class. By default the
-constructor stops with an exception above 100,000 distinct matching
-points. Use `maximumTerms` to choose another positive limit.
+An empty `Terms` list means the torus misses the class.
+
+### Sp marks and expansion limits
+
+Both ordinary character constructors produce symbolic expressions.
+Use `ValidateParameters` to check a choice of marks at an odd prime
+power q up to 2⁵³ − 1. The coefficients stay symbolic.
+
+| Input | Order | Entries |
+| --- | --- | --- |
+| Class phases | `label.Primary` in canonical order | One rational phase modulo one per xᵢ |
+| Regular exponents | `row.DeligneLusztig.Characters` | One integer per signed cycle |
+| Levi exponents | `row.Factors` in supplied order | One integer per named factor, shared by all parts of its partition |
+
+Neither the class labels at ±1 nor the residual row take a mark.
+For degree d and sign ε the dual exponent k gives phase k/(qᵈ − ε).
+Each phase must have 2d distinct images under Frobenius and inversion
+with the declared signed return. Orbits must be disjoint within each
+list. The class and character lists are checked independently.
+
+**`maximumTerms` defaults to 100,000.** The torus and regular constructors
+count matched points, including reciprocal choices. The Levi constructor
+applies the limit separately to the product of cycle choices across
+all factors (including the residual row), the matched points for each
+choice and the distinct determinant tuples before cancellation.
+Exceeding any bound throws `InvalidOperationException` even if the
+final expression would be shorter. Supply a positive `maximumTerms`
+to change the bound.
 
 ### Regular toral characters of Sp
 
@@ -993,28 +1026,18 @@ Console.WriteLine($"{row.Terms.Count} terms, first coefficient {row.Terms[0].Coe
 // 8 terms, first coefficient -1.
 ```
 
-The formula is symbolic. To check a particular choice, supply the
-class phases in `label.Primary` order and the character exponents in
-`row.DeligneLusztig.Characters` order. Here x1 is split and x2 is
-nonsplit, while the character moduli are q + 1, q − 1 and q − 1.
-
-For a cycle of length d and sign ε, the phase k/(qᵈ − ε) must have
-2d distinct images under Frobenius and inversion. These orbits must
-be disjoint. At q = 7, replacing the last exponent by 5 would make
-τ the inverse of ψ and fail validation. The class phases satisfy the
-same orbit checks independently, with their declared signed returns.
-Validation leaves the coefficients and marked arguments symbolic.
-For repeated dual eigenvalue pairs, specify their partitions as follows.
+Here x1 is split and x2 is nonsplit. The character moduli in cycle
+order are q + 1, q − 1 and q − 1. At q = 7, replacing the last exponent
+by 5 makes τ the inverse of ψ and fails validation.
 
 ### Sp characters with GL and GU dual factors
 
-For Sp(2n, q) with q odd, `SpLeviCharacterExpression` accepts a dual
-centralizer consisting of GL and GU factors with residual rank zero.
-Supply one `SpCharacterFactor` per distinct reciprocal orbit. Its degree d,
-sign ε and partition of m specify a GL(m, qᵈ) row for ε = +1 or a
-GU(m, qᵈ) row for ε = −1. The sum of dm must be n. Multiplicity one
-throughout gives the regular toral case. The class can be any supplied
-`SpJordanClass`, including mixed classes with both self-dual roots.
+For `SpLeviCharacterExpression`, supply one `SpCharacterFactor` per
+distinct reciprocal orbit away from ±1. Its degree d, sign ε and
+partition of m specify a GL(m, qᵈ) row for ε = +1 or a GU(m, qᵈ) row
+for ε = −1. Each factor occupies rank dm. These ranks sum to n − r,
+where r is the optional residual rank at dual +1. With r = 0 and
+multiplicity one throughout, this gives the regular toral case.
 
 This Sp(8) example combines the GU partition (2) and GL partition (1,1).
 The class has a size-two Jordan block at each of two trace orbits.
@@ -1026,7 +1049,7 @@ using Chevie;
 var label = new SpJordanClass(8, [new(1, -1, 2), new(1, 1, 2)]);
 var row = new SpLeviCharacterExpression(label,
     [new("zeta", 1, -1, 2), new("alpha", 1, 1, 1, 1)]);
-row.ValidateParameters(5, phases: [new(1, 4), new(1, 6)], exponents: [1, 1]);
+row.ValidateParameters(5, phases: [new(1, 4), new(1, 6)], exponents: [2, 1]);
 Console.WriteLine($"Levi sign {row.Sign}, degree {row.Degree.Evaluate(5)} at q = 5.");
 var norm = row.Terms[1].Arguments[1][0];
 Console.WriteLine($"{row.Terms.Count} terms. The second uses the norm of {norm.Orbit} from degree {norm.NormFromDegree} to {norm.NormToDegree}.");
@@ -1034,30 +1057,24 @@ Console.WriteLine($"{row.Terms.Count} terms. The second uses the norm of {norm.O
 // 17 terms. The second uses the norm of x1 from degree 2 to 1.
 ```
 
-The class phases follow canonical `Primary` order, split first here.
-The exponents and determinant arguments follow the supplied factor
-order, unitary first here. Each dual mark k/(qᵈ − ε) must have 2d
-distinct images under Frobenius and inversion. Different factors must
-have disjoint orbits. Record repeated pairs in one partition. The
-symbolic formula assumes these conditions until `ValidateParameters`
-checks both lists at an odd prime power up to 2⁵³ − 1.
+Here the class phases put the split orbit first. The dual exponents
+put the unitary factor first. At q = 5, exponent 2 gives a full orbit
+modulo 6 for `zeta`. Swapping the exponents puts 2 modulo 4 on `alpha`,
+where it is self-inverse and fails validation.
 
-Argument i is a product of powers for character i. Split cycles retain
+Argument i is a product of powers for factor i. Split cycles retain
 formal norms. Unitary cycles give alternating Frobenius powers, with
-equal powers combined. The default `maximumTerms` of 100,000 bounds
-the torus expansion, matching points per choice and distinct argument
-tuples before cancellation.
+equal powers combined.
 
 ### Uniform residual Sp characters
 
 For a positive-rank factor at +1 on the dual side, use
 `SpUniformResidual` to require a uniform row. Choose rank r and
-a zero-based index in the full
-`UnipotentValues.Sp(2 * r)` row order. At rank one, index 0 selects
+a zero-based index in the full `UnipotentValues.Sp(2 * r)` row order.
+At rank one, index 0 selects
 Steinberg (`11`) and index 1 selects the trivial character (`2`).
 Only singleton Fourier families are uniform. This selector throws
 `NotSupportedException` for other rows.
-The formula excludes a positive-rank orthogonal factor at dual −1.
 
 This Sp(4) example pairs the rank-one Steinberg row with a GU(1) factor.
 
@@ -1075,18 +1092,16 @@ Console.WriteLine($"{row.Terms.Count} terms, first coefficient {row.Terms[0].Coe
 // 3 terms, first coefficient -q + 1.
 ```
 
-The named GL and GU factors now fill rank n − r. They alone determine
-the exponent list and determinant order. The residual split rank cancels
-in the Levi sign. Its signed torus choices count toward `maximumTerms`.
+The residual split rank cancels in the Levi sign.
 When r = n, pass an empty factor list. The result then has no determinant
 arguments and agrees with the selected row of `UnipotentValues.SpOnClass`.
 
 ### Nonuniform residual Sp characters
 
 `SpResidualCharacter` accepts every unipotent row at dual +1 in the
-same catalog order. The named GL and GU factors still fill rank n − r.
-Read `row.ResidualCharacter` for either selector. The earlier `row.Residual`
-property returns the `SpUniformResidual` selector when supplied.
+same catalog order. Read `row.ResidualCharacter` for either selector.
+The `row.Residual` property returns the supplied `SpUniformResidual`
+selector or null.
 
 For the rank-two cuspidal row below, the uniform part gives −1/2 at
 each of two determinant arguments. The paired local traces at the
@@ -1110,10 +1125,8 @@ foreach (var minus in new[] { "2(11)", "2(2)" })
 ```
 
 The expansion includes every odd defect allowed by the residual rank
-and the two class spaces. Without both class eigenvalues only defect one
-contributes. The default `maximumTerms` also counts the relative Weyl
-cycle choices of the residual row. A dual orthogonal factor at −1 and
-similitude groups are outside this evaluation.
+and the two class spaces. If either class eigenvalue +1 or −1 is absent,
+only defect one contributes.
 
 ## Tables on unipotent classes
 

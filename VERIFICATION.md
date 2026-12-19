@@ -72,6 +72,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.63` | 1221 source/package tests including Sp ordinary rows with GL and GU dual factors |
 | `0.1.0-alpha.64` | 1273 source/package tests including Sp ordinary rows with uniform residual factors |
 | `0.1.0-alpha.65` | 1373 source/package tests including nonuniform residual Sp rows and paired local traces |
+| `0.1.0-alpha.66` | 1432 source/package tests including Sp argument order, mark order and expansion limits |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -535,9 +536,13 @@ norms from negative outer exponents and retain the two rational labels
 at ±1. Cases include mixed GL and GU factors and unitary returns of even
 degree. The reference accepts seven sets of marks and rejects eleven.
 
-Additional tests check the regular toral boundary, partition normalization,
-immutability and the separate limits on torus choices, matches and
-collected argument tuples.
+All 58 regular cases also run through the Levi constructor with
+multiplicity one. The tests compare signs, degrees, ordered arguments
+and every coefficient. An Sp(8) example checks that reversing either
+the class phases or the dual exponents fails on that specific argument.
+The expansion tests cover the combined cycle choices, including the
+residual row, the points per choice and the distinct determinant tuples
+before cancellation.
 
 For uniform residual rows the same suite checks 45 more expressions
 through ambient rank seven, including 149 terms and ten zero expressions.

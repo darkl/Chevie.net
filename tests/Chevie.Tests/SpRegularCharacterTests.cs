@@ -6,8 +6,7 @@ namespace Chevie.Tests;
 public class SpRegularCharacterTests
 {
     private sealed record Term(int Point, string[] Coefficient);
-    private sealed record Mark(int Q, string[] Phases, int[] Exponents, bool Valid);
-    private sealed record Sample(int Index, int Sign, string[] Degree, Term[] Terms, Mark[] Marks);
+    private sealed record Sample(int Index, int Sign, string[] Degree, Term[] Terms, SpTorusFixture.Mark[] Marks);
 
     private static readonly Sample[] Samples = Read<Sample>("sp-regular-characters.json");
 
@@ -35,13 +34,7 @@ public class SpRegularCharacterTests
             Assert.Equal(input.Atoms(s.Terms[i].Point), row.Terms[i].Atoms);
             Assert.Equal(Polynomial(s.Terms[i].Coefficient), row.Terms[i].Coefficient);
         }
-        foreach (var mark in s.Marks)
-        {
-            var phases = mark.Phases.Select(Rational.Parse).ToArray();
-            var exponents = mark.Exponents.Select(k => new BigInteger(k)).ToArray();
-            if (mark.Valid) row.ValidateParameters(mark.Q, phases, exponents);
-            else Assert.Throws<ArgumentException>(() => row.ValidateParameters(mark.Q, phases, exponents));
-        }
+        foreach (var mark in s.Marks) mark.Check(row.ValidateParameters);
     }
 
     [Fact]

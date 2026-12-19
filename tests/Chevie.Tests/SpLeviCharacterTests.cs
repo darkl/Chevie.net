@@ -1,4 +1,3 @@
-using System.Numerics;
 using static Chevie.Tests.SymbolicFixture;
 
 namespace Chevie.Tests;
@@ -9,33 +8,33 @@ public class SpLeviCharacterTests
     private sealed record Power(string? Orbit, long FieldDegree, int Frobenius, int? Root, int? From, int? To,
         bool Inverted, int Exponent);
     private sealed record Term(string[] Coefficient, Power[][] Arguments);
-    private sealed record Mark(int Q, string[] Phases, int[] Exponents, bool Valid);
     private sealed record Residual(int Rank, int CharacterIndex, string RowName);
     private sealed record Sample(int Dimension, SpTorusFixture.Factor[] Primary, SpTorusFixture.Block[] SelfDual,
-        string TypeName, Factor[] Factors, int Sign, string[] Degree, Term[] Terms, Mark[] Marks, Residual? Residual);
+        string TypeName, Factor[] Factors, int Sign, string[] Degree, Term[] Terms,
+        SpTorusFixture.Mark[] Marks, Residual? Residual);
 
     private static readonly Sample[] Samples = Read<Sample>("sp-levi-characters.json");
-    private static readonly Sample[] Positive = Read<Sample>("sp-uniform-residual.json");
-    public static TheoryData<int> PositiveCases => new(Enumerable.Range(0, Positive.Length));
+    private static readonly Sample[] Uniform = Read<Sample>("sp-uniform-residual.json");
+    private static readonly Sample[] Nonuniform = Read<Sample>("sp-nonuniform-residual.json");
+
     public static TheoryData<int> Cases => new(Enumerable.Range(0, Samples.Length));
+    public static TheoryData<int> UniformCases => new(Enumerable.Range(0, Uniform.Length));
+    public static TheoryData<int> NonuniformCases => new(Enumerable.Range(0, Nonuniform.Length));
 
     [Theory]
     [MemberData(nameof(Cases))]
     public void MatchesOrderedLeviArgumentsAndEveryCoefficient(int index) => Check(Samples[index], null);
 
     [Theory]
-    [MemberData(nameof(PositiveCases))]
+    [MemberData(nameof(UniformCases))]
     public void MatchesOrderedUniformResidualRows(int index)
     {
-        var sample = Positive[index];
+        var sample = Uniform[index];
         var expected = Assert.IsType<Residual>(sample.Residual);
         var residual = new SpUniformResidual(expected.Rank, expected.CharacterIndex);
         Assert.Equal(expected.RowName, residual.RowName);
         Check(sample, residual);
     }
-
-    private static readonly Sample[] Nonuniform = Read<Sample>("sp-nonuniform-residual.json");
-    public static TheoryData<int> NonuniformCases => new(Enumerable.Range(0, Nonuniform.Length));
 
     [Theory]
     [MemberData(nameof(NonuniformCases))]
@@ -51,9 +50,7 @@ public class SpLeviCharacterTests
 
     private static void Check(Sample s, SpResidualCharacter? residual)
     {
-        var label = new SpJordanClass(s.Dimension,
-            s.Primary.Select(p => new SpPrimary(p.Degree, p.Sign, p.Partition)).ToArray(),
-            s.SelfDual.Select(b => new SpSelfDualBlock(SpRoot(b.Root), b.Rank, b.UnipotentLabel)).ToArray());
+        var label = SpTorusFixture.ClassOf(s.Dimension, s.Primary, s.SelfDual);
         var factors = s.Factors.Select(f => new SpCharacterFactor(f.Character, f.Degree, f.Sign, f.Partition)).ToArray();
         var row = residual is null ? new SpLeviCharacterExpression(label, factors)
             : new SpLeviCharacterExpression(label, residual, factors);
@@ -79,13 +76,7 @@ public class SpLeviCharacterTests
                 Assert.Equal(s.Terms[i].Arguments[j].Select(a => new SpDeterminantPower(a.Orbit,
                     a.FieldDegree, a.Frobenius, a.Root, a.From, a.To, a.Inverted, a.Exponent)), term.Arguments[j]);
         }
-        foreach (var mark in s.Marks)
-        {
-            var phases = mark.Phases.Select(Rational.Parse).ToArray();
-            var exponents = mark.Exponents.Select(x => new BigInteger(x)).ToArray();
-            if (mark.Valid) row.ValidateParameters(mark.Q, phases, exponents);
-            else Assert.Throws<ArgumentException>(() => row.ValidateParameters(mark.Q, phases, exponents));
-        }
+        foreach (var mark in s.Marks) mark.Check(row.ValidateParameters);
     }
 
     private sealed record DomainRow(string RowName, bool Uniform);
@@ -195,12 +186,33 @@ public class SpLeviCharacterTests
     }
 
     [Fact]
-    public void MultiplicityOneRecoversTheRegularSignedTorus()
+    public void ClassPhasesAndDualExponentsHaveIndependentOrders()
     {
-        var label = new SpJordanClass(6, [new(1, -1, 1), new(1, 1, 1)], new SpSelfDualBlock(1, 1, "2(2)"));
-        var regular = new SpRegularCharacterExpression(label, [0], ["eta", "psi", "tau"]);
+        var label = new SpJordanClass(8, [new(1, -1, 2), new(1, 1, 2)]);
+        var row = new SpLeviCharacterExpression(label,
+            [new("zeta", 1, -1, 2), new("alpha", 1, 1, 1, 1)]);
+        Assert.Equal(new[] { 1, -1 }, label.Primary.Select(p => p.Block.Sign));
+        Assert.Equal(new[] { -1, 1 }, row.Factors.Select(f => f.Sign));
+
+        // At q = 5 the exponent 2 is regular modulo 6 and self-inverse modulo 4.
+        row.ValidateParameters(5, [new(1, 4), new(1, 6)], [2, 1]);
+        Assert.Throws<ArgumentException>("phases", () =>
+            row.ValidateParameters(5, [new(1, 6), new(1, 4)], [2, 1]));
+        Assert.Throws<ArgumentException>("exponents", () =>
+            row.ValidateParameters(5, [new(1, 4), new(1, 6)], [1, 2]));
+    }
+
+    public static TheoryData<int> RegularCases => new(Enumerable.Range(0, SpTorusFixture.Samples.Length));
+
+    [Theory]
+    [MemberData(nameof(RegularCases))]
+    public void MultiplicityOneRecoversTheRegularSignedTorus(int index)
+    {
+        var input = SpTorusFixture.Samples[index];
+        var label = input.Label();
+        var regular = new SpRegularCharacterExpression(label, input.Word, input.Torus.Select(t => t.Character).ToArray());
         var levi = new SpLeviCharacterExpression(label,
-            [new("eta", 1, -1, 1), new("psi", 1, 1, 1), new("tau", 1, 1, 1)]);
+            input.Torus.Select(t => new SpCharacterFactor(t.Character, t.Indices.Length, t.Sign, 1)).ToArray());
         Assert.Equal(regular.Degree, levi.Degree);
         Assert.Equal(regular.Sign, levi.Sign);
         Assert.Equal(regular.Terms.Count, levi.Terms.Count);
@@ -227,9 +239,21 @@ public class SpLeviCharacterTests
             [new("a", 1, 1, 1), new("a", 1, -1, 1)]));
         Assert.Throws<ArgumentNullException>(() => new SpLeviCharacterExpression(label, [null!]));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SpLeviCharacterExpression(label, [new("a", 1, 1, 2)], 0));
+        // Two cycle choices, up to four matched points and five determinant tuples.
         foreach (var limit in new[] { 1, 3, 4 })
             Assert.Throws<InvalidOperationException>(() => new SpLeviCharacterExpression(label, [new("a", 1, 1, 2)], limit));
         Assert.Equal(5, new SpLeviCharacterExpression(label, [new("a", 1, 1, 2)], 5).Terms.Count);
+    }
+
+    [Fact]
+    public void CombinedLimitIncludesResidualChoicesEvenWhenTheClassIsMissed()
+    {
+        var label = new SpJordanClass(10, [new(5, -1, 1)]);
+        SpCharacterFactor[] factors = [new("alpha", 1, 1, 2), new("eta", 1, -1, 2)];
+        var residual = new SpUniformResidual(1, 0);
+        // Each of the three factors has two cycle choices. None can match degree five.
+        Assert.Throws<InvalidOperationException>(() => new SpLeviCharacterExpression(label, residual, factors, 7));
+        Assert.Empty(new SpLeviCharacterExpression(label, residual, factors, 8).Terms);
     }
 
     [Fact]

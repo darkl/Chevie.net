@@ -3,7 +3,17 @@ namespace Chevie;
 // SignedBlockMatching.ts and SignedCycleMatching.ts in TsChevie (MIT, see PROVENANCE.md).
 internal static class SpTorusPoints
 {
-    internal readonly record struct Cycle(int Length, int Sign, string Character);
+    // A cycle covering k copies of a primary orbit returns with sign ε^k.
+    internal static int ReturnSign(int sign, int k) => k % 2 == 0 ? 1 : sign;
+
+    internal readonly record struct Cycle(int Length, int Sign, string Character)
+    {
+        // Only the named inducing cycles contribute determinant arguments.
+        internal bool IsResidual => Character.Length == 0;
+
+        internal static Cycle Residual(int signedLength) =>
+            new(Math.Abs(signedLength), Math.Sign(signedLength), string.Empty);
+    }
 
     // Each trace orbit is distinct in SpJordanClass. Each self-dual root
     // occurs at most once, so assignments and phases uniquely specify points.
@@ -24,9 +34,7 @@ internal static class SpTorusPoints
         internal bool Accepts(int length, int sign)
         {
             if (length % degree != 0 || length / degree > remaining) return false;
-            if (root.HasValue) return true;
-            var expected = length / degree % 2 == 0 ? 1 : returnSign;
-            return sign == expected;
+            return returnSign is null || sign == ReturnSign(returnSign.Value, length / degree);
         }
 
         internal void Add(int length, int sign)
@@ -85,15 +93,14 @@ internal static class SpTorusPoints
                 return;
             }
 
-            var (length, sign, character) = cycles[position];
+            var cycle = cycles[position];
+            var (length, sign, character) = cycle;
             foreach (var block in blocks)
             {
                 if (!block.Accepts(length, sign)) continue;
                 // For odd h, preferred extension twists negative residual
                 // cycles on GL/GU and negative inducing cycles on ±1 spaces.
-                // Empty names mark the residual signed Weyl cycles.
-                var inducing = character.Length != 0;
-                var twist = series.Twist && sign < 0 && (block.SelfDual ? inducing : !inducing);
+                var twist = series.Twist && sign < 0 && block.SelfDual != cycle.IsResidual;
                 block.Add(length, sign);
                 for (var phase = 0; phase < block.Phases; phase++)
                 {

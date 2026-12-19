@@ -300,7 +300,7 @@ Console.WriteLine($"Sp(6, 7) regular toral degree {spRegular.Degree.Evaluate(7)}
 
 var spLevi = new SpLeviCharacterExpression(new SpJordanClass(8, [new(1, -1, 2), new(1, 1, 2)]),
     [new("zeta", 1, -1, 2), new("alpha", 1, 1, 1, 1)]);
-spLevi.ValidateParameters(5, phases: [new(1, 4), new(1, 6)], exponents: [1, 1]);
+spLevi.ValidateParameters(5, phases: [new(1, 4), new(1, 6)], exponents: [2, 1]);
 if (spLevi.Sign != -1 || spLevi.Degree.Evaluate(5) != 33058509120L || spLevi.Terms.Count != 17 ||
     spLevi.Terms[1].Coefficient != new Rational(1, 2) || spLevi.Terms[1].Arguments[1][0].NormFromDegree != 2)
     throw new InvalidOperationException("Installed package Sp(8) Levi character check failed.");

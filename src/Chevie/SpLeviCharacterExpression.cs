@@ -43,8 +43,13 @@ public sealed class SpCharacterFactor
 /// <remarks>
 /// The dual orbits must be full and disjoint up to inversion. A repeated eigenvalue pair
 /// contributes one factor with a partition of its multiplicity. A positive-rank
-/// residual factor at dual +1 uses <see cref="SpResidualCharacter"/>. The class may have
-/// independent rational labels at +1 and −1.
+/// residual factor at dual +1 uses <see cref="SpResidualCharacter"/>. Dual orthogonal
+/// factors at −1 are unsupported. The class may have independent rational labels at both roots.
+/// <para>
+/// The default limit of 100,000 applies separately to combined cycle choices
+/// (including residual cycles), matched points per choice and distinct determinant
+/// tuples before cancellation. Exceeding any limit throws <see cref="InvalidOperationException"/>.
+/// </para>
 /// </remarks>
 public sealed class SpLeviCharacterExpression
 {
@@ -57,7 +62,7 @@ public sealed class SpLeviCharacterExpression
     /// <summary>The selected residual row of either kind, or null for residual rank zero.</summary>
     public SpResidualCharacter? ResidualCharacter { get; }
 
-    /// <summary>Dual orbit labels in the order of the determinant arguments.</summary>
+    /// <summary>Named dual orbits in input order. Factor i uses exponent i and determinant argument i.</summary>
     public IReadOnlyList<SpCharacterFactor> Factors { get; }
 
     /// <summary>Sign of Lusztig induction from the rational Levi, before local unitary row signs.</summary>
@@ -66,7 +71,7 @@ public sealed class SpLeviCharacterExpression
     /// <summary>The positive degree polynomial in q, independent of the class.</summary>
     public LaurentPolynomial Degree { get; }
 
-    /// <summary>Ordered terms after collecting identical determinant tuples and removing zero coefficients.</summary>
+    /// <summary>Terms in formal argument order after collecting equal tuples and removing zero coefficients.</summary>
     public IReadOnlyList<SpCharacterTerm> Terms { get; }
 
     /// <summary>Expands the GL and GU rows in signed torus cycles, keeping all character and class marks formal.</summary>
@@ -131,7 +136,12 @@ public sealed class SpLeviCharacterExpression
     /// <summary>Checks full, disjoint reciprocal orbits separately on the class and dual sides.</summary>
     /// <param name="fieldSize">An odd prime power q at most 2^53 − 1.</param>
     /// <param name="phases">One rational phase modulo one per orbit in <see cref="SpJordanClass.Primary"/> order.</param>
-    /// <param name="exponents">One integer modulo q^d − ε per entry of <see cref="Factors"/>, regardless of multiplicity.</param>
+    /// <param name="exponents">One integer modulo q^d − ε per entry of <see cref="Factors"/>, in supplied order.</param>
+    /// <remarks>
+    /// Repeated pairs in a partition share one exponent. The residual row and self-dual
+    /// class labels take no marks. Each list must consist of disjoint orbits of size 2d
+    /// under Frobenius and inversion. Validation keeps the expression symbolic.
+    /// </remarks>
     /// <exception cref="ArgumentNullException">Either list is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The field size is outside the stated domain.</exception>
     /// <exception cref="ArgumentException">A count, signed return, period or orbit separation condition fails.</exception>
