@@ -7,7 +7,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.39 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.40 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -145,6 +145,46 @@ the last coordinate varying fastest. An empty sum means the value is
 zero. `TrivialCharacterValue` replaces every atom by one while keeping
 q symbolic. The default limit of 100,000 terms can be changed with
 `maximumTerms`. Exceeding it raises an exception.
+
+### Ordinary irreducible characters on a supplied GL class
+
+`GLCharacterExpression` evaluates one irreducible row on a
+`GLJordanClass`. Each `GLCharacterFactor` supplies a formal character
+name, its exact dual Frobenius orbit length and a nonincreasing
+partition. These row partitions label characters of the dual centralizer.
+The class partitions in `GLPrimary` describe Jordan blocks. Each side
+must independently fill the same dimension.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GLJordanClass(3, new GLPrimary("x", 1, 1, 1), new GLPrimary("y", 1, 1));
+var value = new GLCharacterExpression(label,
+    [new GLCharacterFactor("eta", 1, 1, 1), new GLCharacterFactor("xi", 1, 1)]);
+Console.WriteLine(value.Degree);
+Console.WriteLine(value.Terms[0].Coefficient);
+Console.WriteLine(value.Terms[1].Coefficient);
+var power = value.Terms[0].Arguments[0][0];
+Console.WriteLine($"{value.Factors[0].Character}({power.Orbit}^{power.Exponent})");
+// q^3 + q^2 + q
+// q
+// q + 1
+// eta(x^2)
+```
+
+The two terms give **q η(x²) ξ(y) + (q + 1) η(xy) ξ(x)**. In each term,
+multiply the powers in `Arguments[j]` and apply the character in
+`Factors[j]` to that product. A `GLNormPower` takes the norm from
+`OrbitDegree` to `NormDegree`, applies the indicated Frobenius power,
+then raises the result to `Exponent`. Equal degrees give the identity norm.
+
+The dual names must be distinct. `DistinctOrbitPairs` identifies pairs
+of factors of the same degree that must represent disjoint dual orbits.
+The class retains its own orbit conditions. All labels and q remain
+formal. The default `maximumTerms` of 100,000 bounds the number of torus
+choices and the total number of matched points before cancellation.
+An empty term list represents zero.
 
 ## Tables on unipotent classes
 

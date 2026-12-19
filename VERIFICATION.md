@@ -46,6 +46,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.37` | 452 source/package tests including rational Jordan classes and a mixed GL(4, 3) example |
 | `0.1.0-alpha.38` | 478 source/package tests including unipotent characters on supplied GL classes and a mixed GL(6, 3) example |
 | `0.1.0-alpha.39` | 509 source/package tests including formal GL Deligne–Lusztig values and a mixed GL(6) expression |
+| `0.1.0-alpha.40` | 544 source/package tests including GL ordinary character expressions and a GL(3) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -144,6 +145,21 @@ The reference generator works entirely with formal data and symbolic q.
 ```sh
 node eng/oracles/gl-deligne-lusztig.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/gl-deligne-lusztig.json
+```
+
+### Ordinary GL characters on supplied classes
+
+`GLCharacterExpressionTests` compares 27 expressions in dimensions 1–6
+with the pinned TsChevie API. It checks the dual labels, character degrees,
+moduli, disjointness conditions, 83 term polynomials and 194 ordered
+arguments. Cases cover principal series, cuspidal signs, mixed series,
+proper subfield norms and cancellations. For a single degree-one factor,
+setting the character to one recovers the corresponding unipotent column
+on selected classes through dimension five. No field size is chosen.
+
+```sh
+node eng/oracles/gl-ordinary.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/gl-ordinary.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

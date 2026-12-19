@@ -28,14 +28,7 @@ public sealed class GLPrimary
         ArgumentNullException.ThrowIfNull(orbit);
         ArgumentOutOfRangeException.ThrowIfLessThan(degree, 1);
         ArgumentNullException.ThrowIfNull(partition);
-        if (orbit.Length == 0) throw new ArgumentException("An orbit requires a name.", nameof(orbit));
-        var first = true;
-        foreach (var c in orbit.EnumerateRunes())
-        {
-            if (c.Value != '_' && !Rune.IsLetter(c) && (first || !Rune.IsNumber(c)))
-                throw new ArgumentException("Invalid orbit identifier.", nameof(orbit));
-            first = false;
-        }
+        ValidateIdentifier(orbit, nameof(orbit));
         if (partition.Length == 0)
             throw new ArgumentException("A primary partition requires at least one block.", nameof(partition));
         parts = partition.OrderDescending().ToArray();
@@ -44,6 +37,18 @@ public sealed class GLPrimary
         Degree = degree;
         Partition = Array.AsReadOnly(parts);
         Multiplicity = parts.Sum();
+    }
+
+    internal static void ValidateIdentifier(string orbit, string parameterName)
+    {
+        if (orbit.Length == 0) throw new ArgumentException("An orbit requires a name.", parameterName);
+        var first = true;
+        foreach (var c in orbit.EnumerateRunes())
+        {
+            if (c.Value != '_' && !Rune.IsLetter(c) && (first || !Rune.IsNumber(c)))
+                throw new ArgumentException("Invalid orbit identifier.", parameterName);
+            first = false;
+        }
     }
 
     internal string TypeLabel => FormattableString.Invariant($"{Degree}:[{PartitionLabels.Cycles(parts)}]");

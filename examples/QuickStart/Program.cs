@@ -36,6 +36,15 @@ if (dl.Terms.Count != 12 || dl.Terms[1].Coefficient != q.Pow(2) + 1 ||
     throw new InvalidOperationException("Installed package GL(6) Deligne–Lusztig check failed.");
 Console.WriteLine($"GL(6) Deligne–Lusztig sum has {dl.Terms.Count} terms and trivial-character value {dl.TrivialCharacterValue}.");
 
+var ordinary = new GLCharacterExpression(
+    new GLJordanClass(3, new GLPrimary("x", 1, 1, 1), new GLPrimary("y", 1, 1)),
+    [new GLCharacterFactor("eta", 1, 1, 1), new GLCharacterFactor("xi", 1, 1)]);
+if (ordinary.Degree != q.Pow(3) + q.Pow(2) + q || ordinary.Terms.Count != 2 ||
+    ordinary.Terms[0].Coefficient != q || ordinary.Terms[1].Coefficient != q + 1 ||
+    ordinary.Terms[0].Arguments[0][0] != new GLNormPower("x", 1, 1, 0, 2))
+    throw new InvalidOperationException("Installed package GL(3) ordinary character check failed.");
+Console.WriteLine($"GL(3) ordinary character of degree {ordinary.Degree} has coefficients {ordinary.Terms[0].Coefficient} and {ordinary.Terms[1].Coefficient}.");
+
 var green = GreenTable.GL(3);
 var value = green[1, 0];
 if (value != 1 - q.Pow(3) || value.Evaluate(2) != -7)

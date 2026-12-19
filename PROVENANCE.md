@@ -37,6 +37,16 @@ fields*, Annals of Mathematics 103 (1976), Theorem 4.2. The generator
 of `deligneLusztigExpression` and checks the sum of their coefficients
 against `deligneLusztigCharacter` with the trivial character.
 
+The ordinary GL evaluator follows Green's dual partition parametrization
+and the pinned TsChevie implementation in
+`irreducible/type-a/{GeneralLinearCharacter,LinearCharacterDomain,LinearCharacterExpansion}.ts`.
+The determinant arguments follow `symbolic/SymbolicElementArithmetic.ts`
+and the point order follows `symbolic/signed-cycles/SignedBlockMatching.ts`.
+The degree formula uses the split hook products of `../type-a/TypeADegrees.ts`,
+which credits Chevie.jl (MIT, see [LICENSES](LICENSES)).
+The fixture generator `eng/oracles/gl-ordinary.mjs` reads the exact
+coefficients and formal arguments of `generalLinearCharacterExpression`.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)
