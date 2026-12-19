@@ -13,7 +13,20 @@ internal enum BCFamily
 // MIT licenses and file references are listed in PROVENANCE.md.
 internal static class BCSpringer
 {
-    internal sealed record Support(int[] Partition, int[] EpsilonZeroParts, int Dimension, int Order, int Offset, string Suffix = "");
+    internal sealed record Support(int[] Partition, int[] EpsilonZeroParts, int Dimension, int Order, int Offset, string Suffix = "")
+    {
+        /// <summary>Whether every odd block size occurs at most once in the sorted Jordan partition.</summary>
+        internal bool HasDistinctOddParts
+        {
+            get
+            {
+                for (var i = 1; i < Partition.Length; i++)
+                    if (Partition[i] % 2 != 0 && Partition[i] == Partition[i - 1]) return false;
+                return true;
+            }
+        }
+    }
+
     internal sealed record LocalSystem(Support Support, int Mask);
     internal sealed record Series(SignedBasis Basis, LocalSystem[] Systems)
     {
@@ -116,7 +129,7 @@ internal static class BCSpringer
             // the product of the two generators followed by the first generator.
             var changeBasis = orthogonal && !characteristicTwo &&
                 (support.Order == 4 || typeD && support.Order == 8) &&
-                partition.Where(x => x % 2 != 0).GroupBy(x => x).All(g => g.Count() == 1);
+                support.HasDistinctOddParts;
             var width = orthogonal ? active.Length - 1 : active.Length;
             var systems = group.ToArray();
             var masks = systems.Select(symbol =>

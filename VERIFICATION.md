@@ -42,6 +42,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.33` | 396 source/package tests including split even-dimensional SO character values in characteristic two and an SO⁺(8, 2) character pair |
 | `0.1.0-alpha.34` | 411 source/package tests including odd-dimensional Spin Green tables and a Spin(5, 9) example |
 | `0.1.0-alpha.35` | 426 source/package tests including odd-dimensional Spin character values and the Spin(5, 9) cuspidal character |
+| `0.1.0-alpha.36` | 426 source/package tests with shared low-rank SO⁺ ordering in characteristic two and consolidated Spin class projection |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,

@@ -46,29 +46,33 @@ if (so[torus, form].Evaluate(3) != 4 || so.ClassSizes[form].Evaluate(3) != 240)
     throw new InvalidOperationException("Installed package SO(5, 3) Green function check failed.");
 Console.WriteLine($"SO(5, 3) has Green value {so[torus, form].Evaluate(3)} on class 311(2).");
 
+// Green entries use v = √q. Class sizes and unipotent character values use q.
+const int spinV = 3;
+const int spinQ = spinV * spinV;
 var spin = GreenTable.Spin(5);
-var faithful = spin.RowNames.ToList().IndexOf("spin[-1]:B1:1|");
-var lift = spin.ColumnNames.ToList().IndexOf("221(1)");
-var central = spin.ColumnNames.ToList().IndexOf("221(z)");
-if (spin[faithful, lift].InV.Evaluate(3) != 270 || spin[faithful, central].InV.Evaluate(3) != -270 ||
-    spin.ClassSizes[central].Evaluate(9) != 3280)
-    throw new InvalidOperationException("Installed package Spin(5, 9) Green function check failed.");
-Console.WriteLine($"Spin(5, 9) gives {spin[faithful, lift].InV.Evaluate(3)} on 221(1) and {spin[faithful, central].InV.Evaluate(3)} on 221(z).");
-
 var spinCharacters = UnipotentValues.Spin(5);
+var faithful = spin.RowNames.ToList().IndexOf("spin[-1]:B1:1|");
 var spinCuspidal = spinCharacters.RowNames.ToList().IndexOf("(0,1,2|)");
-if (spinCharacters[spinCuspidal, lift].Evaluate(9) != -36 ||
-    spinCharacters[spinCuspidal, lift] != spinCharacters[spinCuspidal, central])
-    throw new InvalidOperationException("Installed package Spin(5, 9) character check failed.");
-Console.WriteLine($"Spin(5, 9) has cuspidal value {spinCharacters[spinCuspidal, lift].Evaluate(9)} on both lifts of 221.");
+var spinColumns = spin.ColumnNames.ToList();
+var lift = spinColumns.IndexOf("221(1)");
+var central = spinColumns.IndexOf("221(z)");
+var onIdentityLift = spin[faithful, lift].InV.Evaluate(spinV);
+var onCentralLift = spin[faithful, central].InV.Evaluate(spinV);
+var onBoth = spinCharacters[spinCuspidal, lift].Evaluate(spinQ);
+if (onIdentityLift != 270 || onCentralLift != -270 || spin.ClassSizes[central].Evaluate(spinQ) != 3280 ||
+    onBoth != -36 || spinCharacters[spinCuspidal, lift] != spinCharacters[spinCuspidal, central])
+    throw new InvalidOperationException("Installed package Spin(5, 9) table check failed.");
+Console.WriteLine($"Spin(5, 9) gives {onIdentityLift} on 221(1) and {onCentralLift} on 221(z).");
+Console.WriteLine($"Spin(5, 9) has cuspidal value {onBoth} on both lifts of 221.");
 
 var soEvenField = GreenTable.SOCharacteristicTwo(5);
 var soRow = soEvenField.RowNames.ToList().IndexOf("B2:1,1|");
 var soMarked = soEvenField.ColumnNames.ToList().IndexOf("(22)");
-if (soEvenField[soRow, soMarked].Evaluate(4) != 25 || soEvenField.ClassSizes[soMarked].Evaluate(4) != 255 ||
+var markedGreen = soEvenField[soRow, soMarked].Evaluate(4);
+if (markedGreen != 25 || soEvenField.ClassSizes[soMarked].Evaluate(4) != 255 ||
     !soEvenField.EpsilonZeroParts[soMarked].SequenceEqual(new[] { 2 }))
     throw new InvalidOperationException("Installed package SO(5, 4) Green function check failed.");
-Console.WriteLine($"SO(5, 4) has Green value {soEvenField[soRow, soMarked].Evaluate(4)} on class (22).");
+Console.WriteLine($"SO(5, 4) has Green value {markedGreen} on class (22).");
 
 var soEvenCharacters = UnipotentValues.SOCharacteristicTwo(5);
 var soEvenCuspidal = soEvenCharacters.RowNames.ToList().IndexOf("(0,1,2|)");
@@ -96,12 +100,16 @@ Console.WriteLine($"SO⁺(8, 3) gives {split[splitRow, plus].Evaluate(3)} on 44+
 
 var splitEven = GreenTable.SOPlusCharacteristicTwo(8);
 var splitEvenRow = splitEven.RowNames.ToList().IndexOf("D4:4|#0");
-var markedPlus = splitEven.ColumnNames.ToList().IndexOf("(44)+");
-var markedMinus = splitEven.ColumnNames.ToList().IndexOf("(44)-");
-if (splitEven[splitEvenRow, markedPlus].Evaluate(2) != -3 || splitEven[splitEvenRow, markedMinus].Evaluate(2) != 5 ||
+var splitColumns = splitEven.ColumnNames.ToList();
+var markedPlus = splitColumns.IndexOf("(44)+");
+var markedMinus = splitColumns.IndexOf("(44)-");
+var plusGreen = splitEven[splitEvenRow, markedPlus].Evaluate(2);
+var minusGreen = splitEven[splitEvenRow, markedMinus].Evaluate(2);
+if (plusGreen != -3 || minusGreen != 5 ||
+    splitEven.Classes[markedPlus].Geometric == splitEven.Classes[markedMinus].Geometric ||
     splitEven.ClassSizes[markedPlus].Evaluate(2) != 907200 || !splitEven.EpsilonZeroParts[markedPlus].SequenceEqual(new[] { 4 }))
     throw new InvalidOperationException("Installed package SO⁺(8, 2) Green function check failed.");
-Console.WriteLine($"SO⁺(8, 2) gives {splitEven[splitEvenRow, markedPlus].Evaluate(2)} on (44)+ and {splitEven[splitEvenRow, markedMinus].Evaluate(2)} on (44)-.");
+Console.WriteLine($"SO⁺(8, 2) gives {plusGreen} on (44)+ and {minusGreen} on (44)-.");
 
 var splitEvenCharacters = UnipotentValues.SOPlusCharacteristicTwo(8);
 var constituent = splitEvenCharacters.RowNames.ToList().IndexOf("(2|2)#0");

@@ -97,7 +97,9 @@ public sealed class GreenTable : UnipotentClassTable
     /// <remarks>
     /// Includes both the series inflated from SO and the series on which the covering
     /// involution acts by −1. Spin(3) uses the simply connected A₁ labels of Sp(2).
-    /// Evaluate entries in v = √q via <see cref="SquareRootPolynomial.InV"/> and class sizes in q.
+    /// The class order matches <see cref="UnipotentValues.Spin"/>. At q = 9 use
+    /// <c>table[i, j].InV.Evaluate(3)</c> for a Green value and <c>table.ClassSizes[j].Evaluate(9)</c>
+    /// for the class size.
     /// </remarks>
     /// <param name="dimension">Odd dimension 2n + 1 of the underlying quadratic space.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is even or less than three.</exception>
@@ -118,7 +120,9 @@ public sealed class GreenTable : UnipotentClassTable
     /// The polar quotient identifies the rational group with Sp(2n, q). Class partitions,
     /// epsilon markings, sizes and Green entries agree with <see cref="SpCharacteristicTwo"/>
     /// in dimension 2n. Relative Weyl classes retain type B labels from rank two.
-    /// SO(3) uses type A₁ labels on both axes. Evaluate the polynomials at a power of two.
+    /// SO(3) uses type A₁ labels on both axes. In SO(5), the classes <c>22</c> and <c>(22)</c>
+    /// have the same partition. Only the second has a 2 in <see cref="OddOrthogonalGreenTable.EpsilonZeroParts"/>.
+    /// Evaluate the polynomials at a power of two.
     /// </remarks>
     /// <param name="dimension">Odd dimension 2n + 1 of the quadratic space, with n at least one.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is even or less than three.</exception>
@@ -139,7 +143,9 @@ public sealed class GreenTable : UnipotentClassTable
     /// <summary>Computes generalized Green functions for split SO⁺(2n, q) in characteristic two.</summary>
     /// <remarks>
     /// Columns distinguish epsilon-zero blocks, split geometric pairs and rational component classes.
-    /// Use <see cref="EvenOrthogonalGreenTable.EpsilonZeroParts"/> for the marked block sizes.
+    /// For example, in SO⁺(8) the columns <c>(44)+</c> and <c>(44)-</c> have the same
+    /// <see cref="EvenOrthogonalGreenTable.EpsilonZeroParts"/> but distinct geometric indices
+    /// in <see cref="EvenOrthogonalGreenTable.Classes"/>.
     /// SO⁺(4) uses product labels and SO⁺(6) uses A₃ partitions of four.
     /// Evaluate entries and class sizes at a power of two.
     /// </remarks>

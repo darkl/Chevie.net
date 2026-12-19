@@ -3,6 +3,12 @@ using static Chevie.BCLabels;
 namespace Chevie;
 
 /// <summary>Generalized Green functions for split Spin(2n + 1, q) in odd characteristic.</summary>
+/// <remarks>
+/// In ranks at least two, rows inflated from SO precede the faithful Springer series.
+/// A faithful row has opposite values on the two central lifts and vanishes on noncentral lifts.
+/// The columns agree with <see cref="UnipotentValues.Spin"/>. Green entries use v = √q
+/// and class sizes use q.
+/// </remarks>
 public sealed class SpinGreenTable
 {
     private readonly SquareRootPolynomial[,] values;
@@ -16,7 +22,12 @@ public sealed class SpinGreenTable
     /// <summary>Type A₁ cycle partitions for Spin(3), empty for the cuspidal row and all higher ranks.</summary>
     public IReadOnlyList<IReadOnlyList<int>> RowPartitions { get; }
 
-    /// <summary>Rational class labels. From rank two, (1) and (z) distinguish the two central lifts.</summary>
+    /// <summary>Rational class labels in component class order.</summary>
+    /// <remarks>
+    /// From rank two, a partition with distinct odd parts has central lifts <c>(1)</c> and <c>(z)</c>.
+    /// Each has half the size of the corresponding SO class. A suffix such as <c>(lift(11,2))</c>
+    /// identifies a noncentral lift with unchanged size.
+    /// </remarks>
     public IReadOnlyList<string> ColumnNames { get; }
 
     /// <summary>Jordan partitions in the orthogonal quotient. Spin(3) uses partitions of two.</summary>

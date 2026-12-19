@@ -1,50 +1,15 @@
-using System.Numerics;
 using static Chevie.BCSpringer;
 
 namespace Chevie;
 
 // Lusztig, Character sheaves on disconnected groups, II, §§14.1–14.5.
-// Adapted from TsChevie SpinBComponents.ts, CliffordComponents.ts and SpinSpringer.ts.
+// Adapted from TsChevie SpinSpringer.ts.
 // Chevie.jl weylbc.jl, Jean Michel & Goetz Pfeiffer (C) 1994–2012.
 // Copyright (c) 2025 Jean Michel and contributors. See PROVENANCE.md for MIT notices.
 internal static class SpinBSpringer
 {
-    internal sealed record Column(int Geometric, int Component, int Source, string Name, bool HalfSize);
+    /// <summary>A faithful local system and its degree. FirstColumn indexes 1 and FirstColumn + 1 indexes z.</summary>
     internal sealed record Faithful(Support Support, int FirstColumn, int Degree);
-
-    /// <summary>Lift the SO component classes and locate the two central columns of each faithful system.</summary>
-    internal static (Column[] Columns, Faithful[] Systems) Lift(BCTableData quotient)
-    {
-        var columns = new List<Column>();
-        var systems = new List<Faithful>();
-        for (var i = 0; i < quotient.Supports.Count; i++)
-        {
-            var support = quotient.Supports[i];
-            var odd = support.Partition.Where(part => part % 2 != 0).ToArray();
-            if (odd.Distinct().Count() != odd.Length)
-            {
-                for (var j = 0; j < support.Order; j++)
-                    columns.Add(new(i, j, support.Offset + j, quotient.ColumnNames[support.Offset + j], false));
-                continue;
-            }
-
-            // The Clifford quotient has order 2^(k−1) for k distinct odd blocks.
-            // Its faithful character has degree 2^((k−1)/2) and vanishes off {1,z}.
-            var degree = 1 << (BitOperations.Log2((uint)support.Order) / 2);
-            if (degree * degree != support.Order)
-                throw new ArithmeticException("The Clifford quotient must have square order.");
-            systems.Add(new(support, columns.Count, degree));
-            var name = PartitionLabels.Name(support.Partition);
-            columns.Add(new(i, 0, support.Offset, name + "(1)", true));
-            columns.Add(new(i, 1, support.Offset, name + "(z)", true));
-            for (var j = 1; j < support.Order; j++)
-            {
-                var point = BCLabels.ComponentName(support.Order, j);
-                columns.Add(new(i, j + 1, support.Offset + j, $"{name}(lift({point}))", false));
-            }
-        }
-        return (columns.ToArray(), systems.ToArray());
-    }
 
     /// <summary>Order the faithful local systems by Springer series and then by signed Weyl character.</summary>
     internal static IEnumerable<(SignedBasis Basis, Faithful[] Systems)> Series(

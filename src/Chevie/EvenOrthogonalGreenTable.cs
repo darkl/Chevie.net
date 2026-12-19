@@ -17,7 +17,7 @@ public sealed class EvenOrthogonalGreenTable
     /// <summary>Weyl class index 0 or 1 for a split cycle type, null for other rows.</summary>
     /// <remarks>
     /// Empty for SO⁺(6) and all nonsplit tables. The indices distinguish rows.
-    /// The + and − suffixes on very-even class names distinguish geometric columns independently.
+    /// The + and − suffixes on split class names distinguish geometric columns independently.
     /// </remarks>
     public IReadOnlyList<int?> RowDegeneracies { get; }
 
@@ -81,24 +81,32 @@ public sealed class EvenOrthogonalGreenTable
         if (data.Rank == 2)
         {
             // The split positive two-cycle gives the individual A₁ reflections.
-            rows = data.CharacteristicTwo ? [0, 2, 3, 1] : [0, 2, 3, 1, 4];
-            var products = ProductNames(",");
-            RowNames = Array.AsReadOnly(data.CharacteristicTwo ? products : [.. products, "cuspidal"]);
+            // At even q only the principal series occurs and both axes use product order.
+            rows = data.CharacteristicTwo ? columns.Order : [0, 2, 3, 1, 4];
+            RowNames = data.CharacteristicTwo ? columns.Names
+                : Array.AsReadOnly<string>([.. ProductNames(","), "cuspidal"]);
             RowPartitions = partitions;
             RowBipartitions = Reorder(pairs, rows);
             RowDegeneracies = Reorder(data.RowDegeneracies(), rows);
+        }
+        else if (data.CharacteristicTwo)
+        {
+            // Split D₃ in characteristic two uses the same A₃ partitions on both axes.
+            rows = columns.Order;
+            RowNames = columns.Names;
+            RowPartitions = columns.Partitions;
+            RowBipartitions = [];
+            RowDegeneracies = [];
         }
         else
         {
             // D₃ = A₃. In the twisted coset, negate all three coordinates
             // to get the even signed action on the four diagonals. The central
             // negative identity then labels 1111. The A₁ series keeps its order.
-            // Only the principal series occurs in characteristic two at this rank.
-            rows = data.TwistedD ? [1, 3, 0, 4, 2, 5, 6]
-                : data.CharacteristicTwo ? [0, 2, 1, 4, 3] : [0, 2, 1, 4, 3, 5, 6];
+            rows = data.TwistedD ? [1, 3, 0, 4, 2, 5, 6] : [0, 2, 1, 4, 3, 5, 6];
             var symmetric = new SymmetricCharacters();
             var principal = symmetric.Partitions(4);
-            var relative = data.CharacteristicTwo ? [] : symmetric.Partitions(2);
+            var relative = symmetric.Partitions(2);
             RowPartitions = Array.AsReadOnly(principal.Concat(relative).Select(Freeze).ToArray());
             RowNames = Array.AsReadOnly(principal.Select(PartitionLabels.Name)
                 .Concat(relative.Select(p => "order2^1:" + PartitionLabels.Name(p))).ToArray());

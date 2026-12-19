@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.35 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.36 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -203,13 +203,16 @@ All unipotent characters have trivial central character. Their rows
 follow the SO symbol order and take equal values on the central lifts.
 The faithful Springer series add no character rows. For Spin(5, 9),
 the cuspidal character below takes the value (q − q²)/2 on both lifts.
-Use v = √q for the Green entry and q for character values and class sizes.
+The Green entry uses v = √q. At q = 9, substitute v = 3 in the
+Green polynomial and q = 9 in the character and class size polynomials.
 
 ```csharp
 using System;
 using System.Linq;
 using Chevie;
 
+const int v = 3;
+const int q = v * v;
 var table = GreenTable.Spin(5);
 var characters = UnipotentValues.Spin(5);
 var cuspidal = characters.RowNames.ToList().IndexOf("(0,1,2|)");
@@ -217,9 +220,9 @@ var row = table.RowNames.ToList().IndexOf("spin[-1]:B1:1|");
 foreach (var name in new[] { "221(1)", "221(z)" })
 {
     var column = table.ColumnNames.ToList().IndexOf(name);
-    var size = table.ClassSizes[column].Evaluate(9);
-    var value = table[row, column].InV.Evaluate(3);
-    var character = characters[cuspidal, column].Evaluate(9);
+    var size = table.ClassSizes[column].Evaluate(q);
+    var value = table[row, column].InV.Evaluate(v);
+    var character = characters[cuspidal, column].Evaluate(q);
     Console.WriteLine($"{name} has size {size}, Green value {value} and cuspidal value {character}");
 }
 // 221(1) has size 3280, Green value 270 and cuspidal value -36
@@ -257,13 +260,14 @@ var cuspidal = characters.RowNames.ToList().IndexOf("(0,1,2|)");
 foreach (var name in new[] { "22", "(22)" })
 {
     var column = table.ColumnNames.ToList().IndexOf(name);
+    var marked = table.EpsilonZeroParts[column].Contains(2);
     var size = table.ClassSizes[column].Evaluate(4);
     var green = table[row, column].Evaluate(4);
     var value = characters[cuspidal, column].Evaluate(4);
-    Console.WriteLine($"{name} has size {size}, Green value {green} and cuspidal value {value}");
+    Console.WriteLine($"{name} (epsilon zero = {marked}) has size {size}, Green value {green} and cuspidal value {value}");
 }
-// 22 has size 3825, Green value 9 and cuspidal value 2
-// (22) has size 255, Green value 25 and cuspidal value -6
+// 22 (epsilon zero = False) has size 3825, Green value 9 and cuspidal value 2
+// (22) (epsilon zero = True) has size 255, Green value 25 and cuspidal value -6
 ```
 
 ### Split even-dimensional SO in odd characteristic
@@ -338,11 +342,13 @@ using Chevie;
 var table = GreenTable.SOPlusCharacteristicTwo(8);
 var row = table.RowNames.ToList().IndexOf("D4:4|#0");
 var characters = UnipotentValues.SOPlusCharacteristicTwo(8);
-var first = characters.RowNames.ToList().IndexOf("(2|2)#0");
-var second = characters.RowNames.ToList().IndexOf("(2|2)#1");
+var labels = characters.RowNames.ToList();
+var first = labels.IndexOf("(2|2)#0");
+var second = labels.IndexOf("(2|2)#1");
+var columns = table.ColumnNames.ToList();
 foreach (var name in new[] { "44", "(44)+", "(44)-" })
 {
-    var column = table.ColumnNames.ToList().IndexOf(name);
+    var column = columns.IndexOf(name);
     var size = table.ClassSizes[column].Evaluate(2);
     var pair = (characters[first, column].Evaluate(2), characters[second, column].Evaluate(2));
     Console.WriteLine($"{name} has size {size}, Green value {table[row, column].Evaluate(2)} and character values {pair}");
