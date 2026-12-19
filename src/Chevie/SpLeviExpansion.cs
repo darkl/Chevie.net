@@ -4,7 +4,7 @@ namespace Chevie;
 // EvenCharacterExpansion.ts (MIT, see PROVENANCE.md).
 internal static class SpLeviExpansion
 {
-    private sealed record Choice(SpTorusPoints.Cycle[] Cycles, Rational Weight, SpTraceSeries Series = default);
+    internal sealed record Choice(SpTorusPoints.Cycle[] Cycles, Rational Weight, SpTraceSeries Series = default);
 
     internal static (LaurentPolynomial Degree, IReadOnlyList<SpCharacterTerm> Terms) Compute(
         SpJordanClass label, IReadOnlyList<SpCharacterFactor> factors, SpResidualCharacter? residual,
@@ -57,7 +57,7 @@ internal static class SpLeviExpansion
         }
     }
 
-    private static List<Choice>[] TorusChoices(IReadOnlyList<SpCharacterFactor> factors,
+    internal static List<Choice>[] TorusChoices(IReadOnlyList<SpCharacterFactor> factors,
         SpResidualCharacter? residual, int localLimit, int maximumTerms)
     {
         var symmetric = new SymmetricCharacters();
@@ -108,7 +108,7 @@ internal static class SpLeviExpansion
         }
     }
 
-    private static (string Key, SpDeterminantPower[][] Arguments) Determinants(SpDeligneLusztigTerm term,
+    internal static (string Key, SpDeterminantPower[][] Arguments) Determinants(SpDeligneLusztigTerm term,
         IReadOnlyList<SpCharacterFactor> factors, IReadOnlyDictionary<string, int> traceDegrees)
     {
         var keys = new string[factors.Count];

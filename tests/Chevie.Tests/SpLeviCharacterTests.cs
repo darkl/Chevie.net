@@ -5,9 +5,7 @@ namespace Chevie.Tests;
 public class SpLeviCharacterTests
 {
     private sealed record Factor(string Character, int Degree, int Sign, int[] Partition, string[] Modulus);
-    private sealed record Power(string? Orbit, long FieldDegree, int Frobenius, int? Root, int? From, int? To,
-        bool Inverted, int Exponent);
-    private sealed record Term(string[] Coefficient, Power[][] Arguments);
+    private sealed record Term(string[] Coefficient, SpTorusFixture.Power[][] Arguments);
     private sealed record Residual(int Rank, int CharacterIndex, string RowName);
     private sealed record Sample(int Dimension, SpTorusFixture.Factor[] Primary, SpTorusFixture.Block[] SelfDual,
         string TypeName, Factor[] Factors, int Sign, string[] Degree, Term[] Terms,
@@ -73,8 +71,7 @@ public class SpLeviCharacterTests
             Assert.Equal(Polynomial(s.Terms[i].Coefficient), term.Coefficient);
             Assert.Equal(s.Factors.Length, term.Arguments.Count);
             for (var j = 0; j < s.Factors.Length; j++)
-                Assert.Equal(s.Terms[i].Arguments[j].Select(a => new SpDeterminantPower(a.Orbit,
-                    a.FieldDegree, a.Frobenius, a.Root, a.From, a.To, a.Inverted, a.Exponent)), term.Arguments[j]);
+                Assert.Equal(s.Terms[i].Arguments[j].Select(a => a.Value()), term.Arguments[j]);
         }
         foreach (var mark in s.Marks) mark.Check(row.ValidateParameters);
     }

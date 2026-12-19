@@ -260,6 +260,22 @@ changes the sign of negative inducing cycles on those spaces and negative
 residual cycles on linear or unitary spaces. Only defect one occurs at
 the identity, which determines the degree polynomial.
 
+### Ordered orthogonal factors for Sp
+
+The individual Sp calculation follows the MIT TsChevie sources
+`irreducible/ClassicalSymbolExpansion.ts` and
+`irreducible/odd-symplectic/{InvolutionSeries,InvolutionFourier,OrderedSymbolExpansion,InvolutionSeriesPositions,LocalTraces}.ts`.
+See the [ordered symbol formulas](https://github.com/darkl/TsChevie/blob/b571793bf14802032bca49727c4fa7492c8331e7/docs/symplectic-character-formulas.md)
+and Waldspurger §§2.1, 3.10, 4.11, 5.1 and 13.2 cited above.
+
+For a singleton positive family and two negative singles, the ordered
+Fourier transform has four columns of signed half-defect 1, 0, 0, −1.
+The two outer columns require a rank-one local trace at −1 and +1,
+respectively. The Gauss root is positive real or positive imaginary
+according to the residue of q modulo four. Keeping these columns
+distinguishes the two diagonal conjugates. Equal negative rows have
+just one column of defect zero.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

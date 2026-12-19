@@ -24,6 +24,7 @@ internal static class SpTorusPoints
         private readonly List<int> cycles = [];
         private int remaining = capacity;
 
+        internal int? Root => root;
         internal bool SelfDual => root.HasValue;
         internal int Phases => SelfDual ? 1 : 2 * degree;
 
@@ -64,14 +65,18 @@ internal static class SpTorusPoints
     // Levi expansions may repeat a character across several relative cycles.
     // Reuse local Green columns across the expansion, retaining each cycle slot.
     internal static IReadOnlyList<SpDeligneLusztigTerm> Match(SpJordanClass label, SpTorusGreen green,
-        IReadOnlyList<Cycle> cycles, int maximumTerms, SpTraceSeries series = default)
+        IReadOnlyList<Cycle> cycles, int maximumTerms, SpTraceSeries series = default,
+        int seedRoot = 0, bool omitZero = false)
     {
-        var t = series.LocalRank;
         var blocks = new List<Block>();
         foreach (var (orbit, p) in label.Primary)
             blocks.Add(new(p.Multiplicity, p.Degree, p.Sign, orbit, null, green.Linear(p)));
         foreach (var b in label.SelfDual)
+        {
+            // An ordered negative symbol can reserve a rank-one seed at just one root.
+            var t = b.Root == seedRoot ? 1 : series.LocalRank;
             blocks.Add(new(b.Rank - t, 1, null, null, b.Root, green.SelfDual(b, t)));
+        }
 
         var terms = new List<SpDeligneLusztigTerm>();
         var atoms = new SpTorusCharacterAtom[cycles.Count];
@@ -89,7 +94,7 @@ internal static class SpTorusPoints
                     throw new InvalidOperationException("The symbolic torus sum exceeds maximumTerms.");
                 var coefficient = phaseSign == 1 ? shift : -shift;
                 foreach (var block in blocks) coefficient *= block.Coefficient();
-                terms.Add(new(coefficient, atoms));
+                if (!omitZero || !coefficient.IsZero) terms.Add(new(coefficient, atoms));
                 return;
             }
 
@@ -100,7 +105,9 @@ internal static class SpTorusPoints
                 if (!block.Accepts(length, sign)) continue;
                 // For odd h, preferred extension twists negative residual
                 // cycles on GL/GU and negative inducing cycles on ±1 spaces.
-                var twist = series.Twist && sign < 0 && block.SelfDual != cycle.IsResidual;
+                // For a single seed the local twist acts on every cycle at that root.
+                var twist = sign < 0 && (seedRoot != 0 ? block.Root == seedRoot
+                    : series.Twist && block.SelfDual != cycle.IsResidual);
                 block.Add(length, sign);
                 for (var phase = 0; phase < block.Phases; phase++)
                 {

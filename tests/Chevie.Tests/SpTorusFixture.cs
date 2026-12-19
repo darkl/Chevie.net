@@ -24,6 +24,12 @@ internal static class SpTorusFixture
         }
     }
 
+    internal sealed record Power(string? Orbit, long FieldDegree, int Frobenius, int? Root, int? From, int? To,
+        bool Inverted, int Exponent)
+    {
+        internal SpDeterminantPower Value() => new(Orbit, FieldDegree, Frobenius, Root, From, To, Inverted, Exponent);
+    }
+
     internal sealed record Cycle(int[] Indices, int Sign, string Character, string[] Modulus);
     internal sealed record Atom(string Character, string? Orbit, long FieldDegree, int Power, bool Inverted, int? Root);
     internal sealed record Term(string[] Coefficient, Atom[] Atoms);

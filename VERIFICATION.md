@@ -73,6 +73,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.64` | 1273 source/package tests including Sp ordinary rows with uniform residual factors |
 | `0.1.0-alpha.65` | 1373 source/package tests including nonuniform residual Sp rows and paired local traces |
 | `0.1.0-alpha.66` | 1432 source/package tests including Sp argument order, mark order and expansion limits |
+| `0.1.0-alpha.67` | 1528 source/package tests including ordered Sp characters with uniform dual −1 factors |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -564,6 +565,25 @@ columns of `sp-unipotent-columns.json`.
 ```sh
 node eng/oracles/sp-levi-characters.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/{sp-levi-characters,sp-residual-domain,sp-uniform-residual,sp-nonuniform-residual}.json
+```
+
+## Ordered Sp characters with uniform orthogonal factors
+
+The generator calls `symplecticInvolutionSeriesExpression` on 93 labeled
+cases with dual −1 ranks one through five. It checks six invalid inputs.
+Both residues modulo four give 382 terms in total, 158 with fixed
+quadratic powers and 274 with nonzero Gauss coefficients. Tests compare
+the exact coefficients in the basis 1, i at each power of √q, ordered
+determinant arguments, quadratic powers, degrees and core central signs.
+
+The cases include both Witt forms, equal rows, shifts, mixed GL and GU
+factors and a positive residual rank. On a mixed Sp(4) class, transposing
+the symbol reverses the Gauss term. Exchanging the rational component
+at +1 as well restores the value in both branches.
+
+```sh
+node eng/oracles/sp-involution-series.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-involution-series.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

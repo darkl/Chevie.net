@@ -43,8 +43,9 @@ public sealed class SpCharacterFactor
 /// <remarks>
 /// The dual orbits must be full and disjoint up to inversion. A repeated eigenvalue pair
 /// contributes one factor with a partition of its multiplicity. A positive-rank
-/// residual factor at dual +1 uses <see cref="SpResidualCharacter"/>. Dual orthogonal
-/// factors at −1 are unsupported. The class may have independent rational labels at both roots.
+/// residual factor at dual +1 uses <see cref="SpResidualCharacter"/>. For an orthogonal
+/// factor at dual −1 use <see cref="SpInvolutionSeriesExpression"/>.
+/// The class may have independent rational labels at both roots.
 /// <para>
 /// The default limit of 100,000 applies separately to combined cycle choices
 /// (including residual cycles), matched points per choice and distinct determinant
@@ -126,10 +127,7 @@ public sealed class SpLeviCharacterExpression
         // The residual split rank cancels in the sign of Levi induction.
         var linearRank = label.Dimension / 2 - (residual?.Rank ?? 0);
         if (linearRank < 0) throw new ArgumentOutOfRangeException(nameof(residual));
-        Factors = GLOrbitLabels.Snapshot(factors, linearRank, f => (f.Character, f.Degree, f.Multiplicity),
-            nameof(factors), "Dual character names must be distinct.", "The dual factors must fill the remaining rank.");
-        var split = Factors.Sum(f => f.Sign == 1 ? f.Multiplicity : f.Multiplicity / 2);
-        Sign = (linearRank - split) % 2 == 0 ? 1 : -1;
+        (Factors, Sign) = SpCharacterDomain.LinearFactors(factors, linearRank);
         (Degree, Terms) = SpLeviExpansion.Compute(label, Factors, residual, Sign, maximumTerms);
     }
 

@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.66 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.67 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -856,9 +856,8 @@ The same profile supplies the class invariants and each character calculation.
 | [GL and GU dual factors](#sp-characters-with-gl-and-gu-dual-factors) | `SpLeviCharacterExpression` | Named factors in supplied order |
 | [Any residual row at dual +1](#nonuniform-residual-sp-characters) | `SpResidualCharacter` | Full unipotent catalog of the residual rank |
 | [Uniform rows only](#uniform-residual-sp-characters) | `SpUniformResidual` | Same indices, restricted to singleton Fourier families |
+| [Ordered orthogonal factors at dual −1](#ordered-orthogonal-factors-for-sp) | `SpInvolutionSeriesExpression` | Ordered beta sets and optional uniform row at dual +1 |
 
-The ordinary evaluator supports GL and GU factors and a residual factor
-at dual +1. **Orthogonal factors at dual −1 remain unimplemented.**
 On the class side both eigenvalues +1 and −1 can occur, each with its own
 rational unipotent label.
 
@@ -978,7 +977,7 @@ An empty `Terms` list means the torus misses the class.
 
 ### Sp marks and expansion limits
 
-Both ordinary character constructors produce symbolic expressions.
+The ordinary character constructors produce symbolic expressions.
 Use `ValidateParameters` to check a choice of marks at an odd prime
 power q up to 2⁵³ − 1. The coefficients stay symbolic.
 
@@ -986,9 +985,9 @@ power q up to 2⁵³ − 1. The coefficients stay symbolic.
 | --- | --- | --- |
 | Class phases | `label.Primary` in canonical order | One rational phase modulo one per xᵢ |
 | Regular exponents | `row.DeligneLusztig.Characters` | One integer per signed cycle |
-| Levi exponents | `row.Factors` in supplied order | One integer per named factor, shared by all parts of its partition |
+| Levi and involution series exponents | `row.Factors` in supplied order | One integer per named factor, shared by all parts of its partition |
 
-Neither the class labels at ±1 nor the residual row take a mark.
+The class labels and dual symbols at ±1 take no marks.
 For degree d and sign ε the dual exponent k gives phase k/(qᵈ − ε).
 Each phase must have 2d distinct images under Frobenius and inversion
 with the declared signed return. Orbits must be disjoint within each
@@ -999,6 +998,9 @@ count matched points, including reciprocal choices. The Levi constructor
 applies the limit separately to the product of cycle choices across
 all factors (including the residual row), the matched points for each
 choice and the distinct determinant tuples before cancellation.
+The involution series also bounds the Fourier family, ordered symbol
+expansion and combined cycle choices. It counts nonzero matches per
+choice and includes fixed quadratic powers in the tuple key.
 Exceeding any bound throws `InvalidOperationException` even if the
 final expression would be shorter. Supply a positive `maximumTerms`
 to change the bound.
@@ -1127,6 +1129,50 @@ foreach (var minus in new[] { "2(11)", "2(2)" })
 The expansion includes every odd defect allowed by the residual rank
 and the two class spaces. If either class eigenvalue +1 or −1 is absent,
 only defect one contributes.
+
+### Ordered orthogonal factors for Sp
+
+Use `SpInvolutionSeriesExpression` when the dual −1 space has dimension
+2j with j ≥ 1. Supply its two strictly increasing, nonnegative beta sets
+to `SpUniformOrthogonalSymbol` in the desired order. The difference of
+their lengths must be even. It gives the split form for a multiple of
+four and the nonsplit form otherwise. Transposing distinct rows selects
+the diagonal conjugate, even when the lengths agree. Equal rows give
+one label.
+
+This route accepts zero or two entries that occur in only one row.
+At dual +1, omit the row for rank zero or supply a `SpUniformResidual`
+of rank r. The GL and GU factors fill rank n − j − r. Nonuniform factors
+at either fixed root lie outside this route.
+
+Each term multiplies the free determinant characters in `Arguments`
+by the fixed `QuadraticPowers` and the coefficient A(q) + G B(q).
+For a primary of degree d and sign ε the fixed power is xᵢ^((qᵈ − ε)/2).
+The branches give G = √q for q ≡ 1 and G = i√q for q ≡ 3 modulo four.
+To get the full central sign, multiply `CoreCentralSign` by (−1) raised
+to the sum of the free exponents weighted by their partition sizes.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new SpJordanClass(4, [new(1, 1, 1)], new SpSelfDualBlock(1, 1, "2(11)"));
+var row = new SpInvolutionSeriesExpression(label, new SpUniformOrthogonalSymbol([2], [0]), []);
+row.ValidateParameters(5, phases: [new(1, 4)], exponents: []);
+Console.WriteLine($"Witt sign {row.Negative.WittSign}, twice the degree {2 * row.Degree}.");
+foreach (var branch in row.Branches)
+{
+    var term = branch.Terms[0];
+    Console.WriteLine($"q = {branch.QMod4} mod 4 gives twice A = {2 * term.RationalPart}, twice B = {2 * term.GaussCoefficient}.");
+}
+// Witt sign 1, twice the degree q^2 + 1.
+// q = 1 mod 4 gives twice A = 1, twice B = 1.
+// q = 3 mod 4 gives twice A = 1, twice B = -1.
+```
+
+Here the single term has the fixed power x₁^((q − 1)/2). Reversing
+the rows changes the sign of B. Changing the rational class label
+from `2(11)` to `2(2)` at the same time restores the original value.
 
 ## Tables on unipotent classes
 

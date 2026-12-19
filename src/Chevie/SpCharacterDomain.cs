@@ -6,6 +6,15 @@ namespace Chevie;
 // A dual orbit is marked once, independent of its partition size.
 internal static class SpCharacterDomain
 {
+    internal static (IReadOnlyList<SpCharacterFactor> Factors, int Sign) LinearFactors(
+        IReadOnlyList<SpCharacterFactor> factors, int linearRank)
+    {
+        var copy = GLOrbitLabels.Snapshot(factors, linearRank, f => (f.Character, f.Degree, f.Multiplicity),
+            nameof(factors), "Dual character names must be distinct.", "The dual factors must fill the remaining rank.");
+        var split = copy.Sum(f => f.Sign == 1 ? f.Multiplicity : f.Multiplicity / 2);
+        return (copy, (linearRank - split) % 2 == 0 ? 1 : -1);
+    }
+
     internal static void Validate(SpJordanClass label, IReadOnlyList<(int Degree, int Sign)> coordinates,
         BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
     {
