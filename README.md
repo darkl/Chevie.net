@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.25 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.26 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -55,7 +55,7 @@ and memory.
 | `GreenTable.GL(n)`, `GreenTable.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `UnipotentValues.GL(n)`, `UnipotentValues.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `GreenTable.SO(2 * n + 1)`, `UnipotentValues.SO(2 * n + 1)` | Split SO(2n + 1, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 3–13 |
-| `GreenTable.SOPlus(2 * n)` | Split SO⁺(2n, q), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
+| `GreenTable.SOPlus(2 * n)`, `UnipotentValues.SOPlus(2 * n)` | Split SO⁺(2n, q), n ≥ 2 and q odd | q | ranks 2–6, dimensions 4–12 |
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.GSp(2 * n)`, `UnipotentValues.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
@@ -178,9 +178,11 @@ trivial character.
 
 ## Split even-dimensional SO in odd characteristic
 
-Use `GreenTable.SOPlus(2 * n)` for the split quadratic space in dimension
-2n, starting at dimension four. The table includes every generalized
-Springer series. In ranks four and higher the principal rows have prefix
+Use `GreenTable.SOPlus(2 * n)` and `UnipotentValues.SOPlus(2 * n)` for
+the split quadratic space in dimension 2n, starting at dimension four.
+The two tables share the same rational class order and class sizes.
+The Green table includes every generalized Springer series. In ranks
+four and higher the principal rows have prefix
 `D` and the remaining rows have prefix `B` with the relative rank.
 
 A very-even Jordan partition has only even parts, each of even multiplicity.
@@ -188,7 +190,13 @@ It gives two geometric classes with equal sizes. Their labels end in
 `+` and `-`. A separate pair of labels, `#0` and `#1`, distinguishes the
 two Weyl classes for an all-positive cycle type with only even lengths.
 `RowDegeneracies` records these indices. The following example shows how
-one split row distinguishes the two classes with partition (4,4).
+a split Green row and a pair of unipotent characters distinguish the two
+classes with partition (4,4).
+
+Character rows use symbols of defect divisible by four. When both beta
+sets agree, `RowSymbols` gives the same pair for two characters. Use
+`RowDegeneracies` to distinguish their constituents 0 and 1. In ranks
+at least four, their names also end in `#0` and `#1`.
 
 ```csharp
 using System;
@@ -197,19 +205,27 @@ using Chevie;
 
 var table = GreenTable.SOPlus(8);
 var row = table.RowNames.ToList().IndexOf("D4:4|#0");
+var characters = UnipotentValues.SOPlus(8);
+var first = characters.RowNames.ToList().IndexOf("(2|2)#0");
+var second = characters.RowNames.ToList().IndexOf("(2|2)#1");
 foreach (var label in new[] { "44+", "44-" })
 {
     var column = table.ColumnNames.ToList().IndexOf(label);
-    Console.WriteLine($"{label} gives {table[row, column].Evaluate(3)}");
+    var a = characters[first, column].Evaluate(3);
+    var b = characters[second, column].Evaluate(3);
+    Console.WriteLine($"{label} gives Green value {table[row, column].Evaluate(3)} and character values {a}, {b}");
 }
-// 44+ gives -8
-// 44- gives 10
+// 44+ gives Green value -8 and character values 0, 9
+// 44- gives Green value 10 and character values 9, 0
 ```
 
 SO⁺(4) uses A₁ × A₁ labels. Its two classes of partition (2,2) are
-`11,2` and `2,11`. SO⁺(6) uses A₃ labels and partitions of four on the
-principal rows and columns. Its order-two series has partitions of two.
-Read `RowPartitions` in this dimension and `RowBipartitions` otherwise.
+`11,2` and `2,11`. The characters `11\otimes 2` and `2\otimes 11` retain
+their constituent indices. SO⁺(6) uses A₃ labels and partitions of four
+for character rows, principal Green rows and columns. Its order-two
+Green series has partitions of two. Read `RowPartitions` in this
+dimension. In other dimensions use `RowBipartitions` for Green rows
+and `RowSymbols` with `RowDegeneracies` for characters.
 The dimension-two torus lies outside this factory's domain.
 
 ## Symplectic tables

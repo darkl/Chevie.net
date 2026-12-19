@@ -122,6 +122,13 @@ internal sealed class BCTableData
             BCCharacters.Transform(symbols, almost));
     }
 
+    /// <summary>Transform the principal type D series before translating the low-rank axes.</summary>
+    internal (BCCharacters.Symbol[] Symbols, LaurentPolynomial[][] Values) TypeDCharacterRows()
+    {
+        var symbols = BCCharacters.TypeDSymbols(Series[0].Basis, Weyl);
+        return (symbols, BCCharacters.Transform(symbols, AlmostCharacters()));
+    }
+
     /// <summary>Compute the almost characters in the source order of the family Fourier transform.</summary>
     private LaurentPolynomial[][] AlmostCharacters()
     {

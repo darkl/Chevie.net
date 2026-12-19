@@ -9,13 +9,14 @@ internal static class BCReference
         JsonElement[][] Values, int[][]? EpsilonZeroParts = null, int?[]? RowDegeneracies = null);
 
     internal sealed record Characters(int Dimension, string[] RowNames, int[][] RowPartitions,
-        int[][][] RowSymbols, JsonElement[][] Values);
+        int[][][] RowSymbols, JsonElement[][] Values, int?[]? RowDegeneracies = null);
 
     internal static readonly Green[] EvenOrthogonal = Load<Green>("so-plus-green.json");
     internal static readonly Green[] OddOrthogonal = Load<Green>("so-odd-green.json");
     internal static readonly Green[] Tables = Load<Green>("sp-green.json");
     internal static readonly Green[] Similitudes = Load<Green>("gsp-green.json");
     internal static readonly Green[] CharacteristicTwo = Load<Green>("sp-green-p2.json");
+    internal static readonly Characters[] EvenOrthogonalRestrictions = Load<Characters>("so-plus-unipotent.json");
     internal static readonly Characters[] OddOrthogonalRestrictions = Load<Characters>("so-odd-unipotent.json");
     internal static readonly Characters[] Restrictions = Load<Characters>("sp-unipotent.json");
     internal static readonly Characters[] SimilitudeRestrictions = Load<Characters>("gsp-unipotent.json");
@@ -78,7 +79,7 @@ internal static class BCReference
         for (var i = 0; i < names.Count; i++)
         {
             Assert.Equal(rows.RowPartitions[i], partitions[i]);
-            if (rows.Dimension / 2 == 1) continue;
+            if (rows.RowSymbols.Length == 0) continue;
             Assert.Equal(rows.RowSymbols[i][0], symbols[i].Upper);
             Assert.Equal(rows.RowSymbols[i][1], symbols[i].Lower);
         }

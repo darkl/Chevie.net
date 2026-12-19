@@ -62,6 +62,14 @@ if (split[splitRow, plus].Evaluate(3) != -8 || split[splitRow, minus].Evaluate(3
     throw new InvalidOperationException("Installed package SO⁺(8, 3) Green function check failed.");
 Console.WriteLine($"SO⁺(8, 3) gives {split[splitRow, plus].Evaluate(3)} on 44+ and {split[splitRow, minus].Evaluate(3)} on 44-.");
 
+var splitCharacters = UnipotentValues.SOPlus(8);
+var first = splitCharacters.RowNames.ToList().IndexOf("(2|2)#0");
+var second = splitCharacters.RowNames.ToList().IndexOf("(2|2)#1");
+if (splitCharacters[first, plus] != LaurentPolynomial.Zero || splitCharacters[first, minus] != q.Pow(2) ||
+    splitCharacters[second, plus] != q.Pow(2) || splitCharacters[second, minus] != LaurentPolynomial.Zero)
+    throw new InvalidOperationException("Installed package SO⁺(8, 3) character check failed.");
+Console.WriteLine($"SO⁺(8, 3) character (2|2)#0 gives {splitCharacters[first, plus].Evaluate(3)} on 44+ and {splitCharacters[first, minus].Evaluate(3)} on 44-.");
+
 var sp = GreenTable.Sp(4);
 var v = LaurentPolynomial.Variable;
 if (sp.ColumnNames[5] != "4(11)" || sp.ColumnNames[6] != "4(2)" ||

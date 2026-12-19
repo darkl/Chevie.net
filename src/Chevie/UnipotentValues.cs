@@ -102,5 +102,16 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// <exception cref="ArgumentOutOfRangeException">The dimension is even or less than three.</exception>
     public static OddOrthogonalUnipotentValues SO(int dimension) => new(dimension);
 
+    /// <summary>Computes unipotent character values on unipotent classes of split SO⁺(2n, q) for odd q.</summary>
+    /// <remarks>
+    /// Columns and class sizes match <see cref="GreenTable.SOPlus"/>. Equal-row symbols have
+    /// two constituents, distinguished by <see cref="EvenOrthogonalUnipotentValues.RowDegeneracies"/>.
+    /// Dimensions four and six use A₁ × A₁ and A₃ labels respectively.
+    /// Evaluate entries and class sizes at an odd prime power q.
+    /// </remarks>
+    /// <param name="dimension">The even dimension 2n of the natural quadratic space.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is odd or less than four.</exception>
+    public static EvenOrthogonalUnipotentValues SOPlus(int dimension) => new(dimension);
+
     private UnipotentValues(int n, bool unitary) : base(n, unitary, TypeARows.Characters) { }
 }

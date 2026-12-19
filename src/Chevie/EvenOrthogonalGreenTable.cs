@@ -1,4 +1,5 @@
 using static Chevie.BCLabels;
+using static Chevie.EvenOrthogonalColumns;
 
 namespace Chevie;
 
@@ -38,7 +39,11 @@ public sealed class EvenOrthogonalGreenTable
     {
         var data = new BCTableData(dimension, BCFamily.SOPlus);
         var green = data.GreenValues(BCTableData.NormalizeInQ);
-        var sizes = data.CheckedSizes();
+        var columns = new EvenOrthogonalColumns(data);
+        ColumnNames = columns.Names;
+        ColumnPartitions = columns.Partitions;
+        Classes = columns.Classes;
+        ClassSizes = columns.Sizes;
         var (names, partitions, pairs) = data.GreenRowLabels();
         var indices = data.RowDegeneracies();
         if (data.Rank >= 4)
@@ -48,27 +53,17 @@ public sealed class EvenOrthogonalGreenTable
             RowPartitions = partitions;
             RowBipartitions = pairs;
             RowDegeneracies = Array.AsReadOnly(indices);
-            ColumnNames = data.ColumnNames;
-            ColumnPartitions = data.ColumnPartitions;
-            Classes = data.Classes;
-            ClassSizes = sizes;
             return;
         }
 
         // Translate both axes through the exceptional root system isomorphisms.
         // All entries and class sizes still come from the type D factorization.
-        int[] rows, columns;
-        string[] supportNames;
-        int[][]? typeAPartitions = null;
+        int[] rows;
         if (data.Rank == 2)
         {
-            // D₂ = A₁ × A₁. The split positive two-cycle gives the two individual
-            // reflections. The two 22 supports precede the regular 31 support.
+            // The split positive two-cycle gives the individual A₁ reflections.
             rows = [0, 2, 3, 1, 4];
-            columns = [0, 3, 4, 1, 2];
-            var factors = new SymmetricCharacters().Partitions(2).Select(PartitionLabels.Name).ToArray();
-            supportNames = (from left in factors from right in factors select left + "," + right).ToArray();
-            RowNames = Array.AsReadOnly([.. supportNames, "cuspidal"]);
+            RowNames = Array.AsReadOnly([.. ProductNames(","), "cuspidal"]);
             RowPartitions = partitions;
             RowBipartitions = Reorder(pairs, rows);
             RowDegeneracies = Reorder(indices, rows);
@@ -78,34 +73,19 @@ public sealed class EvenOrthogonalGreenTable
             // D₃ = A₃. Positive 21 and negative 21 act on the four diagonals
             // as a transposition and a four-cycle. The second series has type A₁.
             rows = [0, 2, 1, 4, 3, 5, 6];
-            columns = [0, 3, 1, 2, 6, 4, 5];
             var symmetric = new SymmetricCharacters();
             var principal = symmetric.Partitions(4);
-            typeAPartitions = principal;
-            supportNames = principal.Select(PartitionLabels.Name).ToArray();
             var relative = symmetric.Partitions(2);
             RowPartitions = Array.AsReadOnly(principal.Concat(relative).Select(Freeze).ToArray());
-            RowNames = Array.AsReadOnly(supportNames
+            RowNames = Array.AsReadOnly(principal.Select(PartitionLabels.Name)
                 .Concat(relative.Select(p => "order2^1:" + PartitionLabels.Name(p))).ToArray());
             RowBipartitions = [];
             RowDegeneracies = [];
         }
 
-        // The isomorphisms reorder geometric classes and preserve component order.
-        var groups = columns.GroupBy(j => data.Classes[j].Geometric).ToArray();
-        Classes = Array.AsReadOnly(groups.SelectMany((group, i) =>
-            group.Select(j => (i, data.Classes[j].Component))).ToArray());
-        ColumnNames = Array.AsReadOnly(Classes.Select(c =>
-            ClassName(supportNames[c.Geometric], groups[c.Geometric].Count(), c.Component)).ToArray());
-        ColumnPartitions = typeAPartitions is null ? Reorder(data.ColumnPartitions, columns)
-            : Array.AsReadOnly(Classes.Select(c => Freeze(typeAPartitions[c.Geometric])).ToArray());
-        ClassSizes = Reorder(sizes, columns);
-        values = new LaurentPolynomial[rows.Length, columns.Length];
+        values = new LaurentPolynomial[rows.Length, columns.Order.Length];
         for (var i = 0; i < rows.Length; i++)
-            for (var j = 0; j < columns.Length; j++)
-                values[i, j] = green[rows[i], columns[j]];
+            for (var j = 0; j < columns.Order.Length; j++)
+                values[i, j] = green[rows[i], columns.Order[j]];
     }
-
-    private static IReadOnlyList<T> Reorder<T>(IReadOnlyList<T> items, int[] indices) =>
-        Array.AsReadOnly(indices.Select(i => items[i]).ToArray());
 }
