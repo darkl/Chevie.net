@@ -97,15 +97,16 @@ use the following additional sources.
   restrictions use the series normalization and family Fourier transform
   in `ClassicalFamily.ts` and `characters/ClassicalSymbols.ts`, following
   the Chevie.jl `src/Symbols.jl` and `src/Families.jl` conventions.
-- The characteristic-two GSp Green table uses the `csp` datum described
-  above. In `ClassicalSpringer.ts`, `classicalSpringerData` retains every
-  local system for both Sp and GSp in characteristic two. The generator
-  verifies their shared Green fixture against both TsChevie root data
-  and the corresponding Chevie.jl Green tables.
+- The characteristic-two GSp tables use the `csp` datum described above.
+  In `ClassicalSpringer.ts`, `classicalSpringerData` retains every local
+  system for both Sp and GSp in characteristic two. The same series
+  indices in `ClassicalBCData.ts` select the almost characters for the
+  Fourier transform in both groups.
 - `sp-green-p2.json` and `sp-unipotent-p2.json` in `tests/Chevie.Tests/Fixtures`
-  record the public TsChevie tables in characteristic two. The generator
-  checks the Sp cases in `test/fixtures/oracles/classical-characteristic-two.json`
-  from Chevie.jl revision `a0a6890387c924be4e12cf6857c9ede87456be10`.
+  record the shared Sp and GSp tables in characteristic two. The generator
+  compares both public TsChevie outputs and checks the `sp` and `csp` cases
+  in `test/fixtures/oracles/classical-characteristic-two.json` from
+  Chevie.jl revision `a0a6890387c924be4e12cf6857c9ede87456be10`.
   The [MIT notice](LICENSES/Chevie.jl.txt) covers Jean Michel and
   contributors (2025). The upstream credits also include Jean Michel
   and Goetz Pfeiffer (1994–2012) and Jean Michel, Frank Luebeck and

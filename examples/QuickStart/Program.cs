@@ -85,3 +85,11 @@ if (evenCharacters.RowNames[5] != "(0,1,2|)" || evenCharacters.EpsilonZeroParts[
     evenCharacters[5, 1].Evaluate(4) != 2 || evenCharacters[5, 2].Evaluate(4) != -6)
     throw new InvalidOperationException("Installed package characteristic-two Sp(4) character check failed.");
 Console.WriteLine($"Sp(4) at q = 4 has cuspidal values {evenCharacters[5, 1].Evaluate(4)} on 22 and {evenCharacters[5, 2].Evaluate(4)} on (22).");
+
+var evenGspCharacters = UnipotentValues.GSpCharacteristicTwo(4);
+var cuspidalRow = evenGspCharacters.RowNames.ToList().IndexOf("(0,1,2|)");
+var marked = evenGspCharacters.ColumnNames.ToList().IndexOf("(22)");
+if (evenGspCharacters[cuspidalRow, regular].Evaluate(2) != -1 || evenGspCharacters.ClassSizes[regular].Evaluate(2) != 90 ||
+    evenGspCharacters.EpsilonZeroParts[marked].Single() != 2 || evenGspCharacters[cuspidalRow, marked].Evaluate(4) != -6)
+    throw new InvalidOperationException("Installed package characteristic-two GSp(4) character check failed.");
+Console.WriteLine($"GSp(4) at q = 2 has cuspidal value {evenGspCharacters[cuspidalRow, regular].Evaluate(2)} on class 4(2).");

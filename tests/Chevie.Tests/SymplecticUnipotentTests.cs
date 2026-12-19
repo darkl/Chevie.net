@@ -15,13 +15,17 @@ public class SymplecticUnipotentTests
 
     [Theory]
     [InlineData(2)] [InlineData(4)] [InlineData(6)] [InlineData(8)] [InlineData(10)] [InlineData(12)]
-    public void MatchesEverySymbolAndMarkedClassInCharacteristicTwo(int dimension)
-    {
-        var rows = CharacteristicTwoRestrictions.Single(t => t.Dimension == dimension);
-        var columns = CharacteristicTwo.Single(t => t.Dimension == dimension);
-        var table = UnipotentValues.SpCharacteristicTwo(dimension);
-        CheckTable(rows, columns, table);
-    }
+    public void MatchesEverySymbolAndMarkedClassInCharacteristicTwo(int dimension) =>
+        CheckCharacteristicTwo(dimension, UnipotentValues.SpCharacteristicTwo(dimension));
+
+    [Theory]
+    [InlineData(2)] [InlineData(4)] [InlineData(6)] [InlineData(8)] [InlineData(10)] [InlineData(12)]
+    public void GSpMatchesEverySymbolAndMarkedClassInCharacteristicTwo(int dimension) =>
+        CheckCharacteristicTwo(dimension, UnipotentValues.GSpCharacteristicTwo(dimension));
+
+    private static void CheckCharacteristicTwo(int dimension, SymplecticUnipotentValues table) =>
+        CheckTable(CharacteristicTwoRestrictions.Single(t => t.Dimension == dimension),
+            CharacteristicTwo.Single(t => t.Dimension == dimension), table);
 
     [Theory]
     [InlineData(2)] [InlineData(4)] [InlineData(6)] [InlineData(8)] [InlineData(10)] [InlineData(12)]
@@ -105,10 +109,18 @@ public class SymplecticUnipotentTests
     }
 
     [Fact]
-    public void CharacteristicTwoCuspidalRowSeparatesMarkedAndRegularClasses()
+    public void CharacteristicTwoCuspidalRowSeparatesMarkedAndRegularClasses() =>
+        CheckCuspidalRow(UnipotentValues.SpCharacteristicTwo(4), GreenTable.SpCharacteristicTwo(4));
+
+    [Fact]
+    public void GSpCharacteristicTwoCuspidalRowSeparatesMarkedAndRegularClasses() =>
+        CheckCuspidalRow(UnipotentValues.GSpCharacteristicTwo(4), GreenTable.GSpCharacteristicTwo(4));
+
+    private static void CheckCuspidalRow(SymplecticUnipotentValues table, CharacteristicTwoSymplecticGreenTable green)
     {
-        var table = UnipotentValues.SpCharacteristicTwo(4);
-        var green = GreenTable.SpCharacteristicTwo(4);
+        Assert.Equal(green.ColumnNames, table.ColumnNames);
+        Assert.Equal(green.Classes, table.Classes);
+        Assert.Equal(green.ClassSizes, table.ClassSizes);
         var q = LaurentPolynomial.Variable;
         var half = new Rational(1, 2);
         Assert.Equal("(0,1,2|)", table.RowNames[5]);
@@ -141,6 +153,11 @@ public class SymplecticUnipotentTests
     [InlineData(-2)] [InlineData(0)] [InlineData(1)] [InlineData(5)]
     public void CharacteristicTwoRequiresPositiveEvenDimension(int dimension) =>
         Assert.Throws<ArgumentOutOfRangeException>(() => UnipotentValues.SpCharacteristicTwo(dimension));
+
+    [Theory]
+    [InlineData(-2)] [InlineData(0)] [InlineData(1)] [InlineData(5)]
+    public void GSpCharacteristicTwoRequiresPositiveEvenDimension(int dimension) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => UnipotentValues.GSpCharacteristicTwo(dimension));
 
     [Fact]
     public void SymbolRowsAreReadOnly()

@@ -23,6 +23,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.14` | 185 source/package tests including odd-characteristic GSp character values and a package-only GSp(4) example |
 | `0.1.0-alpha.15` | 186 source/package tests including shared symplectic class checks and rank-one label conventions |
 | `0.1.0-alpha.16` | 197 source/package tests including characteristic-two GSp Green tables and a package-only GSp(4) example |
+| `0.1.0-alpha.17` | 208 source/package tests including characteristic-two GSp character values and a package-only GSp(4) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -111,13 +112,15 @@ class indices and epsilon markings. It also compares GSp in dimensions
 2, 4, 6 and 8 against Chevie.jl symbolically and at q = 2, 4 and 8.
 GSp(4) retains both regular forms with opposite cuspidal Green values.
 
-In characteristic two `SymplecticUnipotentTests` checks all 10,321
-character values over the same dimensions and the 177 rational class
-sizes. The tests compare the ordered symbols, labels, partitions and
-epsilon markings. Sp(4) tests the cuspidal character on both classes of
-type (2,2). The Sp(12) defect-five row has values ±q⁵/4 on forms of
-type (8,4). The generator also checks the five Chevie.jl character
-tables and their 15 specializations at q = 2, 4 and 8.
+In characteristic two `SymplecticUnipotentTests` checks 10,321 character
+values and 177 rational class sizes for each of Sp and GSp through
+dimension 12. The generator requires exact equality of the ordered
+symbols, labels, partitions, epsilon markings and coefficients before
+sharing the fixtures. Both groups have cuspidal values ±q/2 on the two
+regular forms in dimension four. The defect-five row in dimension 12
+has values ±q⁵/4 on forms of type (8,4). The generator also checks the
+five Sp and four GSp character tables from Chevie.jl symbolically and
+at q = 2, 4 and 8.
 
 `GSpGreenTests` checks all 6,181 Green entries and 139 class sizes for
 GSp(2) through GSp(12) in odd characteristic, including ordered labels,

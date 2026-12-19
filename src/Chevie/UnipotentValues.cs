@@ -57,5 +57,16 @@ public sealed class UnipotentValues : UnipotentClassTable
     public static SymplecticUnipotentValues SpCharacteristicTwo(int dimension) =>
         new(dimension, SymplecticFamily.SpCharacteristicTwo);
 
+    /// <summary>Computes unipotent character values for split GSp(dimension, q) in characteristic two.</summary>
+    /// <remarks>
+    /// The rational classes and epsilon markings match <see cref="GreenTable.GSpCharacteristicTwo"/>.
+    /// All Springer series contribute with the same symbol order and family Fourier transform
+    /// as <see cref="SpCharacteristicTwo"/>. Evaluate entries and class sizes at a power of two.
+    /// </remarks>
+    /// <param name="dimension">Positive even dimension of the natural space, twice the symplectic rank.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
+    public static SymplecticUnipotentValues GSpCharacteristicTwo(int dimension) =>
+        SpCharacteristicTwo(dimension);
+
     private UnipotentValues(int n, bool unitary) : base(n, unitary, TypeARows.Characters) { }
 }

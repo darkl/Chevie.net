@@ -1,4 +1,4 @@
-// Green tables for Sp and GSp, and character tables for Sp and odd-characteristic GSp. See PROVENANCE.md.
+// Green and unipotent character tables for Sp and GSp. See PROVENANCE.md.
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { greenTable, oracle, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
@@ -117,15 +117,9 @@ function evenGreen(dimension, classes, references) {
     columnPartitions, epsilonZeroParts, classes: t.classes, classSizes, values };
 }
 
-const evenTables = [], evenCharacters = [];
-for (let dimension = 2; dimension <= 12; dimension += 2) {
-  const classes = unipotentClasses(rootdatum('sp', dimension), 2);
-  const t = evenGreen(dimension, classes, evenReferences);
-  // Store one fixture only after comparing the complete ordered tables for both root data.
-  const gspClasses = unipotentClasses(rootdatum('csp', dimension), 2);
-  assert.deepEqual(evenGreen(dimension, gspClasses, evenSimilitudes), t);
-  evenTables.push(t);
-
+function evenTablesFor(family, dimension, references) {
+  const classes = unipotentClasses(rootdatum(family, dimension), 2);
+  const t = evenGreen(dimension, classes, references);
   const u = unipotentValues(classes);
   const rowSymbols = u.rowSymbols?.map(s => s.rows) ?? [];
   const restrictions = u.scalar.map(row => row.map(p => terms(p, 1)));
@@ -133,7 +127,7 @@ for (let dimension = 2; dimension <= 12; dimension += 2) {
   assert.deepEqual(u.columnPartitions, t.columnPartitions);
   assert.deepEqual(u.classes, t.classes);
   assert.deepEqual(u.cardClass.map(p => terms(p, 1)), t.classSizes);
-  for (const c of evenReferences.filter(c => c.dimension === dimension)) {
+  for (const c of references.filter(c => c.dimension === dimension)) {
     assert.deepEqual(u.rowNames, c.unipotentRowNames);
     assert.deepEqual(rowSymbols, c.unipotentSymbols);
     if (dimension === 2) assert.deepEqual(u.rowPartitions, c.unipotentPartitions);
@@ -144,9 +138,21 @@ for (let dimension = 2; dimension <= 12; dimension += 2) {
       assert.deepEqual(specialized.cardClass.map(String), sample.classSizes);
     }
   }
-  console.log('Characteristic two Sp and GSp', dimension, t.rowNames.length, u.rowNames.length, t.columnNames.length);
-  evenCharacters.push({ dimension, rowNames: u.rowNames, rowPartitions: u.rowPartitions, rowSymbols,
-    values: restrictions });
+  const characters = { dimension, rowNames: u.rowNames, rowPartitions: u.rowPartitions,
+    rowSymbols, values: restrictions };
+  return { green: t, characters };
+}
+
+const evenTables = [], evenCharacters = [];
+for (let dimension = 2; dimension <= 12; dimension += 2) {
+  // Share fixtures only after comparing both complete ordered tables for each root datum.
+  const sp = evenTablesFor('sp', dimension, evenReferences);
+  const gsp = evenTablesFor('csp', dimension, evenSimilitudes);
+  assert.deepEqual(gsp, sp);
+  console.log('Characteristic two Sp and GSp', dimension, sp.green.rowNames.length,
+    sp.characters.rowNames.length, sp.green.columnNames.length);
+  evenTables.push(sp.green);
+  evenCharacters.push(sp.characters);
 }
 save('sp-green-p2.json', evenTables);
 save('sp-unipotent-p2.json', evenCharacters);
