@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.67 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.68 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -856,7 +856,7 @@ The same profile supplies the class invariants and each character calculation.
 | [GL and GU dual factors](#sp-characters-with-gl-and-gu-dual-factors) | `SpLeviCharacterExpression` | Named factors in supplied order |
 | [Any residual row at dual +1](#nonuniform-residual-sp-characters) | `SpResidualCharacter` | Full unipotent catalog of the residual rank |
 | [Uniform rows only](#uniform-residual-sp-characters) | `SpUniformResidual` | Same indices, restricted to singleton Fourier families |
-| [Ordered orthogonal factors at dual −1](#ordered-orthogonal-factors-for-sp) | `SpInvolutionSeriesExpression` | Ordered beta sets and optional uniform row at dual +1 |
+| [Ordered orthogonal factors at dual −1](#ordered-orthogonal-factors-for-sp) | `SpOrthogonalCharacterExpression` | Ordered beta sets and optional uniform row at dual +1 |
 
 On the class side both eigenvalues +1 and −1 can occur, each with its own
 rational unipotent label.
@@ -1132,18 +1132,23 @@ only defect one contributes.
 
 ### Ordered orthogonal factors for Sp
 
-Use `SpInvolutionSeriesExpression` when the dual −1 space has dimension
+Use `SpOrthogonalCharacterExpression` when the dual −1 space has dimension
 2j with j ≥ 1. Supply its two strictly increasing, nonnegative beta sets
-to `SpUniformOrthogonalSymbol` in the desired order. The difference of
+to `SpOrthogonalSymbol` in the desired order. The difference of
 their lengths must be even. It gives the split form for a multiple of
 four and the nonsplit form otherwise. Transposing distinct rows selects
 the diagonal conjugate, even when the lengths agree. Equal rows give
 one label.
 
-This route accepts zero or two entries that occur in only one row.
+All ordered orthogonal rows are supported. If s entries occur in just
+one row, the Fourier expansion has 2ˢ columns, subject to the
+[expansion limits](#sp-marks-and-expansion-limits). The uniform selector
+`SpUniformOrthogonalSymbol` and its `SpInvolutionSeriesExpression`
+constructor restrict s to zero or two.
+
 At dual +1, omit the row for rank zero or supply a `SpUniformResidual`
-of rank r. The GL and GU factors fill rank n − j − r. Nonuniform factors
-at either fixed root lie outside this route.
+of rank r. The GL and GU factors fill rank n − j − r. Nonuniform dual
++1 rows are available only when the dual −1 space is absent.
 
 Each term multiplies the free determinant characters in `Arguments`
 by the fixed `QuadraticPowers` and the coefficient A(q) + G B(q).
@@ -1173,6 +1178,29 @@ foreach (var branch in row.Branches)
 Here the single term has the fixed power x₁^((q − 1)/2). Reversing
 the rows changes the sign of B. Changing the rational class label
 from `2(11)` to `2(2)` at the same time restores the original value.
+
+#### A nonuniform orthogonal row in Sp(8)
+
+This nonsplit symbol has four single entries. The class spaces at +1
+and −1 have ranks three and one, so a column of signed half-defect −2
+contributes to the rational part. Its contribution changes sign with
+the residue of q.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new SpJordanClass(8, [], new(1, 3, "42(11,11)"), new(-1, 1, "2(2)"));
+var symbol = new SpOrthogonalSymbol([0, 1, 2], [3]);
+var row = new SpOrthogonalCharacterExpression(label, symbol, []);
+foreach (var branch in row.Branches)
+{
+    var term = branch.Terms[0];
+    Console.WriteLine($"q = {branch.QMod4} mod 4 gives 4A = {4 * term.RationalPart}, 2B = {2 * term.GaussCoefficient}.");
+}
+// q = 1 mod 4 gives 4A = q^3 + q, 2B = -q.
+// q = 3 mod 4 gives 4A = -q^3 - q, 2B = -q.
+```
 
 ## Tables on unipotent classes
 

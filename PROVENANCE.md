@@ -276,6 +276,16 @@ according to the residue of q modulo four. Keeping these columns
 distinguishes the two diagonal conjugates. Equal negative rows have
 just one column of defect zero.
 
+For the full ordered negative family, the same transform distributes
+each single entry between the two rows. With positive defect one,
+a column of signed half-defect b on the negative side has local heights
+max(−b, b − 1) at +1 and max(b, −b − 1) at −1. Each height h requires
+rank t = h(h + 1)/2 and contributes a local shift (t − e)/2, where
+e is the sum of the first h squares. Combining both shifts with the
+Gauss root powers leaves q to the power floor(b²/2) and one Gauss root
+for odd b. The sign includes the split normalization for each height
+congruent to two modulo four, as in `InvolutionSeriesPositions.ts`.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

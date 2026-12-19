@@ -14,7 +14,8 @@ public class SpInvolutionSeriesTests
         string TypeName, Factor[] Factors, Positive? Positive, int[][] Negative, int Rank, int WittSign,
         string[] Degree, Branch[] Branches);
 
-    private static readonly Sample[] Samples = Read<Sample>("sp-involution-series.json");
+    private static readonly Sample[] Uniform = Read<Sample>("sp-involution-series.json");
+    private static readonly Sample[] Samples = [.. Uniform, .. Read<Sample>("sp-nonuniform-orthogonal.json")];
     public static TheoryData<int> Cases => new(Enumerable.Range(0, Samples.Length));
 
     [Theory]
@@ -23,16 +24,18 @@ public class SpInvolutionSeriesTests
     {
         var s = Samples[index];
         var label = SpTorusFixture.ClassOf(s.Dimension, s.Primary, s.SelfDual);
-        var negative = new SpUniformOrthogonalSymbol(s.Negative[0], s.Negative[1]);
         var positive = s.Positive is null ? null : new SpUniformResidual(s.Positive.Rank, s.Positive.Index);
-        var row = new SpInvolutionSeriesExpression(label, negative,
-            s.Factors.Select(f => new SpCharacterFactor(f.Character, f.Degree, f.Sign, f.Partition)).ToArray(), positive);
+        var factors = s.Factors.Select(f => new SpCharacterFactor(f.Character, f.Degree, f.Sign, f.Partition)).ToArray();
+        SpOrthogonalCharacterExpression row = index < Uniform.Length
+            ? new SpInvolutionSeriesExpression(label, new(s.Negative[0], s.Negative[1]), factors, positive)
+            : new SpOrthogonalCharacterExpression(label, new(s.Negative[0], s.Negative[1]), factors, positive);
+        Assert.Equal(index < Uniform.Length, row.NegativeSymbol.IsUniform);
         Assert.Equal(s.TypeName, row.Class.TypeName);
         Assert.Same(positive, row.Positive);
-        Assert.Equal(s.Rank, row.Negative.Rank);
-        Assert.Equal(s.WittSign, row.Negative.WittSign);
-        Assert.Equal(s.Negative[0], row.Negative.Upper);
-        Assert.Equal(s.Negative[1], row.Negative.Lower);
+        Assert.Equal(s.Rank, row.NegativeSymbol.Rank);
+        Assert.Equal(s.WittSign, row.NegativeSymbol.WittSign);
+        Assert.Equal(s.Negative[0], row.NegativeSymbol.Upper);
+        Assert.Equal(s.Negative[1], row.NegativeSymbol.Lower);
         Assert.Equal(s.Factors.Select(f => f.Character), row.Factors.Select(f => f.Character));
         Assert.Equal(Polynomial(s.Degree), row.Degree);
         Assert.Equal(new[] { 1, 3 }, row.Branches.Select(b => b.QMod4));
@@ -100,6 +103,62 @@ public class SpInvolutionSeriesTests
         }
     }
 
+    // Project the full ordered family onto the two outer Fourier columns.
+    // Their signed half-defects ±2 require local ranks (1,3) and (3,1).
+    [Theory]
+    [InlineData(true, "+-+--+-++-+--+-+", -1)]
+    [InlineData(false, "++--++----++--++", 1)]
+    public void RecoversTheHeightTwoCorrection(bool largePlus, string signs, int sign)
+    {
+        var label = largePlus
+            ? new SpJordanClass(8, [], new(1, 3, "42(11,11)"), new(-1, 1, "2(2)"))
+            : new SpJordanClass(8, [], new(1, 1, "2(11)"), new(-1, 3, "42(11,11)"));
+        LaurentPolynomial[] rational = [0, 0], gauss = [0, 0];
+        var entries = Enumerable.Range(0, 4);
+        for (var mask = 0; mask < 16; mask++)
+        {
+            var upper = entries.Where(i => (mask & (8 >> i)) == 0).ToArray();
+            var lower = entries.Except(upper).ToArray();
+            var row = new SpOrthogonalCharacterExpression(label, new(upper, lower), []);
+            var weight = new Rational(signs[mask] == '+' ? 1 : -1, 4);
+            for (var i = 0; i < 2; i++)
+            foreach (var term in row.Branches[i].Terms)
+            {
+                rational[i] += weight * term.RationalPart;
+                gauss[i] += weight * term.GaussCoefficient;
+            }
+        }
+        var correction = sign * LaurentPolynomial.Variable.Pow(3);
+        Assert.Equal(new[] { correction, -correction }, rational);
+        Assert.All(gauss, g => Assert.True(g.IsZero));
+    }
+
+    [Fact]
+    public void PreservesTheOrderedSymbolAndBoundsTheFullFamily()
+    {
+        var label = new SpJordanClass(8, [], new(1, 3, "42(11,11)"), new(-1, 1, "2(2)"));
+        int[] upper = [0, 1, 2];
+        var symbol = new SpOrthogonalSymbol(upper, [3]);
+        upper[2] = 3;
+        Assert.Equal(2, symbol.Upper[2]);
+        Assert.Equal(-1, symbol.WittSign);
+        Assert.False(symbol.IsUniform);
+        Assert.Throws<InvalidOperationException>(() =>
+            new SpOrthogonalCharacterExpression(label, symbol, [], maximumTerms: 15));
+        var row = new SpOrthogonalCharacterExpression(label, symbol, []);
+        var transpose = new SpOrthogonalCharacterExpression(label, new([3], [0, 1, 2]), []);
+        var q = LaurentPolynomial.Variable;
+        for (var i = 0; i < 2; i++)
+        {
+            var a = Assert.Single(row.Branches[i].Terms);
+            var b = Assert.Single(transpose.Branches[i].Terms);
+            Assert.Equal((i == 0 ? 1 : -1) * (q + q.Pow(3)), 4 * a.RationalPart);
+            Assert.Equal(-q, 2 * a.GaussCoefficient);
+            Assert.Equal(a.RationalPart, b.RationalPart);
+            Assert.Equal(a.GaussCoefficient, -b.GaussCoefficient);
+        }
+    }
+
     [Fact]
     public void RejectsMalformedSymbolsAndUnsupportedFamilies()
     {
@@ -124,6 +183,8 @@ public class SpInvolutionSeriesTests
         SpCharacterFactor[] factors = [new("eta", 1, 1, 1)];
         var row = new SpInvolutionSeriesExpression(label, symbol, factors);
         factors[0] = new("other", 1, 1, 1);
+        Assert.Same(symbol, row.Negative);
+        Assert.Same(row.Negative, row.NegativeSymbol);
         Assert.Equal(1, row.Negative.Upper[0]);
         Assert.Equal("eta", row.Factors[0].Character);
         row.ValidateParameters(5, [new(1, 4)], [1]);

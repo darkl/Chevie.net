@@ -95,8 +95,50 @@ const { parameter } = symplecticClassTypes(g).classInfo({
 for (const negative of invalid) {
   assert.throws(() => symplecticInvolutionSeriesExpression(g, { negative, factors: [] }, parameter), RangeError);
 }
-const terms = samples.flatMap(s => s.branches.flatMap(b => b.terms));
-writeFileSync(new URL('../../tests/Chevie.Tests/Fixtures/sp-involution-series.json', import.meta.url),
-  '[\n' + samples.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
-console.log('Rows:', samples.length, 'terms:', terms.length, 'quadratic:', terms.filter(t => t.quadratic.length).length,
-  'Gauss:', terms.filter(t => t.coefficient.some(([k]) => k % 2)).length, 'invalid:', invalid.length);
+function save(name) {
+  const terms = samples.flatMap(s => s.branches.flatMap(b => b.terms));
+  writeFileSync(new URL(`../../tests/Chevie.Tests/Fixtures/${name}.json`, import.meta.url),
+    '[\n' + samples.map(s => JSON.stringify(s)).join(',\n') + '\n]\n');
+  console.log(name, 'rows:', samples.length, 'terms:', terms.length,
+    'quadratic:', terms.filter(t => t.quadratic.length).length,
+    'Gauss:', terms.filter(t => t.coefficient.some(([k]) => k % 2)).length);
+  samples.length = 0;
+}
+save('sp-involution-series');
+
+// The full four-single family separates the two columns of half-defect ±2.
+// Only one of them can fit on a given pair of ranks 3 and 1.
+const chain = ['plus', 3, '42(11,11)'];
+const reversed = ['minus', 3, '42(11,11)'];
+const singles = [0, 1, 2, 3];
+for (let mask = 0; mask < 16; mask++) {
+  const order = [singles.filter(i => !(mask & (8 >> i))), singles.filter(i => mask & (8 >> i))];
+  sample(order, [], [chain, minus]);
+  sample(order, [], [plus, reversed]);
+}
+
+const split = [[0, 1], [2, 3]], nonsplit = [[0, 1, 2], [3]];
+for (const order of [split, other(split), nonsplit, other(nonsplit)]) {
+  for (const component of ['42(11,2)', '42(2,11)', '42(2,2)'])
+    sample(order, [], [['plus', 3, component], minus]);
+  sample(order, mixed, [chain, minus], free);
+  sample(order, [[1, -1, 1]], [plus, reversed], [['eta', 1, -1, 1]]);
+  sample(order, [[1, 1, 1], [1, -1, 1]], [chain, minus],
+    [['zeta', 1, -1, 1], ['alpha', 1, 1, 1]]);
+  sample(order, [[1, 1, 2]], [chain, minus], [['psi', 1, 1, 2]]);
+  sample(order, [[2, -1, 1]], [plus, reversed], [['eta', 2, -1, 1]]);
+  sample(order, [], [chain, ['minus', 2, '211(11)']], [], { rank: 1, index: 0, rows: [[0, 1], [1]] });
+  sample(order, mixed, [chain]);
+}
+sample([[0, 1, 2], [0, 3, 4]], [], [chain, minus]);
+for (const order of [[[0, 1, 2, 4], []], [[], [0, 1, 2, 4]], [[0, 2, 4], [1]], [[1], [0, 2, 4]]]) {
+  sample(order, mixed, [chain, minus]);
+  sample(order, [[1, -1, 1]], [plus, reversed]);
+  sample(order, [], [['plus', 4, '4211(11,11)'], minus]);
+  sample(order, [], [chain, ['minus', 2, '211(2)']]);
+}
+// Six singles reach height three. The two heights again exchange roots.
+const six = [[0, 1, 2, 3, 4, 5], []];
+sample(six, [], [['plus', 6, '642(11,11,11)'], reversed]);
+sample(other(six), [], [chain, ['minus', 6, '642(11,11,11)']]);
+save('sp-nonuniform-orthogonal');

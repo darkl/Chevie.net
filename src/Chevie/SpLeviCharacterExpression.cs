@@ -44,7 +44,7 @@ public sealed class SpCharacterFactor
 /// The dual orbits must be full and disjoint up to inversion. A repeated eigenvalue pair
 /// contributes one factor with a partition of its multiplicity. A positive-rank
 /// residual factor at dual +1 uses <see cref="SpResidualCharacter"/>. For an orthogonal
-/// factor at dual −1 use <see cref="SpInvolutionSeriesExpression"/>.
+/// factor at dual −1 use <see cref="SpOrthogonalCharacterExpression"/>.
 /// The class may have independent rational labels at both roots.
 /// <para>
 /// The default limit of 100,000 applies separately to combined cycle choices

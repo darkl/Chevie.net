@@ -13,10 +13,10 @@ internal static class SpInvolutionExpansion
     }
 
     private readonly record struct Piece(SpTorusPoints.Cycle[] Cycles, Rational Weight);
-    private readonly record struct Core(Piece Positive, Piece Negative, int Root, Rational Weight);
+    private readonly record struct Core(Piece Positive, Piece Negative, SpInvolutionSupport Support, Rational Weight);
 
     internal static (LaurentPolynomial, IReadOnlyList<SpInvolutionBranch>) Compute(SpJordanClass label,
-        SpUniformOrthogonalSymbol negative, SpUniformResidual? positive, IReadOnlyList<SpCharacterFactor> factors,
+        SpOrthogonalSymbol negative, SpUniformResidual? positive, IReadOnlyList<SpCharacterFactor> factors,
         int leviSign, int maximumTerms)
     {
         var outer = LinearExpansion(factors, maximumTerms);
@@ -28,15 +28,15 @@ internal static class SpInvolutionExpansion
         var count = 0;
         foreach (var core in OrderedTerms(negative, positive, maximumTerms))
         {
-            // A nonzero half-defect needs a rank-one cuspidal support at one root.
-            if (core.Root != 0 && !label.SelfDual.Any(b => b.Root == core.Root)) continue;
+            var support = core.Support;
+            if (!support.Fits(label)) continue;
             foreach (var piece in outer)
             {
                 if (++count > maximumTerms)
                     throw new InvalidOperationException("The combined torus expansion exceeds maximumTerms.");
                 SpTorusPoints.Cycle[] cycles = [.. piece.Cycles, .. core.Positive.Cycles, .. core.Negative.Cycles];
                 var weight = core.Weight * piece.Weight * leviSign;
-                if (core.Root == 0)
+                if (support.HalfDefect == 0)
                 {
                     var lengths = cycles.Select(c => c.Length * c.Sign).ToArray();
                     var (sign, value) = SpTorusGreen.SpDegree(label.Dimension / 2, lengths);
@@ -44,7 +44,7 @@ internal static class SpInvolutionExpansion
                 }
                 var start = cycles.Length - core.Negative.Cycles.Length;
                 foreach (var term in SpTorusPoints.Match(label, green, cycles, maximumTerms,
-                    seedRoot: core.Root, omitZero: true))
+                    support: support))
                 {
                     var (key, arguments) = SpLeviExpansion.Determinants(term, factors, traceDegrees);
                     var (sign, power, quadratic) = QuadraticPhase(label, term.Atoms, start, traceDegrees);
@@ -57,16 +57,14 @@ internal static class SpInvolutionExpansion
                         foreach (var branch in sums) branch.Add(new(arguments, quadratic));
                     }
 
-                    // The height-one shift is zero locally. Its seed is G at −1
-                    // and δG at +1, with δ = (−1)^((q−1)/2) and G² = δq.
-                    if (core.Root == 1) power++;
+                    power += support.DeltaExponent;
                     var value = term.Coefficient * weight * sign;
                     for (var i = 0; i < 2; i++)
                     {
                         var sum = sums[i][index];
                         var contribution = i == 1 && power % 2 != 0 ? -value : value;
-                        if (core.Root == 0) sum.Rational += contribution;
-                        else sum.Gauss += contribution;
+                        if (support.HasGaussRoot) sum.Gauss += contribution;
+                        else sum.Rational += contribution;
                     }
                 }
             }
@@ -113,7 +111,7 @@ internal static class SpInvolutionExpansion
         return outer;
     }
 
-    private static IEnumerable<Core> OrderedTerms(SpUniformOrthogonalSymbol negative,
+    private static IEnumerable<Core> OrderedTerms(SpOrthogonalSymbol negative,
         SpUniformResidual? positive, int maximumTerms)
     {
         var weyl = new SignedCharacters();
@@ -125,13 +123,14 @@ internal static class SpInvolutionExpansion
         foreach (var (pair, b, coefficient) in negative.FourierColumns(maximumTerms))
         {
             // At positive defect one, the twist exponents are b and b + [b < 0] + 1.
-            // For b = ±1 the rank-one seed lies at the opposite root.
-            foreach (var left in SignedTerms(weyl, shape, b != 0))
-            foreach (var right in SignedTerms(weyl, pair, b != 1))
+            var support = new SpInvolutionSupport(b);
+            var rightTwist = b + (b < 0 ? 1 : 0) + 1;
+            foreach (var left in SignedTerms(weyl, shape, b % 2 != 0))
+            foreach (var right in SignedTerms(weyl, pair, rightTwist % 2 != 0))
             {
                 if (++count > maximumTerms)
                     throw new InvalidOperationException("The ordered symbol expansion exceeds maximumTerms.");
-                yield return new(left, right, -b, coefficient * left.Weight * right.Weight);
+                yield return new(left, right, support, coefficient * left.Weight * right.Weight);
             }
         }
     }

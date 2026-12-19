@@ -74,6 +74,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.65` | 1373 source/package tests including nonuniform residual Sp rows and paired local traces |
 | `0.1.0-alpha.66` | 1432 source/package tests including Sp argument order, mark order and expansion limits |
 | `0.1.0-alpha.67` | 1528 source/package tests including ordered Sp characters with uniform dual −1 factors |
+| `0.1.0-alpha.68` | 1622 source/package tests including the full dual −1 Fourier transform for Sp |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -567,10 +568,10 @@ node eng/oracles/sp-levi-characters.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/{sp-levi-characters,sp-residual-domain,sp-uniform-residual,sp-nonuniform-residual}.json
 ```
 
-## Ordered Sp characters with uniform orthogonal factors
+## Ordered Sp characters with orthogonal factors
 
 The generator calls `symplecticInvolutionSeriesExpression` on 93 labeled
-cases with dual −1 ranks one through five. It checks six invalid inputs.
+uniform cases with dual −1 ranks one through five. It checks six invalid inputs.
 Both residues modulo four give 382 terms in total, 158 with fixed
 quadratic powers and 274 with nonzero Gauss coefficients. Tests compare
 the exact coefficients in the basis 1, i at each power of √q, ordered
@@ -581,9 +582,17 @@ factors and a positive residual rank. On a mixed Sp(4) class, transposing
 the symbol reverses the Gauss term. Exchanging the rational component
 at +1 as well restores the value in both branches.
 
+The same generator records 91 nonuniform cases in dual −1 ranks four,
+five and nine. Both branches together have 390 terms, 132 with fixed
+quadratic powers and 252 with nonzero Gauss coefficients. The tests
+project all 16 orders in a four-single family onto the columns of
+signed half-defect ±2. On the two mixed Sp(8) classes these projections
+recover opposite nonzero corrections of magnitude q³. Cases in Sp(18)
+exercise both placements of heights two and three.
+
 ```sh
 node eng/oracles/sp-involution-series.mjs ../ts-green
-git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-involution-series.json
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/{sp-involution-series,sp-nonuniform-orthogonal}.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

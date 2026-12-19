@@ -338,6 +338,19 @@ if (spOrdered.Negative.WittSign != 1 || 2 * spOrdered.Degree != q.Pow(2) + 1 ||
     throw new InvalidOperationException("Installed package Sp(4) ordered orthogonal character check failed.");
 Console.WriteLine($"Sp(4) ordered orthogonal character has twice the degree {2 * spOrdered.Degree}.");
 
+var spOrthogonal = new SpOrthogonalCharacterExpression(
+    new SpJordanClass(8, [], new(1, 3, "42(11,11)"), new(-1, 1, "2(2)")),
+    new SpOrthogonalSymbol([0, 1, 2], [3]), []);
+foreach (var branch in spOrthogonal.Branches)
+{
+    var term = branch.Terms.Single();
+    var expected = (branch.QMod4 == 1 ? 1 : -1) * (q.Pow(3) + q);
+    if (spOrthogonal.NegativeSymbol.WittSign != -1 || 4 * term.RationalPart != expected ||
+        2 * term.GaussCoefficient != -q)
+        throw new InvalidOperationException("Installed package Sp(8) orthogonal character check failed.");
+    Console.WriteLine($"Sp(8) at q = {branch.QMod4} mod 4 gives 4A = {4 * term.RationalPart}.");
+}
+
 var spLabel = new SpJordanClass(8, [new(2, -1, 1)], new SpSelfDualBlock(-1, 2, "22(11)"));
 var spExpression = new SpDeligneLusztigExpression(spLabel, [0, 1], ["eta", "psi", "tau"]);
 if (!spExpression.CharacterModuli.SequenceEqual([q.Pow(2) + 1, q - 1, q - 1]) ||

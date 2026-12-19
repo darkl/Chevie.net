@@ -1,5 +1,3 @@
-using System.Numerics;
-
 namespace Chevie;
 
 /// <summary>A fixed quadratic character on the named primary coordinate xᵢ, with exponent (q^d − ε)/2.</summary>
@@ -54,32 +52,12 @@ public sealed class SpInvolutionBranch
     }
 }
 
-/// <summary>An individual ordinary Sp(2n, q) character with a uniform dual −1 factor for odd q.</summary>
-/// <remarks>
-/// Use ordered beta sets for the negative factor and an optional uniform row at dual +1.
-/// The class eigenvalues ±1 carry independent rational labels. Their ranks may differ
-/// from the ranks of the dual factors. The character is conditional on full, disjoint
-/// reciprocal orbits for the free factors and on realization of the class profile.
-/// </remarks>
-public sealed class SpInvolutionSeriesExpression
+/// <summary>An ordered Sp character with a uniform dual −1 factor and optional uniform dual +1 row.</summary>
+/// <remarks>Use <see cref="SpOrthogonalCharacterExpression"/> for all orthogonal symbols.</remarks>
+public sealed class SpInvolutionSeriesExpression : SpOrthogonalCharacterExpression
 {
-    /// <summary>Supplied rational class, including both component labels when present.</summary>
-    public SpJordanClass Class { get; }
-
-    /// <summary>Ordered symbol of the positive-rank dual −1 space.</summary>
-    public SpUniformOrthogonalSymbol Negative { get; }
-
-    /// <summary>Uniform unipotent row at dual +1, or null for rank zero.</summary>
-    public SpUniformResidual? Positive { get; }
-
-    /// <summary>Free GL and GU orbits in determinant order.</summary>
-    public IReadOnlyList<SpCharacterFactor> Factors { get; }
-
-    /// <summary>Exact degree polynomial, common to both branches.</summary>
-    public LaurentPolynomial Degree { get; }
-
-    /// <summary>Branches in order q ≡ 1, 3 modulo four.</summary>
-    public IReadOnlyList<SpInvolutionBranch> Branches { get; }
+    /// <summary>Uniform orthogonal symbol supplied to this expression.</summary>
+    public SpUniformOrthogonalSymbol Negative => (SpUniformOrthogonalSymbol)NegativeSymbol;
 
     /// <summary>Expands the ordered character symbolically on the supplied class.</summary>
     /// <param name="label">The class in dimension 2n.</param>
@@ -93,26 +71,5 @@ public sealed class SpInvolutionSeriesExpression
     /// <exception cref="InvalidOperationException">A term limit is exceeded.</exception>
     public SpInvolutionSeriesExpression(SpJordanClass label, SpUniformOrthogonalSymbol negative,
         IReadOnlyList<SpCharacterFactor> factors, SpUniformResidual? positive = null, int maximumTerms = 100_000)
-    {
-        ArgumentNullException.ThrowIfNull(label);
-        ArgumentNullException.ThrowIfNull(negative);
-        ArgumentNullException.ThrowIfNull(factors);
-        ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
-        Class = label;
-        Negative = negative;
-        Positive = positive;
-        var available = label.Dimension / 2 - negative.Rank;
-        if (available < (positive?.Rank ?? 0))
-            throw new ArgumentException("The two dual spaces exceed the ambient rank.");
-        (Factors, var sign) = SpCharacterDomain.LinearFactors(factors, available - (positive?.Rank ?? 0));
-        (Degree, Branches) = SpInvolutionExpansion.Compute(label, negative, positive, Factors, sign, maximumTerms);
-    }
-
-    /// <summary>Checks the class and free dual orbits at an odd prime power without specializing the expression.</summary>
-    /// <param name="fieldSize">Odd prime power q up to 2^53 − 1.</param>
-    /// <param name="phases">Rational phases in <see cref="SpJordanClass.Primary"/> order.</param>
-    /// <param name="exponents">One exponent per named factor. Neither fixed dual space takes a mark.</param>
-    public void ValidateParameters(BigInteger fieldSize, IReadOnlyList<Rational> phases,
-        IReadOnlyList<BigInteger> exponents) =>
-        SpCharacterDomain.Validate(Class, Factors.Select(f => (f.Degree, f.Sign)).ToArray(), fieldSize, phases, exponents);
+        : base(label, negative, factors, positive, maximumTerms) { }
 }
