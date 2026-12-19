@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Chevie.Tests;
 
-internal static class SymplecticReference
+internal static class BCReference
 {
     internal sealed record Green(int Dimension, string[] RowNames, string[] ColumnNames, int[][] RowPartitions,
         int[][][] RowBipartitions, int[][] ColumnPartitions, int[][] Classes, JsonElement[] ClassSizes,
@@ -11,6 +11,7 @@ internal static class SymplecticReference
     internal sealed record Characters(int Dimension, string[] RowNames, int[][] RowPartitions,
         int[][][] RowSymbols, JsonElement[][] Values);
 
+    internal static readonly Green[] OddOrthogonal = Load<Green>("so-odd-green.json");
     internal static readonly Green[] Tables = Load<Green>("sp-green.json");
     internal static readonly Green[] Similitudes = Load<Green>("gsp-green.json");
     internal static readonly Green[] CharacteristicTwo = Load<Green>("sp-green-p2.json");
@@ -40,8 +41,8 @@ internal static class SymplecticReference
             if (expected.EpsilonZeroParts is not null)
                 Assert.Equal(expected.EpsilonZeroParts[j], epsilonZeroParts![j]);
         }
-        var dimension = expected.Dimension;
-        Assert.Equal(LaurentPolynomial.Variable.Pow(dimension * (dimension / 2)),
+        var rank = expected.Dimension / 2;
+        Assert.Equal(LaurentPolynomial.Variable.Pow(2 * rank * rank),
             sizes.Aggregate(LaurentPolynomial.Zero, (sum, p) => sum + p));
     }
 
@@ -56,7 +57,7 @@ internal static class SymplecticReference
         for (var i = 0; i < names.Count; i++)
         {
             Assert.Equal(expected.RowPartitions[i], partitions[i]);
-            if (expected.Dimension == 2) continue;
+            if (expected.Dimension / 2 == 1) continue;
             Assert.Equal(expected.RowBipartitions[i][0], bipartitions[i].Positive);
             Assert.Equal(expected.RowBipartitions[i][1], bipartitions[i].Negative);
         }

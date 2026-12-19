@@ -29,6 +29,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.20` | 242 source/package tests including characteristic-two adjoint PSp Green tables and a package-only PGSp(4, 4) example |
 | `0.1.0-alpha.21` | 253 source/package tests including characteristic-two adjoint PSp character values and a package-only PGSp(4, 4) example |
 | `0.1.0-alpha.22` | 253 source/package tests with rank-one label and read-only partition checks extended to the GSp and PGSp factories |
+| `0.1.0-alpha.23` | 267 source/package tests including split odd-dimensional SO Green functions and a package-only SO(5, 3) example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -81,6 +82,26 @@ data. The GU checks cover 20 field branches in dimensions 2–6, 8 and 10.
 They require even exponents in v = √q and integral coefficients with all
 nonconstant cyclotomic coordinates zero before converting to powers of q.
 Normal test runs use the checked-in data and need only .NET.
+
+## Odd-dimensional SO coefficient parity
+
+`OddOrthogonalGreenTests` compares all 6,914 Green entries and 146 class
+sizes in odd dimensions 3 through 13. It checks ordered labels, cycle
+parameters, partitions and component indices, as well as the total
+unipotent count q^(2n²) for rank n. SO(3) uses the rank-one type A
+labels. SO(5) checks both class sizes for (3,1,1). SO(9) checks the
+four signs of the cuspidal Green row on (5,3,1).
+
+The generator calls TsChevie on the split `so` datum. In odd dimension
+SO has trivial center, so the Chevie.jl `pso` cases provide independent
+checks in dimensions 5, 7, 9, 11 and 13. These include symbolic coefficients
+and evaluations at q = 3, 5, 27 and 49 (125 in place of 49 for SO(13)).
+With the pinned checkout built as above, regenerate the fixture using
+
+```sh
+node eng/oracles/so-green.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/so-odd-green.json
+```
 
 ## Symplectic coefficient parity
 

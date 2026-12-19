@@ -1,4 +1,4 @@
-using static Chevie.Tests.SymplecticReference;
+using static Chevie.Tests.BCReference;
 
 namespace Chevie.Tests;
 

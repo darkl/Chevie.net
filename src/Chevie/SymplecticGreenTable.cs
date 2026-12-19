@@ -31,7 +31,7 @@ public sealed class SymplecticGreenTable
 
     internal SymplecticGreenTable(int dimension)
     {
-        var data = new SymplecticTableData(dimension);
+        var data = new BCTableData(dimension);
         (RowNames, RowPartitions, RowBipartitions) = data.GreenRowLabels();
         Classes = data.Classes;
         ColumnPartitions = data.ColumnPartitions;

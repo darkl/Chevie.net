@@ -2,7 +2,7 @@
 
 The existing MIT license and Elad Zelingher copyright are preserved unchanged.
 The arithmetic and Coxeter foundations were written from mathematical
-definitions. The GL, GU and symplectic implementations and test data
+definitions. The classical group implementations and test data
 use the following additional sources.
 
 ## Split GL Green functions and unipotent character values
@@ -129,6 +129,23 @@ use the following additional sources.
   contributors (2025). The upstream credits also include Jean Michel
   and Goetz Pfeiffer (1994–2012) and Jean Michel, Frank Luebeck and
   Goetz Pfeiffer (1994–2001).
+
+## Odd-dimensional special orthogonal Green functions in odd characteristic
+
+- The XSP(2,0) symbols, Jordan partitions and ordered component characters
+  follow the pinned TsChevie `src/unipotent/classical/springer/ClassicalSpringer.ts`
+  and `ClassicalClassParameters.ts`. The relative Weyl groups and Green
+  normalization use the same B/C and Green sources listed above for Sp.
+  The partition inversion also credits Jean Michel, Frank Lübeck and
+  Goetz Pfeiffer (1994–2001).
+- `tests/Chevie.Tests/Fixtures/so-odd-green.json` records the public
+  TsChevie `so` tables. The generator checks them against the odd-dimensional
+  `pso` cases of Chevie.jl in TsChevie’s `test/fixtures/oracles/classical-bc.json`
+  (revision `00aacd4d90da277a3ea1567802c254d94c052cc9`) and
+  `classical-bc-higher.json` (revision `a0a6890387c924be4e12cf6857c9ede87456be10`).
+  These carry the [MIT notice](LICENSES/Chevie.jl.txt) for Jean Michel
+  and contributors (2025) and credit Jean Michel and Goetz Pfeiffer
+  (1994–2012) for the B/C source.
 
 ## Reviewed references
 

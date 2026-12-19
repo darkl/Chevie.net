@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.22 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.23 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -54,6 +54,7 @@ and memory.
 | --- | --- | --- | --- |
 | `GreenTable.GL(n)`, `GreenTable.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `UnipotentValues.GL(n)`, `UnipotentValues.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
+| `GreenTable.SO(2 * n + 1)` | Split SO(2n + 1, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 3–13 |
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.GSp(2 * n)`, `UnipotentValues.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
@@ -130,6 +131,37 @@ action is trivial. For n ≥ 3 the Ennola substitution q → −q applies to
 both Green polynomials and class sizes. A unitary class label with a
 multi-digit part uses parentheses, so (10, 1) has Green row label `101` and
 column label `(10,1)`.
+
+## Green functions for odd-dimensional SO in odd characteristic
+
+Pass the dimension 2n + 1 to `GreenTable.SO`. Entries and rational class
+sizes are polynomials in q. Evaluate them at an odd prime power.
+
+```csharp
+using System;
+using System.Linq;
+using Chevie;
+
+var green = GreenTable.SO(5);
+var row = green.RowNames.ToList().IndexOf("B2:1,1|");
+foreach (var name in new[] { "311(11)", "311(2)" })
+{
+    var j = green.ColumnNames.ToList().IndexOf(name);
+    Console.WriteLine($"{name} has size {green.ClassSizes[j].Evaluate(3)} and value {green[row, j].Evaluate(3)}");
+}
+// 311(11) has size 480 and value 10
+// 311(2) has size 240 and value 4
+```
+
+The two columns have Jordan partition (3,1,1). Their suffixes identify
+distinct component classes, recorded in `Classes` alongside the common
+geometric class index. In ranks two and higher, `RowBipartitions` gives
+the signed cycle types in each relative Weyl group. The prefix `B2`
+indicates relative rank two. SO(9) also has a cuspidal row `B0:|`.
+
+SO(3) follows TsChevie’s type A₁ convention. Both axes use the labels
+`11` and `2` and the corresponding partitions of two. For this rank
+read `RowPartitions` in place of `RowBipartitions`.
 
 ## Symplectic tables
 

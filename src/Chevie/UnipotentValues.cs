@@ -32,7 +32,7 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// <param name="dimension">Positive even dimension of the natural space, twice the symplectic rank.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static SymplecticUnipotentValues Sp(int dimension) =>
-        new(dimension, SymplecticFamily.SpOdd);
+        new(dimension, BCFamily.SpOdd);
 
     /// <summary>Computes unipotent character values for split GSp(dimension, q) in odd characteristic.</summary>
     /// <remarks>
@@ -44,7 +44,7 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// <param name="dimension">Positive even dimension of the natural space, twice the symplectic rank.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static SymplecticUnipotentValues GSp(int dimension) =>
-        new(dimension, SymplecticFamily.GSpOdd);
+        new(dimension, BCFamily.GSpOdd);
 
     /// <summary>Computes unipotent character values for the split adjoint PSp datum in odd characteristic.</summary>
     /// <remarks>
@@ -67,7 +67,7 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// <param name="dimension">Positive even dimension of the natural space, twice the symplectic rank.</param>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static SymplecticUnipotentValues SpCharacteristicTwo(int dimension) =>
-        new(dimension, SymplecticFamily.SpCharacteristicTwo);
+        new(dimension, BCFamily.SpCharacteristicTwo);
 
     /// <summary>Computes unipotent character values for split GSp(dimension, q) in characteristic two.</summary>
     /// <remarks>

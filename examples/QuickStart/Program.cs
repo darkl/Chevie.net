@@ -39,6 +39,13 @@ if (gu[1, 0] != q.Pow(2) - q || gu[1, 1] != -q || gu[1, 1].Evaluate(3) != -3)
     throw new InvalidOperationException("Installed package GU(3) unipotent character check failed.");
 Console.WriteLine($"GU(3) character {gu.RowNames[1]} has degree {gu[1, 0]} and value {gu[1, 1]} on class {gu.ColumnNames[1]}.");
 
+var so = GreenTable.SO(5);
+var torus = so.RowNames.ToList().IndexOf("B2:1,1|");
+var form = so.ColumnNames.ToList().IndexOf("311(2)");
+if (so[torus, form].Evaluate(3) != 4 || so.ClassSizes[form].Evaluate(3) != 240)
+    throw new InvalidOperationException("Installed package SO(5, 3) Green function check failed.");
+Console.WriteLine($"SO(5, 3) has Green value {so[torus, form].Evaluate(3)} on class 311(2).");
+
 var sp = GreenTable.Sp(4);
 var v = LaurentPolynomial.Variable;
 if (sp.ColumnNames[5] != "4(11)" || sp.ColumnNames[6] != "4(2)" ||

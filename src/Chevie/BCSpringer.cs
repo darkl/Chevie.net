@@ -1,36 +1,40 @@
 namespace Chevie;
 
-internal enum SymplecticFamily { SpOdd, SpCharacteristicTwo, GSpOdd }
+internal enum BCFamily { SpOdd, SpCharacteristicTwo, GSpOdd, SOOdd }
 
-// Type C symbols and Jordan inversion follow TsChevie,
+// Type B/C symbols and Jordan inversion follow TsChevie,
 // Chevie.jl Symbols.jl and weylbc.jl. Jean Michel & Goetz Pfeiffer (C) 1994–2012.
+// Partition inversion also credits Jean Michel, Frank Luebeck and Goetz Pfeiffer (C) 1994-2001.
 // Copyright (c) 2025 Jean Michel and contributors, (c) 2026 Elad Zelingher.
 // MIT licenses and file references are listed in PROVENANCE.md.
-internal static class SymplecticSpringer
+internal static class BCSpringer
 {
     internal sealed record Support(int[] Partition, int[] EpsilonZeroParts, int Dimension, int Order, int Offset);
     internal sealed record LocalSystem(Support Support, int Mask);
     internal sealed record Series(int Rank, Bipartition[] Labels, LocalSystem[] Systems);
     private sealed record Symbol(Series Series, int Index, int[] Top, int[] Union, int[] Intersection);
 
-    // In signed defect order 1, -1, 3, -3, ... the cuspidal ranks are
-    // s*j*(j+1)/2. Odd characteristic uses XSP(2,1) and characteristic
-    // two uses XSP(4,2), with row spacing rho and lower-row offset s.
+    // Type B uses XSP(2,0) with positive odd defects 2j+1 and cuspidal rank 2j(j+1).
+    // Type C uses XSP(2,1) or XSP(4,2) with signed defects 1, -1, 3, -3, ...
+    // and cuspidal rank s*j*(j+1)/2. Here rho is the spacing and s the lower shift.
     internal static (Series[] Series, Support[] Supports) Build(int rank, SignedCharacters weyl,
-        SymplecticFamily family)
+        BCFamily family)
     {
-        var characteristicTwo = family == SymplecticFamily.SpCharacteristicTwo;
-        var s = characteristicTwo ? 2 : 1;
-        var rho = 2 * s;
+        var characteristicTwo = family == BCFamily.SpCharacteristicTwo;
+        var orthogonal = family == BCFamily.SOOdd;
+        var rho = characteristicTwo ? 4 : 2;
+        var s = orthogonal ? 0 : rho / 2;
         var series = new List<Series>();
         var symbols = new List<Symbol>();
-        for (var j = 0; s * j * (j + 1) / 2 <= rank; j++)
+        for (var j = 0; ; j++)
         {
-            var relativeRank = rank - s * j * (j + 1) / 2;
+            var cuspidalRank = orthogonal ? 2 * j * (j + 1) : s * j * (j + 1) / 2;
+            if (cuspidalRank > rank) break;
+            var relativeRank = rank - cuspidalRank;
             // GSp has connected center. Only series with trivial action of
             // the Sp center descend, exactly those with even cuspidal rank.
-            if (family == SymplecticFamily.GSpOdd && (rank - relativeRank) % 2 != 0) continue;
-            var defect = j % 2 == 0 ? j + 1 : -j;
+            if (family == BCFamily.GSpOdd && cuspidalRank % 2 != 0) continue;
+            var defect = orthogonal ? 2 * j + 1 : (j % 2 == 0 ? j + 1 : -j);
             var pairs = weyl.Bipartitions(relativeRank);
             var block = new Series(relativeRank, pairs, new LocalSystem[pairs.Length]);
             series.Add(block);
@@ -62,28 +66,36 @@ internal static class SymplecticSpringer
                 if (intervals.Count == 0 || x - intervals[^1][^1] >= rho) intervals.Add([]);
                 intervals[^1].Add(x);
             }
-            // Intervals beginning below s are fixed. Each remaining
-            // interval gives one generator before the central quotient.
+            // Intervals beginning below s are fixed. The others encode
+            // component characters up to the relations for the given group.
             var active = intervals.Where(interval => interval[0] >= s).ToArray();
             var (partition, marked) = characteristicTwo
                 ? CharacteristicTwoPartition(entries)
-                : (JordanPartition(entries), Array.Empty<int>());
-            var support = new Support(partition, marked, FiberDimension(entries, s), group.Count(), offset);
+                : (JordanPartition(entries, orthogonal), Array.Empty<int>());
+            var support = new Support(partition, marked, FiberDimension(entries, rho, s), group.Count(), offset);
+            // In type B the last interval fixes the common sign of all intervals.
+            // With three distinct odd blocks of multiplicity one, CHEVIE uses
+            // the product of the two generators followed by the first generator.
+            var changeBasis = orthogonal && support.Order == 4 &&
+                partition.Where(x => x % 2 != 0).GroupBy(x => x).All(g => g.Count() == 1);
+            var width = orthogonal ? active.Length - 1 : active.Length;
             var systems = group.ToArray();
             var masks = systems.Select(symbol =>
             {
+                bool Flipped(List<int> interval) => interval.Any(x => symbol.Top.Contains(x) != top.Contains(x));
+                var invert = orthogonal && Flipped(active[^1]);
                 var mask = 0;
-                foreach (var interval in active)
-                {
-                    var flipped = interval.Any(x => symbol.Top.Contains(x) != top.Contains(x));
-                    mask = checked(2 * mask + (flipped ? 1 : 0));
-                }
-                return mask;
+                for (var i = 0; i < width; i++)
+                    mask = checked(2 * mask + (Flipped(active[i]) != invert ? 1 : 0));
+                if (!changeBasis) return mask;
+                var first = mask >> 1;
+                var second = mask & 1;
+                return 2 * (first ^ second) + first;
             }).ToArray();
-            if (family == SymplecticFamily.GSpOdd)
+            if (family == BCFamily.GSpOdd)
                 masks = QuotientCharacters(masks, active.Length);
             if (masks.Any(mask => mask >= support.Order) || masks.Distinct().Count() != support.Order)
-                throw new ArithmeticException("Invalid symplectic component characters.");
+                throw new ArithmeticException("Invalid component characters.");
             for (var i = 0; i < systems.Length; i++)
                 systems[i].Series.Systems[systems[i].Index] = new(support, masks[i]);
             supports.Add(support);
@@ -111,25 +123,27 @@ internal static class SymplecticSpringer
         return projected;
     }
 
-    private static int FiberDimension(int[] entries, int s)
+    private static int FiberDimension(int[] entries, int rho, int s)
     {
         long m = entries.Length / 2;
         var sum = entries.Reverse().Select((x, i) => (long)x * i).Sum();
-        return checked((int)(sum - s * (m * (m - 1) * (4 * m + 1) / 3 + m * m)));
+        return checked((int)(sum - rho * m * (m - 1) * (4 * m + 1) / 6 - s * m * m));
     }
 
-    // A repeated symbol entry encodes a pair of equal odd Jordan blocks.
-    private static int[] JordanPartition(int[] entries)
+    // Repeated entries encode equal even blocks in type B and equal odd blocks in type C.
+    private static int[] JordanPartition(int[] entries, bool orthogonal)
     {
         var parts = new List<int>();
         for (var i = 0; i < entries.Length; i++)
         {
-            var part = 2 * (entries[i] - i);
+            var part = 2 * (entries[i] - i) + (orthogonal ? 1 : 0);
             if (i + 1 < entries.Length && entries[i + 1] == entries[i])
             {
-                parts.Add(part - 1);
-                parts.Add(part - 1);
                 i++;
+                part--;
+                if (part == 0) continue;
+                parts.Add(part);
+                parts.Add(part);
             }
             else if (part != 0) parts.Add(part);
         }

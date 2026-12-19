@@ -1,11 +1,11 @@
 using System.Numerics;
-using static Chevie.SymplecticSpringer;
+using static Chevie.BCSpringer;
 
 namespace Chevie;
 
 // Row and rational class conventions follow TsChevie's ClassicalFamily.ts
 // and ClassicalBCData.ts (MIT, see PROVENANCE.md).
-internal static class SymplecticLabels
+internal static class BCLabels
 {
     internal static IReadOnlyList<int> Freeze(int[] parts) => Array.AsReadOnly(parts);
 
@@ -51,6 +51,6 @@ internal static class SymplecticLabels
         return name + "(" + string.Join(",", labels) + ")";
     }
 
-    internal static string GreenRowName(int rank, Bipartition cycles) =>
-        FormattableString.Invariant($"C{rank}:{PartitionLabels.Cycles(cycles.Positive)}|{PartitionLabels.Cycles(cycles.Negative)}");
+    internal static string GreenRowName(char type, int rank, Bipartition cycles) =>
+        FormattableString.Invariant($"{type}{rank}:{PartitionLabels.Cycles(cycles.Positive)}|{PartitionLabels.Cycles(cycles.Negative)}");
 }

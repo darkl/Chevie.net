@@ -1,4 +1,4 @@
-using static Chevie.SymplecticLabels;
+using static Chevie.BCLabels;
 
 namespace Chevie;
 
@@ -42,9 +42,9 @@ public sealed class SymplecticUnipotentValues
     /// <summary>The character value in q at the zero-based row and class column.</summary>
     public LaurentPolynomial this[int row, int column] => values[row][column];
 
-    internal SymplecticUnipotentValues(int dimension, SymplecticFamily family)
+    internal SymplecticUnipotentValues(int dimension, BCFamily family)
     {
-        var data = new SymplecticTableData(dimension, family);
+        var data = new BCTableData(dimension, family);
         Classes = data.Classes;
         ColumnPartitions = data.ColumnPartitions;
         ColumnNames = data.ColumnNames;
@@ -66,7 +66,7 @@ public sealed class SymplecticUnipotentValues
         RowNames = Array.AsReadOnly(symbols.Select(s => s.Name).ToArray());
         RowSymbols = Array.AsReadOnly(symbols.Select(s => (Freeze(s.Upper), Freeze(s.Lower))).ToArray());
         RowPartitions = EmptyPartitions(symbols.Length);
-        if (family == SymplecticFamily.SpCharacteristicTwo && almost.Length != symbols.Length)
+        if (family == BCFamily.SpCharacteristicTwo && almost.Length != symbols.Length)
             throw new ArithmeticException("The characteristic-two series must cover every symbol.");
         values = SymplecticCharacters.Transform(symbols, almost);
     }

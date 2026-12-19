@@ -1,15 +1,16 @@
 using System.Numerics;
-using static Chevie.SymplecticLabels;
-using static Chevie.SymplecticSpringer;
+using static Chevie.BCLabels;
+using static Chevie.BCSpringer;
 
 namespace Chevie;
 
-// Common rational classes and Springer factors for split Sp and GSp.
+// Common rational classes and Springer factors for split types B and C.
 // See TsChevie ClassicalFamily.ts and ClassicalBCData.ts (MIT, PROVENANCE.md).
-internal sealed class SymplecticTableData
+internal sealed class BCTableData
 {
     private readonly LaurentPolynomial[] sizes;
     private readonly bool characteristicTwo;
+    private readonly char type;
     internal int Rank { get; }
     private Series[] Series { get; }
     internal SignedCharacters Weyl { get; } = new();
@@ -18,12 +19,15 @@ internal sealed class SymplecticTableData
     internal IReadOnlyList<string> ColumnNames { get; }
     internal IReadOnlyList<IReadOnlyList<int>> EpsilonZeroParts { get; }
 
-    internal SymplecticTableData(int dimension, SymplecticFamily family = SymplecticFamily.SpOdd)
+    internal BCTableData(int dimension, BCFamily family = BCFamily.SpOdd)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(dimension, 2);
-        if (dimension % 2 != 0)
+        type = family == BCFamily.SOOdd ? 'B' : 'C';
+        ArgumentOutOfRangeException.ThrowIfLessThan(dimension, type == 'B' ? 3 : 2);
+        if (type == 'B' && dimension % 2 == 0)
+            throw new ArgumentOutOfRangeException(nameof(dimension), "Type B requires an odd dimension.");
+        if (type == 'C' && dimension % 2 != 0)
             throw new ArgumentOutOfRangeException(nameof(dimension), "A symplectic space has even dimension.");
-        characteristicTwo = family == SymplecticFamily.SpCharacteristicTwo;
+        characteristicTwo = family == BCFamily.SpCharacteristicTwo;
         Rank = dimension / 2;
         (Series, var supports) = Build(Rank, Weyl, family);
         var classes = supports.SelectMany((s, i) =>
@@ -53,7 +57,7 @@ internal sealed class SymplecticTableData
         }
 
         var labels = Series.SelectMany(s => s.Labels.Select(p => (s.Rank, Pair: p))).ToArray();
-        return (Array.AsReadOnly(labels.Select(x => GreenRowName(x.Rank, x.Pair)).ToArray()),
+        return (Array.AsReadOnly(labels.Select(x => GreenRowName(type, x.Rank, x.Pair)).ToArray()),
             EmptyPartitions(labels.Length),
             Array.AsReadOnly(labels.Select(x => (Freeze(x.Pair.Positive), Freeze(x.Pair.Negative))).ToArray()));
     }

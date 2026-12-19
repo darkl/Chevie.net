@@ -37,13 +37,13 @@ public sealed class CharacteristicTwoSymplecticGreenTable
 
     internal CharacteristicTwoSymplecticGreenTable(int dimension)
     {
-        var data = new SymplecticTableData(dimension, SymplecticFamily.SpCharacteristicTwo);
+        var data = new BCTableData(dimension, BCFamily.SpCharacteristicTwo);
         (RowNames, RowPartitions, RowBipartitions) = data.GreenRowLabels();
         Classes = data.Classes;
         ColumnPartitions = data.ColumnPartitions;
         ColumnNames = data.ColumnNames;
         EpsilonZeroParts = data.EpsilonZeroParts;
-        values = data.GreenValues(SymplecticTableData.NormalizeInQ);
+        values = data.GreenValues(BCTableData.NormalizeInQ);
         ClassSizes = data.CheckedSizes();
     }
 }

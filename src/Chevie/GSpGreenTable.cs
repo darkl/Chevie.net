@@ -31,12 +31,12 @@ public sealed class GSpGreenTable
 
     internal GSpGreenTable(int dimension)
     {
-        var data = new SymplecticTableData(dimension, SymplecticFamily.GSpOdd);
+        var data = new BCTableData(dimension, BCFamily.GSpOdd);
         (RowNames, RowPartitions, RowBipartitions) = data.GreenRowLabels();
         Classes = data.Classes;
         ColumnPartitions = data.ColumnPartitions;
         ColumnNames = data.ColumnNames;
-        values = data.GreenValues(SymplecticTableData.NormalizeInQ);
+        values = data.GreenValues(BCTableData.NormalizeInQ);
         ClassSizes = data.CheckedSizes();
     }
 }

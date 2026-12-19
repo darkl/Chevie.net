@@ -7,7 +7,7 @@ namespace Chevie;
 internal readonly record struct Bipartition(int[] Positive, int[] Negative)
 {
     // Pad the shorter partition to realize the prescribed defect with the
-    // fewest entries. Beta sets use step one and symplectic Springer rows use step two or four.
+    // fewest entries. Beta sets use step one and type B/C Springer rows use step two or four.
     internal (int[] Upper, int[] Lower) SymbolRows(int defect, int step, int lowerShift)
     {
         var (first, second) = defect < 0 ? (Negative, Positive) : (Positive, Negative);

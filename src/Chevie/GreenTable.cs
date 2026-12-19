@@ -1,8 +1,8 @@
 namespace Chevie;
 
-/// <summary>Ordinary Green functions for GL and GU, with factories for generalized symplectic tables.</summary>
+/// <summary>Ordinary Green functions for GL and GU, with factories for generalized tables of types B and C.</summary>
 /// <remarks>
-/// GL and GU return polynomials in q. For split Sp in odd characteristic,
+/// GL, GU and odd-dimensional SO return polynomials in q. For split Sp in odd characteristic,
 /// <see cref="Sp"/> returns a <see cref="SymplecticGreenTable"/> in v = √q.
 /// For odd q, <see cref="GSp"/> and <see cref="PSp"/> share the rational unipotent
 /// classes of GSp and PGSp. In characteristic two all three symplectic factories
@@ -92,6 +92,16 @@ public sealed class GreenTable : UnipotentClassTable
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static CharacteristicTwoSymplecticGreenTable PSpCharacteristicTwo(int dimension) =>
         SpCharacteristicTwo(dimension);
+
+    /// <summary>Computes the generalized Green table of split SO(dimension, q) for odd dimension and odd q.</summary>
+    /// <remarks>
+    /// Rows index signed cycle types in relative Weyl groups. Columns index rational
+    /// unipotent classes, including distinct forms of a single Jordan partition.
+    /// SO(3) follows the type A₁ convention on both axes. Evaluate entries and class sizes at q.
+    /// </remarks>
+    /// <param name="dimension">Dimension 2n + 1 of the orthogonal space, with n at least one.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is even or less than three.</exception>
+    public static OddOrthogonalGreenTable SO(int dimension) => new(dimension);
 
     private GreenTable(int n, bool unitary) : base(n, unitary, TypeARows.TorusTypes) { }
 }
