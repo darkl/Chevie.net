@@ -226,6 +226,22 @@ The generator `eng/oracles/sp-regular-characters.mjs` uses that ordinary
 character API for degrees, ordered terms and validation of supplied marks.
 Atom tuples refer to the symbolic Sp Deligne–Lusztig fixture above.
 
+### Ordinary Sp characters with GL and GU dual factors
+
+The residual-rank-zero calculation follows the same pinned MIT TsChevie
+sources under `irreducible/even-symplectic`, using characteristic parameter
+0 for odd fields. See `EvenCharacterExpansion.ts`, `EvenMixedPositions.ts`,
+`DualCharacterDomain.ts` and `SymplecticCharacterExpression.ts`.
+The determinant normalization follows `symbolic/SymbolicElementArithmetic.ts`.
+The [signed Levi formulas](https://github.com/darkl/TsChevie/blob/b571793bf14802032bca49727c4fa7492c8331e7/docs/symplectic-character-formulas.md)
+describe the reduction to type A and the determinant on each return cycle.
+
+The C# calculation uses the symmetric-group characters and unitary signs
+credited below, with the signed Sp torus matcher for the class side. It
+applies the same expansion at the identity for the degree polynomial.
+`eng/oracles/sp-levi-characters.mjs` records the ordered symbolic results
+and mark checks from the ordinary TsChevie API.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

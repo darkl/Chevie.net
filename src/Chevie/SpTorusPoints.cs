@@ -3,6 +3,8 @@ namespace Chevie;
 // SignedBlockMatching.ts and SignedCycleMatching.ts in TsChevie (MIT, see PROVENANCE.md).
 internal static class SpTorusPoints
 {
+    internal readonly record struct Cycle(int Length, int Sign, string Character);
+
     // Each trace orbit is distinct in SpJordanClass. Each self-dual root
     // occurs at most once, so assignments and phases uniquely specify points.
     private sealed class Block(int capacity, int degree, int? returnSign, string? orbit, int? root,
@@ -46,9 +48,15 @@ internal static class SpTorusPoints
         }
     }
 
-    internal static IReadOnlyList<SpDeligneLusztigTerm> Match(SpJordanClass label, TorusChart chart, int maximumTerms)
+    internal static IReadOnlyList<SpDeligneLusztigTerm> Match(SpJordanClass label, TorusChart chart, int maximumTerms) =>
+        Match(label, new SpTorusGreen(), chart.Degrees.Select((length, i) =>
+            new Cycle(length, chart.Signs[i], chart.Characters[i])).ToArray(), maximumTerms);
+
+    // Levi expansions may repeat a character across several relative cycles.
+    // Reuse local Green columns across the expansion, retaining each cycle slot.
+    internal static IReadOnlyList<SpDeligneLusztigTerm> Match(SpJordanClass label, SpTorusGreen green,
+        IReadOnlyList<Cycle> cycles, int maximumTerms)
     {
-        var green = new SpTorusGreen();
         var blocks = new List<Block>();
         foreach (var (orbit, p) in label.Primary)
             blocks.Add(new(p.Multiplicity, p.Degree, p.Sign, orbit, null, green.Linear(p)));
@@ -56,9 +64,9 @@ internal static class SpTorusPoints
             blocks.Add(new(b.Rank, 1, null, null, b.Root, green.SelfDual(b)));
 
         var terms = new List<SpDeligneLusztigTerm>();
-        var atoms = new SpTorusCharacterAtom[chart.Cycles.Count];
+        var atoms = new SpTorusCharacterAtom[cycles.Count];
         for (var i = 0; i < atoms.Length; i++)
-            if (!blocks.Any(b => b.Accepts(chart.Degrees[i], chart.Signs[i])))
+            if (!blocks.Any(b => b.Accepts(cycles[i].Length, cycles[i].Sign)))
                 return Array.Empty<SpDeligneLusztigTerm>();
 
         void Assign(int position)
@@ -74,15 +82,14 @@ internal static class SpTorusPoints
                 return;
             }
 
-            var length = chart.Degrees[position];
-            var sign = chart.Signs[position];
+            var (length, sign, character) = cycles[position];
             foreach (var block in blocks)
             {
                 if (!block.Accepts(length, sign)) continue;
                 block.Add(length, sign);
                 for (var phase = 0; phase < block.Phases; phase++)
                 {
-                    atoms[position] = block.Atom(chart.Characters[position], length, sign, phase);
+                    atoms[position] = block.Atom(character, length, sign, phase);
                     var before = terms.Count;
                     Assign(position + 1);
                     // Feasibility depends on remaining capacities, never the chosen phase.

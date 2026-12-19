@@ -298,6 +298,14 @@ if (spRegular.Sign != -1 || spRegular.Degree.Evaluate(7) != 47059200 ||
     throw new InvalidOperationException("Installed package Sp(6) regular toral character check failed.");
 Console.WriteLine($"Sp(6, 7) regular toral degree {spRegular.Degree.Evaluate(7)} with {spRegular.Terms.Count} terms.");
 
+var spLevi = new SpLeviCharacterExpression(new SpJordanClass(8, [new(1, -1, 2), new(1, 1, 2)]),
+    [new("zeta", 1, -1, 2), new("alpha", 1, 1, 1, 1)]);
+spLevi.ValidateParameters(5, phases: [new(1, 4), new(1, 6)], exponents: [1, 1]);
+if (spLevi.Sign != -1 || spLevi.Degree.Evaluate(5) != 33058509120L || spLevi.Terms.Count != 17 ||
+    spLevi.Terms[1].Coefficient != new Rational(1, 2) || spLevi.Terms[1].Arguments[1][0].NormFromDegree != 2)
+    throw new InvalidOperationException("Installed package Sp(8) Levi character check failed.");
+Console.WriteLine($"Sp(8, 5) Levi character degree {spLevi.Degree.Evaluate(5)} with {spLevi.Terms.Count} terms.");
+
 var spLabel = new SpJordanClass(8, [new(2, -1, 1)], new SpSelfDualBlock(-1, 2, "22(11)"));
 var spExpression = new SpDeligneLusztigExpression(spLabel, [0, 1], ["eta", "psi", "tau"]);
 if (!spExpression.CharacterModuli.SequenceEqual([q.Pow(2) + 1, q - 1, q - 1]) ||

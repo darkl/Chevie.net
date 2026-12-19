@@ -1,0 +1,112 @@
+using System.Numerics;
+using static Chevie.Tests.SymbolicFixture;
+
+namespace Chevie.Tests;
+
+public class SpLeviCharacterTests
+{
+    private sealed record Factor(string Character, int Degree, int Sign, int[] Partition, string[] Modulus);
+    private sealed record Power(string? Orbit, long FieldDegree, int Frobenius, int? Root, int? From, int? To,
+        bool Inverted, int Exponent);
+    private sealed record Term(string[] Coefficient, Power[][] Arguments);
+    private sealed record Mark(int Q, string[] Phases, int[] Exponents, bool Valid);
+    private sealed record Sample(int Dimension, SpTorusFixture.Factor[] Primary, SpTorusFixture.Block[] SelfDual,
+        string TypeName, Factor[] Factors, int Sign, string[] Degree, Term[] Terms, Mark[] Marks);
+
+    private static readonly Sample[] Samples = Read<Sample>("sp-levi-characters.json");
+    public static TheoryData<int> Cases => new(Enumerable.Range(0, Samples.Length));
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void MatchesOrderedLeviArgumentsAndEveryCoefficient(int index)
+    {
+        var s = Samples[index];
+        var label = new SpJordanClass(s.Dimension,
+            s.Primary.Select(p => new SpPrimary(p.Degree, p.Sign, p.Partition)).ToArray(),
+            s.SelfDual.Select(b => new SpSelfDualBlock(SpRoot(b.Root), b.Rank, b.UnipotentLabel)).ToArray());
+        var row = new SpLeviCharacterExpression(label,
+            s.Factors.Select(f => new SpCharacterFactor(f.Character, f.Degree, f.Sign, f.Partition)).ToArray());
+        Assert.Same(label, row.Class);
+        Assert.Equal(s.TypeName, row.Class.TypeName);
+        Assert.Equal(s.Factors.Select(f => f.Character), row.Factors.Select(f => f.Character));
+        for (var i = 0; i < s.Factors.Length; i++)
+        {
+            Assert.Equal(s.Factors[i].Partition, row.Factors[i].Partition);
+            Assert.Equal(Polynomial(s.Factors[i].Modulus), row.Factors[i].Modulus);
+        }
+        Assert.Equal(s.Sign, row.Sign);
+        Assert.Equal(Polynomial(s.Degree), row.Degree);
+        Assert.Equal(s.Terms.Length, row.Terms.Count);
+        for (var i = 0; i < s.Terms.Length; i++)
+        {
+            var term = row.Terms[i];
+            Assert.Equal(Polynomial(s.Terms[i].Coefficient), term.Coefficient);
+            Assert.Equal(s.Factors.Length, term.Arguments.Count);
+            for (var j = 0; j < s.Factors.Length; j++)
+                Assert.Equal(s.Terms[i].Arguments[j].Select(a => new SpDeterminantPower(a.Orbit,
+                    a.FieldDegree, a.Frobenius, a.Root, a.From, a.To, a.Inverted, a.Exponent)), term.Arguments[j]);
+        }
+        foreach (var mark in s.Marks)
+        {
+            var phases = mark.Phases.Select(Rational.Parse).ToArray();
+            var exponents = mark.Exponents.Select(x => new BigInteger(x)).ToArray();
+            if (mark.Valid) row.ValidateParameters(mark.Q, phases, exponents);
+            else Assert.Throws<ArgumentException>(() => row.ValidateParameters(mark.Q, phases, exponents));
+        }
+    }
+
+    [Fact]
+    public void MultiplicityOneRecoversTheRegularSignedTorus()
+    {
+        var label = new SpJordanClass(6, [new(1, -1, 1), new(1, 1, 1)], new SpSelfDualBlock(1, 1, "2(2)"));
+        var regular = new SpRegularCharacterExpression(label, [0], ["eta", "psi", "tau"]);
+        var levi = new SpLeviCharacterExpression(label,
+            [new("eta", 1, -1, 1), new("psi", 1, 1, 1), new("tau", 1, 1, 1)]);
+        Assert.Equal(regular.Degree, levi.Degree);
+        Assert.Equal(regular.Sign, levi.Sign);
+        Assert.Equal(regular.Terms.Count, levi.Terms.Count);
+        for (var i = 0; i < regular.Terms.Count; i++)
+        {
+            Assert.Equal(regular.Terms[i].Coefficient, levi.Terms[i].Coefficient);
+            Assert.Equal(regular.Terms[i].Atoms.Select(a => new SpDeterminantPower(a.Orbit, a.FieldDegree,
+                a.FrobeniusPower, a.Root, null, null, false, a.Inverted ? -1 : 1)),
+                levi.Terms[i].Arguments.Select(a => Assert.Single(a)));
+        }
+    }
+
+    [Fact]
+    public void ValidatesRankFactorsAndLimitsBeforeReturningAValue()
+    {
+        var label = new SpJordanClass(4, [new(1, 1, 2)]);
+        Assert.Throws<ArgumentException>(() => new SpCharacterFactor("bad name", 1, 1, 2));
+        Assert.Throws<ArgumentException>(() => new SpCharacterFactor("a", 1, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SpCharacterFactor("a", 1, 0, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SpCharacterFactor("a", 0, 1, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SpCharacterFactor("a", 1, 1, 0));
+        Assert.Throws<ArgumentException>(() => new SpLeviCharacterExpression(label, [new("a", 1, 1, 1)]));
+        Assert.Throws<ArgumentException>(() => new SpLeviCharacterExpression(label,
+            [new("a", 1, 1, 1), new("a", 1, -1, 1)]));
+        Assert.Throws<ArgumentNullException>(() => new SpLeviCharacterExpression(label, [null!]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new SpLeviCharacterExpression(label, [new("a", 1, 1, 2)], 0));
+        foreach (var limit in new[] { 1, 3, 4 })
+            Assert.Throws<InvalidOperationException>(() => new SpLeviCharacterExpression(label, [new("a", 1, 1, 2)], limit));
+        Assert.Equal(5, new SpLeviCharacterExpression(label, [new("a", 1, 1, 2)], 5).Terms.Count);
+    }
+
+    [Fact]
+    public void SnapshotsAndNormalizesPartitionsAndRejectsShortDualOrbits()
+    {
+        int[] parts = [1, 2];
+        SpCharacterFactor[] factors = [new("psi", 2, -1, parts)];
+        var label = new SpJordanClass(12, [new(2, -1, 2, 1)]);
+        var row = new SpLeviCharacterExpression(label, factors);
+        parts[0] = 7;
+        factors[0] = new("other", 1, 1, 6);
+        Assert.Equal("psi", row.Factors[0].Character);
+        Assert.Equal(new[] { 2, 1 }, row.Factors[0].Partition);
+        row.ValidateParameters(5, [new(1, 26)], [1]);
+        Assert.Throws<ArgumentException>(() => row.ValidateParameters(5, [new(1, 26)], [13]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => row.ValidateParameters(4, [new(1, 17)], [1]));
+        Assert.Throws<NotSupportedException>(() => ((System.Collections.IList)row.Terms[0].Arguments[0]).Clear());
+    }
+}

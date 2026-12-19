@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.62 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.63 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -848,8 +848,9 @@ origin exponent before reducing it modulo the self-twist order.
 For Sp(2n, q) with n ≥ 1 and q odd, supply a profile to `SpJordanClass`.
 Use the same profile for class invariants,
 [unipotent characters](#unipotent-characters-on-a-supplied-sp-class),
-[formal Deligne–Lusztig values](#formal-delignelusztig-values-for-sp)
-and [regular toral characters](#regular-toral-characters-of-sp).
+[formal Deligne–Lusztig values](#formal-delignelusztig-values-for-sp),
+[regular toral characters](#regular-toral-characters-of-sp) and
+[ordinary characters with GL and GU factors](#sp-characters-with-gl-and-gu-dual-factors).
 
 Away from ±1, one `SpPrimary` describes a Frobenius orbit of traces
 y = x + x⁻¹. The degree d belongs to y. Sign +1 means that the two
@@ -1001,7 +1002,50 @@ be disjoint. At q = 7, replacing the last exponent by 5 would make
 τ the inverse of ψ and fail validation. The class phases satisfy the
 same orbit checks independently, with their declared signed returns.
 Validation leaves the coefficients and marked arguments symbolic.
-Nonregular series require other character formulas.
+For repeated dual eigenvalue pairs, specify their partitions as follows.
+
+### Sp characters with GL and GU dual factors
+
+For Sp(2n, q) with q odd, `SpLeviCharacterExpression` accepts a dual
+centralizer consisting of GL and GU factors with residual rank zero.
+Supply one `SpCharacterFactor` per distinct reciprocal orbit. Its degree d,
+sign ε and partition of m specify a GL(m, qᵈ) row for ε = +1 or a
+GU(m, qᵈ) row for ε = −1. The sum of dm must be n. Multiplicity one
+throughout gives the regular toral case. The class can be any supplied
+`SpJordanClass`, including mixed classes with both self-dual roots.
+
+This Sp(8) example combines the GU partition (2) and GL partition (1,1).
+The class has a size-two Jordan block at each of two trace orbits.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new SpJordanClass(8, [new(1, -1, 2), new(1, 1, 2)]);
+var row = new SpLeviCharacterExpression(label,
+    [new("zeta", 1, -1, 2), new("alpha", 1, 1, 1, 1)]);
+row.ValidateParameters(5, phases: [new(1, 4), new(1, 6)], exponents: [1, 1]);
+Console.WriteLine($"Levi sign {row.Sign}, degree {row.Degree.Evaluate(5)} at q = 5.");
+var norm = row.Terms[1].Arguments[1][0];
+Console.WriteLine($"{row.Terms.Count} terms. The second uses the norm of {norm.Orbit} from degree {norm.NormFromDegree} to {norm.NormToDegree}.");
+// Levi sign -1, degree 33058509120 at q = 5.
+// 17 terms. The second uses the norm of x1 from degree 2 to 1.
+```
+
+The class phases follow canonical `Primary` order, split first here.
+The exponents and determinant arguments follow the supplied factor
+order, unitary first here. Each dual mark k/(qᵈ − ε) must have 2d
+distinct images under Frobenius and inversion. Different factors must
+have disjoint orbits. Record repeated pairs in one partition. The
+symbolic formula assumes these conditions until `ValidateParameters`
+checks both lists at an odd prime power up to 2⁵³ − 1.
+
+Argument i is a product of powers for character i. Split cycles retain
+formal norms. Unitary cycles give alternating Frobenius powers, with
+equal powers combined. The default `maximumTerms` of 100,000 bounds
+the torus expansion, matching points per choice and distinct argument
+tuples before cancellation. Dual factors at ±1 of positive rank and
+nonuniform symplectic contributions are outside this formula.
 
 ## Tables on unipotent classes
 

@@ -1,0 +1,51 @@
+using System.Numerics;
+
+namespace Chevie;
+
+// TsChevie DualCharacterDomain.ts and EvenCharacterSpecialization.ts (MIT, see PROVENANCE.md).
+// A dual orbit is marked once, independent of its partition size.
+internal static class SpCharacterDomain
+{
+    internal static void Validate(SpJordanClass label, IReadOnlyList<(int Degree, int Sign)> coordinates,
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
+    {
+        ArgumentNullException.ThrowIfNull(phases);
+        ArgumentNullException.ThrowIfNull(exponents);
+        if (TypeAClassPhases.ValidateFieldSize(fieldSize).Prime == 2)
+            throw new ArgumentOutOfRangeException(nameof(fieldSize), "An odd prime power is required.");
+        if (phases.Count != label.Primary.Count)
+            throw new ArgumentException("Supply one phase per trace orbit.", nameof(phases));
+        if (exponents.Count != coordinates.Count)
+            throw new ArgumentException("Supply one exponent per dual orbit.", nameof(exponents));
+
+        var points = new HashSet<Rational>();
+        for (var i = 0; i < phases.Count; i++)
+        {
+            var block = label.Primary[i].Block;
+            CheckOrbit(points, fieldSize, phases[i], block.Degree, block.Sign, nameof(phases));
+        }
+
+        points.Clear();
+        for (var i = 0; i < exponents.Count; i++)
+        {
+            var (degree, sign) = coordinates[i];
+            var phase = new Rational(exponents[i], BigInteger.Pow(fieldSize, degree) - sign);
+            CheckOrbit(points, fieldSize, phase, degree, sign, nameof(exponents));
+        }
+    }
+
+    private static void CheckOrbit(HashSet<Rational> points, BigInteger q, Rational phase, int degree,
+        int sign, string parameter)
+    {
+        var start = TypeAClassPhases.ModuloOne(phase);
+        var current = start;
+        for (var j = 0; j < degree; j++)
+        {
+            if (!points.Add(current) || !points.Add(TypeAClassPhases.ModuloOne(-current)))
+                throw new ArgumentException("Reciprocal orbits must have full size and be disjoint.", parameter);
+            current = TypeAClassPhases.ModuloOne(q * current);
+        }
+        if (current != TypeAClassPhases.ModuloOne(sign * start))
+            throw new ArgumentException("The marked phase has the wrong signed Frobenius return.", parameter);
+    }
+}

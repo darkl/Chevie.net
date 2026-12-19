@@ -69,6 +69,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.60` | 1074 source/package tests and API compatibility with alpha.59 after consolidating signed torus charts |
 | `0.1.0-alpha.61` | 1106 source/package tests including unipotent character values on Sp Jordan classes for odd q |
 | `0.1.0-alpha.62` | 1167 source/package tests including regular toral Sp expressions and marked orbit checks |
+| `0.1.0-alpha.63` | 1221 source/package tests including Sp ordinary rows with GL and GU dual factors |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -519,6 +520,26 @@ only to validate marks. Coefficients are compared symbolically.
 ```sh
 node eng/oracles/sp-regular-characters.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-regular-characters.json
+```
+
+### Sp characters with GL and GU dual factors
+
+`SpLeviCharacterTests` checks 51 ordered symbolic expressions across
+ranks two through six. These include 221 terms and four zero expressions.
+The comparisons cover the dual partitions and moduli, canonical class
+names, Levi signs, degree polynomials, every coefficient and each
+determinant product. The fixtures distinguish reciprocals inside split
+norms from negative outer exponents and retain the two rational labels
+at ±1. Cases include mixed GL and GU factors and unitary returns of even
+degree. The reference accepts seven sets of marks and rejects eleven.
+
+Additional tests check the regular toral boundary, partition normalization,
+immutability and the separate limits on torus choices, matches and
+collected argument tuples.
+
+```sh
+node eng/oracles/sp-levi-characters.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/sp-levi-characters.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic
