@@ -27,7 +27,46 @@ public class SymplecticUnipotentTests
         CheckTable(rows, columns, table);
     }
 
-    private static void CheckTable(Characters rows, Green columns, SymplecticUnipotentValues table)
+    [Theory]
+    [InlineData(2)] [InlineData(4)] [InlineData(6)] [InlineData(8)] [InlineData(10)] [InlineData(12)]
+    public void GSpMatchesEverySymbolAndRationalClass(int dimension)
+    {
+        var table = UnipotentValues.GSp(dimension);
+        Assert.Empty(table.EpsilonZeroParts);
+        CheckTable(SimilitudeRestrictions.Single(t => t.Dimension == dimension),
+            Similitudes.Single(t => t.Dimension == dimension), table, "GSp");
+    }
+
+    [Fact]
+    public void GSpFusionPreservesCharacterValuesAndAddsClassSizes()
+    {
+        var sp = UnipotentValues.Sp(4);
+        var gsp = UnipotentValues.GSp(4);
+        Assert.Equal(sp.RowNames, gsp.RowNames);
+        Assert.Equal(new[] { "22(11)", "22(2)", "1111", "211", "4" }, gsp.ColumnNames);
+        Assert.Equal(sp.ClassSizes[3] + sp.ClassSizes[4], gsp.ClassSizes[3]);
+        Assert.Equal(sp.ClassSizes[5] + sp.ClassSizes[6], gsp.ClassSizes[4]);
+        for (var i = 0; i < gsp.RowNames.Count; i++)
+        {
+            Assert.Equal(sp[i, 3], gsp[i, 3]);
+            Assert.Equal(sp[i, 4], gsp[i, 3]);
+            Assert.Equal(sp[i, 5], gsp[i, 4]);
+            Assert.Equal(sp[i, 6], gsp[i, 4]);
+        }
+        var q = LaurentPolynomial.Variable;
+        Assert.Equal("(0,1,2|)", gsp.RowNames[5]);
+        Assert.Equal(LaurentPolynomial.Zero, gsp[5, 0]);
+        Assert.Equal(q, gsp[5, 1]);
+        Assert.Equal(new Rational(1, 2) * (q - q.Pow(2)), gsp[5, 3]);
+    }
+
+    [Theory]
+    [InlineData(-2)] [InlineData(0)] [InlineData(1)] [InlineData(5)]
+    public void GSpRequiresPositiveEvenDimension(int dimension) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => UnipotentValues.GSp(dimension));
+
+    private static void CheckTable(Characters rows, Green columns, SymplecticUnipotentValues table,
+        string group = "Sp")
     {
         var dimension = rows.Dimension;
         Assert.Equal(rows.RowNames.Length, rows.Values.Length);
@@ -56,7 +95,7 @@ public class SymplecticUnipotentTests
             {
                 var expected = Decode(rows.Values[i][j]);
                 var actual = table[i, j];
-                Assert.True(expected == actual, $"Sp({dimension}) {table.RowNames[i]} on {table.ColumnNames[j]} expected {expected}, got {actual}");
+                Assert.True(expected == actual, $"{group}({dimension}) {table.RowNames[i]} on {table.ColumnNames[j]} expected {expected}, got {actual}");
             }
         }
     }

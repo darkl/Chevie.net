@@ -1,4 +1,4 @@
-// Sp Green and character tables and odd-characteristic GSp Green tables. See PROVENANCE.md.
+// Green and character tables for Sp and odd-characteristic GSp. See PROVENANCE.md.
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { greenTable, oracle, rootdatum, unipotentClasses, unipotentValues } from './ts-reference.mjs';
@@ -27,6 +27,13 @@ function fromOracle(poly, stride) {
   });
 }
 
+function integerMatrix(rows) {
+  return rows.map(row => row.map(({ a, b }) => {
+    assert.equal(b, '0');
+    return BigInt(a);
+  }));
+}
+
 const tables = [], characters = [];
 for (let dimension = 2; dimension <= 12; dimension += 2) {
   const classes = unipotentClasses(rootdatum('sp', dimension), 3);
@@ -49,11 +56,7 @@ for (let dimension = 2; dimension <= 12; dimension += 2) {
     assert.deepEqual(restrictions, c.unipotent.map(row => row.map(p => fromOracle(p, 2))));
     for (const specialization of c.specializations) {
       const actual = unipotentValues(rootdatum('sp', dimension), Number(specialization.fieldSize)).scalar;
-      const expected = specialization.unipotent.map(row => row.map(({ a, b }) => {
-        assert.equal(b, '0');
-        return BigInt(a);
-      }));
-      assert.deepEqual(actual, expected);
+      assert.deepEqual(actual, integerMatrix(specialization.unipotent));
     }
     assert.deepEqual(rowNames, c.greenRowNames);
     assert.deepEqual(rowBipartitions, c.rowBipartitions);
@@ -135,15 +138,26 @@ save('sp-unipotent-p2.json', evenCharacters);
 // The connected-center root datum for GSp is called csp in TsChevie.
 const similitudes = cases.filter(c => c.family === 'csp');
 assert.deepEqual(similitudes.map(c => c.dimension), [4, 6, 8, 12]);
-const gspTables = [];
+const gspTables = [], gspCharacters = [];
 for (let dimension = 2; dimension <= 12; dimension += 2) {
   const group = rootdatum('csp', dimension);
-  const t = greenTable(unipotentClasses(group, 3));
+  const classes = unipotentClasses(group, 3);
+  const t = greenTable(classes);
+  const u = unipotentValues(classes);
+  const rowSymbols = u.rowSymbols?.map(s => s.rows) ?? [];
+  const restrictions = u.scalar.map(row => row.map(p => terms(p, 1)));
+  assert.deepEqual(u.columnNames, t.columnNames);
+  assert.deepEqual(u.columnPartitions, t.columnPartitions);
+  assert.deepEqual(u.classes, t.classes);
   const { rowNames, columnNames, rowPartitions, columnPartitions } = t;
   const rowBipartitions = t.rowBipartitions ?? [];
   const classSizes = t.cardClass.map(p => terms(p, 1));
   const values = t.scalar.map(row => row.map(p => terms(p, 1)));
+  assert.deepEqual(u.cardClass.map(p => terms(p, 1)), classSizes);
   for (const c of similitudes.filter(c => c.dimension === dimension)) {
+    assert.deepEqual(u.rowNames, c.unipotentRowNames);
+    assert.deepEqual(rowSymbols, c.unipotentSymbols);
+    assert.deepEqual(restrictions, c.unipotent.map(row => row.map(p => fromOracle(p, 2))));
     assert.deepEqual(rowNames, c.greenRowNames);
     assert.deepEqual(rowBipartitions, c.rowBipartitions);
     assert.deepEqual(columnNames, c.columnNames);
@@ -152,16 +166,20 @@ for (let dimension = 2; dimension <= 12; dimension += 2) {
     assert.deepEqual(classSizes, c.classSizes.map(p => fromOracle(p, 2)));
     assert.deepEqual(values, c.green.map(row => row.map(p => fromOracle(p, 2))));
     for (const sample of c.specializations) {
-      const actual = greenTable(group, Number(sample.fieldSize));
-      assert.deepEqual(actual.scalar, sample.green.map(row => row.map(({ a, b }) => {
-        assert.equal(b, '0');
-        return BigInt(a);
-      })));
+      const q = Number(sample.fieldSize);
+      const specialized = unipotentValues(group, q);
+      assert.deepEqual(specialized.scalar, integerMatrix(sample.unipotent));
+      assert.deepEqual(specialized.cardClass.map(String), sample.classSizes);
+      const actual = greenTable(group, q);
+      assert.deepEqual(actual.scalar, integerMatrix(sample.green));
       assert.deepEqual(actual.cardClass.map(String), sample.classSizes);
     }
   }
-  console.log('GSp', dimension, rowNames.length, columnNames.length);
+  console.log('GSp', dimension, rowNames.length, u.rowNames.length, columnNames.length);
+  gspCharacters.push({ dimension, rowNames: u.rowNames, rowPartitions: u.rowPartitions, rowSymbols,
+    values: restrictions });
   gspTables.push({ dimension, rowNames, columnNames, rowPartitions, rowBipartitions,
     columnPartitions, classes: t.classes, classSizes, values });
 }
 save('gsp-green.json', gspTables);
+save('gsp-unipotent.json', gspCharacters);

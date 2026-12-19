@@ -2,23 +2,23 @@ using static Chevie.SymplecticTableData;
 
 namespace Chevie;
 
-/// <summary>Unipotent characters of split Sp on rational unipotent classes.</summary>
+/// <summary>Unipotent characters of split Sp and GSp on rational unipotent classes.</summary>
 /// <remarks>
 /// Entries and class sizes are polynomials in q. Column order matches the Green table
-/// for the same dimension and characteristic.
+/// for the same group, dimension and characteristic.
 /// The identity column has Jordan partition (1,…,1) and need not be first.
 /// </remarks>
 public sealed class SymplecticUnipotentValues
 {
     private readonly LaurentPolynomial[][] values;
 
-    /// <summary>Normalized symbol labels, or the type A labels 11 and 2 for Sp(2).</summary>
+    /// <summary>Normalized symbol labels, or the type A labels 11 and 2 in rank one.</summary>
     public IReadOnlyList<string> RowNames { get; }
 
-    /// <summary>Increasing beta sets in each symbol. Sp(2) has no symbol labels.</summary>
+    /// <summary>Increasing beta sets in each symbol. Rank one has no symbol labels.</summary>
     public IReadOnlyList<(IReadOnlyList<int> Upper, IReadOnlyList<int> Lower)> RowSymbols { get; }
 
-    /// <summary>Character partitions for Sp(2), empty partitions in higher ranks.</summary>
+    /// <summary>Character partitions in rank one, empty partitions in higher ranks.</summary>
     public IReadOnlyList<IReadOnlyList<int>> RowPartitions { get; }
 
     /// <summary>Rational class labels, including component classes.</summary>
@@ -42,10 +42,9 @@ public sealed class SymplecticUnipotentValues
     /// <summary>The character value in q at the zero-based row and class column.</summary>
     public LaurentPolynomial this[int row, int column] => values[row][column];
 
-    internal SymplecticUnipotentValues(int dimension, bool characteristicTwo = false)
+    internal SymplecticUnipotentValues(int dimension, SymplecticFamily family)
     {
-        var data = new SymplecticTableData(dimension,
-            characteristicTwo ? SymplecticFamily.SpCharacteristicTwo : SymplecticFamily.SpOdd);
+        var data = new SymplecticTableData(dimension, family);
         Classes = data.Classes;
         ColumnPartitions = data.ColumnPartitions;
         ColumnNames = data.ColumnNames;
@@ -68,7 +67,7 @@ public sealed class SymplecticUnipotentValues
         RowNames = Array.AsReadOnly(symbols.Select(s => s.Name).ToArray());
         RowSymbols = Array.AsReadOnly(symbols.Select(s => (Freeze(s.Upper), Freeze(s.Lower))).ToArray());
         RowPartitions = Array.AsReadOnly(Enumerable.Repeat(Freeze([]), symbols.Length).ToArray());
-        if (characteristicTwo && almost.Length != symbols.Length)
+        if (family == SymplecticFamily.SpCharacteristicTwo && almost.Length != symbols.Length)
             throw new ArithmeticException("The characteristic-two series must cover every symbol.");
         values = SymplecticCharacters.Transform(symbols, almost);
     }

@@ -77,8 +77,12 @@ use the following additional sources.
   `src/unipotent/green/CentralTorusQuotient.ts`. Series selection and
   component generator order follow `classicalSpringerData` and
   `componentBasis` in `src/unipotent/classical/springer/ClassicalSpringer.ts`.
-- `tests/Chevie.Tests/Fixtures/gsp-green.json` records the public TsChevie
-  Green tables. The generator cross-checks the `csp` cases in the same
+- Character restrictions use the odd-characteristic principal series
+  and family Fourier transform described above for Sp, applied to the
+  rational GSp classes.
+- `gsp-green.json` and `gsp-unipotent.json` in `tests/Chevie.Tests/Fixtures`
+  record the public TsChevie Green and character tables. The generator
+  cross-checks the `csp` cases in the same
   MIT-licensed Chevie.jl `classical-sp.json` reference cited above.
 
 ## Symplectic Green functions and unipotent character values in characteristic two

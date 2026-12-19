@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.13 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.14 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -57,6 +57,7 @@ and memory.
 | `GreenTable.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
+| `UnipotentValues.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
 
 `ClassSizes` always uses q. For GL and GU the Weyl group has type A of
@@ -220,6 +221,24 @@ positive odd defect. For Sp(2), `RowPartitions` gives the type A labels
 almost characters on these classes. The family Fourier transform produces
 all character rows, including cuspidal ones, as rational polynomials in q.
 Half powers of q occur in the generalized Green table.
+
+## Unipotent characters of symplectic similitudes in odd characteristic
+
+```csharp
+using Chevie;
+
+var values = UnipotentValues.GSp(4);
+Console.WriteLine(values.RowNames[5]);       // (0,1,2|)
+Console.WriteLine(values.ColumnNames[3]);    // 211
+Console.WriteLine(values[5, 3].Evaluate(3)); // -3
+Console.WriteLine(values.ClassSizes[3].Evaluate(3)); // 80
+```
+
+The character labels agree with `UnipotentValues.Sp` in the same dimension.
+The columns and class sizes follow `GreenTable.GSp`. For example, in
+GSp(4) the two Sp classes of type (2,1,1) fuse into a single class of size
+q⁴ − 1. The cuspidal character takes the value (q − q²)/2 on this class.
+It distinguishes the two forms of (2,2), taking values 0 and q in column order.
 
 ## Symplectic unipotent characters in characteristic two
 

@@ -30,7 +30,19 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// polynomials in q, including on classes with nontrivial component groups.
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
-    public static SymplecticUnipotentValues Sp(int dimension) => new(dimension);
+    public static SymplecticUnipotentValues Sp(int dimension) =>
+        new(dimension, SymplecticFamily.SpOdd);
+
+    /// <summary>Computes unipotent character values for split GSp(dimension, q) in odd characteristic.</summary>
+    /// <remarks>
+    /// Supply the positive even dimension of the natural space. The character labels
+    /// agree with <see cref="Sp"/>. Columns and class sizes follow <see cref="GreenTable.GSp"/>,
+    /// including rational classes that fuse under symplectic similitudes.
+    /// Entries are exact polynomials in q with rational coefficients.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
+    public static SymplecticUnipotentValues GSp(int dimension) =>
+        new(dimension, SymplecticFamily.GSpOdd);
 
     /// <summary>Computes unipotent character values for split Sp(dimension, q) in characteristic two.</summary>
     /// <remarks>
@@ -40,7 +52,7 @@ public sealed class UnipotentValues : UnipotentClassTable
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
     public static SymplecticUnipotentValues SpCharacteristicTwo(int dimension) =>
-        new(dimension, characteristicTwo: true);
+        new(dimension, SymplecticFamily.SpCharacteristicTwo);
 
     private UnipotentValues(int n, bool unitary) : base(n, unitary, TypeARows.Characters) { }
 }
