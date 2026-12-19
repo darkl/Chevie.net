@@ -47,6 +47,14 @@ which credits Chevie.jl (MIT, see [LICENSES](LICENSES)).
 The fixture generator `eng/oracles/gl-ordinary.mjs` reads the exact
 coefficients and formal arguments of `generalLinearCharacterExpression`.
 
+The PGL descent follows `ProjectiveLinearCharacterExpression` in
+`irreducible/type-a/LinearCharacterDescent.ts` at the same TsChevie
+revision. The scalar order condition comes from
+`catalogs/projective/ProjectiveCatalogOperations.ts`. The checks on
+supplied dual exponents follow `irreducible/type-a/LinearCharacterDomain.ts`.
+The generator `eng/oracles/pgl-ordinary.mjs` uses the projective API
+and the PGL(2, 3) example from `test/type-a-ordinary-descent.test.ts`.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

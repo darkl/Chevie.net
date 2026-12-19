@@ -1,5 +1,5 @@
 // Exact ordinary GL expressions from the pinned TsChevie API (MIT, see PROVENANCE.md).
-import assert from 'node:assert/strict';
+import { characterTerms, coefficients } from './gl-character-data.mjs';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -7,30 +7,6 @@ import { rootdatum } from './ts-reference.mjs';
 
 const { generalLinearCharacterExpression, symbolicElement } =
   await import(pathToFileURL(resolve(process.argv[2], 'dist/index.js')));
-
-function coefficients(p) {
-  if (p.isZero) return [];
-  assert(p.valuation >= 0);
-  return Array.from({ length: p.degree + 1 }, (_, i) => String(p.coefficient(i)));
-}
-
-// Keep the API's factor order. A missing norm is the identity on the source field.
-function powers(argument) {
-  const factors = argument.kind === 'product' ? argument.factors : [argument];
-  return factors.map(node => {
-    const exponent = node.kind === 'power' ? node.exponent : 1;
-    if (node.kind === 'power') node = node.value;
-    const frobeniusPower = node.kind === 'frobenius' ? node.power : 0;
-    if (node.kind === 'frobenius') node = node.value;
-    const normDegree = node.kind === 'norm' ? node.toDegree : node.degree;
-    if (node.kind === 'norm') {
-      assert.equal(node.fromDegree, node.value.degree);
-      node = node.value;
-    }
-    assert.equal(node.kind, 'eigenvalue');
-    return { orbit: node.name, orbitDegree: node.degree, normDegree, frobeniusPower, exponent };
-  });
-}
 
 function sample(row, column) {
   const factors = row.map(([character, degree, partition]) => ({ character, degree, partition }));
@@ -44,9 +20,7 @@ function sample(row, column) {
     ({ name, degree, modulus: coefficients(modulus) }));
   const distinct = e.characterConditions.filter(c => c.kind === 'distinct-dual-orbits')
     .map(c => [c.left, c.right]);
-  const terms = e.terms.map(t => ({
-    coefficient: coefficients(t.coefficient), arguments: t.theta.argument.map(powers),
-  }));
+  const terms = characterTerms(e);
   return { n, factors, primary, coordinates, distinct, degree: coefficients(e.degree), terms };
 }
 

@@ -7,7 +7,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.40 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.41 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -185,6 +185,48 @@ The class retains its own orbit conditions. All labels and q remain
 formal. The default `maximumTerms` of 100,000 bounds the number of torus
 choices and the total number of matched points before cancellation.
 An empty term list represents zero.
+
+### Ordinary PGL characters by descent
+
+`PGLCharacterExpression` uses a GL lift of the class and a GL character
+that is trivial on the center. `Lift` retains the original labels and
+orbit conditions. The degree and ordered terms pass through unchanged.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GLJordanClass(2, new GLPrimary("b", 2, 1));
+var value = new PGLCharacterExpression(label, [new GLCharacterFactor("eta", 2, 1)],
+    scalarOrder: 2);
+Console.WriteLine(value.Degree);
+Console.WriteLine(value.Terms.Count);
+Console.WriteLine(value.Terms[0].Coefficient);
+Console.WriteLine(value.ScalarModulus);
+value.ValidateCharacterExponents(3, [2]);
+// q - 1
+// 2
+// -1
+// q - 1
+```
+
+This cuspidal row has value −η(b) − η(F(b)). The declared `ScalarOrder`
+is the order of the base-field scalars preserving the lifted spectrum
+together with its Jordan partitions. It must divide n. Its realization
+depends on the eigenvalues and remains a condition on the formal lift.
+It contributes no multiplier to the value.
+
+Multiplying a lift by a common scalar c multiplies argument j by
+c raised to the sum of the parts of the jth dual partition. These are
+the entries of `ScalarWeights`. Thus the value is independent of the
+lift whenever the weighted sum of the dual exponents is zero modulo
+`ScalarModulus` (q − 1).
+
+For a supplied prime power q, `ValidateCharacterExponents` checks the
+dual periods, disjointness and this congruence in factor order. The
+example accepts exponent 2 at q = 3. Exponent 1 fails the central
+condition. The check leaves the expression symbolic and assumes q
+is a prime power.
 
 ## Tables on unipotent classes
 

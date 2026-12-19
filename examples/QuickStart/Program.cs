@@ -45,6 +45,14 @@ if (ordinary.Degree != q.Pow(3) + q.Pow(2) + q || ordinary.Terms.Count != 2 ||
     throw new InvalidOperationException("Installed package GL(3) ordinary character check failed.");
 Console.WriteLine($"GL(3) ordinary character of degree {ordinary.Degree} has coefficients {ordinary.Terms[0].Coefficient} and {ordinary.Terms[1].Coefficient}.");
 
+var pgl = new PGLCharacterExpression(new GLJordanClass(2, new GLPrimary("b", 2, 1)),
+    [new GLCharacterFactor("eta", 2, 1)], scalarOrder: 2);
+pgl.ValidateCharacterExponents(3, [2]);
+if (pgl.Degree != q - 1 || pgl.Terms.Count != 2 || pgl.Terms.Any(t => t.Coefficient != -1) ||
+    pgl.ScalarWeights[0] != 1 || pgl.ScalarModulus != q - 1)
+    throw new InvalidOperationException("Installed package PGL(2) character descent check failed.");
+Console.WriteLine($"PGL(2) cuspidal character of degree {pgl.Degree} has {pgl.Terms.Count} terms.");
+
 var green = GreenTable.GL(3);
 var value = green[1, 0];
 if (value != 1 - q.Pow(3) || value.Evaluate(2) != -7)

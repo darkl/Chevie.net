@@ -47,6 +47,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.38` | 478 source/package tests including unipotent characters on supplied GL classes and a mixed GL(6, 3) example |
 | `0.1.0-alpha.39` | 509 source/package tests including formal GL Deligne–Lusztig values and a mixed GL(6) expression |
 | `0.1.0-alpha.40` | 544 source/package tests including GL ordinary character expressions and a GL(3) example |
+| `0.1.0-alpha.41` | 558 source/package tests including symbolic PGL descent and a PGL(2) cuspidal example |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -160,6 +161,21 @@ on selected classes through dimension five. No field size is chosen.
 ```sh
 node eng/oracles/gl-ordinary.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/gl-ordinary.json
+```
+
+### Ordinary PGL characters by descent
+
+`PGLCharacterExpressionTests` compares 11 symbolic expressions in
+dimensions 1–6 with TsChevie, including all 24 coefficients and their
+ordered arguments. The tests check 19 accepted and 21 rejected lists
+of supplied dual exponents, including a character with an empty value
+on the chosen class. Each term's norm powers give the required weights
+under common scalar multiplication. Two scalar-related lifts with
+phases 1/4 and 3/4 yield the same cuspidal value 2 in PGL(2, 3).
+
+```sh
+node eng/oracles/pgl-ordinary.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/pgl-ordinary.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic
