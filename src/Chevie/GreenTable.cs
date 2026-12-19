@@ -4,8 +4,9 @@ namespace Chevie;
 /// <remarks>
 /// GL and GU return polynomials in q. For split Sp in odd characteristic,
 /// <see cref="Sp"/> returns a <see cref="SymplecticGreenTable"/> in v = √q.
-/// <see cref="SpCharacteristicTwo"/> and <see cref="GSpCharacteristicTwo"/> share
-/// the characteristic-two classes and use powers of q.
+/// For odd q, <see cref="GSp"/> and <see cref="PSp"/> share the rational unipotent
+/// classes of GSp and PGSp. In characteristic two all three symplectic factories
+/// use the classes of <see cref="SpCharacteristicTwo"/>. These tables use powers of q.
 /// </remarks>
 public sealed class GreenTable : UnipotentClassTable
 {

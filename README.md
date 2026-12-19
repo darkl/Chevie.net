@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.21 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.22 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -42,8 +42,9 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 
 ## Tables on unipotent classes
 
-Each factory takes the **dimension of the natural space** and builds a full
-table. Indices start at zero. The algorithms work for arbitrary positive rank
+Each factory takes a **dimension** and builds a full table. For the adjoint
+PSp datum use the dimension of the covering symplectic space. Indices
+start at zero. The algorithms work for arbitrary positive rank
 and include the one-dimensional GL and GU tori. The last column below gives
 the range of the checked-in coefficient comparisons. Larger tables are
 computed by the same algorithms and can require substantially more time
@@ -54,15 +55,16 @@ and memory.
 | `GreenTable.GL(n)`, `GreenTable.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `UnipotentValues.GL(n)`, `UnipotentValues.GU(n)` | GL and GU, n ≥ 1 | q | n = 1–10 |
 | `GreenTable.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | v = √q | ranks 1–6, dimensions 2–12 |
-| `GreenTable.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
-| `GreenTable.PSp(2 * n)`, `UnipotentValues.PSp(2 * n)` | Split adjoint PSp datum with rational points PGSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
-| `GreenTable.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
-| `GreenTable.GSpCharacteristicTwo(2 * n)` | Split GSp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
-| `GreenTable.PSpCharacteristicTwo(2 * n)`, `UnipotentValues.PSpCharacteristicTwo(2 * n)` | Split adjoint PSp datum with rational points PGSp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
-| `UnipotentValues.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
-| `UnipotentValues.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
-| `UnipotentValues.GSpCharacteristicTwo(2 * n)` | Split GSp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
+| `GreenTable.GSp(2 * n)`, `UnipotentValues.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
+| `GreenTable.PSp(2 * n)`, `UnipotentValues.PSp(2 * n)` | Split PGSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
+| `GreenTable.SpCharacteristicTwo(2 * n)`, `UnipotentValues.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
+| `GreenTable.GSpCharacteristicTwo(2 * n)`, `UnipotentValues.GSpCharacteristicTwo(2 * n)` | Split GSp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
+| `GreenTable.PSpCharacteristicTwo(2 * n)`, `UnipotentValues.PSpCharacteristicTwo(2 * n)` | Split PGSp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
+
+The `PSp` factories use the full rational adjoint group **PGSp**. For odd q,
+[the image of Sp](#adjoint-psp-in-odd-characteristic) has index two and can
+have more unipotent classes.
 
 `ClassSizes` always uses q. For GL and GU the Weyl group has type A of
 rank n − 1. Tests also check selected identities and labels in dimension 11.
@@ -131,7 +133,7 @@ column label `(10,1)`.
 
 ## Symplectic tables
 
-Pass the natural dimension 2n. Choose the group and characteristic before
+Pass twice the symplectic rank. Choose the group and characteristic before
 evaluating any entries. Each pair of Green and character tables shares
 the same rational columns, including class sizes and Jordan partitions.
 The row indices belong to different bases. The examples below look up
@@ -210,18 +212,19 @@ Neither factory computes a table for the index-two subgroup.
 
 ```csharp
 using System;
+using System.Linq;
 using Chevie;
 
 var adjoint = GreenTable.PSp(2);
+var regular = adjoint.ColumnNames.ToList().IndexOf("2");
 Console.WriteLine(string.Join(", ", adjoint.ColumnNames)); // 11, 2
-Console.WriteLine(adjoint.ClassSizes[1].Evaluate(3));      // 8
-Console.WriteLine(adjoint[0, 0].Evaluate(3));              // 4
+Console.WriteLine(adjoint.ClassSizes[regular].Evaluate(3)); // 8
 
 var characters = UnipotentValues.PSp(4);
-Console.WriteLine(characters.RowNames[5]);               // (0,1,2|)
-Console.WriteLine(characters.ColumnNames[3]);            // 211
-Console.WriteLine(characters.ClassSizes[3].Evaluate(3)); // 80
-Console.WriteLine(characters[5, 3].Evaluate(3));         // -3
+var cuspidal = characters.RowNames.ToList().IndexOf("(0,1,2|)");
+var column = characters.ColumnNames.ToList().IndexOf("211");
+Console.WriteLine(characters.ClassSizes[column].Evaluate(3)); // 80
+Console.WriteLine(characters[cuspidal, column].Evaluate(3));  // -3
 ```
 
 The surviving Springer series have trivial action of the Sp center.
@@ -297,20 +300,19 @@ the same symbols and family Fourier transform as Sp.
 
 ```csharp
 using System;
+using System.Linq;
 using Chevie;
 
 var green = GreenTable.PSpCharacteristicTwo(4);
-Console.WriteLine(string.Join(", ", green.ColumnNames)); // 1111, 22, (22), 211, 4(11), 4(2)
-Console.WriteLine(green.RowNames[5]);                    // C0:|
-Console.WriteLine(green[5, 4].Evaluate(4));              // 4
-Console.WriteLine(green[5, 5].Evaluate(4));              // -4
-Console.WriteLine(green.ClassSizes[5].Evaluate(4));      // 30600
-
 var characters = UnipotentValues.PSpCharacteristicTwo(4);
-Console.WriteLine(characters.RowNames[5]);          // (0,1,2|)
-Console.WriteLine(characters[5, 1].Evaluate(4));    // 2 on 22
-Console.WriteLine(characters[5, 2].Evaluate(4));    // -6 on (22)
-Console.WriteLine(characters[5, 5].Evaluate(4));    // -2 on 4(2)
+var row = green.RowNames.ToList().IndexOf("C0:|");
+var cuspidal = characters.RowNames.ToList().IndexOf("(0,1,2|)");
+var regular = green.ColumnNames.ToList().IndexOf("4(2)");
+var marked = green.ColumnNames.ToList().IndexOf("(22)");
+Console.WriteLine(green.ClassSizes[regular].Evaluate(4));     // 30600
+Console.WriteLine(green[row, regular].Evaluate(4));           // -4
+Console.WriteLine(characters[cuspidal, regular].Evaluate(4)); // -2
+Console.WriteLine(characters[cuspidal, marked].Evaluate(4));  // -6
 ```
 
 ## Coxeter conventions

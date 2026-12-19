@@ -28,6 +28,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.19` | 231 source/package tests including odd-characteristic adjoint PSp character values and a package-only PGSp(4, 3) example |
 | `0.1.0-alpha.20` | 242 source/package tests including characteristic-two adjoint PSp Green tables and a package-only PGSp(4, 4) example |
 | `0.1.0-alpha.21` | 253 source/package tests including characteristic-two adjoint PSp character values and a package-only PGSp(4, 4) example |
+| `0.1.0-alpha.22` | 253 source/package tests with rank-one label and read-only partition checks extended to the GSp and PGSp factories |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
