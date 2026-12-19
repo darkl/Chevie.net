@@ -80,5 +80,17 @@ public sealed class UnipotentValues : UnipotentClassTable
     public static SymplecticUnipotentValues GSpCharacteristicTwo(int dimension) =>
         SpCharacteristicTwo(dimension);
 
+    /// <summary>Computes unipotent character values for the split adjoint PSp datum in characteristic two.</summary>
+    /// <remarks>
+    /// For even q the central isogeny identifies Sp(dimension, q) with PGSp(dimension, q).
+    /// Character symbols and values agree with <see cref="SpCharacteristicTwo"/>.
+    /// Rational classes, epsilon markings and class sizes follow <see cref="GreenTable.PSpCharacteristicTwo"/>.
+    /// Evaluate entries and class sizes at a power of two.
+    /// </remarks>
+    /// <param name="dimension">Positive even dimension of the covering symplectic space, twice the rank.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The dimension is not positive and even.</exception>
+    public static SymplecticUnipotentValues PSpCharacteristicTwo(int dimension) =>
+        SpCharacteristicTwo(dimension);
+
     private UnipotentValues(int n, bool unitary) : base(n, unitary, TypeARows.Characters) { }
 }

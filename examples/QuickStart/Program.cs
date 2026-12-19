@@ -111,3 +111,10 @@ if (evenGspCharacters[cuspidalRow, regular].Evaluate(2) != -1 || evenGspCharacte
     evenGspCharacters.EpsilonZeroParts[marked].Single() != 2 || evenGspCharacters[cuspidalRow, marked].Evaluate(4) != -6)
     throw new InvalidOperationException("Installed package characteristic-two GSp(4) character check failed.");
 Console.WriteLine($"GSp(4) at q = 2 has cuspidal value {evenGspCharacters[cuspidalRow, regular].Evaluate(2)} on class 4(2).");
+
+var evenAdjointCharacters = UnipotentValues.PSpCharacteristicTwo(4);
+if (evenAdjointCharacters.RowNames[5] != "(0,1,2|)" || evenAdjointCharacters.ColumnNames[2] != "(22)" ||
+    evenAdjointCharacters.EpsilonZeroParts[2].Single() != 2 || evenAdjointCharacters.ClassSizes[2].Evaluate(4) != 255 ||
+    evenAdjointCharacters[5, 1].Evaluate(4) != 2 || evenAdjointCharacters[5, 2].Evaluate(4) != -6)
+    throw new InvalidOperationException("Installed package PGSp(4, 4) cuspidal character check failed.");
+Console.WriteLine($"PGSp(4, 4) has cuspidal value {evenAdjointCharacters[5, 2].Evaluate(4)} on class (22).");

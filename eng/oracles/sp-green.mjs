@@ -147,13 +147,11 @@ function evenTablesFor(family, dimension, references) {
 
 const evenTables = [], evenCharacters = [];
 for (let dimension = 2; dimension <= 12; dimension += 2) {
-  // Verify the adjoint Green table independently before sharing the Sp fixture.
+  // Compare the ordered Green and character tables for all three groups before sharing fixtures.
   const sp = evenTablesFor('sp', dimension, evenReferences);
-  const gsp = evenTablesFor('csp', dimension, evenSimilitudes);
-  assert.deepEqual(gsp, sp);
-  const projective = unipotentClasses(rootdatum('psp', dimension), 2);
-  assert.deepEqual(evenGreen(dimension, projective, evenAdjoint), sp.green);
-  console.log('Characteristic two Sp, GSp and adjoint Green tables', dimension, sp.green.rowNames.length,
+  assert.deepEqual(evenTablesFor('csp', dimension, evenSimilitudes), sp);
+  assert.deepEqual(evenTablesFor('psp', dimension, evenAdjoint), sp);
+  console.log('Characteristic two Sp, GSp and PGSp', dimension, sp.green.rowNames.length,
     sp.characters.rowNames.length, sp.green.columnNames.length);
   evenTables.push(sp.green);
   evenCharacters.push(sp.characters);

@@ -23,6 +23,11 @@ public class SymplecticUnipotentTests
     public void GSpMatchesEverySymbolAndMarkedClassInCharacteristicTwo(int dimension) =>
         CheckCharacteristicTwo(dimension, UnipotentValues.GSpCharacteristicTwo(dimension));
 
+    [Theory]
+    [InlineData(2)] [InlineData(4)] [InlineData(6)] [InlineData(8)] [InlineData(10)] [InlineData(12)]
+    public void AdjointPSpMatchesEverySymbolAndMarkedClassInCharacteristicTwo(int dimension) =>
+        CheckCharacteristicTwo(dimension, UnipotentValues.PSpCharacteristicTwo(dimension));
+
     private static void CheckCharacteristicTwo(int dimension, SymplecticUnipotentValues table) =>
         CheckTable(CharacteristicTwoRestrictions.Single(t => t.Dimension == dimension),
             CharacteristicTwo.Single(t => t.Dimension == dimension), table);
@@ -140,6 +145,10 @@ public class SymplecticUnipotentTests
     public void GSpCharacteristicTwoCuspidalRowSeparatesMarkedAndRegularClasses() =>
         CheckCuspidalRow(UnipotentValues.GSpCharacteristicTwo(4), GreenTable.GSpCharacteristicTwo(4));
 
+    [Fact]
+    public void AdjointPSpCharacteristicTwoCuspidalRowSeparatesMarkedAndRegularClasses() =>
+        CheckCuspidalRow(UnipotentValues.PSpCharacteristicTwo(4), GreenTable.PSpCharacteristicTwo(4));
+
     private static void CheckCuspidalRow(SymplecticUnipotentValues table, CharacteristicTwoSymplecticGreenTable green)
     {
         Assert.Equal(green.ColumnNames, table.ColumnNames);
@@ -182,6 +191,11 @@ public class SymplecticUnipotentTests
     [InlineData(-2)] [InlineData(0)] [InlineData(1)] [InlineData(5)]
     public void GSpCharacteristicTwoRequiresPositiveEvenDimension(int dimension) =>
         Assert.Throws<ArgumentOutOfRangeException>(() => UnipotentValues.GSpCharacteristicTwo(dimension));
+
+    [Theory]
+    [InlineData(-2)] [InlineData(0)] [InlineData(1)] [InlineData(5)]
+    public void AdjointPSpCharacteristicTwoRequiresPositiveEvenDimension(int dimension) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => UnipotentValues.PSpCharacteristicTwo(dimension));
 
     [Fact]
     public void SymbolRowsAreReadOnly()

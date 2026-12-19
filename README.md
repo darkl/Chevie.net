@@ -7,7 +7,7 @@ running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.20 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.21 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -58,7 +58,7 @@ and memory.
 | `GreenTable.PSp(2 * n)`, `UnipotentValues.PSp(2 * n)` | Split adjoint PSp datum with rational points PGSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
 | `GreenTable.GSpCharacteristicTwo(2 * n)` | Split GSp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
-| `GreenTable.PSpCharacteristicTwo(2 * n)` | Split adjoint PSp datum with rational points PGSp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
+| `GreenTable.PSpCharacteristicTwo(2 * n)`, `UnipotentValues.PSpCharacteristicTwo(2 * n)` | Split adjoint PSp datum with rational points PGSp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.Sp(2 * n)` | Split Sp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.GSp(2 * n)` | Split GSp(2n, q), n ≥ 1 and q odd | q | ranks 1–6, dimensions 2–12 |
 | `UnipotentValues.SpCharacteristicTwo(2 * n)` | Split Sp(2n, q), n ≥ 1 and q even | q | ranks 1–6, dimensions 2–12 |
@@ -286,13 +286,14 @@ In dimension four the cuspidal Green row takes values q and −q on
 `4(11)` and `4(2)`. The cuspidal character takes q/2 and −q/2 on
 those classes. On the epsilon-zero class `(22)` its value is (q − q²)/2.
 
-### Adjoint PSp Green functions in characteristic two
+### Adjoint PSp in characteristic two
 
 `GreenTable.PSpCharacteristicTwo` uses the same adjoint root datum as
 `GreenTable.PSp`. For even q every projective similitude has a unique
 symplectic representative, so Sp(2n, q) maps isomorphically onto
-PGSp(2n, q). The Green table retains all rational Sp classes, their
-sizes and their epsilon markings.
+PGSp(2n, q). The Green and character tables retain all rational Sp
+classes, their sizes and their epsilon markings. Character rows use
+the same symbols and family Fourier transform as Sp.
 
 ```csharp
 using System;
@@ -304,6 +305,12 @@ Console.WriteLine(green.RowNames[5]);                    // C0:|
 Console.WriteLine(green[5, 4].Evaluate(4));              // 4
 Console.WriteLine(green[5, 5].Evaluate(4));              // -4
 Console.WriteLine(green.ClassSizes[5].Evaluate(4));      // 30600
+
+var characters = UnipotentValues.PSpCharacteristicTwo(4);
+Console.WriteLine(characters.RowNames[5]);          // (0,1,2|)
+Console.WriteLine(characters[5, 1].Evaluate(4));    // 2 on 22
+Console.WriteLine(characters[5, 2].Evaluate(4));    // -6 on (22)
+Console.WriteLine(characters[5, 5].Evaluate(4));    // -2 on 4(2)
 ```
 
 ## Coxeter conventions
