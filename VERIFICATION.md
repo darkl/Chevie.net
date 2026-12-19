@@ -52,6 +52,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.43` | 578 source/package tests including irreducible SL restrictions and split guards |
 | `0.1.0-alpha.44` | 595 source/package tests including PSL descent and central translates |
 | `0.1.0-alpha.45` | 625 source/package tests including ordered SL constituents and exact Gauss products |
+| `0.1.0-alpha.46` | 652 source/package tests including ordered PSL descent and determinant mark transport |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -234,6 +235,22 @@ central action.
 ```sh
 node eng/oracles/psl-ordinary.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/psl-ordinary.json
+```
+
+### Ordered PSL constituents
+
+The ordered SL generator also checks TsChevie’s PSL expressions against
+the same symbolic degrees, Whittaker intervals, compressed coordinates
+and terms. The companion fixture `ordered-psl.json` records the center
+order and descent decision in the same case order. Of 64 rows, 37 descend
+and 27 fail the central character check. The tests compare exact values
+and ordered contributions on all 83 accepted lifts, including the original
+representatives. A separate PSL(4, 3) test moves the determinant origin
+and verifies that the compensating label shift preserves the ordered pair.
+
+```sh
+node eng/oracles/ordered-sl.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/ordered-sl.json tests/Chevie.Tests/Fixtures/ordered-psl.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

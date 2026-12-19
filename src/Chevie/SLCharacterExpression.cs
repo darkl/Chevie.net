@@ -10,6 +10,8 @@ namespace Chevie;
 /// is irreducible precisely when no nonidentity determinant twist preserves the dual row.
 /// Independently, the same ambient class may contain several SL classes.
 /// Use <see cref="IrreduciblePSLValue"/> to require trivial action of the SL center as well.
+/// For split restrictions select an <see cref="OrderedConstituent"/> and call
+/// <see cref="OrderedSLCharacterExpression.SpecializePSL"/> for projective descent.
 /// </remarks>
 public sealed class SLCharacterExpression
 {
@@ -73,7 +75,7 @@ public sealed class SLCharacterExpression
     public int RestrictionIndex(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents)
     {
         ValidateFieldSize(fieldSize);
-        return new GLCharacterSpectrum(Lift.Factors, fieldSize, exponents).RestrictionIndex();
+        return CheckedRestrictionIndex(fieldSize, exponents, descendToPSL: false);
     }
 
     /// <summary>Selects a Whittaker-ordered SL constituent before choosing the field size.</summary>
@@ -134,6 +136,14 @@ public sealed class SLCharacterExpression
         BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents, bool descendToPSL)
     {
         ValidateMarkedClass(fieldSize, phases);
+        if (CheckedRestrictionIndex(fieldSize, exponents, descendToPSL) != 1)
+            throw new NotSupportedException("The restriction splits. An individual SL constituent formula is required.");
+        return (Lift.Degree, Lift.Terms);
+    }
+
+    // Every constituent has the same central action as the original GL row.
+    internal int CheckedRestrictionIndex(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents, bool descendToPSL)
+    {
         var spectrum = new GLCharacterSpectrum(Lift.Factors, fieldSize, exponents);
         if (descendToPSL)
         {
@@ -141,9 +151,7 @@ public sealed class SLCharacterExpression
             if (spectrum.CentralExponent % centerOrder != 0)
                 throw new ArgumentException("The SL center must act trivially for descent to PSL.", nameof(exponents));
         }
-        if (spectrum.RestrictionIndex() != 1)
-            throw new NotSupportedException("The restriction splits. An individual SL constituent formula is required.");
-        return (Lift.Degree, Lift.Terms);
+        return spectrum.RestrictionIndex();
     }
 
     internal (long Prime, int Exponent) ValidateMarkedClass(BigInteger fieldSize, IReadOnlyList<Rational> phases)

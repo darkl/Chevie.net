@@ -94,12 +94,38 @@ public sealed class OrderedSLCharacterExpression
     /// <exception cref="InvalidOperationException">A remaining prime-field Gauss sum exceeds the term limit.</exception>
     /// <exception cref="OverflowException">A required cyclotomic conductor exceeds the supported integer range.</exception>
     public (Rational Degree, Cyclotomic Value, IReadOnlyList<SLTraceContribution> Terms) Specialize(
-        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents) =>
+        SpecializeCore(fieldSize, phases, exponents, descendToPSL: false);
+
+    /// <summary>Evaluates this ordered constituent on PSL(n, q) using a marked determinant-one lift.</summary>
+    /// <param name="fieldSize">A prime power q in the range 2 through 2^53 − 1.</param>
+    /// <param name="phases">Rational phases modulo one in the primary order of the supplied SL lift.</param>
+    /// <param name="exponents">Dual exponents in the original GL factor order.</param>
+    /// <returns>The same degree, value and ordered contributions as on the lift, with no scalar multiplicity.</returns>
+    /// <remarks>
+    /// The dual exponents weighted by partition size must sum to zero modulo gcd(n, q − 1).
+    /// A central scalar preserves the unipotent part. Keep the same determinant mark and Whittaker
+    /// index across lifts. If the origin changes, adjust <see cref="SLCharacterExpression.LabelPower"/>
+    /// to preserve its sum with the supplied origin exponent modulo the class splitting index.
+    /// Use the exponent before reduction modulo <see cref="Order"/> for this adjustment.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">Either list is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The field size or relative class label is invalid.</exception>
+    /// <exception cref="ArgumentException">The SL center acts nontrivially or an SL specialization check fails.</exception>
+    /// <exception cref="InvalidOperationException">A remaining prime-field Gauss sum exceeds the term limit.</exception>
+    /// <exception cref="OverflowException">A required cyclotomic conductor exceeds the supported integer range.</exception>
+    public (Rational Degree, Cyclotomic Value, IReadOnlyList<SLTraceContribution> Terms) SpecializePSL(
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents) =>
+        SpecializeCore(fieldSize, phases, exponents, descendToPSL: true);
+
+    private (Rational Degree, Cyclotomic Value, IReadOnlyList<SLTraceContribution> Terms) SpecializeCore(
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents, bool descendToPSL)
     {
         var field = Source.ValidateMarkedClass(fieldSize, phases);
         if (field.Prime == 2 && AdditiveCharacterSquareClass < 0)
             throw new ArgumentException("All additive scales are squares in characteristic two.", nameof(AdditiveCharacterSquareClass));
-        var dual = domain.ValidateTwist(fieldSize, exponents);
+        var actualOrder = Source.CheckedRestrictionIndex(fieldSize, exponents, descendToPSL);
+        var dual = domain.ValidateTwist(fieldSize, exponents, actualOrder);
         var byName = Source.Lift.Class.Primary.Select((p, i) => (p.Orbit, Phase: phases[i]))
             .ToDictionary(x => x.Orbit, x => x.Phase);
         var result = new List<SLTraceContribution>(Terms.Count);

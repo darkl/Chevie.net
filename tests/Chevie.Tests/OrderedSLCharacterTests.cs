@@ -20,6 +20,13 @@ public class OrderedSLCharacterTests
     private sealed record Sample(Factor[] Factors, Primary[] Primary, int Q, int[] Exponents,
         int Order, int[] Permutation, int LabelPower, int OriginPower, int SquareClass, Row[] Rows);
 
+    private sealed record Descent(int Q, int Order, int LabelPower, int OriginPower, int[] Exponents,
+        int CenterOrder, bool Descends);
+
+    private static readonly Descent[] Descents = JsonSerializer.Deserialize<Descent[]>(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ordered-psl.json")),
+        new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
+
     private static readonly Sample[] Samples = JsonSerializer.Deserialize<Sample[]>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ordered-sl.json")),
         new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;
@@ -28,16 +35,21 @@ public class OrderedSLCharacterTests
 
     private static LaurentPolynomial Polynomial(string[] coefficients) => new(coefficients.Select(Rational.Parse));
 
+    private static SLCharacterExpression Expression(Sample s)
+    {
+        var n = s.Primary.Sum(p => p.Degree * p.Partition.Sum());
+        var label = new GLJordanClass(n, s.Primary.Select(p =>
+            new GLPrimary(p.Orbit, p.Degree, p.Partition)).ToArray());
+        var factors = s.Factors.Select(f => new GLCharacterFactor(f.Character, f.Degree, f.Partition)).ToArray();
+        return new SLCharacterExpression(label, factors, s.LabelPower);
+    }
+
     [Theory]
     [MemberData(nameof(Cases))]
     public void MatchesOrderedFourierComponentsAndExactValues(int index)
     {
         var s = Samples[index];
-        var n = s.Primary.Sum(p => p.Degree * p.Partition.Sum());
-        var label = new GLJordanClass(n, s.Primary.Select(p =>
-            new GLPrimary(p.Orbit, p.Degree, p.Partition)).ToArray());
-        var factors = s.Factors.Select(f => new GLCharacterFactor(f.Character, f.Degree, f.Partition)).ToArray();
-        var sl = new SLCharacterExpression(label, factors, s.LabelPower);
+        var sl = Expression(s);
         var phases = s.Primary.Select(p => Rational.Parse(p.Phase)).ToArray();
         var exponents = s.Exponents.Select(x => new BigInteger(x)).ToArray();
         Assert.Throws<NotSupportedException>(() => sl.IrreducibleValue(s.Q, phases, exponents));
@@ -81,6 +93,78 @@ public class OrderedSLCharacterTests
                 Assert.Equal(expected.Gauss.Number(), exact.Gauss);
             }
         }
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void ChecksDescentOnEachOrderedRowAndCentralTranslate(int index)
+    {
+        Assert.Equal(Samples.Length, Descents.Length);
+        var s = Samples[index];
+        var d = Descents[index];
+        Assert.Equal((s.Q, s.Order, s.LabelPower, s.OriginPower), (d.Q, d.Order, d.LabelPower, d.OriginPower));
+        Assert.Equal(s.Exponents, d.Exponents);
+        var sl = Expression(s);
+        var phases = s.Primary.Select(p => Rational.Parse(p.Phase)).ToArray();
+        var exponents = s.Exponents.Select(x => new BigInteger(x)).ToArray();
+        foreach (var row in s.Rows)
+        {
+            var f = sl.OrderedConstituent(s.Order, row.Index, s.Permutation, s.OriginPower, s.SquareClass);
+            var ambient = f.Specialize(s.Q, phases, exponents);
+            Assert.Equal(row.Value.Number(), ambient.Value);
+            if (!d.Descends)
+            {
+                Assert.Throws<ArgumentException>("exponents", () => f.SpecializePSL(s.Q, phases, exponents));
+                continue;
+            }
+
+            for (var k = 0; k < d.CenterOrder; k++)
+            {
+                var translated = phases.Select(x => x + new Rational(k, d.CenterOrder)).ToArray();
+                var result = f.SpecializePSL(s.Q, translated, exponents);
+                Assert.Equal(Polynomial(row.Degree).Evaluate(s.Q), result.Degree);
+                Assert.Equal(row.Value.Number(), result.Value);
+                Assert.Equal<SLTraceContribution>(ambient.Terms, result.Terms);
+            }
+        }
+    }
+
+    [Fact]
+    public void TransportingTheCompanionOriginPreservesTheOrderedPair()
+    {
+        // For the companion of (t² + 1)² over F₃ the unipotent Jordan basis
+        // has determinant −1. Moving to standard chains shifts the relative label.
+        var label = new GLJordanClass(4, new GLPrimary("b", 2, 2));
+        Cyclotomic Value(int index, int power, int origin, int numerator) =>
+            new SLCharacterExpression(label, [new("eta", 2, 2)], power)
+                .OrderedConstituent(2, index, [1, 0], origin)
+                .SpecializePSL(3, [new(numerator, 4)], [2]).Value;
+
+        for (var j = 0; j < 2; j++)
+        {
+            var companion = Value(j, 0, 1, 1);
+            Assert.Equal((Cyclotomic)(3 * j), companion);
+            Assert.Equal(companion, Value(j, 0, 1, 3));
+            Assert.Equal(companion, Value(j, 1, 0, 3));
+            Assert.NotEqual(companion, Value(j, 0, 0, 3));
+        }
+    }
+
+    [Fact]
+    public void DescentChecksTheCenterEvenOnAnEmptySumAndKeepsTheTwistGuard()
+    {
+        var label = new GLJordanClass(2, new GLPrimary("b", 2, 1));
+        var principal = new SLCharacterExpression(label, [new("a", 1, 1), new("c", 1, 1)]);
+        var f = principal.OrderedConstituent(2, 0, [1, 0], 0);
+        Assert.Empty(f.Terms);
+        Assert.Throws<ArgumentException>("exponents", () => f.SpecializePSL(3, [new(1, 4)], [0, 1]));
+
+        var triple = new SLCharacterExpression(new GLJordanClass(3, new GLPrimary("x", 1, 3)),
+            [new("a", 1, 1), new("b", 1, 1), new("c", 1, 1)]);
+        var wrong = triple.OrderedConstituent(3, 0, [2, 0, 1], 0);
+        Assert.Throws<ArgumentException>("exponents", () => wrong.SpecializePSL(4, [0], [0, 1, 2]));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Cuspidal(2).OrderedConstituent(2, 0, [1, 0], 0).SpecializePSL(3, [0], [2]));
     }
 
     private static void CheckComponent(Component expected, SLTraceComponent actual)

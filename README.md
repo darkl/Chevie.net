@@ -7,7 +7,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.45 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.46 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -53,7 +53,8 @@ to each calculation below.
 | One ordinary PGL character value | [`PGLCharacterExpression`](#ordinary-pgl-characters-by-descent) | Dual row trivial on the center and the scalar stabilizer order of the GL lift |
 | One irreducible restriction to SL | [`SLCharacterExpression`](#irreducible-restrictions-to-sl) | Dual row, relative class label and supplied phases and exponents at q |
 | One ordered SL constituent | [`SLCharacterExpression.OrderedConstituent`](#ordered-sl-constituents) | SL labels, self-twist order and permutation, Whittaker index and determinant origin |
-| One ordinary PSL character value | [`SLCharacterExpression.IrreduciblePSLValue`](#descent-from-sl-to-psl) | SL labels for an irreducible restriction trivial on the SL center |
+| One irreducible restriction on PSL | [`SLCharacterExpression.IrreduciblePSLValue`](#descent-from-sl-to-psl) | SL labels for an irreducible restriction trivial on the SL center |
+| One ordered PSL constituent | [`OrderedSLCharacterExpression.SpecializePSL`](#ordered-psl-constituents) | Ordered SL row and a marked determinant-one lift |
 
 Supply one name per Frobenius orbit of nonzero eigenvalues. Each
 `GLPrimary` takes the name, the exact orbit length and the Jordan block
@@ -372,8 +373,39 @@ In PSL(2, 5), h = 2. The phases 1/6 and 2/3 differ by the central
 scalar −1. Both give the same value 1 for exponent 2 in the symbolic
 sum −η(b) − η(F(b)). Exponent 1 fails the center check. The GL center
 has order 4 here, so exponent 2 would also fail the PGL descent check.
-The PSL method rejects split restrictions even when the center acts
-trivially.
+`IrreduciblePSLValue` rejects split restrictions even when the center
+acts trivially. Use the ordered method below to select a constituent.
+
+### Ordered PSL constituents
+
+For a split restriction, select the SL constituent in Whittaker order
+and call `SpecializePSL`. All constituents have the central character
+of the original GL row. They descend together when the center check
+above passes. The symbolic degree, Fourier terms and Gauss factors carry
+over unchanged. Each value is taken once on a marked SL lift.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GLJordanClass(4, new GLPrimary("b", 2, 2));
+var sl = new SLCharacterExpression(label, [new("eta", 2, 2)], labelPower: 0);
+var first = sl.OrderedConstituent(2, 0, [1, 0], originPower: 1);
+var second = sl.OrderedConstituent(2, 1, [1, 0], originPower: 1);
+Console.WriteLine(first.SpecializePSL(3, phases: [new Rational(1, 4)], exponents: [2]).Value);
+Console.WriteLine(second.SpecializePSL(3, phases: [new Rational(1, 4)], exponents: [2]).Value);
+// 0
+// 3
+```
+
+Multiplying the lift by −1 changes the phase to 3/4 and leaves the
+unipotent part unchanged. Keep the same determinant mark and constituent
+index. If you also change the origin, compensate in the relative class
+label so its sum with the original Jordan determinant exponent stays
+fixed modulo the class splitting index. Here switching from the companion
+origin to standard chains requires `originPower: 0` and `labelPower: 1`.
+Leaving the label at zero exchanges the two values. The caller supplies
+both markings because the eigenvalue phases alone do not determine them.
 
 ## Tables on unipotent classes
 

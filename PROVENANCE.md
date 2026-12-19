@@ -80,6 +80,13 @@ to the quadratic sum. The generator `eng/oracles/ordered-sl.mjs`
 uses the public ordered SL API and cases from `test/ordered-sl-values.test.ts`,
 including the Whittaker and determinant-origin conventions.
 
+Ordered PSL descent combines the central condition in
+`LinearCharacterDescent.ts` with the ordered trace checks in
+`LinearTraceDomain.ts`. The lift and determinant-mark conventions
+follow TsChevie’s `docs/split-sl-traces.md` and
+`docs/type-a-character-values.md`. The same generator checks the
+ordered PSL values on every central translate of each accepted lift.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)
