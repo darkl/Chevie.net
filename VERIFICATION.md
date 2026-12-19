@@ -75,6 +75,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.66` | 1432 source/package tests including Sp argument order, mark order and expansion limits |
 | `0.1.0-alpha.67` | 1528 source/package tests including ordered Sp characters with uniform dual −1 factors |
 | `0.1.0-alpha.68` | 1622 source/package tests including the full dual −1 Fourier transform for Sp |
+| `0.1.0-alpha.69` | 1729 source/package tests including simultaneous nonuniform Sp factors at dual ±1 |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -590,9 +591,18 @@ signed half-defect ±2. On the two mixed Sp(8) classes these projections
 recover opposite nonzero corrections of magnitude q³. Cases in Sp(18)
 exercise both placements of heights two and three.
 
+The combined-symbol fixture adds 105 cases with nonuniform positive
+rows of ranks two, three and six. Its 492 terms include 110 with fixed
+quadratic powers and 410 with nonzero Gauss coefficients. In Sp(14),
+summing the coefficient of eta(x1) over the eight rational components
+of (6,4,2) with the product of the first and last component signs
+isolates the column pair (a,b) = (1,2). The two branches give q⁷ and
+−q⁷, with zero Gauss coefficient. Both transforms are needed for this
+height-three local trace.
+
 ```sh
 node eng/oracles/sp-involution-series.mjs ../ts-green
-git diff --exit-code -- tests/Chevie.Tests/Fixtures/{sp-involution-series,sp-nonuniform-orthogonal}.json
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/{sp-involution-series,sp-nonuniform-orthogonal,sp-combined-symbols}.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

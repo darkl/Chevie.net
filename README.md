@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.68 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.69 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -856,7 +856,7 @@ The same profile supplies the class invariants and each character calculation.
 | [GL and GU dual factors](#sp-characters-with-gl-and-gu-dual-factors) | `SpLeviCharacterExpression` | Named factors in supplied order |
 | [Any residual row at dual +1](#nonuniform-residual-sp-characters) | `SpResidualCharacter` | Full unipotent catalog of the residual rank |
 | [Uniform rows only](#uniform-residual-sp-characters) | `SpUniformResidual` | Same indices, restricted to singleton Fourier families |
-| [Ordered orthogonal factors at dual −1](#ordered-orthogonal-factors-for-sp) | `SpOrthogonalCharacterExpression` | Ordered beta sets and optional uniform row at dual +1 |
+| [Ordered orthogonal factors at dual −1](#ordered-orthogonal-factors-for-sp) | `SpOrthogonalCharacterExpression` | Ordered beta sets and any row at dual +1 |
 
 On the class side both eigenvalues +1 and −1 can occur, each with its own
 rational unipotent label.
@@ -1146,9 +1146,19 @@ one row, the Fourier expansion has 2ˢ columns, subject to the
 `SpUniformOrthogonalSymbol` and its `SpInvolutionSeriesExpression`
 constructor restrict s to zero or two.
 
-At dual +1, omit the row for rank zero or supply a `SpUniformResidual`
-of rank r. The GL and GU factors fill rank n − j − r. Nonuniform dual
-+1 rows are available only when the dual −1 space is absent.
+At dual +1, omit the row for rank zero or supply a `SpResidualCharacter`
+of rank r in the full unipotent catalog order. Both factors can be
+nonuniform. The positive family identifies transposed symbols, giving
+2^(s − 1) columns for s single entries on that side. The GL and GU
+factors fill rank n − j − r. Read the supplied positive row through
+`PositiveCharacter`. The `Positive` property returns the uniform selector
+only when the caller supplied a `SpUniformResidual`.
+
+With j = 0 use `SpLeviCharacterExpression`. Together these entry points
+cover the ordinary parameter families for split Sp in odd characteristic
+on supplied Jordan profiles. They return symbolic expressions. Field
+specialization, class enumeration and projective descent are separate
+operations outside these entry points.
 
 Each term multiplies the free determinant characters in `Arguments`
 by the fixed `QuadraticPowers` and the coefficient A(q) + G B(q).
@@ -1200,6 +1210,31 @@ foreach (var branch in row.Branches)
 }
 // q = 1 mod 4 gives 4A = q^3 + q, 2B = -q.
 // q = 3 mod 4 gives 4A = -q^3 - q, 2B = -q.
+```
+
+#### Combining two nonuniform rows in Sp(14)
+
+The rank-two row at dual +1 and the ordered rank-four symbol at dual
+−1 leave rank one for the free character `eta`. On this class the
+first term multiplies `eta(x1)`. Its q⁷ contribution requires both
+higher-defect columns.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new SpJordanClass(14, [new(1, 1, 1)], new SpSelfDualBlock(1, 6, "642(11,11,11)"));
+var positive = new SpResidualCharacter(rank: 2, characterIndex: 5);
+var negative = new SpOrthogonalSymbol([0, 1, 2], [3]);
+var row = new SpOrthogonalCharacterExpression(label, negative, [new("eta", 1, 1, 1)], positive);
+row.ValidateParameters(5, phases: [new(1, 4)], exponents: [1]);
+foreach (var branch in row.Branches)
+{
+    var term = branch.Terms[0];
+    Console.WriteLine($"q = {branch.QMod4} mod 4 gives 8A = {8 * term.RationalPart}, 8B = {8 * term.GaussCoefficient}.");
+}
+// q = 1 mod 4 gives 8A = q^7 - q^4, 8B = q^5 - q^4.
+// q = 3 mod 4 gives 8A = -q^7 - q^4, 8B = q^5 + q^4.
 ```
 
 ## Tables on unipotent classes

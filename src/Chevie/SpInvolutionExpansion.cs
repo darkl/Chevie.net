@@ -16,7 +16,7 @@ internal static class SpInvolutionExpansion
     private readonly record struct Core(Piece Positive, Piece Negative, SpInvolutionSupport Support, Rational Weight);
 
     internal static (LaurentPolynomial, IReadOnlyList<SpInvolutionBranch>) Compute(SpJordanClass label,
-        SpOrthogonalSymbol negative, SpUniformResidual? positive, IReadOnlyList<SpCharacterFactor> factors,
+        SpOrthogonalSymbol negative, SpResidualCharacter? positive, IReadOnlyList<SpCharacterFactor> factors,
         int leviSign, int maximumTerms)
     {
         var outer = LinearExpansion(factors, maximumTerms);
@@ -36,7 +36,7 @@ internal static class SpInvolutionExpansion
                     throw new InvalidOperationException("The combined torus expansion exceeds maximumTerms.");
                 SpTorusPoints.Cycle[] cycles = [.. piece.Cycles, .. core.Positive.Cycles, .. core.Negative.Cycles];
                 var weight = core.Weight * piece.Weight * leviSign;
-                if (support.HalfDefect == 0)
+                if (support.TotalRank == 0)
                 {
                     var lengths = cycles.Select(c => c.Length * c.Sign).ToArray();
                     var (sign, value) = SpTorusGreen.SpDegree(label.Dimension / 2, lengths);
@@ -112,21 +112,21 @@ internal static class SpInvolutionExpansion
     }
 
     private static IEnumerable<Core> OrderedTerms(SpOrthogonalSymbol negative,
-        SpUniformResidual? positive, int maximumTerms)
+        SpResidualCharacter? positive, int maximumTerms)
     {
         var weyl = new SignedCharacters();
-        // Singleton positive families have defect one and a unit Fourier row.
-        var rank = positive?.Rank ?? 0;
-        var index = positive?.CharacterIndex ?? 0;
-        var shape = weyl.Bipartitions(rank)[rank == 1 ? 1 - index : index];
         var count = 0;
-        foreach (var (pair, b, coefficient) in negative.FourierColumns(maximumTerms))
+        var family = positive?.Family ?? SpSymbolFourier.RankZero;
+        // Keep both Fourier choices until the local supports and cycle
+        // signs are known. Their order fixes the first occurrence of each tuple.
+        foreach (var (first, a, firstWeight) in family.Columns(maximumTerms))
+        foreach (var (second, b, secondWeight) in negative.Family.Columns(maximumTerms))
         {
-            // At positive defect one, the twist exponents are b and b + [b < 0] + 1.
-            var support = new SpInvolutionSupport(b);
+            var support = new SpInvolutionSupport(a, b);
             var rightTwist = b + (b < 0 ? 1 : 0) + 1;
-            foreach (var left in SignedTerms(weyl, shape, b % 2 != 0))
-            foreach (var right in SignedTerms(weyl, pair, rightTwist % 2 != 0))
+            var coefficient = firstWeight * secondWeight;
+            foreach (var left in SignedTerms(weyl, first, (a + b) % 2 != 0))
+            foreach (var right in SignedTerms(weyl, second, rightTwist % 2 != 0))
             {
                 if (++count > maximumTerms)
                     throw new InvalidOperationException("The ordered symbol expansion exceeds maximumTerms.");

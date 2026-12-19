@@ -351,6 +351,21 @@ foreach (var branch in spOrthogonal.Branches)
     Console.WriteLine($"Sp(8) at q = {branch.QMod4} mod 4 gives 4A = {4 * term.RationalPart}.");
 }
 
+var spCombined = new SpOrthogonalCharacterExpression(
+    new SpJordanClass(14, [new(1, 1, 1)], new SpSelfDualBlock(1, 6, "642(11,11,11)")),
+    new SpOrthogonalSymbol([0, 1, 2], [3]), [new("eta", 1, 1, 1)], new SpResidualCharacter(2, 5));
+spCombined.ValidateParameters(5, phases: [new(1, 4)], exponents: [1]);
+foreach (var branch in spCombined.Branches)
+{
+    var term = branch.Terms[0];
+    var delta = branch.QMod4 == 1 ? 1 : -1;
+    if (spCombined.PositiveCharacter?.RowName != "(0,1,2|)" || term.Arguments[0][0].Orbit != "x1" ||
+        8 * term.RationalPart != delta * q.Pow(7) - q.Pow(4) ||
+        8 * term.GaussCoefficient != q.Pow(5) - delta * q.Pow(4))
+        throw new InvalidOperationException("Installed package Sp(14) combined character check failed.");
+    Console.WriteLine($"Sp(14) at q = {branch.QMod4} mod 4 gives 8A = {8 * term.RationalPart}.");
+}
+
 var spLabel = new SpJordanClass(8, [new(2, -1, 1)], new SpSelfDualBlock(-1, 2, "22(11)"));
 var spExpression = new SpDeligneLusztigExpression(spLabel, [0, 1], ["eta", "psi", "tau"]);
 if (!spExpression.CharacterModuli.SequenceEqual([q.Pow(2) + 1, q - 1, q - 1]) ||

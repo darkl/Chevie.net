@@ -1,5 +1,3 @@
-using System.Numerics;
-
 namespace Chevie;
 
 // Waldspurger §2.1 via TsChevie ClassicalSymbolExpansion.ts and
@@ -12,8 +10,7 @@ namespace Chevie;
 /// </remarks>
 public class SpOrthogonalSymbol
 {
-    private readonly int[] singles;
-    private readonly int[] doubles;
+    internal SpSymbolFourier Family { get; }
 
     /// <summary>First increasing beta set in the chosen extension.</summary>
     public IReadOnlyList<int> Upper { get; }
@@ -28,7 +25,7 @@ public class SpOrthogonalSymbol
     public int WittSign { get; }
 
     /// <summary>True if at most two entries occur in just one row.</summary>
-    public bool IsUniform => singles.Length <= 2;
+    public bool IsUniform => Family.IsUniform;
 
     /// <summary>Copies the ordered beta sets and derives the rank and Witt sign.</summary>
     /// <exception cref="ArgumentNullException">A row is null.</exception>
@@ -45,8 +42,7 @@ public class SpOrthogonalSymbol
         if (rank < 1 || rank > int.MaxValue)
             throw new ArgumentException("The orthogonal symbol must have positive rank representable as an integer.");
         Rank = (int)rank;
-        doubles = Upper.Intersect(Lower).ToArray();
-        singles = Upper.Concat(Lower).Except(doubles).Order().ToArray();
+        Family = new(Upper, Lower);
     }
 
     private static IReadOnlyList<int> Snapshot(IReadOnlyList<int> row, string parameter)
@@ -57,41 +53,5 @@ public class SpOrthogonalSymbol
             if (copy[i] < 0 || i > 0 && copy[i] <= copy[i - 1])
                 throw new ArgumentException("Beta sets must be strictly increasing and nonnegative.", parameter);
         return Array.AsReadOnly(copy);
-    }
-
-    // Enumerate all placements of the singles, upper first. The alternating
-    // reference subset contains singles 2, 4, ... in increasing order.
-    internal IEnumerable<(Bipartition Pair, int HalfDefect, Rational Weight)> FourierColumns(int maximumTerms)
-    {
-        var count = singles.Length;
-        if (count >= 31 || (1 << count) > maximumTerms)
-            throw new InvalidOperationException("The Fourier family exceeds maximumTerms.");
-        var denominator = 1 << (count / 2);
-        var reference = 0u;
-        var original = 0u;
-        for (var i = 0; i < count; i++)
-        {
-            reference = (reference << 1) | (uint)(i % 2);
-            original = (original << 1) | (Upper.Contains(singles[i]) ? 1u : 0u);
-        }
-        original ^= reference;
-        for (var mask = (1 << count) - 1; mask >= 0; mask--)
-        {
-            var top = doubles.ToList();
-            var bottom = doubles.ToList();
-            for (var i = 0; i < count; i++)
-                ((mask & (1 << (count - 1 - i))) != 0 ? top : bottom).Add(singles[i]);
-            // For the two subsets M and N relative to the alternating row,
-            // the ordered Fourier sign is (−1)^(|M||N| + |M ∩ N|).
-            var dual = (uint)mask ^ reference;
-            var parity = BitOperations.PopCount(original) * BitOperations.PopCount(dual)
-                + BitOperations.PopCount(original & dual);
-            var b = (top.Count - bottom.Count) / 2;
-            if (b < 0) (top, bottom) = (bottom, top);
-            yield return (new(Partition(top), Partition(bottom)), b, new Rational(parity % 2 == 0 ? 1 : -1, denominator));
-        }
-
-        static int[] Partition(IEnumerable<int> row) =>
-            row.Order().Select((entry, i) => entry - i).Where(x => x > 0).Reverse().ToArray();
     }
 }

@@ -10,6 +10,7 @@ namespace Chevie;
 public class SpResidualCharacter
 {
     private readonly Rational[] fourier;
+    internal SpSymbolFourier Family { get; }
 
     /// <summary>Rank r of the residual symplectic factor.</summary>
     public int Rank { get; }
@@ -33,22 +34,15 @@ public class SpResidualCharacter
         ArgumentOutOfRangeException.ThrowIfNegative(characterIndex);
         Rank = rank;
         CharacterIndex = characterIndex;
-        if (rank == 1)
-        {
-            var names = BCLabels.RankOne(includeCuspidal: false).Names;
-            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(characterIndex, names.Count);
-            RowName = names[characterIndex];
-            IsUniform = true;
-            fourier = new Rational[2];
-            fourier[1 - characterIndex] = Rational.One;
-            return;
-        }
-
         var symbols = BCCharacters.Symbols(rank, new SignedCharacters());
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(characterIndex, symbols.Length);
-        RowName = symbols[characterIndex].Name;
-        fourier = BCCharacters.FourierRow(symbols, characterIndex);
-        IsUniform = fourier[characterIndex] == Rational.One;
+        // Rank one uses the partition order 11, 2 in the public catalog.
+        var index = rank == 1 ? 1 - characterIndex : characterIndex;
+        var symbol = symbols[index];
+        RowName = rank == 1 ? BCLabels.RankOne(includeCuspidal: false).Names[characterIndex] : symbol.Name;
+        Family = new(symbol.Upper, symbol.Lower);
+        fourier = BCCharacters.FourierRow(symbols, index);
+        IsUniform = fourier[index] == Rational.One;
     }
 
     // The Fourier columns occur in defect order, then signed Weyl order.

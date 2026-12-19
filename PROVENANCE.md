@@ -286,6 +286,15 @@ Gauss root powers leaves q to the power floor(b²/2) and one Gauss root
 for odd b. The sign includes the split normalization for each height
 congruent to two modulo four, as in `InvolutionSeriesPositions.ts`.
 
+For general positive rows, `ClassicalSymbolExpansion.ts` identifies
+transposes on the odd-defect side and retains the longer row first.
+For defects 2a + 1 and 2b, put c = (−1)ᵃ b and H(x) = max(x, −x − 1).
+The local heights are H(a − c) and H(a + c) in root order +1, −1.
+Their triangular ranks sum to a(a + 1) + b². The two signed Weyl
+averages use the coordinate sign to the powers a + b and
+b + [b < 0] + 1, respectively, following the
+[combined formula](https://github.com/darkl/TsChevie/blob/b571793bf14802032bca49727c4fa7492c8331e7/docs/symplectic-character-formulas.md#the-formula).
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

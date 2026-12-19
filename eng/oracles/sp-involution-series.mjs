@@ -9,7 +9,7 @@ import { coefficients } from './gl-character-data.mjs';
 import { power } from './sp-character-data.mjs';
 
 const dist = pathToFileURL(resolve(process.argv[2], 'dist') + '/');
-const { symplecticClassTypes, symplecticInvolutionSeriesExpression, ClassicalSymbol } =
+const { symplecticClassTypes, symplecticInvolutionSeriesExpression, ClassicalSymbol, unipotentCharacters } =
   await import(new URL('index.js', dist));
 
 const samples = [];
@@ -142,3 +142,53 @@ const six = [[0, 1, 2, 3, 4, 5], []];
 sample(six, [], [['plus', 6, '642(11,11,11)'], reversed]);
 sample(other(six), [], [chain, ['minus', 6, '642(11,11,11)']]);
 save('sp-nonuniform-orthogonal');
+
+// Positive labels use the full unipotent catalog order. A change in the
+// generating series or the symbol order changes the selected row.
+function positiveRow(rank, index) {
+  const catalog = unipotentCharacters(rootdatum('sp', 2 * rank));
+  const { symbol } = catalog.characters[index].parameter;
+  assert(catalog.families.some(f => f.characterIndices.length > 1 && f.characterIndices.includes(index)));
+  return { rank, index, rows: symbol.rows, rowName: symbol.toString() };
+}
+
+const cuspidal = positiveRow(2, 5);
+const large = ['plus', 6, '642(11,11,11)'];
+const largeMinus = ['minus', 6, '642(11,11,11)'];
+// At (a,b) = (1,2) the two heights are (3,0). Vary all eight
+// rational components to isolate the height-three trace on a mixed class.
+for (const first of ['11', '2'])
+  for (const second of ['11', '2'])
+    for (const third of ['11', '2'])
+      sample(nonsplit, mixed, [['plus', 6, `642(${first},${second},${third})`]], free, cuspidal);
+
+for (const order of [split, other(split), nonsplit, other(nonsplit)]) {
+  sample(order, [[1, -1, 1]], [largeMinus], [['eta', 1, -1, 1]], cuspidal);
+  sample(order, [], [chain, reversed], [], cuspidal);
+  sample(order, [[1, 1, 1], [1, -1, 1]], [chain, minus], [], positiveRow(2, 0));
+  sample(order, mixed, [large], free, positiveRow(2, 4));
+}
+
+// Exercise the complete rank-two positive family with both orders and
+// Witt forms of a plane, including the one-sided Gauss correction.
+for (const index of [0, 1, 4, 5]) {
+  const row = positiveRow(2, index);
+  for (const order of [plane, other(plane), anisotropic, other(anisotropic)]) {
+    sample(order, [], [chain], [], row);
+    sample(order, [], [reversed], [], row);
+    sample(order, mixed, [plus, minus], [], row);
+    sample(order, [[1, -1, 1]], [chain], [['eta', 1, -1, 1]], row);
+  }
+}
+
+for (const row of [positiveRow(3, 0), positiveRow(3, 10), positiveRow(3, 11)]) {
+  sample([[1], [1]], mixed, [chain, minus], [], row);
+  sample([[0], [2]], [[1, 1, 1], [1, -1, 1]], [chain], [], row);
+  sample(plane, [[1, 1, 2]], [chain, minus], [['eta', 1, 1, 2]], row);
+  sample(anisotropic, [[2, -1, 1]], [plus, reversed], [['psi', 2, -1, 1]], row);
+  sample(plane, [[1, -1, 1], [1, 1, 1]], [chain, minus],
+    [['zeta', 1, -1, 1], ['alpha', 1, 1, 1]], row);
+}
+sample(plane, [], [large, minus], [], positiveRow(6, 85));
+sample(other(anisotropic), [], [plus, largeMinus], [], positiveRow(6, 85));
+save('sp-combined-symbols');

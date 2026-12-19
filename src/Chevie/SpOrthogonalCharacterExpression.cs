@@ -4,7 +4,7 @@ namespace Chevie;
 
 /// <summary>An individual ordinary Sp(2n, q) character with a positive-rank dual −1 factor for odd q.</summary>
 /// <remarks>
-/// Use ordered beta sets for the negative factor and an optional uniform row at dual +1.
+/// Use ordered beta sets for the negative factor and an optional unipotent row at dual +1.
 /// The class eigenvalues ±1 carry independent rational labels. Their ranks may differ
 /// from the ranks of the dual factors. The character is conditional on full, disjoint
 /// reciprocal orbits for the free factors and on realization of the class profile.
@@ -17,8 +17,11 @@ public class SpOrthogonalCharacterExpression
     /// <summary>Ordered symbol of the positive-rank dual −1 space.</summary>
     public SpOrthogonalSymbol NegativeSymbol { get; }
 
-    /// <summary>Uniform unipotent row at dual +1, or null for rank zero.</summary>
-    public SpUniformResidual? Positive { get; }
+    /// <summary>The supplied uniform selector, or null when another selector or no row was supplied.</summary>
+    public SpUniformResidual? Positive => PositiveCharacter as SpUniformResidual;
+
+    /// <summary>The supplied dual +1 row in full catalog order, or null for rank zero.</summary>
+    public SpResidualCharacter? PositiveCharacter { get; }
 
     /// <summary>Free GL and GU orbits in determinant order.</summary>
     public IReadOnlyList<SpCharacterFactor> Factors { get; }
@@ -41,6 +44,20 @@ public class SpOrthogonalCharacterExpression
     /// <exception cref="InvalidOperationException">A term limit is exceeded.</exception>
     public SpOrthogonalCharacterExpression(SpJordanClass label, SpOrthogonalSymbol negative,
         IReadOnlyList<SpCharacterFactor> factors, SpUniformResidual? positive = null, int maximumTerms = 100_000)
+        : this(label, negative, factors, (SpResidualCharacter?)positive, maximumTerms) { }
+
+    /// <summary>Combines any unipotent row at dual +1 with the ordered orthogonal row at dual −1.</summary>
+    /// <param name="label">The rational class in Sp(2n, q) for odd q.</param>
+    /// <param name="negative">Ordered orthogonal symbol of positive rank j, in either Witt form.</param>
+    /// <param name="factors">Named factors of total weighted size n − j − r, in determinant order.</param>
+    /// <param name="positive">A rank r row from the full symplectic catalog, or null for r = 0.</param>
+    /// <param name="maximumTerms">Bound on each Fourier family, cycle expansions, matches and collected tuples.</param>
+    /// <exception cref="ArgumentNullException">A required input or factor is null.</exception>
+    /// <exception cref="ArgumentException">Ranks do not add to n or names repeat.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The term limit is nonpositive.</exception>
+    /// <exception cref="InvalidOperationException">An expansion or matching limit is exceeded.</exception>
+    public SpOrthogonalCharacterExpression(SpJordanClass label, SpOrthogonalSymbol negative,
+        IReadOnlyList<SpCharacterFactor> factors, SpResidualCharacter? positive, int maximumTerms = 100_000)
     {
         ArgumentNullException.ThrowIfNull(label);
         ArgumentNullException.ThrowIfNull(negative);
@@ -48,7 +65,7 @@ public class SpOrthogonalCharacterExpression
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
         Class = label;
         NegativeSymbol = negative;
-        Positive = positive;
+        PositiveCharacter = positive;
         var available = label.Dimension / 2 - negative.Rank;
         if (available < (positive?.Rank ?? 0))
             throw new ArgumentException("The two dual spaces exceed the ambient rank.");

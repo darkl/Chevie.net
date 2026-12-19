@@ -6,7 +6,7 @@ namespace Chevie.Tests;
 public class SpInvolutionSeriesTests
 {
     private sealed record Factor(string Character, int Degree, int Sign, int[] Partition);
-    private sealed record Positive(int Rank, int Index, int[][] Rows);
+    private sealed record Positive(int Rank, int Index, int[][] Rows, string? RowName);
     private sealed record Quadratic(string Orbit, string[] Exponent);
     private sealed record Term(JsonElement[] Coefficient, SpTorusFixture.Power[][] Arguments, Quadratic[] Quadratic);
     private sealed record Branch(int QMod4, int CoreCentralSign, Term[] Terms);
@@ -15,7 +15,8 @@ public class SpInvolutionSeriesTests
         string[] Degree, Branch[] Branches);
 
     private static readonly Sample[] Uniform = Read<Sample>("sp-involution-series.json");
-    private static readonly Sample[] Samples = [.. Uniform, .. Read<Sample>("sp-nonuniform-orthogonal.json")];
+    private static readonly Sample[] Samples = [.. Uniform, .. Read<Sample>("sp-nonuniform-orthogonal.json"),
+        .. Read<Sample>("sp-combined-symbols.json")];
     public static TheoryData<int> Cases => new(Enumerable.Range(0, Samples.Length));
 
     [Theory]
@@ -24,14 +25,26 @@ public class SpInvolutionSeriesTests
     {
         var s = Samples[index];
         var label = SpTorusFixture.ClassOf(s.Dimension, s.Primary, s.SelfDual);
-        var positive = s.Positive is null ? null : new SpUniformResidual(s.Positive.Rank, s.Positive.Index);
+        SpResidualCharacter? positive = s.Positive switch
+        {
+            null => null,
+            { RowName: null } p => new SpUniformResidual(p.Rank, p.Index),
+            var p => new SpResidualCharacter(p.Rank, p.Index)
+        };
         var factors = s.Factors.Select(f => new SpCharacterFactor(f.Character, f.Degree, f.Sign, f.Partition)).ToArray();
         SpOrthogonalCharacterExpression row = index < Uniform.Length
-            ? new SpInvolutionSeriesExpression(label, new(s.Negative[0], s.Negative[1]), factors, positive)
+            ? new SpInvolutionSeriesExpression(label, new(s.Negative[0], s.Negative[1]), factors, (SpUniformResidual?)positive)
             : new SpOrthogonalCharacterExpression(label, new(s.Negative[0], s.Negative[1]), factors, positive);
-        Assert.Equal(index < Uniform.Length, row.NegativeSymbol.IsUniform);
+        Assert.Equal(s.Negative[0].Except(s.Negative[1]).Count() + s.Negative[1].Except(s.Negative[0]).Count() <= 2,
+            row.NegativeSymbol.IsUniform);
         Assert.Equal(s.TypeName, row.Class.TypeName);
-        Assert.Same(positive, row.Positive);
+        Assert.Same(positive, row.PositiveCharacter);
+        Assert.Same(positive as SpUniformResidual, row.Positive);
+        if (s.Positive?.RowName is string expectedName)
+        {
+            Assert.Equal(expectedName, row.PositiveCharacter!.RowName);
+            Assert.False(row.PositiveCharacter.IsUniform);
+        }
         Assert.Equal(s.Rank, row.NegativeSymbol.Rank);
         Assert.Equal(s.WittSign, row.NegativeSymbol.WittSign);
         Assert.Equal(s.Negative[0], row.NegativeSymbol.Upper);
@@ -101,6 +114,51 @@ public class SpInvolutionSeriesTests
             Assert.Equal(a.RationalPart, c.RationalPart);
             Assert.Equal(a.QuadraticPowers, c.QuadraticPowers);
         }
+    }
+
+    // On (6,4,2), the product of the first and last component signs
+    // selects height three. Here it requires a = 1 and b = 2 together.
+    [Fact]
+    public void BothFourierCorrectionsContributeToTheMixedClass()
+    {
+        var positive = new SpResidualCharacter(2, 5);
+        var negative = new SpOrthogonalSymbol([0, 1, 2], [3]);
+        LaurentPolynomial[] rational = [0, 0], gauss = [0, 0];
+        string[] components = ["11", "2"];
+        foreach (var first in components)
+        foreach (var middle in components)
+        foreach (var last in components)
+        {
+            var label = new SpJordanClass(14, [new(1, 1, 1)],
+                new SpSelfDualBlock(1, 6, $"642({first},{middle},{last})"));
+            var row = new SpOrthogonalCharacterExpression(label, negative, [new("eta", 1, 1, 1)], positive);
+            row.ValidateParameters(5, [new(1, 4)], [1]);
+            var sign = first == last ? 1 : -1;
+            for (var i = 0; i < 2; i++)
+            {
+                var term = Assert.Single(row.Branches[i].Terms, t =>
+                    t.Arguments[0] is [{ Orbit: "x1", Exponent: 1 }] && t.QuadraticPowers.Count == 0);
+                rational[i] += sign * term.RationalPart;
+                gauss[i] += sign * term.GaussCoefficient;
+            }
+        }
+        var correction = LaurentPolynomial.Variable.Pow(7);
+        Assert.Equal(new[] { correction, -correction }, rational);
+        Assert.All(gauss, g => Assert.True(g.IsZero));
+    }
+
+    [Fact]
+    public void ChecksThePositiveRankAndFamilyBoundBeforeMatching()
+    {
+        var positive = new SpResidualCharacter(6, 85);
+        var negative = new SpOrthogonalSymbol([1], [0]);
+        var label = new SpJordanClass(14, [], new(1, 6, "642(11,11,11)"), new(-1, 1, "2(2)"));
+        Assert.Throws<InvalidOperationException>(() =>
+            new SpOrthogonalCharacterExpression(label, negative, [], positive, maximumTerms: 15));
+        Assert.Throws<ArgumentException>(() =>
+            new SpOrthogonalCharacterExpression(label, negative, [new("eta", 1, 1, 1)], positive));
+        Assert.Throws<ArgumentException>(() =>
+            new SpOrthogonalCharacterExpression(label, new([2], [0]), [], positive));
     }
 
     // Project the full ordered family onto the two outer Fourier columns.
