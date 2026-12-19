@@ -50,6 +50,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.41` | 558 source/package tests including symbolic PGL descent and a PGL(2) cuspidal example |
 | `0.1.0-alpha.42` | 558 source/package tests with shared GL orbit validation and torus matching, plus strict API compatibility with alpha.41 |
 | `0.1.0-alpha.43` | 578 source/package tests including irreducible SL restrictions and split guards |
+| `0.1.0-alpha.44` | 595 source/package tests including PSL descent and central translates |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -194,6 +195,22 @@ dimension, subject to its term limits.
 ```sh
 node eng/oracles/sl-ordinary.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/sl-ordinary.json
+```
+
+### Descent from SL to PSL
+
+`PSLCharacterExpressionTests` checks 15 marked expressions in dimensions
+1–6 with 35 ordered terms from TsChevie. The tests compare symbolic
+degrees, coefficients and arguments. For 21 accepted rows they check
+exact cyclotomic values on all 47 supplied central translates, including
+the original representatives, and after a determinant twist. The cases
+include center orders 1 through 4, 11 irreducible restrictions with
+nontrivial central action and five split restrictions with trivial
+central action.
+
+```sh
+node eng/oracles/psl-ordinary.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/psl-ordinary.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

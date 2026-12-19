@@ -9,6 +9,7 @@ namespace Chevie;
 /// Use <see cref="IrreducibleValue"/> for an individual SL character. The GL restriction
 /// is irreducible precisely when no nonidentity determinant twist preserves the dual row.
 /// Independently, the same ambient class may contain several SL classes.
+/// Use <see cref="IrreduciblePSLValue"/> to require trivial action of the SL center as well.
 /// </remarks>
 public sealed class SLCharacterExpression
 {
@@ -84,13 +85,43 @@ public sealed class SLCharacterExpression
     /// <exception cref="ArgumentException">A count, orbit condition or the determinant equation fails.</exception>
     /// <exception cref="NotSupportedException">The restriction splits and requires an individual constituent formula.</exception>
     public (LaurentPolynomial Degree, IReadOnlyList<GLCharacterTerm> Terms) IrreducibleValue(
-        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents) =>
+        RestrictionValue(fieldSize, phases, exponents, descendToPSL: false);
+
+    /// <summary>Returns one symbolic PSL(n, q) character value on a supplied determinant-one representative.</summary>
+    /// <param name="fieldSize">A prime power q in the range 2 through 2^53 − 1.</param>
+    /// <param name="phases">One rational phase modulo one per orbit in <see cref="GLJordanClass.Primary"/> order.</param>
+    /// <param name="exponents">One integer exponent per factor in <see cref="GLCharacterExpression.Factors"/> order.</param>
+    /// <returns>The degree and ordered terms of the irreducible restriction, still symbolic in q and the orbit names.</returns>
+    /// <remarks>
+    /// The SL center has order h = gcd(n, q − 1). Multiplying the representative by a
+    /// central scalar c multiplies argument j by c raised to the size of dual partition j.
+    /// The center acts trivially precisely when the weighted sum of exponents is divisible
+    /// by h. This condition applies even to an empty sum.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">Either list is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The field size is invalid or the class label is outside its fibre.</exception>
+    /// <exception cref="ArgumentException">An SL label is invalid or the SL center acts nontrivially.</exception>
+    /// <exception cref="NotSupportedException">The restriction splits and requires an individual constituent formula.</exception>
+    public (LaurentPolynomial Degree, IReadOnlyList<GLCharacterTerm> Terms) IrreduciblePSLValue(
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents) =>
+        RestrictionValue(fieldSize, phases, exponents, descendToPSL: true);
+
+    private (LaurentPolynomial Degree, IReadOnlyList<GLCharacterTerm> Terms) RestrictionValue(
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents, bool descendToPSL)
     {
         var order = ClassSplittingIndex(fieldSize);
         ValidateClass(fieldSize, phases);
         if (LabelPower >= order)
             throw new ArgumentOutOfRangeException(nameof(LabelPower), "The label is outside the rational class fibre.");
-        if (new GLCharacterSpectrum(Lift.Factors, fieldSize, exponents).RestrictionIndex() != 1)
+        var spectrum = new GLCharacterSpectrum(Lift.Factors, fieldSize, exponents);
+        if (descendToPSL)
+        {
+            var centerOrder = BigInteger.GreatestCommonDivisor(Lift.Class.Dimension, fieldSize - 1);
+            if (spectrum.CentralExponent % centerOrder != 0)
+                throw new ArgumentException("The SL center must act trivially for descent to PSL.", nameof(exponents));
+        }
+        if (spectrum.RestrictionIndex() != 1)
             throw new NotSupportedException("The restriction splits. An individual SL constituent formula is required.");
         return (Lift.Degree, Lift.Terms);
     }

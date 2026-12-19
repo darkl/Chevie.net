@@ -65,6 +65,13 @@ The prime power check follows `src/algebra/FiniteField.ts`.
 The generator `eng/oracles/sl-ordinary.mjs` includes the SL(2) and SL(4)
 cases from `test/type-a-ordinary-descent.test.ts` at the pinned revision.
 
+The PSL descent uses the `psl` condition in the same
+`LinearCharacterDescent.ts`. The modulus in `DeterminantJordanCounts.ts`
+specialized to one block of size n gives the order of the SL center.
+The generator `eng/oracles/psl-ordinary.mjs` records the symbolic
+terms and checks exact values under central translation and determinant
+twisting using TsChevie’s `specialLinearCharacterExpression`.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

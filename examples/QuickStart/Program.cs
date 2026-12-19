@@ -61,6 +61,13 @@ if (sl.ClassSplittingIndex(3) != 2 || sl.RestrictionIndex(3, [2]) != 2 ||
     throw new InvalidOperationException("Installed package SL(2) restriction check failed.");
 Console.WriteLine($"The irreducible SL(2, 3) restriction has value {restriction.Terms[0].Coefficient} on both regular unipotent classes.");
 
+var projective = new SLCharacterExpression(new GLJordanClass(2, new GLPrimary("b", 2, 1)),
+    [new("eta", 2, 1)]);
+var psl = projective.IrreduciblePSLValue(5, phases: [new Rational(1, 6)], exponents: [2]);
+if (psl.Degree != q - 1 || psl.Terms.Count != 2 || psl.Terms.Any(t => t.Coefficient != -1))
+    throw new InvalidOperationException("Installed package PSL(2) descent check failed.");
+Console.WriteLine($"The PSL(2, 5) character of degree {psl.Degree.Evaluate(5)} has {psl.Terms.Count} formal terms.");
+
 var green = GreenTable.GL(3);
 var value = green[1, 0];
 if (value != 1 - q.Pow(3) || value.Evaluate(2) != -7)

@@ -7,7 +7,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.43 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.44 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -52,6 +52,7 @@ to each calculation below.
 | One ordinary GL character value | [`GLCharacterExpression`](#ordinary-irreducible-characters-on-a-supplied-gl-class) | Ordered dual orbit labels and partitions |
 | One ordinary PGL character value | [`PGLCharacterExpression`](#ordinary-pgl-characters-by-descent) | Dual row trivial on the center and the scalar stabilizer order of the GL lift |
 | One irreducible restriction to SL | [`SLCharacterExpression`](#irreducible-restrictions-to-sl) | Dual row, relative class label and supplied phases and exponents at q |
+| One ordinary PSL character value | [`SLCharacterExpression.IrreduciblePSLValue`](#descent-from-sl-to-psl) | SL labels for an irreducible restriction trivial on the SL center |
 
 Supply one name per Frobenius orbit of nonzero eigenvalues. Each
 `GLPrimary` takes the name, the exact orbit length and the Jordan block
@@ -286,6 +287,40 @@ classes. Exponent 2 gives two constituents. `IrreducibleValue` throws
 These checks use a supplied prime power q from 2 through 2^53 − 1 and
 verify the declared periods and disjointness on both sides. The returned
 degree and terms retain symbolic q and the formal character arguments.
+
+### Descent from SL to PSL
+
+Call `IrreduciblePSLValue` on the same `SLCharacterExpression` to
+evaluate a character on PSL(n, q) using a determinant-one representative.
+The method checks the SL class and dual labels and requires an
+irreducible restriction with trivial action of the SL center.
+
+```csharp
+using System;
+using Chevie;
+
+var label = new GLJordanClass(2, new GLPrimary("b", 2, 1));
+var sl = new SLCharacterExpression(label, [new("eta", 2, 1)]);
+var value = sl.IrreduciblePSLValue(5, phases: [new Rational(1, 6)], exponents: [2]);
+Console.WriteLine(value.Degree);
+Console.WriteLine(value.Terms.Count);
+Console.WriteLine(value.Terms[0].Coefficient);
+// q - 1
+// 2
+// -1
+```
+
+The SL center has order h = gcd(n, q − 1). Multiplying a representative
+by a central scalar c multiplies argument j by c raised to the size of
+dual partition j. The value is independent of the representative when
+the sum of the exponents weighted by those sizes is zero modulo h.
+
+In PSL(2, 5), h = 2. The phases 1/6 and 2/3 differ by the central
+scalar −1. Both give the same value 1 for exponent 2 in the symbolic
+sum −η(b) − η(F(b)). Exponent 1 fails the center check. The GL center
+has order 4 here, so exponent 2 would also fail the PGL descent check.
+The PSL method rejects split restrictions even when the center acts
+trivially.
 
 ## Tables on unipotent classes
 
