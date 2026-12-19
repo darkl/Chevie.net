@@ -60,6 +60,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.51` | 804 source/package tests including ordinary GU character expressions |
 | `0.1.0-alpha.52` | 824 source/package tests including ordinary PGU descent and norm-one scalar checks |
 | `0.1.0-alpha.53` | 849 source/package tests including irreducible GU restrictions to SU |
+| `0.1.0-alpha.54` | 849 source/package tests and API compatibility with alpha.53 after the unitary character cleanup |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,

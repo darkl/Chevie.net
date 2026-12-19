@@ -60,16 +60,16 @@ public sealed class PGUCharacterExpression
     /// multiplication by −q. The central exponent uses the supplied residues weighted by
     /// partition size, including for even periods. This check is independent of the class.
     /// </remarks>
-    /// <param name="fieldSize">The prime power q, assumed to be valid.</param>
-    /// <param name="exponents">One integer per dual factor of degree d, taken modulo q^d − (−1)^d.</param>
+    /// <param name="fieldSize">The supplied q must be at least two. This check assumes it is a prime power.</param>
+    /// <param name="exponents">One integer in <see cref="GUCharacterExpression.Factors"/> order for each
+    /// dual factor, taken modulo q^d − (−1)^d for period d.</param>
     /// <exception cref="ArgumentNullException">The exponent list is null.</exception>
     /// <exception cref="ArgumentOutOfRangeException">The field size is below two.</exception>
     /// <exception cref="ArgumentException">The exponent count differs from the factor count, a dual orbit
     /// is short or overlaps another, or the weighted sum is nonzero modulo q + 1.</exception>
     public void ValidateCharacterExponents(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents)
     {
-        var spectrum = new TypeADualSpectrum(Lift.Factors.Select(f => f.Data).ToArray(),
-            fieldSize, exponents, unitary: true);
+        var spectrum = Lift.Expansion.CheckedSpectrum(fieldSize, exponents);
         if (spectrum.CentralExponent % (fieldSize + 1) != 0)
             throw new ArgumentException("The GU character must be trivial on the center to descend to PGU.", nameof(exponents));
     }

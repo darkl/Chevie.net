@@ -9,7 +9,9 @@ namespace Chevie;
 /// <see cref="ClassSplittingIndex"/> counts SU classes in the supplied GU class of determinant one.
 /// <see cref="RestrictionIndex"/> counts characters in the restriction of the supplied GU row.
 /// <see cref="IrreducibleValue"/> returns a single character value only for restriction index one.
-/// A class may split even when the character restricts irreducibly.
+/// A class may split even when the character restricts irreducibly. Construction retains
+/// the formal labels. <see cref="IrreducibleValue"/> checks both the determinant and
+/// the restriction index at the supplied field size.
 /// </remarks>
 public sealed class SUCharacterExpression
 {
@@ -48,6 +50,7 @@ public sealed class SUCharacterExpression
     }
 
     /// <summary>Number of SU classes in the ambient class when its determinant is one.</summary>
+    /// <remarks>This count depends only on q and the block sizes. It does not test the determinant.</remarks>
     /// <param name="fieldSize">A prime power q in the range 2 through 2^53 − 1.</param>
     /// <returns>The greatest common divisor of q + 1 and all individual Jordan block sizes.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The field size is outside the domain.</exception>
@@ -67,7 +70,7 @@ public sealed class SUCharacterExpression
     public int RestrictionIndex(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents)
     {
         TypeAClassPhases.ValidateFieldSize(fieldSize);
-        return Spectrum(fieldSize, exponents).RestrictionIndex();
+        return Lift.Expansion.CheckedSpectrum(fieldSize, exponents).RestrictionIndex();
     }
 
     /// <summary>Returns the symbolic degree and ordered terms of an irreducible GU restriction to SU.</summary>
@@ -87,11 +90,8 @@ public sealed class SUCharacterExpression
         BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
     {
         TypeAClassPhases.ValidateDeterminantOne(Lift.Class.Data, fieldSize, phases, LabelPower);
-        if (Spectrum(fieldSize, exponents).RestrictionIndex() != 1)
+        if (Lift.Expansion.CheckedSpectrum(fieldSize, exponents).RestrictionIndex() != 1)
             throw new NotSupportedException("The restriction splits. An individual SU constituent formula is required.");
         return (Lift.Degree, Lift.Terms);
     }
-
-    private TypeADualSpectrum Spectrum(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents) =>
-        new(Lift.Factors.Select(f => f.Data).ToArray(), fieldSize, exponents, unitary: true);
 }

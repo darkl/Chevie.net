@@ -12,7 +12,9 @@ public sealed class GUPrimary
     public int Degree => Data.Degree;
 
     /// <summary>Degree of the declared containing field over F_q, equal to d for even periods and 2d for odd periods.</summary>
-    public long FieldDegree => Degree % 2 == 0 ? Degree : 2L * Degree;
+    public long FieldDegree => ContainingFieldDegree(Degree);
+
+    internal static long ContainingFieldDegree(int period) => period % 2 == 0 ? period : 2L * period;
 
     /// <summary>For odd period d, the representative must have norm one to F_(q^d). For even d this is null.</summary>
     public int? NormToDegree => Degree % 2 == 0 ? null : Degree;

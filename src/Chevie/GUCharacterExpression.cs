@@ -2,13 +2,15 @@ namespace Chevie;
 
 /// <summary>A symbolic ordinary irreducible character of GU(n, q) evaluated on one rational Jordan class.</summary>
 /// <remarks>
-/// Supply one factor per distinct dual orbit under signed Frobenius. Each period is a declared condition.
+/// Supply one factor per distinct dual orbit under multiplication by −q. The constructor
+/// checks names and dimensions. Exact periods and orbit separation are assumptions on
+/// the representatives, independent of the signed periods on the class.
 /// Both class and dual labels are formal. The value is the sum of <see cref="Terms"/> in
 /// order of first appearance of each argument tuple, with zero coefficients omitted.
 /// </remarks>
 public sealed class GUCharacterExpression
 {
-    private readonly TypeACharacterExpansion expansion;
+    internal TypeACharacterExpansion Expansion { get; }
 
     /// <summary>The class being evaluated, including its separate orbit conditions.</summary>
     public GUJordanClass Class { get; }
@@ -17,7 +19,7 @@ public sealed class GUCharacterExpression
     public IReadOnlyList<GUCharacterFactor> Factors { get; }
 
     /// <summary>Pairs of zero-based indices whose equal-length dual orbits must be disjoint.</summary>
-    public IEnumerable<(int Left, int Right)> DistinctOrbitPairs => expansion.DistinctOrbitPairs;
+    public IEnumerable<(int Left, int Right)> DistinctOrbitPairs => Expansion.DistinctOrbitPairs;
 
     /// <summary>The character degree as a polynomial in q, independent of the supplied class.</summary>
     public LaurentPolynomial Degree { get; }
@@ -49,9 +51,9 @@ public sealed class GUCharacterExpression
         Factors = GLOrbitLabels.Snapshot(factors, label.Dimension, f => (f.Character, f.Degree, f.Multiplicity),
             nameof(factors), "Dual character names must be distinct.", "The dual row must fill the class dimension.");
 
-        expansion = new(label.Dimension, label.Data, Factors.Select(f => f.Data).ToArray());
-        Terms = expansion.Expand<GUNormPower, GUCharacterTerm>(maximumTerms, GUCharacterTerm.Normalize,
+        Expansion = new(label.Dimension, label.Data, Factors.Select(f => f.Data).ToArray());
+        Terms = Expansion.Expand<GUNormPower, GUCharacterTerm>(maximumTerms, GUCharacterTerm.Normalize,
             static (coefficient, arguments) => new(coefficient, arguments));
-        Degree = expansion.CharacterDegree();
+        Degree = Expansion.CharacterDegree();
     }
 }

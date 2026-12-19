@@ -5,11 +5,12 @@ namespace Chevie;
 internal static class TypeAUnipotentColumn
 {
     internal static (IReadOnlyList<IReadOnlyList<int>> Partitions, IReadOnlyList<string> Names,
-        LaurentPolynomial[] Values) Compute(int dimension, IEnumerable<TypeAPrimary> primary, bool unitary)
+        LaurentPolynomial[] Values) Compute(int dimension, TypeAJordanData label)
     {
+        var unitary = label.Unitary;
         var symmetric = new SymmetricCharacters();
         var shapes = symmetric.Partitions(dimension);
-        var terms = TorusTerms(primary, unitary);
+        var terms = TorusTerms(label);
         var values = new LaurentPolynomial[shapes.Length];
         for (var i = 0; i < shapes.Length; i++)
         {
@@ -39,13 +40,12 @@ internal static class TypeAUnipotentColumn
     // For trivial theta, assigning cycles to the marked components cancels the permutation
     // factors for equal cycles in the Weyl average. Each length d*r has d phases, cancelling
     // the factor d. The remaining denominator is the product of the local centralizers z_rho.
-    private static SortedDictionary<int[], LaurentPolynomial> TorusTerms(
-        IEnumerable<TypeAPrimary> primary, bool unitary)
+    private static SortedDictionary<int[], LaurentPolynomial> TorusTerms(TypeAJordanData label)
     {
         var order = TypeAPrimaryGreen.CycleOrder;
         var terms = new SortedDictionary<int[], LaurentPolynomial>(order) { [Array.Empty<int>()] = 1 };
-        var green = new TypeAPrimaryGreen(unitary);
-        foreach (var p in primary)
+        var green = new TypeAPrimaryGreen(label.Unitary);
+        foreach (var p in label.Primary)
         {
             var next = new SortedDictionary<int[], LaurentPolynomial>(order);
             foreach (var (local, weight) in PrimaryTerms(p, green))

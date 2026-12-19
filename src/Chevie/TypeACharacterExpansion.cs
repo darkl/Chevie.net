@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Chevie;
 
 // GL and GU use the same symmetric-group transform, with separate determinant
@@ -5,6 +7,10 @@ namespace Chevie;
 internal sealed class TypeACharacterExpansion(int dimension, TypeAJordanData label,
     IReadOnlyList<TypeADualFactor> factors)
 {
+    // Keep the exponent order and Frobenius action of the original character label.
+    internal TypeADualSpectrum CheckedSpectrum(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents) =>
+        new(factors, fieldSize, exponents, label.Unitary);
+
     internal IEnumerable<(int Left, int Right)> DistinctOrbitPairs
     {
         get

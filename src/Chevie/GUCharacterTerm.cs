@@ -71,9 +71,9 @@ public sealed class GUCharacterTerm
     // determinant is b/F^d(b), where b is the norm from L to 2d.
     private static void AddDeterminant(Dictionary<GUNormPower, int> powers, TypeATorusPoint a, int d)
     {
-        var field = a.OrbitDegree % 2 == 0 ? a.OrbitDegree : 2L * a.OrbitDegree;
-        var target = d % 2 == 0 ? d : 2L * d;
-        var length = a.TorusDegree % 2 == 0 ? a.TorusDegree : 2L * a.TorusDegree;
+        var field = GUPrimary.ContainingFieldDegree(a.OrbitDegree);
+        var target = GUPrimary.ContainingFieldDegree(d);
+        var length = GUPrimary.ContainingFieldDegree(a.TorusDegree);
         var common = (long)BigInteger.GreatestCommonDivisor(field, target);
         var exponent = checked((int)(length / field / (target / common)));
 

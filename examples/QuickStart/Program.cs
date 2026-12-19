@@ -61,7 +61,8 @@ Console.WriteLine($"PGU(2) determinant character descends with scalar modulus {p
 var su = new SUCharacterExpression(new GUJordanClass(2, new GUPrimary("x", 1, 2)),
     [new("eta", 2, 1)], labelPower: 1);
 var suValue = su.IrreducibleValue(5, phases: [0], exponents: [1]);
-if (su.ClassSplittingIndex(5) != 2 || su.RestrictionIndex(5, [2]) != 2 ||
+if (su.DeterminantTwist[0] != 1 - q || su.ClassSplittingIndex(5) != 2 ||
+    su.RestrictionIndex(5, [1]) != 1 || su.RestrictionIndex(5, [2]) != 2 ||
     suValue.Degree != q + 1 || suValue.Terms.Single().Coefficient != 1)
     throw new InvalidOperationException("Installed package SU(2) restriction check failed.");
 Console.WriteLine($"SU(2) restriction of degree {suValue.Degree} has coefficient 1 on the regular unipotent class.");

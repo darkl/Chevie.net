@@ -8,7 +8,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.53 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.54 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -437,10 +437,19 @@ both markings because the eigenvalue phases alone do not determine them.
 ## Rational Jordan classes for GU
 
 `GUJordanClass` describes a class in the unitary isometry group GU(n, q)
-on a Hermitian space over the field of order q². Supply a `GUPrimary` for
-each distinct orbit of nonzero eigenvalues under F(x) = x^(−q). Its
-`Degree` is the exact period d under F. The partition lists the Jordan
+on a Hermitian space over the field of order q². Write F(x) = x^q for
+ordinary Frobenius and τ(x) = 1/F(x) for signed Frobenius. Supply a
+`GUPrimary` for each distinct τ-orbit of nonzero eigenvalues. Its
+`Degree` is the exact period d under τ. The partition lists the Jordan
 block sizes at one eigenvalue in the orbit.
+
+| Desired value | Entry point | Additional input |
+| --- | --- | --- |
+| All unipotent character values on the class | [`UnipotentValues.GUOnClass`](#unipotent-characters-on-a-supplied-gu-class) | None |
+| One Deligne–Lusztig value | [`GUDeligneLusztigExpression`](#formal-delignelusztig-values-on-a-supplied-gu-class) | Weyl word and one character name per cycle |
+| One ordinary GU character value | [`GUCharacterExpression`](#ordinary-irreducible-characters-on-a-supplied-gu-class) | Ordered dual orbits under multiplication by −q and their partitions |
+| One ordinary PGU character value | [`PGUCharacterExpression`](#ordinary-pgu-characters-by-descent) | Dual row trivial on the center and the scalar stabilizer order of the GU lift |
+| One irreducible restriction to SU | [`SUCharacterExpression`](#irreducible-restrictions-to-su) | Dual row, relative class label and supplied phases and exponents at q |
 
 ```csharp
 using System;
@@ -538,7 +547,7 @@ Here `TorusCycles` gives (0, 4) and (1, 2, 3). Their lengths L give
 character parameter moduli q^L − (−1)^L. The two choices for x and three
 for y yield six terms. Each term multiplies its polynomial `Coefficient`
 by the ordered character evaluations in `Atoms`. In the fifth term the
-second atom represents ψ(y^(−q)). In general, `FrobeniusPower` counts
+second atom represents ψ(τ(y)) = ψ(y^(−q)). In general, `FrobeniusPower` counts
 ordinary q-powers and `Inverted` records inversion for odd powers.
 
 Setting all atoms to one gives `TrivialCharacterValue`. If the semisimple
@@ -567,15 +576,15 @@ Console.WriteLine(value.Factors[0].Modulus);
 foreach (var term in value.Terms)
 {
     var p = term.Arguments[0][0];
-    Console.WriteLine($"{term.Coefficient} * eta(F^{p.FrobeniusPower}({p.Orbit})^{p.Exponent})");
+    Console.WriteLine($"{value.Factors[0].Character} on {p.Orbit}, power {p.FrobeniusPower}, exponent {p.Exponent}");
 }
 // q + 1
 // q^2 - 1
-// 1 * eta(F^0(b)^1)
-// 1 * eta(F^1(b)^-1)
+// eta on b, power 0, exponent 1
+// eta on b, power 1, exponent -1
 ```
 
-Writing F(x) = x^q, this principal series value is **η(b) + η(b^(−q))**.
+Both coefficients are one, giving the principal series value **η(b) + η(τ(b))**.
 In general, multiply the `GUNormPower` entries in `Arguments[j]` and
 apply the character in `Factors[j]` to that product. Each entry starts
 with the named representative x. If `InverseConjugatePower` is positive,
@@ -604,34 +613,36 @@ using Chevie;
 var label = new GUJordanClass(2, new GUPrimary("b", 2, 1));
 var value = new PGUCharacterExpression(label, [new GUCharacterFactor("eta", 1, 2)],
     scalarOrder: 2);
-value.ValidateCharacterExponents(3, [2]);
+const int exponent = 2;
+value.ValidateCharacterExponents(3, [exponent]);
 value.ValidateLift(3, [new Rational(1, 8)]);
 value.ValidateLift(3, [new Rational(3, 8)]);
 Console.WriteLine(value.ScalarModulus);
-Console.WriteLine(value.ScalarWeights[0]);
-Console.WriteLine(value.Degree);
-Console.WriteLine(value.Terms[0].Coefficient);
+Console.WriteLine(value.ScalarWeights[0] * exponent);
+Console.WriteLine(value.Terms[0].Arguments[0].Count);
 // q + 1
+// 4
 // 2
-// 1
-// 1
 ```
 
-The term is η(b/F(b)), with F(b) = b^q. At q = 3 the two supplied phases
-differ by 1/4, a norm-one scalar of order four. The quadratic determinant
-character has value −1 on both lifts. Exponent 1 fails descent because
-its weighted exponent 2 is nonzero modulo 4.
+At q = 3 the weighted exponent 4 vanishes modulo q + 1. Exponent 1
+would give a weighted exponent of 2 and fail descent. The two factors
+in the argument give η(b/F(b)). The supplied phases differ by 1/4,
+a norm-one scalar of order four. The quadratic determinant character
+has value −1 on both lifts.
 
 Construction checks the formal GU labels and requires `ScalarOrder` to
 divide n. The following checks leave the expression symbolic.
 
-- `ValidateCharacterExponents` takes a prime power q and one exponent per
-  dual factor. It checks full, disjoint orbits under multiplication by −q.
+- `ValidateCharacterExponents` assumes q is a prime power and requires
+  q ≥ 2. Supply one exponent per dual factor in input order. It checks
+  full, disjoint orbits under multiplication by −q.
   A common norm-one scalar c multiplies argument j by c raised to the size
   of dual partition j. The sum of the exponents weighted by these
   `ScalarWeights` must vanish modulo q + 1.
-- `ValidateLift` takes q and one rational phase modulo one per primary
-  orbit in input order. It checks signed periods, disjointness and the
+- `ValidateLift` verifies that q is a prime power from 2 through 2^53 − 1.
+  Supply one rational phase modulo one per primary orbit in input order.
+  It checks signed periods, disjointness and the
   exact order of the norm-one scalars preserving the spectrum with its
   Jordan partitions. This order contributes no multiplier to the value.
 
@@ -648,12 +659,14 @@ using Chevie;
 
 var label = new GUJordanClass(2, new GUPrimary("x", 1, 2));
 var su = new SUCharacterExpression(label, [new("eta", 2, 1)], labelPower: 1);
+Console.WriteLine(su.DeterminantTwist[0].Evaluate(5));
 Console.WriteLine(su.ClassSplittingIndex(5));
 Console.WriteLine(su.RestrictionIndex(5, [1]));
 Console.WriteLine(su.RestrictionIndex(5, [2]));
 var value = su.IrreducibleValue(5, phases: [0], exponents: [1]);
 Console.WriteLine(value.Degree);
 Console.WriteLine(value.Terms[0].Coefficient);
+// -4
 // 2
 // 1
 // 2
@@ -661,7 +674,8 @@ Console.WriteLine(value.Terms[0].Coefficient);
 // 1
 ```
 
-At q = 5 this regular unipotent GU class contains two SU classes.
+At q = 5 a determinant twist shifts the period-two exponent by −4
+modulo 24. This regular unipotent GU class contains two SU classes.
 `labelPower` selects the second class relative to the chosen origin.
 The GU row with exponent 1 restricts irreducibly. Exponent 2 gives two
 constituents, so `IrreducibleValue` throws `NotSupportedException`.

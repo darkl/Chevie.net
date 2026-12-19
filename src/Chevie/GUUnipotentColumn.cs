@@ -26,7 +26,6 @@ public sealed class GUUnipotentColumn
     {
         ArgumentNullException.ThrowIfNull(label);
         Class = label;
-        (RowPartitions, RowNames, values) = TypeAUnipotentColumn.Compute(
-            label.Dimension, label.Primary.Select(p => p.Data), unitary: true);
+        (RowPartitions, RowNames, values) = TypeAUnipotentColumn.Compute(label.Dimension, label.Data);
     }
 }
