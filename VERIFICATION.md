@@ -45,6 +45,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.36` | 426 source/package tests with shared low-rank SO⁺ ordering in characteristic two and consolidated Spin class projection |
 | `0.1.0-alpha.37` | 452 source/package tests including rational Jordan classes and a mixed GL(4, 3) example |
 | `0.1.0-alpha.38` | 478 source/package tests including unipotent characters on supplied GL classes and a mixed GL(6, 3) example |
+| `0.1.0-alpha.39` | 509 source/package tests including formal GL Deligne–Lusztig values and a mixed GL(6) expression |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -128,6 +129,21 @@ class in GL(11) checks the alternating hook values beyond the fixture.
 ```sh
 node eng/oracles/gl-unipotent-columns.mjs ../ts-green
 git diff --exit-code -- tests/Chevie.Tests/Fixtures/gl-unipotent-columns.json
+```
+
+### Formal GL Deligne–Lusztig sums
+
+`GLDeligneLusztigTests` compares 22 expressions in dimensions 1–6 with
+the pinned TsChevie implementation. It checks the torus cycles, all 62
+term polynomials, 132 ordered character arguments and the independently
+computed trivial-character values. The cases include mixed classes,
+repeated cycles, opposite cycle orientations and empty sums. A separate
+check recovers every entry of the GL Green tables through dimension five.
+The reference generator works entirely with formal data and symbolic q.
+
+```sh
+node eng/oracles/gl-deligne-lusztig.mjs ../ts-green
+git diff --exit-code -- tests/Chevie.Tests/Fixtures/gl-deligne-lusztig.json
 ```
 
 ## Odd-dimensional SO coefficient parity in odd characteristic

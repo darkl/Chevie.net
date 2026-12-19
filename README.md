@@ -7,7 +7,7 @@ classes in C#. Building and running the examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.38 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.39 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -105,6 +105,46 @@ calculation uses the local GL Green functions at qᵈ. The trivial torus
 character makes the result independent of the names and order of the
 orbits. The original label remains available as `column.Class`, including
 its conditions for realizing the class over a particular field.
+
+### Formal Deligne–Lusztig values for GL
+
+`GLDeligneLusztigExpression` computes R_T^GL(n)(θ) on one supplied
+class. Write the torus as a word of zero-based adjacent transpositions.
+The empty word gives the split torus. Supply one character name for
+each cycle, in order of its least natural-weight index. `TorusCycles`
+lists the indices along Frobenius and `TorusDegrees` gives their cycle
+lengths in the same order.
+
+```csharp
+using System;
+using Chevie;
+
+var mixed = new GLJordanClass(6, new GLPrimary("b", 2, 1, 1), new GLPrimary("a", 1, 2));
+var value = new GLDeligneLusztigExpression(mixed, [0, 2, 4], ["chi", "psi", "eta"]);
+var term = value.Terms[1];
+var atom = term.Atoms[1];
+Console.WriteLine(value.Terms.Count);
+Console.WriteLine(term.Coefficient);
+Console.WriteLine($"{atom.Character}(F^{atom.FrobeniusPower}({atom.Orbit}))");
+Console.WriteLine(value.TrivialCharacterValue);
+// 12
+// q^2 + 1
+// psi(F^1(b))
+// 12*q^2 + 12
+```
+
+Here the three cycles have length two. The block at `a` can occupy any
+one of them. Each remaining cycle can use either `b` or F(b), giving
+3 × 2 × 2 terms. Multiply each coefficient by all its character atoms,
+then sum the terms. Each atom records both the orbit degree and the
+torus degree. Power zero denotes the chosen representative.
+
+The expression retains the class and its orbit conditions. It assigns
+cycles in the supplied primary order and expands Frobenius powers with
+the last coordinate varying fastest. An empty sum means the value is
+zero. `TrivialCharacterValue` replaces every atom by one while keeping
+q symbolic. The default limit of 100,000 terms can be changed with
+`maximumTerms`. Exceeding it raises an exception.
 
 ## Tables on unipotent classes
 

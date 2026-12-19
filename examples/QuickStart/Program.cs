@@ -29,6 +29,13 @@ if (column.RowNames[3] != "222" || column[3] != q.Pow(2) + 1 || column[3].Evalua
     throw new InvalidOperationException("Installed package GL(6) mixed class check failed.");
 Console.WriteLine($"GL(6, 3) character {column.RowNames[3]} has value {column[3].Evaluate(3)} on mixed type {mixed.TypeName}.");
 
+var dl = new GLDeligneLusztigExpression(mixed, [0, 2, 4], ["chi", "psi", "eta"]);
+var atom = dl.Terms[1].Atoms[1];
+if (dl.Terms.Count != 12 || dl.Terms[1].Coefficient != q.Pow(2) + 1 ||
+    atom != new GLTorusCharacterAtom("psi", 2, "b", 2, 1) || dl.TrivialCharacterValue != 12 * (q.Pow(2) + 1))
+    throw new InvalidOperationException("Installed package GL(6) Deligne–Lusztig check failed.");
+Console.WriteLine($"GL(6) Deligne–Lusztig sum has {dl.Terms.Count} terms and trivial-character value {dl.TrivialCharacterValue}.");
+
 var green = GreenTable.GL(3);
 var value = green[1, 0];
 if (value != 1 - q.Pow(3) || value.Evaluate(2) != -7)

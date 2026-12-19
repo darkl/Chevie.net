@@ -27,6 +27,16 @@ uses the split Green tables below. The generator
 by `generalLinearCharacterExpression` with every torus character value
 equal to one.
 
+The formal Deligne–Lusztig sum follows the cycle orientation, allocation
+and Frobenius conventions in `symbolic/{GeneralLinearExpression,GeneralLinearTerms}.ts`.
+The primary Green factors use `GeneralLinearDeligneLusztig.ts` and
+`../type-a/TypeAGreenValues.ts` at the same TsChevie revision. See also
+P. Deligne and G. Lusztig, *Representations of reductive groups over finite
+fields*, Annals of Mathematics 103 (1976), Theorem 4.2. The generator
+`eng/oracles/gl-deligne-lusztig.mjs` records the ordered torus arguments
+of `deligneLusztigExpression` and checks the sum of their coefficients
+against `deligneLusztigCharacter` with the trivial character.
+
 ## Split GL Green functions and unipotent character values
 
 - [TsChevie](https://github.com/darkl/TsChevie/tree/b571793bf14802032bca49727c4fa7492c8331e7)

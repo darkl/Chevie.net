@@ -58,11 +58,11 @@ public sealed class GLUnipotentColumn
     {
         var order = Comparer<int[]>.Create((a, b) => a.AsSpan().SequenceCompareTo(b));
         var terms = new SortedDictionary<int[], LaurentPolynomial>(order) { [Array.Empty<int>()] = 1 };
-        var tables = new Dictionary<int, GreenTable>();
+        var green = new GLPrimaryGreen();
         foreach (var p in primary)
         {
             var next = new SortedDictionary<int[], LaurentPolynomial>(order);
-            foreach (var (local, weight) in PrimaryTerms(p, tables))
+            foreach (var (local, weight) in PrimaryTerms(p, green))
                 foreach (var (previous, coefficient) in terms)
                 {
                     var cycles = previous.Concat(local).OrderDescending().ToArray();
@@ -75,26 +75,13 @@ public sealed class GLUnipotentColumn
 
     // A partition rho of the multiplicity contributes Q_rho(q^d) / z_rho at cycle type d*rho.
     private static IEnumerable<(int[] Cycles, LaurentPolynomial Weight)> PrimaryTerms(
-        GLPrimary p, Dictionary<int, GreenTable> tables)
+        GLPrimary p, GLPrimaryGreen green)
     {
-        if (p.Multiplicity == 1)
+        foreach (var (relative, value) in green.Column(p))
         {
-            yield return ([p.Degree], LaurentPolynomial.One);
-            yield break;
-        }
-
-        if (!tables.TryGetValue(p.Multiplicity, out var green))
-            tables[p.Multiplicity] = green = GreenTable.GL(p.Multiplicity);
-        var column = Enumerable.Range(0, green.ColumnPartitions.Count)
-            .Single(j => green.ColumnPartitions[j].SequenceEqual(p.Partition));
-        var field = LaurentPolynomial.Variable.Pow(p.Degree);
-        for (var i = 0; i < green.RowPartitions.Count; i++)
-        {
-            var value = green[i, column];
             if (value.IsZero) continue;
-            var relative = green.RowPartitions[i].ToArray();
             var weight = new Rational(1, SymmetricCharacters.Centralizer(relative));
-            yield return (relative.Select(r => p.Degree * r).ToArray(), value.Substitute(field) * weight);
+            yield return (relative.Select(r => p.Degree * r).ToArray(), value * weight);
         }
     }
 }
