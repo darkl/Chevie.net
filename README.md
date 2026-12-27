@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.70 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.71 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -41,6 +41,63 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 | Exact arithmetic | Arbitrary precision rationals; rational polynomials and Laurent polynomials; cyclotomic fields, mixed conductors, inverses, conjugation, canonical equality |
 | Coxeter families | A (rank ≥ 0), B/C (rank ≥ 1), D (rank ≥ 2), E6/E7/E8, F4, G2; products; custom finite integral Cartan matrices |
 | Coxeter operations | Roots, generator permutations, exact orders and reflection degrees, Poincaré polynomials, words, reduced words, multiplication, inverses, lengths, longest elements, Bruhat order |
+
+## Selecting ordinary GL and GU families
+
+Use `OrdinaryCharacterSelector.GL(n)` or `OrdinaryCharacterSelector.GU(n)`
+for positive dimension n. Both catalogs work before choosing a field.
+The first GL(2) pair uses two distinct linear characters and two distinct
+nonzero rational eigenvalues. The two terms match these inputs in opposite
+orders.
+
+```csharp
+using Chevie;
+
+var picker = OrdinaryCharacterSelector.GL(2);
+var row = picker.Characters(limit: 1).Items[0];
+var column = picker.Classes(limit: 1).Items[0];
+var expression = picker.Expression(row.Id, column.Id);
+Console.WriteLine(column.Label);
+Console.WriteLine($"{row.Factors[0].Character}({expression.Terms[0].Arguments[0][0].Orbit})");
+Console.WriteLine($"{expression.Terms.Count} terms, {picker.Multiplicity(row.Id, 5)} characters at q = 5");
+// 1:[1] | 1:[1]
+// k1(x1)
+// 2 terms, 6 characters at q = 5
+```
+
+Each slot records an orbit length and a partition. The row partition labels
+a character of a dual factor. The column partition gives Jordan block sizes.
+The `Factors` and `Class.Primary` lists give the ordered inputs, named
+`k1`, `k2`, … and `x1`, `x2`, … respectively. GU uses the action
+x ↦ x^(−q), including the norm-one constraint for odd periods.
+
+`Capacities` compares the required orbits of each length with their
+polynomial supply. The first GL(2) row needs two of the q − 1 available
+orbits and has multiplicity (q − 1)(q − 2)/2. `Multiplicity(id, q)` counts
+the family at a prime power through 2⁵³ − 1. Individual inputs must still
+satisfy the orbit conditions on the expression and its class.
+
+Pages default to 32 items. Pass `NextOffset` as the next zero-based
+`offset` until it is null. The selector retains the visited prefix and
+one extra profile. IDs can be replayed on the same side, form, dimension
+and catalog version. `Expression` returns the existing
+[GL](#ordinary-irreducible-characters-on-a-supplied-gl-class) or
+[GU](#ordinary-irreducible-characters-on-a-supplied-gu-class) symbolic
+expression with its full ordered terms. The factory's `maximumTerms`
+bounds the expansion independently of page size and defaults to 100,000.
+
+### Ordinary character coverage
+
+| Group | Available | Remaining selector work |
+| --- | --- | --- |
+| GL and GU | Primary family pages, exact counts and symbolic values | Specialization at marked points, large-field counts and term paging |
+| Special and projective type A | Expressions on supplied labels and ordered constituents on marked lifts | Determinant branches, family catalogs and intermediate central forms |
+| Sp in odd characteristic | [Symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) on supplied labels | Reciprocal family catalogs and field branches |
+
+Ordinary selectors for general tori, symplectic similitudes and quotients,
+Sp in characteristic two, orthogonal and spin families, and exceptional
+groups remain outside this coverage. The [unipotent tables](#tables-on-unipotent-classes)
+have separate coverage.
 
 ## Rational Jordan classes for GL
 

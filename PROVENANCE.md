@@ -5,6 +5,18 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Ordinary GL and GU family selection
+
+The selector follows [TsChevie at b4758da8](https://github.com/darkl/TsChevie/tree/b4758da8c762c2bf8af754dcc20051fb264cf060/src/unipotent/class-functions)
+(MIT, copyright 2026 Elad Zelingher, see [LICENSE](LICENSE)).
+`GeneralLinearClasses.ts` gives the primary multiset order.
+`selection/{Linear,Field,Selection}.ts` define the two catalogs,
+versioned identifiers and paging. The generator
+`eng/oracles/linear-selection.mjs` calls the public
+`ordinaryCharacterSelector` at that revision for the symbolic test
+vectors. The underlying Jordan data and expansions retain the sources
+listed below.
+
 ## Rational Jordan classes for GL
 
 The named class input and the class polynomials follow

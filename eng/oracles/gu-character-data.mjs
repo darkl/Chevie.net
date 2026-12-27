@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { coefficients } from './gl-character-data.mjs';
 
 // Preserve the reference tree, including inverses inside a restricted norm.
-function powers(argument) {
+export function powers(argument) {
   if (argument.kind === 'constant') {
     assert.equal(argument.value, 1);
     return [];

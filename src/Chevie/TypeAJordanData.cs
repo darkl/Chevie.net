@@ -10,8 +10,10 @@ internal sealed class TypeAJordanData
     private readonly Lazy<LaurentPolynomial> centralizerOrder;
     private readonly Lazy<LaurentPolynomial> classSize;
     private readonly Lazy<LaurentPolynomial> classMultiplicity;
+    private readonly Lazy<IReadOnlyList<OrbitCapacity>> capacities;
 
     internal IReadOnlyList<TypeAPrimary> Primary => primary;
+    internal IReadOnlyList<OrbitCapacity> Capacities => capacities.Value;
     internal bool Unitary => unitary;
     internal string TypeName { get; }
     internal LaurentPolynomial CentralizerOrder => centralizerOrder.Value;
@@ -40,6 +42,9 @@ internal sealed class TypeAJordanData
         TypeName = string.Join(" | ", type.Select(p => p.TypeLabel));
         centralizerOrder = new(ComputeCentralizer);
         classSize = new(() => GroupOrder(dimension).DivideExact(CentralizerOrder));
+        // Rows, columns and the multiplicity polynomial use the same exact-period supplies.
+        capacities = new(() => Array.AsReadOnly(type.GroupBy(p => p.Degree)
+            .Select(g => new OrbitCapacity(g.Key, g.Count(), OrbitCount(g.Key))).ToArray()));
         classMultiplicity = new(() => CountClasses(type));
     }
 
@@ -109,8 +114,13 @@ internal sealed class TypeAJordanData
     private LaurentPolynomial CountClasses(TypeAPrimary[] type)
     {
         var result = LaurentPolynomial.One;
-        foreach (var pool in type.GroupBy(p => p.Degree))
-            result *= CountAssignments(pool, OrbitCount(pool.Key), (a, b) => TypeAPrimary.CompareType(a, b) == 0);
+        var start = 0;
+        foreach (var capacity in Capacities)
+        {
+            var pool = new ArraySegment<TypeAPrimary>(type, start, capacity.Required);
+            result *= CountAssignments(pool, capacity.Available, (a, b) => TypeAPrimary.CompareType(a, b) == 0);
+            start += capacity.Required;
+        }
         return result;
     }
 

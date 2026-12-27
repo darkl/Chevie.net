@@ -77,6 +77,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.68` | 1622 source/package tests including the full dual −1 Fourier transform for Sp |
 | `0.1.0-alpha.69` | 1729 source/package tests including simultaneous nonuniform Sp factors at dual ±1 |
 | `0.1.0-alpha.70` | 1812 source/package tests including exact Sp character specialization on marked classes |
+| `0.1.0-alpha.71` | GL and GU selector profiles and symbolic expressions against the pinned TypeScript API |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -88,6 +89,26 @@ subwords. Unsupported infinite Cartan matrices are rejected.
 The ranges below describe the reference data. The table algorithms
 generate partitions and symbols from the input dimension and have no
 fixture-based rank limit.
+
+## GL and GU family selection
+
+The selector fixtures use TsChevie
+`b4758da8c762c2bf8af754dcc20051fb264cf060`. Build a clean checkout of
+that revision with `npm ci` and `npm run build`. From the Chevie.Net
+root, set `TSCHEVIE` to the checkout directory and run
+
+```sh
+node eng/oracles/linear-selection.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter FullyQualifiedName~LinearSelectionTests
+```
+
+The public selector supplies both sides of 54 profiles in dimensions
+1, 2 and 4. Tests compare the ordered IDs, partitions, input fields,
+moduli, capacities, multiplicities, degrees and centralizer orders.
+The 22 selected pairs include empty sums, mixed periods and proper
+norms. Each term is checked by rational coefficient and ordered phase
+argument. Dimension 5 exercises paging, identifier replay and expansion
+limits. These are test dimensions. The catalogs generate profiles from n.
 
 ## Reading symbolic fixtures
 
