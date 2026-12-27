@@ -28,14 +28,16 @@ public readonly record struct SUTraceCoordinate(int SourceCoordinate, int Froben
 /// <param name="QuadraticGauss">Whether the middle simple root contributes a quadratic Gauss sum.</param>
 public readonly record struct SURegularScalar(int Order, int MinusOnePower, bool QuadraticGauss)
 {
+    internal int DeterminantSign(BigInteger period) =>
+        Order % 2 == 0 && MinusOnePower == 1 && !(period / Order).IsEven ? -1 : 1;
+
     internal Cyclotomic Evaluate(BigInteger q, (long Prime, int Exponent) field, int squareClass, int maximumTerms)
     {
         // The order divides q + 1 by the validated self-twist certificate.
-        var negative = Order % 2 == 0 && MinusOnePower == 1 && !((q + 1) / Order).IsEven;
         var scalar = QuadraticGauss
             ? new SLGaussProduct(2, 1).Evaluate(q, field, squareClass, maximumTerms)
             : Cyclotomic.One;
-        return negative ? -scalar : scalar;
+        return DeterminantSign(q + 1) * scalar;
     }
 }
 

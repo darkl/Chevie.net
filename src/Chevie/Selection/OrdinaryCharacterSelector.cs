@@ -33,5 +33,5 @@ public static partial class OrdinaryCharacterSelector
         }, static (label, factors, limit) => new(label, factors, limit),
             static (expression, q, phases, exponents) => expression.Specialize(q, phases, exponents));
 
-    private static string Name(char prefix, int index) => FormattableString.Invariant($"{prefix}{index + 1}");
+    internal static string Name(char prefix, int index) => FormattableString.Invariant($"{prefix}{index + 1}");
 }

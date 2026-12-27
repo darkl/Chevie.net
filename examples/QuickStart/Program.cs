@@ -74,6 +74,22 @@ Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount}
     Console.WriteLine($"PGL(2, 3) has a nonlifting class of size {nonlifting.ClassSize}.");
 }
 
+{
+    var branch = OrdinaryCharacterSelector.TypeABranches(TypeAGroup.SL, 2)
+        .Single(b => b.Admits(3));
+    var picker = OrdinaryCharacterSelector.TypeA(branch);
+    var field = picker.At(3);
+    var r = field.ReduceCharacter([new(1, 0, 1), new(1, 1, 1)], index: 0);
+    var c = field.ReduceClass([new(1, 0, 2)], 0);
+    var expression = picker.Expression(r.Family.Id, c.Family.Id);
+    var constituentValue = expression.Specialize(r, c);
+    if (constituentValue.Degree != 2 || constituentValue.Constant != half ||
+        constituentValue.RadicalCoefficient != Cyclotomic.RootOfUnity(4) * half ||
+        constituentValue.Radicand != 3)
+        throw new InvalidOperationException("Installed package determinant expression check failed.");
+    Console.WriteLine("SL(2, 3) constituent 0 has value (1 + i√3)/2 at the regular unipotent origin.");
+}
+
 var jordan = new GLJordanClass(4, new GLPrimary("b", 2, 1), new GLPrimary("a", 1, 2));
 if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) != 48 ||
     jordan.ClassSize.Evaluate(3) != 505440 || jordan.ClassMultiplicity.Evaluate(3) != 6)

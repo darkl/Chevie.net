@@ -48,6 +48,19 @@ public sealed class DeterminantFamilySelector
     public OrdinaryPage<DeterminantClassFamily> Classes(int offset = 0, int limit = 32) =>
         columns.Page(offset, limit, static column => column);
 
+    /// <summary>Constructs the symbolic value of one ordered constituent on a marked class family.</summary>
+    /// <param name="characterId">Character family identifier, including the constituent index.</param>
+    /// <param name="classId">Class family identifier, including the obstruction and determinant mark.</param>
+    /// <param name="originPower">Determinant exponent of the class origin, reduced modulo the full scalar stabilizer order.</param>
+    /// <param name="additiveCharacterSquareClass">Square class of the absolute-trace scale, +1 or −1. Use +1 in characteristic two.</param>
+    /// <param name="maximumTerms">Positive expansion budget for the full character and ordered trace sums.</param>
+    /// <exception cref="ArgumentException">A family or mark is invalid for this branch.</exception>
+    /// <exception cref="InvalidOperationException">The requested expansion exceeds the term budget.</exception>
+    public DeterminantExpression Expression(string characterId, string classId, int originPower = 0,
+        int additiveCharacterSquareClass = 1, int maximumTerms = 100_000) =>
+        new(Branch, CharacterFamily(characterId), ClassFamily(classId), originPower,
+            additiveCharacterSquareClass, maximumTerms);
+
     /// <summary>Opens the marked representatives of this catalog at an admissible prime power q.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The size is outside the selected field branch.</exception>
     public DeterminantField At(BigInteger fieldSize)

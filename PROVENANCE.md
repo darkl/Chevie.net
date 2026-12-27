@@ -41,6 +41,24 @@ and the projective image conventions of `selection/type-a/{Catalog,Projector}.ts
 The transport tests include cases from `intermediate-type-a-catalog.test.ts`,
 `intermediate-type-a-masses.test.ts` and `ordinary-type-a-centre.test.ts`.
 
+## Determinant projectors and central phases
+
+The symbolic pair evaluator follows [TsChevie at 95dd2601](https://github.com/darkl/TsChevie/tree/95dd2601088979c4521cb63c4d5c9a54b5f5b671/src/unipotent/class-functions)
+(MIT, copyright 2026 Elad Zelingher, see [LICENSE](LICENSE)).
+`selection/type-a/{Projector,Gauss}.ts` give the field cases and term
+order. Within `irreducible/type-a`, the quotient and phase conventions
+follow `IntermediateTypeA.ts`, `IntermediateTypeAExpression.ts` and
+`intermediate/Evaluation.ts`. The absolute-trace normalization and signed
+powers follow `ordered/{LinearTraceGauss,OrderedTracePolynomial,TraceWeights}.ts`.
+
+The fixture generator `eng/oracles/determinant-expressions.mjs` uses
+`ordinaryCharacterSelector` for the ordered expressions and exact values
+and `intermediateTypeACatalog` for the resolved phase polynomials. It
+includes cases from `ordinary-type-a-selection.test.ts` and
+`ordinary-type-a-centre.test.ts`. The Hermitian trace differences come
+from `intermediate-type-a-catalog.test.ts` and its independent calculation
+in `test/fixtures/finite-field/UnitaryPlaneTraces.ts`.
+
 ## Ordinary GL and GU family selection
 
 The selector follows [TsChevie at b4758da8](https://github.com/darkl/TsChevie/tree/b4758da8c762c2bf8af754dcc20051fb264cf060/src/unipotent/class-functions)

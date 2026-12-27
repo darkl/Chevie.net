@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.75 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.76 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -214,6 +214,55 @@ visits cyclic starts and central digits and can be expensive even at
 small ranks. Use `Multiplicity` when only a count is needed. Reducing a
 full lift searches the symbolic family prefix for its profile and mark.
 
+### Determinant character expressions
+
+Use `Expression` with the two family IDs to select a symbolic sum before
+choosing a field. If you already have marked lifts, reduce them first
+to obtain the IDs. In SL(2, 3) the principal series induced from the
+two distinct linear characters splits into two constituents. At the
+regular unipotent origin the first has value (1 + i√3)/2.
+
+```csharp
+using Chevie;
+
+var branch = OrdinaryCharacterSelector.TypeABranches(TypeAGroup.SL, 2)
+    .Single(b => b.Admits(3));
+var picker = OrdinaryCharacterSelector.TypeA(branch);
+var field = picker.At(3);
+var r = field.ReduceCharacter([new(1, 0, 1), new(1, 1, 1)], index: 0);
+var c = field.ReduceClass([new(1, 0, 2)], 0);
+var expression = picker.Expression(r.Family.Id, c.Family.Id);
+var v = expression.Specialize(r, c);
+Console.WriteLine(v.Degree);
+Console.WriteLine(v.Constant.RationalValue);
+Console.WriteLine(v.RadicalCoefficient == Cyclotomic.RootOfUnity(4) * new Rational(1, 2));
+Console.WriteLine(v.Radicand);
+// 2
+// 1/2
+// True
+// 3
+```
+
+The character ID fixes the Whittaker index. The class ID fixes the
+obstruction and determinant mark. The Fourier weights use the class mark
+plus `originPower` minus the index. Supply any origin change once, either
+when reducing the class or when building the expression. In a quotient,
+`Stride` selects the appropriate power of the full translation generator.
+The full permutation is checked against the marked row at specialization.
+
+| Member | Result |
+| --- | --- |
+| `Cases` | Symbolic sums in divisor order. A quadratic Gauss factor can separate q = pᶠ by p and f modulo four. The absolute-trace scale defaults to square class +1. |
+| `CentralPhase(r, c)` | Common phase w·t + sξ in turns modulo one, including the correcting scalar on nonlifting classes. |
+| `PolynomialValue(r, c)` | Resolves the signed norm arguments and central phase. Key k in `Coefficients` gives the coefficient of q^(k/2). |
+| `Specialize(r, c)` | Degree and exact value A + B√d. The radicand is one when B vanishes and the prime characteristic otherwise. |
+
+The same API covers SL, SU, PSL, PSU, PGL, PGU and explicit central
+presentations. Both representatives must match the selected families
+and use the same field. The default expansion limit is 100,000 terms.
+Field arithmetic uses `BigInteger`. Reduced phase orders and common
+cyclotomic conductors must fit `Int32` and can require substantial memory.
+
 ### Exact GL and GU values
 
 In GU(3, 3) the degree-three norm-one torus has order 28. Its generator
@@ -256,7 +305,7 @@ well below that bound.
 | Group | Available | Remaining selector work |
 | --- | --- | --- |
 | GL and GU | Primary family pages, exact counts, symbolic expressions and [marked values](#exact-gl-and-gu-values) | Term paging |
-| Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and expressions on supplied special and projective lifts | Family pair expressions and intermediate quotient values |
+| Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases | Term paging |
 | Sp in odd characteristic | [Symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) on supplied labels | Reciprocal family catalogs and field branches |
 
 Ordinary selectors for general tori, symplectic similitudes and quotients,

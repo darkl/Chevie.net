@@ -59,13 +59,7 @@ internal sealed class TypeATraceDomain
     internal Orbit[] Compress(int d)
     {
         // Translation by 1/d is the (h/d)-th power of the supplied generator.
-        var map = new int[slots.Length];
-        for (var i = 0; i < slots.Length; i++)
-        {
-            var j = i;
-            for (var k = 0; k < order / d; k++) j = permutation[j];
-            map[i] = j;
-        }
+        var map = PermutationCycles.Power(permutation, order / d);
         var blocks = PermutationCycles.Of(map).ToArray();
         var blockOf = new int[slots.Length];
         for (var i = 0; i < blocks.Length; i++)
@@ -93,21 +87,30 @@ internal sealed class TypeATraceDomain
         return sum;
     }
 
-    // A permutation of the right order may still be the wrong generator.
-    internal Rational[] ValidateTwist(TypeADualSpectrum exponents)
+    internal Rational[] ValidateTwist(TypeADualSpectrum exponents) =>
+        ValidateTwist(exponents, order, permutation, factors.Select(f => f.Degree));
+
+    // The full translation must be correct even when a quotient uses
+    // only a proper power of the generator in its trace components.
+    internal static Rational[] ValidateTwist(TypeADualSpectrum exponents, int order,
+        IReadOnlyList<int> permutation, IEnumerable<int> degrees)
     {
         if (exponents.DeterminantOrder % order != 0 || exponents.RestrictionIndex() != order)
             throw new ArgumentException("The selected order must equal the full rational stabilizer order.", nameof(exponents));
 
         var expanded = exponents.SlotPhases();
-        var phases = new Rational[factors.Count];
         var shift = new Rational(1, order);
-        for (var i = 0; i < slots.Length; i++)
-        {
+        for (var i = 0; i < expanded.Length; i++)
             if (!(expanded[i] + shift - expanded[permutation[i]]).IsInteger)
                 throw new ArgumentException("The permutation must translate dual phases by 1/h.", nameof(exponents));
-            if (slots[i].Power == 0) phases[slots[i].Factor] = expanded[i];
+
+        var phases = new List<Rational>();
+        var offset = 0;
+        foreach (var degree in degrees)
+        {
+            phases.Add(expanded[offset]);
+            offset += degree;
         }
-        return phases;
+        return phases.ToArray();
     }
 }

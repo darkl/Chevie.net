@@ -82,6 +82,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.73` | Arbitrary-precision GL and GU family counts and attainable type A determinant field branches |
 | `0.1.0-alpha.74` | Compressed determinant profiles, ordered marks and exact family counts across type A central quotients |
 | `0.1.0-alpha.75` | Canonical determinant representatives, signed lift compression and central torus normalization |
+| `0.1.0-alpha.76` | Ordered determinant projectors, symbolic Gauss cases, central phases and exact marked values |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -144,6 +145,30 @@ Additional tests transport origins and weights through nonlifting
 dimension-six examples, exercise central ties and remove the characteristic
 part of a kernel of order six. Smith digit and weight tests at 2¹²⁷
 and 2⁶¹ − 1 use exact integer and rational arithmetic.
+
+## Determinant character expressions
+
+Build TsChevie at `95dd2601088979c4521cb63c4d5c9a54b5f5b671`.
+Set `TSCHEVIE` to that checkout and run
+
+```sh
+node eng/oracles/determinant-expressions.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter FullyQualifiedName~DeterminantExpressionTests
+```
+
+The 42 expressions compare every coefficient of the degree and
+ordered terms, the norm arguments, compressed dual coordinates, central
+data and Gauss conditions. At 51 marked points the tests compare the
+phase polynomials before evaluating √q and then check the two cyclotomic
+coordinates and radicand. Cases include empty sums, both square classes,
+q = 9, 25, 27 and 81, a quotient with a fourfold stabilizer and two
+constituents, and a cubic projector on a nonlifting class in dimension six.
+
+Independent checks recover the S₄ character table from both PGL(2, 3)
+and PGU(2, 3), compare three unitary trace differences with a Hermitian
+plane calculation, and vary the torus point on a nonlifting GL₂ class.
+A test at 2⁶¹ − 1 keeps the quadratic radical separate from its
+cyclotomic coefficient.
 
 ## GL and GU family selection
 
