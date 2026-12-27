@@ -9,9 +9,12 @@ internal sealed class TypeACharacterExpansion(int dimension, TypeAJordanData lab
 {
     internal IReadOnlyList<TypeADualFactor> Factors => factors;
 
+    private IEnumerable<(int Degree, IReadOnlyList<int> Partition)> Shapes =>
+        factors.Select(f => (f.Degree, f.Partition));
+
     // Keep the exponent order and Frobenius action of the original character label.
     internal TypeADualSpectrum CheckedSpectrum(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents) =>
-        new(factors, fieldSize, exponents, label.Unitary);
+        new(Shapes.ToArray(), fieldSize, exponents, label.Unitary);
 
     internal IEnumerable<(int Left, int Right)> DistinctOrbitPairs
     {
@@ -27,7 +30,7 @@ internal sealed class TypeACharacterExpansion(int dimension, TypeAJordanData lab
     // Each hook of length h contributes q^(d*h) − s^(d*h), with s = −1 for GU.
     // The local hook numerators cancel the dual centralizer order products.
     internal LaurentPolynomial CharacterDegree() =>
-        CharacterDegree(dimension, label.Unitary, factors.Select(f => (f.Degree, f.Partition)));
+        CharacterDegree(dimension, label.Unitary, Shapes);
 
     internal static LaurentPolynomial CharacterDegree(int n, bool unitary,
         IEnumerable<(int Degree, IReadOnlyList<int> Partition)> spectrum)

@@ -47,6 +47,8 @@ public abstract class DeterminantFamily
     /// <summary>Family count on the branch, including exact stabilizer and determinant conditions.</summary>
     public LaurentPolynomial Multiplicity { get; }
 
+    internal IEnumerable<DeterminantSlot> Expanded => Slots.SelectMany(s => Enumerable.Repeat(s, s.Copies));
+
     internal DeterminantFamily(DeterminantProfile profile, int position, string mark, LaurentPolynomial multiplicity)
     {
         ScalarOrder = profile.Order;

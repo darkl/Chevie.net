@@ -61,7 +61,7 @@ internal sealed class DeterminantSpectrum
             var period = degree * (order / copies);
             // After e arrows the lift translates by εk/h. Returning to
             // the first copy therefore rotates by e times the inverse of εk/c.
-            var rotation = degree * Inverse(branch.Step * residue / copies, order / copies);
+            var rotation = degree * (int)DeterminantArithmetic.Inverse(branch.Step * residue / copies, order / copies);
             var modulus = TypeAJordanData.FixedPoints(degree, unitary);
             var full = TypeAJordanData.FixedPoints(period, unitary);
             var slope = full.DivideExact(modulus) * new Rational(Sign(period - degree), order);
@@ -83,19 +83,6 @@ internal sealed class DeterminantSpectrum
         Counts = counts.Distribution(order, slots);
 
         int Sign(int power) => unitary && power % 2 != 0 ? -1 : 1;
-    }
-
-    private static int Inverse(int value, int modulus)
-    {
-        // The reduced residue and modulus are coprime. Modulus one has rotation zero.
-        long a = modulus, b = value, x = 0, y = 1;
-        while (b != 0)
-        {
-            var q = a / b;
-            (a, b) = (b, a - q * b);
-            (x, y) = (y, x - q * y);
-        }
-        return (int)((a * x % modulus + modulus) % modulus);
     }
 }
 

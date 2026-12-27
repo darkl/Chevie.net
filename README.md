@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.74 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.75 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -42,7 +42,9 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 | Coxeter families | A (rank ≥ 0), B/C (rank ≥ 1), D (rank ≥ 2), E6/E7/E8, F4, G2; products; custom finite integral Cartan matrices |
 | Coxeter operations | Roots, generator permutations, exact orders and reflection degrees, Poincaré polynomials, words, reduced words, multiplication, inverses, lengths, longest elements, Bruhat order |
 
-## Selecting ordinary GL and GU families
+## Selecting ordinary type A families
+
+### GL and GU family pages
 
 Use `OrdinaryCharacterSelector.GL(n)` or `OrdinaryCharacterSelector.GU(n)`
 for positive dimension n. Both catalogs work before choosing a field.
@@ -167,6 +169,51 @@ also identifies scalar lifts in the projective image. Family IDs
 include the branch and side. Use the supplied-lift APIs below for
 individual character values.
 
+### Marked determinant representatives
+
+Call `At(q)` on the selected branch's catalog. In PGL(2, 3) a lift with
+eigenvalues 1 and −1 has determinant −1. The correcting scalar has phase
+1/4, so its square cancels that determinant. The class lies outside
+the image of SL(2, 3).
+
+```csharp
+using Chevie;
+
+var branch = OrdinaryCharacterSelector.TypeABranches(TypeAGroup.PGL, 2)
+    .Single(b => b.Admits(3));
+var field = OrdinaryCharacterSelector.TypeA(branch).At(3);
+DeterminantPrimary[] lift = [new(1, 0, 1), new(1, 1, 1)];
+var c = field.ReduceClass(lift, new Rational(1, 4));
+Console.WriteLine($"Obstruction {c.Family.Obstruction}, class size {c.ClassSize}");
+Console.WriteLine(field.Class(c.Family.Id, c.Starts).Key == c.Key);
+Console.WriteLine(string.Join(", ", field.Characters().Select(r => r.Degree).Order()));
+// Obstruction 1, class size 6
+// True
+// 1, 1, 2, 3, 3
+```
+
+| Input | Method | Normalization |
+| --- | --- | --- |
+| Family ID and compressed starts | `Character`, `Class` | Check the orbit periods, disjointness, residue and exact scalar stabilizer. Keep the least starts under the permitted translations. |
+| Full dual lift | `ReduceCharacter` | Reduce the torus weight and its scalar correction together. The constituent index uses Whittaker order. |
+| Full class lift | `ReduceClass` | Check the correcting scalar and central point, then add the origin power to the relative mark modulo the mark count. |
+| Optional family ID | `Characters`, `Classes` | Enumerate distinct representatives in family order. Each key is local to the field, group and side. |
+
+A `DeterminantPrimary` takes the signed Frobenius period d, cyclic
+exponent k and decreasing partition. Its phase is
+ε^(d−1) k / (q^d − ε^d) in turns. On a central presentation with
+attachment b and action M, the point t for a class lift with scalar ξ
+satisfies (qM − I)t = (1 − εq)bξ modulo integral coordinates. Use
+`TorusPoint(obstruction, digits)` to convert Smith digits to that
+basis. The dual weight reduction uses the inverse transpose of the
+point basis. PSL and PSU require extension zero and identify central
+translates of a special class.
+
+Direct selection uses arbitrary-precision arithmetic. Full enumeration
+visits cyclic starts and central digits and can be expensive even at
+small ranks. Use `Multiplicity` when only a count is needed. Reducing a
+full lift searches the symbolic family prefix for its profile and mark.
+
 ### Exact GL and GU values
 
 In GU(3, 3) the degree-three norm-one torus has order 28. Its generator
@@ -209,7 +256,7 @@ well below that bound.
 | Group | Available | Remaining selector work |
 | --- | --- | --- |
 | GL and GU | Primary family pages, exact counts, symbolic expressions and [marked values](#exact-gl-and-gu-values) | Term paging |
-| Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), exact counts and expressions on supplied special and projective lifts | Marked representatives, family pair expressions and intermediate quotient values |
+| Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and expressions on supplied special and projective lifts | Family pair expressions and intermediate quotient values |
 | Sp in odd characteristic | [Symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) on supplied labels | Reciprocal family catalogs and field branches |
 
 Ordinary selectors for general tori, symplectic similitudes and quotients,

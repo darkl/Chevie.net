@@ -48,6 +48,29 @@ public sealed class DeterminantFamilySelector
     public OrdinaryPage<DeterminantClassFamily> Classes(int offset = 0, int limit = 32) =>
         columns.Page(offset, limit, static column => column);
 
+    /// <summary>Opens the marked representatives of this catalog at an admissible prime power q.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The size is outside the selected field branch.</exception>
+    public DeterminantField At(BigInteger fieldSize)
+    {
+        CheckField(fieldSize);
+        return new(this, fieldSize);
+    }
+
+    internal IEnumerable<DeterminantCharacterFamily> CharacterFamilies => rows.Replay();
+    internal IEnumerable<DeterminantClassFamily> ClassFamilies => columns.Replay();
+
+    internal DeterminantCharacterFamily CharacterFamily(string id) =>
+        rows.Lookup(id, Branch.Id + "/character/", static r => r.Id);
+
+    internal DeterminantClassFamily ClassFamily(string id) =>
+        columns.Lookup(id, Branch.Id + "/class/", static c => c.Id);
+
+    private void CheckField(BigInteger fieldSize)
+    {
+        if (!Branch.Admits(fieldSize))
+            throw new ArgumentOutOfRangeException(nameof(fieldSize), "Field size is outside the selected determinant branch.");
+    }
+
     /// <summary>Counts distinct family members at an admissible prime power of arbitrary size.</summary>
     /// <param name="id">A character or class identifier from this selector.</param>
     /// <param name="fieldSize">Field size q. The unitary determinant period is q + 1.</param>
@@ -57,15 +80,14 @@ public sealed class DeterminantFamilySelector
     public BigInteger Multiplicity(string id, BigInteger fieldSize)
     {
         ArgumentNullException.ThrowIfNull(id);
-        var prefix = Branch.Id + "/character/";
-        DeterminantFamily family = id.StartsWith(prefix, StringComparison.Ordinal)
-            ? rows.Lookup(id, prefix, static row => row.Id)
-            : columns.Lookup(id, Branch.Id + "/class/", static column => column.Id);
-        if (!Branch.Admits(fieldSize))
-            throw new ArgumentOutOfRangeException(nameof(fieldSize), "Field size is outside the selected determinant branch.");
-        return FamilyCount.Evaluate(fieldSize, family.Multiplicity,
-            family.Capacities.Select(c => (c.Required, c.Available)));
+        DeterminantFamily family = id.StartsWith(Branch.Id + "/character/", StringComparison.Ordinal)
+            ? CharacterFamily(id) : ClassFamily(id);
+        CheckField(fieldSize);
+        return Count(family, fieldSize);
     }
+
+    internal static BigInteger Count(DeterminantFamily family, BigInteger fieldSize) =>
+        FamilyCount.Evaluate(fieldSize, family.Multiplicity, family.Capacities.Select(c => (c.Required, c.Available)));
 
     // IntermediateCatalog.ts and selection/type-a/Catalog.ts (MIT, see PROVENANCE.md).
     private IEnumerable<DeterminantCharacterFamily> Rows(IEnumerable<DeterminantSpectrum> spectra)

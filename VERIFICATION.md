@@ -81,6 +81,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.72` | Exact GL and GU specialization through native expressions and family selectors |
 | `0.1.0-alpha.73` | Arbitrary-precision GL and GU family counts and attainable type A determinant field branches |
 | `0.1.0-alpha.74` | Compressed determinant profiles, ordered marks and exact family counts across type A central quotients |
+| `0.1.0-alpha.75` | Canonical determinant representatives, signed lift compression and central torus normalization |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -102,7 +103,8 @@ this revision, set `TSCHEVIE` to that directory and run
 ```sh
 node eng/oracles/selector-fields.mjs "$TSCHEVIE"
 node eng/oracles/determinant-families.mjs "$TSCHEVIE"
-dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~SelectorFieldTests|FullyQualifiedName~TypeABranchTests|FullyQualifiedName~DeterminantFamilyTests'
+node eng/oracles/determinant-representatives.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~SelectorFieldTests|FullyQualifiedName~TypeABranchTests|FullyQualifiedName~DeterminantFamilyTests|FullyQualifiedName~DeterminantRepresentativeTests'
 ```
 
 The 52 GL and GU profiles in dimensions 2 and 4 compare every coefficient
@@ -127,6 +129,21 @@ Tests also check uniqueness of the series and label pairs, equality of
 the total row and class counts, every attainable dimension-four branch
 of the six named groups, a unitary dimension-six central quotient and
 a rank-one presentation with a sheared central basis.
+
+The finite representative fixtures contain 363 characters and 363
+classes in 15 catalogs. For the four PSL and PSU catalogs the generator
+takes extension-zero rows and the least special lift in each central
+class orbit. For the other eleven it reads the intermediate catalog
+directly. Tests compare the full ordered keys, cyclic starts, expanded
+exponents, central coordinates, degrees, class sizes and centralizers.
+Every representative is reconstructed from its compressed starts and
+from its full lift. Counts per family and the sum of class sizes in
+each obstruction coset give independent checks.
+
+Additional tests transport origins and weights through nonlifting
+dimension-six examples, exercise central ties and remove the characteristic
+part of a kernel of order six. Smith digit and weight tests at 2¹²⁷
+and 2⁶¹ − 1 use exact integer and rational arithmetic.
 
 ## GL and GU family selection
 

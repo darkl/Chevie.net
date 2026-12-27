@@ -63,6 +63,17 @@ Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount}
     Console.WriteLine($"PSL(2, 5) has {splitRows.Length} degree-three constituents and {size} involutions.");
 }
 
+{
+    var branch = OrdinaryCharacterSelector.TypeABranches(TypeAGroup.PGL, 2).Single(b => b.Admits(3));
+    var field = OrdinaryCharacterSelector.TypeA(branch).At(3);
+    var nonlifting = field.ReduceClass([new(1, 0, 1), new(1, 1, 1)], new Rational(1, 4));
+    if (nonlifting.Family.Obstruction != 1 || nonlifting.ClassSize != 6 ||
+        field.Class(nonlifting.Family.Id, nonlifting.Starts).Key != nonlifting.Key ||
+        !field.Characters().Select(r => r.Degree).Order().SequenceEqual([1, 1, 2, 3, 3]))
+        throw new InvalidOperationException("Installed package determinant representative check failed.");
+    Console.WriteLine($"PGL(2, 3) has a nonlifting class of size {nonlifting.ClassSize}.");
+}
+
 var jordan = new GLJordanClass(4, new GLPrimary("b", 2, 1), new GLPrimary("a", 1, 2));
 if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) != 48 ||
     jordan.ClassSize.Evaluate(3) != 505440 || jordan.ClassMultiplicity.Evaluate(3) != 6)

@@ -78,7 +78,7 @@ internal sealed class TypeAPresentation
         return new(coefficients);
     }
 
-    private static BigInteger[,] Identity(int n)
+    internal static BigInteger[,] Identity(int n)
     {
         var matrix = new BigInteger[n, n];
         for (var i = 0; i < n; i++) matrix[i, i] = 1;

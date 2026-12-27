@@ -30,6 +30,17 @@ Jean Michel, The Chevie Team and the contributors listed in
 `eng/oracles/determinant-families.mjs` reads the public selector and
 checks small fields against the intermediate quotient enumerator.
 
+Canonical representatives follow the same revision's
+`irreducible/type-a/intermediate/{CentralLattice,CentralKernel,Representatives,OrbitProfiles}.ts`.
+The Smith pivot order follows `algebra/IntegerLattice.ts` and the torus
+coordinates follow `rootdata/semisimple/tori/RationalTorusPoints.ts`.
+The C# implementation tracks the action on the attachment and the dual
+basis during the same reduction. The fixture generator
+`eng/oracles/determinant-representatives.mjs` uses `intermediateTypeACatalog`
+and the projective image conventions of `selection/type-a/{Catalog,Projector}.ts`.
+The transport tests include cases from `intermediate-type-a-catalog.test.ts`,
+`intermediate-type-a-masses.test.ts` and `ordinary-type-a-centre.test.ts`.
+
 ## Ordinary GL and GU family selection
 
 The selector follows [TsChevie at b4758da8](https://github.com/darkl/TsChevie/tree/b4758da8c762c2bf8af754dcc20051fb264cf060/src/unipotent/class-functions)

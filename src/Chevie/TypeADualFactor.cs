@@ -13,18 +13,23 @@ internal sealed class TypeADualFactor
         ArgumentNullException.ThrowIfNull(character);
         GLOrbitLabels.ValidateIdentifier(character, nameof(character));
         ArgumentOutOfRangeException.ThrowIfLessThan(degree, 1);
+        Character = character;
+        Degree = degree;
+        Partition = CopyPartition(partition);
+        Multiplicity = Partition.Sum();
+    }
+
+    internal static IReadOnlyList<int> CopyPartition(int[] partition)
+    {
         ArgumentNullException.ThrowIfNull(partition);
-        if (partition.Length == 0) throw new ArgumentException("A dual partition cannot be empty.", nameof(partition));
+        if (partition.Length == 0) throw new ArgumentException("A partition cannot be empty.", nameof(partition));
         var parts = partition.ToArray();
         for (var i = 0; i < parts.Length; i++)
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(parts[i], 1, nameof(partition));
             if (i > 0 && parts[i] > parts[i - 1])
-                throw new ArgumentException("Supply the dual partition in nonincreasing order.", nameof(partition));
+                throw new ArgumentException("Supply the partition in nonincreasing order.", nameof(partition));
         }
-        Character = character;
-        Degree = degree;
-        Partition = Array.AsReadOnly(parts);
-        Multiplicity = parts.Sum();
+        return Array.AsReadOnly(parts);
     }
 }
