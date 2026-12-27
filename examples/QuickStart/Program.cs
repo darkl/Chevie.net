@@ -22,7 +22,9 @@ Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount}
     var selectedRow = picker.Characters(limit: 1).Items[0];
     var selectedColumn = picker.Classes(limit: 1).Items[0];
     var expression = picker.Expression(selectedRow.Id, selectedColumn.Id);
-    if (selectedColumn.Label != "1:[1] | 1:[1]" || expression.Terms.Count != 2 ||
+    var window = picker.ExpressionPage(selectedRow.Id, selectedColumn.Id, limit: 1);
+    if (window.Terms.NextOffset != 1 || window.Terms.Items.Count != 1 ||
+        selectedColumn.Label != "1:[1] | 1:[1]" || expression.Terms.Count != 2 ||
         expression.Terms[0].Arguments[0][0].Orbit != "x1" || picker.Multiplicity(selectedRow.Id, 5) != 6)
         throw new InvalidOperationException("Installed package GL selector check failed.");
     Console.WriteLine($"GL(2) principal series has {expression.Terms.Count} terms on {selectedColumn.Label}.");
@@ -83,7 +85,11 @@ Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount}
     var c = field.ReduceClass([new(1, 0, 2)], 0);
     var expression = picker.Expression(r.Family.Id, c.Family.Id);
     var constituentValue = expression.Specialize(r, c);
-    if (constituentValue.Degree != 2 || constituentValue.Constant != half ||
+    var window = picker.ExpressionPage(r.Family.Id, c.Family.Id, offset: 1, limit: 1);
+    var terms = window.Cases.Single(b => b.Admits(3)).Terms;
+    if (terms.NextOffset != null || terms.Items.Single().Coefficient[1] != constituentValue.RadicalCoefficient ||
+        picker.Specialize(r.Family.Id, c.Family.Id, 3, r.Starts, c.Starts) != constituentValue ||
+        constituentValue.Degree != 2 || constituentValue.Constant != half ||
         constituentValue.RadicalCoefficient != Cyclotomic.RootOfUnity(4) * half ||
         constituentValue.Radicand != 3)
         throw new InvalidOperationException("Installed package determinant expression check failed.");

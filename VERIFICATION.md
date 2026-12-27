@@ -83,6 +83,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.74` | Compressed determinant profiles, ordered marks and exact family counts across type A central quotients |
 | `0.1.0-alpha.75` | Canonical determinant representatives, signed lift compression and central torus normalization |
 | `0.1.0-alpha.76` | Ordered determinant projectors, symbolic Gauss cases, central phases and exact marked values |
+| `0.1.0-alpha.77` | Replayable type A term pages and direct determinant specialization with central turns or Smith digits |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -145,6 +146,26 @@ Additional tests transport origins and weights through nonlifting
 dimension-six examples, exercise central ties and remove the characteristic
 part of a kernel of order six. Smith digit and weight tests at 2¹²⁷
 and 2⁶¹ − 1 use exact integer and rational arithmetic.
+
+## Type A term pages
+
+Build TsChevie at `1782610c2ca606db3adbe961dbdbd76a5e7d2315` and
+set `TSCHEVIE` to that checkout. The generator replays the stored IDs
+against the public selector and checks the earlier exact vectors.
+
+```sh
+node eng/oracles/type-a-pages.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~TypeAPageTests|FullyQualifiedName~LinearSelectionTests|FullyQualifiedName~DeterminantExpressionTests'
+```
+
+Two-term windows cover 22 GL and GU pairs and 42 determinant pairs,
+including empty sums, signed arguments and separate Gauss cases. The
+51 marked values also exercise direct determinant specialization. The
+two five-dimensional examples check all 120 ordered permutations in
+each form, with forward and backward seeks. Further checks cover
+invalid IDs and windows, the expansion budget, changes of origin and
+additive scale, and agreement of central turns and Smith digits with
+weight 2⁵³ + 1.
 
 ## Determinant character expressions
 

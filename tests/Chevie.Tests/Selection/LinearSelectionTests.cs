@@ -42,13 +42,15 @@ public class LinearSelectionTests
                 (slot, label, factors, i) => CheckSlot(slot, label.Primary[i], factors[i]));
             foreach (var pair in reference.Examples)
             {
-                var expression = gl.Expression(reference.Families[pair.Row].CharacterId,
-                    reference.Families[pair.Column].ClassId);
+                var r = reference.Families[pair.Row].CharacterId;
+                var c = reference.Families[pair.Column].ClassId;
+                var expression = gl.Expression(r, c);
                 Assert.Equal(Polynomial(reference.Families[pair.Row].Degree), expression.Degree);
-                Assert.Equal(pair.Terms.Length, expression.Terms.Count);
+                var terms = ReadPages(expression.Terms, offset => gl.ExpressionPage(r, c, offset, 2).Terms);
+                Assert.Equal(pair.Terms.Length, terms.Count);
                 for (var j = 0; j < pair.Terms.Length; j++)
                 {
-                    var term = expression.Terms[j];
+                    var term = terms[j];
                     CheckTerm(pair.Terms[j], term.Coefficient, term.Arguments.Select(a => a.Select(p =>
                         new GUNormPower(p.Orbit, p.OrbitDegree, p.NormDegree, 0, p.FrobeniusPower, p.Exponent))));
                 }
@@ -61,17 +63,32 @@ public class LinearSelectionTests
                 (slot, label, factors, i) => CheckSlot(slot, label.Primary[i], factors[i]));
             foreach (var pair in reference.Examples)
             {
-                var expression = gu.Expression(reference.Families[pair.Row].CharacterId,
-                    reference.Families[pair.Column].ClassId);
+                var r = reference.Families[pair.Row].CharacterId;
+                var c = reference.Families[pair.Column].ClassId;
+                var expression = gu.Expression(r, c);
                 Assert.Equal(Polynomial(reference.Families[pair.Row].Degree), expression.Degree);
-                Assert.Equal(pair.Terms.Length, expression.Terms.Count);
+                var terms = ReadPages(expression.Terms, offset => gu.ExpressionPage(r, c, offset, 2).Terms);
+                Assert.Equal(pair.Terms.Length, terms.Count);
                 for (var j = 0; j < pair.Terms.Length; j++)
                 {
-                    var term = expression.Terms[j];
+                    var term = terms[j];
                     CheckTerm(pair.Terms[j], term.Coefficient, term.Arguments);
                 }
             }
         }
+    }
+
+    private static List<T> ReadPages<T>(IReadOnlyList<T> full, Func<int, OrdinaryPage<T>> read)
+    {
+        var terms = new List<T>();
+        for (var offset = 0; offset <= full.Count; offset += 2)
+        {
+            var page = read(offset);
+            Assert.Equal<int?>(offset + 2 < full.Count ? offset + 2 : null, page.NextOffset);
+            terms.AddRange(page.Items);
+        }
+        Assert.Equal(full, terms);
+        return terms;
     }
 
     private static void CheckTerm(Term expected, LaurentPolynomial coefficient,

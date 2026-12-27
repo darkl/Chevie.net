@@ -49,9 +49,11 @@ public sealed record DeterminantCase(int? FieldResidue, IReadOnlyList<GaussResid
     /// <summary>Checks this case's Gauss condition at q = p^f. The field branch is checked separately.</summary>
     public bool Admits(BigInteger fieldSize) => Matches(PrimePower.Validate(fieldSize));
 
-    internal bool Matches(PrimePower field) => FieldResidue == null ||
-        (field.Size % 4 == FieldResidue.Value &&
-        Alternatives.Contains(new GaussResidue((int)(field.Characteristic % 4), field.Exponent % 4)));
+    internal bool Matches(PrimePower field) => Matches(field, FieldResidue, Alternatives);
+
+    internal static bool Matches(PrimePower field, int? residue, IReadOnlyList<GaussResidue> alternatives) =>
+        residue == null || (field.Size % 4 == residue.Value &&
+            alternatives.Contains(new GaussResidue((int)(field.Characteristic % 4), field.Exponent % 4)));
 }
 
 /// <summary>Common phase exp(2πi(w·t + sξ)) on the normalized central lift.</summary>

@@ -1,18 +1,5 @@
 namespace Chevie;
 
-/// <summary>A read-only slice of an ordered catalog.</summary>
-/// <typeparam name="T">The family type for this side of the selector.</typeparam>
-public sealed class OrdinaryPage<T>
-{
-    /// <summary>Items in catalog order, starting at the requested offset.</summary>
-    public IReadOnlyList<T> Items { get; }
-
-    /// <summary>The offset of the following page, or null at the end of the catalog.</summary>
-    public int? NextOffset { get; }
-
-    internal OrdinaryPage(T[] items, int? nextOffset) => (Items, NextOffset) = (Array.AsReadOnly(items), nextOffset);
-}
-
 /// <summary>Supply and demand for distinct orbits of a given exact period.</summary>
 /// <param name="Degree">Orbit length under the group's Frobenius action.</param>
 /// <param name="Required">Number of distinct orbits used, including repeated partitions.</param>
@@ -52,6 +39,9 @@ public sealed class LinearCharacterFamily<TFactor> : LinearFamily
     /// <summary>Dual inputs k1, k2, … in argument order, including their cyclic moduli.</summary>
     public IReadOnlyList<TFactor> Factors { get; }
 
+    /// <summary>Pairs of zero-based indices whose equal-period dual orbits must be disjoint.</summary>
+    public IEnumerable<(int Left, int Right)> DistinctOrbitPairs { get; }
+
     /// <summary>Common degree of the characters in this family.</summary>
     public LaurentPolynomial Degree => degree.Value;
 
@@ -59,6 +49,7 @@ public sealed class LinearCharacterFamily<TFactor> : LinearFamily
         : base(id, data)
     {
         Factors = Array.AsReadOnly(factors);
+        DistinctOrbitPairs = expansion.DistinctOrbitPairs;
         degree = new(expansion.CharacterDegree);
     }
 }

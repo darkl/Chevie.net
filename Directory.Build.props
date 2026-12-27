@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <CheviePackageVersion>0.1.0-alpha.76</CheviePackageVersion>
+    <CheviePackageVersion>0.1.0-alpha.77</CheviePackageVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>

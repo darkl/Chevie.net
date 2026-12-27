@@ -15,12 +15,14 @@ public static partial class OrdinaryCharacterSelector
 /// <summary>Ordinary character and conjugacy class families of a type A determinant branch.</summary>
 /// <remarks>Pages share the visited prefix of compressed orbit profiles. Counts are symbolic in q.
 /// A family can be empty at particular field sizes, even if its distinct orbit requirements are met.</remarks>
-public sealed class DeterminantFamilySelector
+public sealed partial class DeterminantFamilySelector
 {
     private readonly FamilyStream<DeterminantCharacterFamily> rows;
     private readonly FamilyStream<DeterminantClassFamily> columns;
     private readonly LaurentPolynomial period;
     private readonly LaurentPolynomial centralOrder;
+    private readonly LastExpression<(string Row, string Column, int Origin, int Square, int Budget),
+        DeterminantExpression> previous = new();
 
     /// <summary>Field, form, kernel and central action common to both sides.</summary>
     public TypeAFieldBranch Branch { get; }
@@ -58,8 +60,9 @@ public sealed class DeterminantFamilySelector
     /// <exception cref="InvalidOperationException">The requested expansion exceeds the term budget.</exception>
     public DeterminantExpression Expression(string characterId, string classId, int originPower = 0,
         int additiveCharacterSquareClass = 1, int maximumTerms = 100_000) =>
-        new(Branch, CharacterFamily(characterId), ClassFamily(classId), originPower,
-            additiveCharacterSquareClass, maximumTerms);
+        previous.Get((characterId, classId, originPower, additiveCharacterSquareClass, maximumTerms),
+            () => new(Branch, CharacterFamily(characterId), ClassFamily(classId), originPower,
+                additiveCharacterSquareClass, maximumTerms));
 
     /// <summary>Opens the marked representatives of this catalog at an admissible prime power q.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The size is outside the selected field branch.</exception>

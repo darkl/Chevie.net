@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.76 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.77 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -87,6 +87,41 @@ and catalog version. `Expression` returns the existing
 [GU](#ordinary-irreducible-characters-on-a-supplied-gu-class) symbolic
 expression with its full ordered terms. The factory's `maximumTerms`
 bounds the expansion independently of page size and defaults to 100,000.
+
+### Paging symbolic terms
+
+`ExpressionPage` takes two family IDs and a zero-based term offset.
+Here each term pairs five distinct linear characters with five distinct
+eigenvalues. The 120 permutations appear in four pages.
+
+```csharp
+using Chevie;
+
+var picker = OrdinaryCharacterSelector.GU(5);
+var r = picker.Characters(limit: 1).Items[0];
+var c = picker.Classes(limit: 1).Items[0];
+var sizes = new List<int>();
+int? offset = 0;
+while (offset is int start)
+{
+    var page = picker.ExpressionPage(r.Id, c.Id, offset: start);
+    sizes.Add(page.Terms.Items.Count);
+    offset = page.Terms.NextOffset;
+}
+Console.WriteLine(string.Join(", ", sizes));
+// 32, 32, 32, 24
+```
+
+GL and GU return a single term page. For [determinant expressions](#determinant-character-expressions)
+each member of `Cases` has its own `Terms` page with the same requested
+offset and limit. The field branch, central factor, class mark and
+constituent index remain available even on an empty page. Continue with
+the same IDs and marks. Reopening the same catalog also accepts these IDs.
+
+The selector prepares the whole sum within `maximumTerms` and retains
+the last expansion for repeat visits. The page limit controls how many
+terms are returned. A smaller page leaves the expansion budget unchanged.
+`Specialize` always evaluates the entire expression.
 
 ### Field counts and determinant branches
 
@@ -257,6 +292,13 @@ The full permutation is checked against the marked row at specialization.
 | `PolynomialValue(r, c)` | Resolves the signed norm arguments and central phase. Key k in `Coefficients` gives the coefficient of q^(k/2). |
 | `Specialize(r, c)` | Degree and exact value A + B√d. The radicand is one when B vanishes and the prime characteristic otherwise. |
 
+For a single value from compressed starts, call
+`picker.Specialize(r.Family.Id, c.Family.Id, 3, r.Starts, c.Starts)`
+in the example above. Supply `DeterminantCentralCoordinates` for a
+central weight, scalar extension or torus point. Use either rational
+`Torus` turns or integral Smith `Digits`. Omitting both selects the
+zero digits in the class obstruction coset.
+
 The same API covers SL, SU, PSL, PSU, PGL, PGU and explicit central
 presentations. Both representatives must match the selected families
 and use the same field. The default expansion limit is 100,000 terms.
@@ -302,11 +344,11 @@ well below that bound.
 
 ### Ordinary character coverage
 
-| Group | Available | Remaining selector work |
+| Group | Available | Scope and limits |
 | --- | --- | --- |
-| GL and GU | Primary family pages, exact counts, symbolic expressions and [marked values](#exact-gl-and-gu-values) | Term paging |
-| Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases | Term paging |
-| Sp in odd characteristic | [Symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) on supplied labels | Reciprocal family catalogs and field branches |
+| GL and GU | Primary family pages, exact counts, [term pages](#paging-symbolic-terms) and [marked values](#exact-gl-and-gu-values) | Explicit GL or GU dimension. Marked values require characteristic ≤ 2⁵³ − 1. |
+| Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
+| Sp in odd characteristic | [Symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) on supplied labels | Reciprocal family catalogs and field branches remain open. |
 
 Ordinary selectors for general tori, symplectic similitudes and quotients,
 Sp in characteristic two, orthogonal and spin families, and exceptional

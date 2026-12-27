@@ -62,8 +62,13 @@ public class DeterminantExpressionTests
         {
             Assert.Equal(expected.Condition?.Residue, actual.FieldResidue);
             Assert.Equal(expected.Condition?.Alternatives ?? [], actual.Alternatives);
-            Assert.Equal(expected.Terms.Length, actual.Terms.Count);
-            foreach (var (a, b) in expected.Terms.Zip(actual.Terms))
+            CompareTerms(expected.Terms, actual.Terms);
+        }
+
+        static void CompareTerms(Term[] expected, IReadOnlyList<DeterminantTerm> actual)
+        {
+            Assert.Equal(expected.Length, actual.Count);
+            foreach (var (a, b) in expected.Zip(actual))
             {
                 Assert.Equal(a.Order, b.Order);
                 Compare(a.Coefficient, b.Coefficient);
@@ -71,6 +76,31 @@ public class DeterminantExpressionTests
                     c.FrobeniusPower, c.Power, Rational.Parse(c.Shift))), b.Coordinates);
                 Assert.Equal(a.Arguments.Length, b.Arguments.Count);
                 for (var j = 0; j < a.Arguments.Length; j++) Assert.Equal(a.Arguments[j], b.Arguments[j]);
+            }
+        }
+
+        // Open the same saved IDs in a fresh selector. Every Gauss
+        // alternative uses the same window, including empty sums.
+        var replay = Open(e.Group);
+        for (var offset = 0; offset <= e.Cases[0].Terms.Length; offset += 2)
+        {
+            var page = replay.ExpressionPage(e.CharacterId, e.ClassId, offset, 2,
+                e.OriginPower, e.AdditiveCharacterSquareClass);
+            Assert.Equal((e.CharacterId, e.ClassId), (page.Character.Id, page.Class.Id));
+            Assert.Equal(expression.Branch.Id, page.Branch.Id);
+            Assert.Equal(expression.Degree, page.Degree);
+            Assert.Equal(e.Origin, page.OriginPower);
+            Assert.Equal(e.AdditiveCharacterSquareClass, page.AdditiveCharacterSquareClass);
+            Assert.Equal(factor.ScalarDiscrepancy, page.CentralFactor.ScalarDiscrepancy);
+            Assert.Equal(factor.ScalarCoefficients, page.CentralFactor.ScalarCoefficients);
+            Assert.Equal(expression.Cases.Count, page.Cases.Count);
+            foreach (var (expected, actual) in e.Cases.Zip(page.Cases))
+            {
+                Assert.Equal(expected.Condition?.Residue, actual.FieldResidue);
+                Assert.Equal(expected.Condition?.Alternatives ?? [], actual.Alternatives);
+                var end = offset + 2;
+                Assert.Equal<int?>(expected.Terms.Length > end ? end : null, actual.Terms.NextOffset);
+                CompareTerms(expected.Terms.Skip(offset).Take(2).ToArray(), actual.Terms.Items);
             }
         }
 
@@ -83,6 +113,11 @@ public class DeterminantExpressionTests
             Assert.Single(expression.Cases, c => c.Admits(p.FieldSize));
             Compare(p.Polynomial, expression.PolynomialValue(row, column));
             var v = expression.Specialize(row, column);
+            var central = new DeterminantCentralCoordinates(
+                p.Central?.Weight is { } weights ? Integers(weights) : null, p.Central?.Extension,
+                p.Central?.Torus?.Select(Rational.Parse).ToArray());
+            Assert.Equal(v, replay.Specialize(e.CharacterId, e.ClassId, p.FieldSize, Integers(p.Character),
+                Integers(p.ClassCoordinates), central, e.OriginPower, e.AdditiveCharacterSquareClass));
             Assert.Equal(row.Degree, v.Degree);
             Assert.Equal(p.Value.A.Number(), v.Constant);
             Assert.Equal(p.Value.B.Number(), v.RadicalCoefficient);

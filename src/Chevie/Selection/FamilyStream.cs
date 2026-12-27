@@ -32,16 +32,11 @@ internal sealed class FamilyStream<TEntry>(IEnumerable<TEntry> source)
 
     internal OrdinaryPage<T> Page<T>(int offset, int limit, Func<TEntry, T> select)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(offset);
-        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(limit, int.MaxValue - offset);
-        var end = offset + limit;
+        var window = new PageWindow(offset, limit);
         lock (entries)
         {
-            Advance(end);
-            var result = new T[Math.Max(0, Math.Min(end, entries.Count) - offset)];
-            for (var i = 0; i < result.Length; i++) result[i] = select(entries[offset + i]);
-            return new(result, entries.Count > end ? end : null);
+            Advance(window.End);
+            return window.Read(entries, select);
         }
     }
 

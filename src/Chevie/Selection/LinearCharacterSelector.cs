@@ -10,7 +10,7 @@ namespace Chevie;
 /// <remarks>
 /// Use <see cref="OrdinaryCharacterSelector.GL"/> or <see cref="OrdinaryCharacterSelector.GU"/>.
 /// The two sides share a stream of profiles. Paging caches the visited prefix and one lookahead.
-/// Only <see cref="Expression"/> and <see cref="Specialize"/> expand a selected row and column.
+/// A complete expression, its term pages and its specializations share the last prepared pair.
 /// </remarks>
 public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
 {
@@ -23,6 +23,7 @@ public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
         IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents);
     private readonly Specializer specialize;
     private readonly int maximumTerms;
+    private readonly LastExpression<(string Row, string Column), TExpression> previous = new();
 
     internal LinearCharacterSelector(string kind, int dimension, int maximumTerms,
         Func<LinearSlot[], (TClass Label, TypeAJordanData Data, TFactor[] Factors, TypeADualFactor[] Dual)> bind,
@@ -67,7 +68,19 @@ public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
     {
         var row = Lookup(characterId, rowPrefix).Row;
         var column = Lookup(classId, columnPrefix).Column;
-        return evaluate(column.Class, row.Factors, maximumTerms);
+        return Prepare(row, column);
+    }
+
+    private TExpression Prepare(LinearCharacterFamily<TFactor> row, LinearClassFamily<TClass> column) =>
+        previous.Get((row.Id, column.Id), () => evaluate(column.Class, row.Factors, maximumTerms));
+
+    internal LinearExpressionPage<TFactor, TClass, TTerm> ReadPage<TTerm>(string characterId, string classId,
+        int offset, int limit, Func<TExpression, IReadOnlyList<TTerm>> terms)
+    {
+        var window = new PageWindow(offset, limit);
+        var row = Lookup(characterId, rowPrefix).Row;
+        var column = Lookup(classId, columnPrefix).Column;
+        return new(row, column, window.Read(terms(Prepare(row, column))));
     }
 
     /// <summary>Evaluates a selected pair at named class phases and ordered dual exponents.</summary>
@@ -96,7 +109,7 @@ public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
         for (var i = 0; i < phases.Length; i++)
             if (!named.TryGetValue(primary[i].Orbit, out phases[i]))
                 throw new ArgumentException($"Missing class mark {primary[i].Orbit}.", nameof(eigenvalues));
-        return specialize(evaluate(column.Class, row.Factors, maximumTerms), fieldSize, phases, exponents);
+        return specialize(Prepare(row, column), fieldSize, phases, exponents);
     }
 
     /// <summary>Counts the members of a family at a prime power. Zero means insufficient distinct orbits.</summary>
