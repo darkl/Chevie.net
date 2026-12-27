@@ -102,13 +102,7 @@ public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
         var row = Lookup(characterId, rowPrefix).Row;
         var column = Lookup(classId, columnPrefix).Column;
         var primary = column.Data.Primary;
-        var named = new Dictionary<string, Rational>(eigenvalues, StringComparer.Ordinal);
-        var phases = new Rational[primary.Count];
-        if (named.Count != phases.Length)
-            throw new ArgumentException("Supply one named turn per class orbit.", nameof(eigenvalues));
-        for (var i = 0; i < phases.Length; i++)
-            if (!named.TryGetValue(primary[i].Orbit, out phases[i]))
-                throw new ArgumentException($"Missing class mark {primary[i].Orbit}.", nameof(eigenvalues));
+        var phases = SelectorPhases.Named(eigenvalues, primary.Count, i => primary[i].Orbit);
         return specialize(Prepare(row, column), fieldSize, phases, exponents);
     }
 

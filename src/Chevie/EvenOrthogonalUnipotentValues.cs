@@ -62,13 +62,7 @@ public sealed class EvenOrthogonalUnipotentValues
         {
             // Translate the symbol order to Steinberg-first A₁ or A₁ × A₁
             // in rank two and the partition order of S₄ in rank three.
-            int[] order = (data.Rank, data.TwistedD) switch
-            {
-                (2, true) => [1, 0],
-                (2, false) => [2, 0, 1, 3],
-                (3, true) => [2, 4, 1, 0, 3],
-                _ => [1, 0, 3, 2, 4]
-            };
+            var order = LowRankOrder(data.Rank, data.TwistedD);
             values = order.Select(i => columns.Order.Select(j => rows[i][j]).ToArray()).ToArray();
             if (data.Rank == 3 || data.TwistedD)
             {
@@ -89,4 +83,12 @@ public sealed class EvenOrthogonalUnipotentValues
         RowSymbols = Array.AsReadOnly(symbols.Select(s => (Freeze(s.Upper), Freeze(s.Lower))).ToArray());
         RowDegeneracies = data.TwistedD ? [] : Array.AsReadOnly(symbols.Select(s => s.Constituent).ToArray());
     }
+
+    internal static int[] LowRankOrder(int rank, bool twisted) => (rank, twisted) switch
+    {
+        (2, true) => [1, 0],
+        (2, false) => [2, 0, 1, 3],
+        (3, true) => [2, 4, 1, 0, 3],
+        _ => [1, 0, 3, 2, 4]
+    };
 }

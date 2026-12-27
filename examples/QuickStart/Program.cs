@@ -96,6 +96,18 @@ Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount}
     Console.WriteLine("SL(2, 3) constituent 0 has value (1 + i√3)/2 at the regular unipotent origin.");
 }
 
+{
+    var picker = OrdinaryCharacterSelector.Sp(1);
+    var r = picker.Characters(limit: 1).Items.Single();
+    var c = picker.Classes(limit: 1).Items.Single();
+    var principal = picker.Specialize(r.Id, c.Id, 7, new Dictionary<string, Rational> { ["x1"] = new(1, 6) }, [1]);
+    var odd = OrdinaryCharacterSelector.SOOdd(1);
+    if (principal.Degree != 8 || principal.Value.Constant != Cyclotomic.One || !principal.Value.RadicalCoefficient.IsZero ||
+        picker.Multiplicity(c.Id, 7) != 2 || odd.Classes().Items.Count(f => odd.Multiplicity(f.Id, 3) > 0) != 5)
+        throw new InvalidOperationException("Installed package reciprocal family check failed.");
+    Console.WriteLine("Sp(2, 7) split principal series has degree 8 and value 1 at a generator of the split torus.");
+}
+
 var jordan = new GLJordanClass(4, new GLPrimary("b", 2, 1), new GLPrimary("a", 1, 2));
 if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) != 48 ||
     jordan.ClassSize.Evaluate(3) != 505440 || jordan.ClassMultiplicity.Evaluate(3) != 6)

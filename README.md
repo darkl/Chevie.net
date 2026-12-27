@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.77 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.78 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -42,7 +42,7 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 | Coxeter families | A (rank ≥ 0), B/C (rank ≥ 1), D (rank ≥ 2), E6/E7/E8, F4, G2; products; custom finite integral Cartan matrices |
 | Coxeter operations | Roots, generator permutations, exact orders and reflection degrees, Poincaré polynomials, words, reduced words, multiplication, inverses, lengths, longest elements, Bruhat order |
 
-## Selecting ordinary type A families
+## Selecting ordinary families
 
 ### GL and GU family pages
 
@@ -342,17 +342,67 @@ accepted as `BigInteger`. Reduced phase orders and common cyclotomic
 conductors must fit `Int32`. Dense polynomial arithmetic can be costly
 well below that bound.
 
+### Reciprocal orbit catalogs
+
+For odd q, `OrdinaryCharacterSelector.Sp(n)` and
+`OrdinaryCharacterSelector.SOOdd(n)` list families for Sp(2n, q) and
+SO(2n + 1, q). Each free orbit has a trace y = x + x⁻¹ of exact
+degree d. The sign ε records whether the two roots of X² − yX + 1
+split over the trace field (+1) or are exchanged (−1). The mark lies
+in the cyclic group of order qᵈ − ε. Its orbit under Frobenius and
+inversion must have size 2d and be disjoint from the other orbits.
+
+The first Sp(2) family is the split principal series. At q = 7, a
+generator of the split torus gives the sum ζ₆ + ζ₆⁻¹.
+
+```csharp
+using Chevie;
+
+var sp = OrdinaryCharacterSelector.Sp(1);
+var row = sp.Characters(limit: 1).Items.Single();
+var column = sp.Classes(limit: 1).Items.Single();
+Console.WriteLine(column.Label);
+Console.WriteLine(sp.Multiplicity(column.Id, 7));
+var point = new Dictionary<string, Rational> { ["x1"] = new(1, 6) };
+var (degree, value) = sp.Specialize(row.Id, column.Id, 7, point, [1]);
+Console.WriteLine($"degree {degree}, value {value.Constant}");
+// +1[1]
+// 2
+// degree 8, value 1
+```
+
+`Orbits` lists free marks in input order. Class `TracePairs` gives the
+two formal summands for each trace. `ValidateOrbits` accepts turns in
+that order. For a dual exponent k use the turn k/(qᵈ − ε).
+`Capacities` compares demand with the number of distinct trace
+polynomials of each degree and sign. `Multiplicity` accounts for the
+permutations of equal partitions. The selector evaluates this count
+at arbitrary-precision odd prime powers and returns zero when the
+supply is insufficient. IDs and page order are independent of q.
+
+`Blocks` records rational classes on the fixed spaces. In odd SO the
++1 space has a discriminant sign, and a present −1 space has a Witt
+sign. A fused very-even class retains both connected labels. The
+centralizer order includes the rational component stabilizer.
+
+For Sp, `Expression(row.Id, column.Id)` returns the degree and either
+the `Levi` expansion or the `Orthogonal` branches. The second case
+retains the ordered dual −1 symbol. `Specialize` uses named class turns
+and ordered dual exponents, with the existing [Sp limits](#exact-sp-character-values).
+
 ### Ordinary character coverage
 
 | Group | Available | Scope and limits |
 | --- | --- | --- |
 | GL and GU | Primary family pages, exact counts, [term pages](#paging-symbolic-terms) and [marked values](#exact-gl-and-gu-values) | Explicit GL or GU dimension. Marked values require characteristic ≤ 2⁵³ − 1. |
 | Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
-| Sp in odd characteristic | [Symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) on supplied labels | Reciprocal family catalogs and field branches remain open. |
+| Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
+| SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts, rational fixed blocks and centralizers | Ordinary character evaluation remains open. |
 
 Ordinary selectors for general tori, symplectic similitudes and quotients,
-Sp in characteristic two, orthogonal and spin families, and exceptional
-groups remain outside this coverage. The [unipotent tables](#tables-on-unipotent-classes)
+Sp and SO in characteristic two, even-dimensional orthogonal groups,
+spin families and exceptional groups remain outside this coverage.
+The [unipotent tables](#tables-on-unipotent-classes)
 have separate coverage.
 
 ## Rational Jordan classes for GL

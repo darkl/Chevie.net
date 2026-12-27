@@ -84,6 +84,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.75` | Canonical determinant representatives, signed lift compression and central torus normalization |
 | `0.1.0-alpha.76` | Ordered determinant projectors, symbolic Gauss cases, central phases and exact marked values |
 | `0.1.0-alpha.77` | Replayable type A term pages and direct determinant specialization with central turns or Smith digits |
+| `0.1.0-alpha.78` | Reciprocal Sp and odd SO family catalogs, centralizers and selected Sp values at odd q |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -146,6 +147,27 @@ Additional tests transport origins and weights through nonlifting
 dimension-six examples, exercise central ties and remove the characteristic
 part of a kernel of order six. Smith digit and weight tests at 2¹²⁷
 and 2⁶¹ − 1 use exact integer and rational arithmetic.
+
+## Reciprocal family catalogs
+
+Build TsChevie at `1782610c2ca606db3adbe961dbdbd76a5e7d2315`
+and set `TSCHEVIE` to that checkout. Regenerate the ordered fixtures with
+
+```sh
+node eng/oracles/reciprocal-selection.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~Reciprocal'
+```
+
+The 1,272 entries cover both sides of Sp and odd SO in ranks one
+through three and selected families in rank four. The tests compare
+IDs, labels, signed marks, capacity and multiplicity coefficients,
+counts at q = 3, 5, 7, 9 and the odd SO centralizers. They check
+equality of total row and class counts through rank four and the
+class equation through rank three as polynomial identities.
+Eight Sp(4) pairs compare symbolic terms, quadratic branches and exact
+marked values. Independent checks enumerate the cyclic orbits through
+trace degree four at q = 3, 5, 7, recover the class sizes of
+SO(3, 3) ≅ S₄ and sum the two Weyl conjugates for Sp(2, 7).
 
 ## Type A term pages
 

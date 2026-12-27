@@ -35,6 +35,13 @@ internal static class BCCharacters
     internal static (Symbol[] Symbols, LaurentPolynomial[][] Values) TypeDRows(
         SignedBasis principal, SignedCharacters weyl, LaurentPolynomial[][] almost)
     {
+        var (symbols, preferred) = TypeDSymbols(principal, weyl);
+        return (symbols, Transform(symbols, almost, preferred));
+    }
+
+    // Catalogs need the ordered symbols before any character table is built.
+    internal static (Symbol[] Symbols, Symbol[]? Preferred) TypeDSymbols(SignedBasis principal, SignedCharacters weyl)
+    {
         // Keep the Springer order, including both constituents of a split
         // periodic symbol or the preferred orientation of a twisted extension.
         var defectZero = principal.Characters.Select(parameter =>
@@ -56,8 +63,7 @@ internal static class BCCharacters
                 characters.Add(new(upper, lower));
             }
 
-        var symbols = characters.ToArray();
-        return (symbols, Transform(symbols, almost, preferred: twisted ? defectZero : null));
+        return (characters.ToArray(), twisted ? defectZero : null);
     }
 
     // A periodic symbol has two singleton families, one per constituent.

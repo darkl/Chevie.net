@@ -24,6 +24,9 @@ public sealed record CyclotomicRadicalValue
     /// <summary>Squarefree radicand d, equal to one when B vanishes.</summary>
     public long Radicand { get; }
 
+    internal CyclotomicRadicalValue(Cyclotomic constant) =>
+        (Constant, RadicalCoefficient, Radicand) = (constant, Cyclotomic.Zero, 1);
+
     // InvolutionSeries.ts and CyclotomicHalfPolynomial.ts (MIT, see PROVENANCE.md).
     // The preferred Gauss root is positive real or positive imaginary according
     // to q mod 4, independently of the trace additive character of an extension.

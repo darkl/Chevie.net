@@ -8,19 +8,20 @@ internal sealed class EvenOrthogonalColumns
     internal IReadOnlyList<string> Names { get; }
     internal IReadOnlyList<IReadOnlyList<int>> Partitions { get; }
     internal IReadOnlyList<(int Geometric, int Component)> Classes { get; }
-    internal IReadOnlyList<LaurentPolynomial> Sizes { get; }
+    private readonly Lazy<IReadOnlyList<LaurentPolynomial>> sizes;
+    internal IReadOnlyList<LaurentPolynomial> Sizes => sizes.Value;
     internal IReadOnlyList<IReadOnlyList<int>> EpsilonZeroParts { get; }
     internal int[] Order { get; }
 
     internal EvenOrthogonalColumns(BCTableData data)
     {
-        var sizes = data.CheckedSizes();
+        // A catalog can request the native labels without computing Green rows.
         if (data.Rank >= 4)
         {
             Names = data.ColumnNames;
             Partitions = data.ColumnPartitions;
             Classes = data.Classes;
-            Sizes = sizes;
+            sizes = new(data.CheckedSizes);
             EpsilonZeroParts = data.EpsilonZeroParts;
             Order = [];
             return;
@@ -50,7 +51,7 @@ internal sealed class EvenOrthogonalColumns
         // The A₃ partitions of four have no marked parts.
         EpsilonZeroParts = !data.CharacteristicTwo ? []
             : typeA is null ? Reorder(data.EpsilonZeroParts, Order) : EmptyPartitions(Order.Length);
-        Sizes = Reorder(sizes, Order);
+        sizes = new(() => Reorder(data.CheckedSizes(), Order));
     }
 
     internal static string[] ProductNames(string separator, bool diagonal = false)

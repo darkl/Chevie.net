@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Chevie;
 
-/// <summary>One power in a marked determinant argument of a symplectic character.</summary>
+/// <summary>One formal power in a marked determinant argument or reciprocal trace.</summary>
 /// <param name="Orbit">Class mark xᵢ, or null for a constant.</param>
 /// <param name="FieldDegree">Degree of the field of xᵢ, or one for a constant.</param>
 /// <param name="FrobeniusPower">Number of q-Frobenius steps on xᵢ.</param>

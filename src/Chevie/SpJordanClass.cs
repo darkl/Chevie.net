@@ -87,17 +87,9 @@ public sealed class SpJordanClass
             })
         });
 
-        var pools = sorted.GroupBy(p => (p.Degree, p.Sign)).ToArray();
-        OrbitCapacities = Array.AsReadOnly(pools.Select(g =>
-            (g.Key.Degree, g.Key.Sign, g.Count(), TraceOrbitCount(g.Key.Degree, g.Key.Sign))).ToArray());
-        classMultiplicity = new(() =>
-        {
-            var count = LaurentPolynomial.One;
-            for (var i = 0; i < pools.Length; i++)
-                count *= TypeAJordanData.CountAssignments(pools[i], OrbitCapacities[i].Available,
-                    (a, b) => SpPrimary.Compare(a, b) == 0);
-            return count;
-        });
+        var supply = new ReciprocalSupply(sorted);
+        OrbitCapacities = supply.Capacities;
+        classMultiplicity = supply.Multiplicity;
         centralizerOrder = new(() =>
         {
             var order = LaurentPolynomial.One;
@@ -109,25 +101,9 @@ public sealed class SpJordanClass
         classSize = new(() => GroupOrder(dimension / 2).DivideExact(CentralizerOrder));
     }
 
-    // For traces in a proper subfield of even index, every nonzero
-    // discriminant becomes a square. Exclude the two traces ±2 throughout.
-    private static LaurentPolynomial TraceOrbitCount(int degree, int sign)
-    {
-        var sum = LaurentPolynomial.Zero;
-        for (var e = 1; e <= degree; e++)
-        {
-            if (degree % e != 0) continue;
-            var index = degree / e;
-            var coefficient = TypeAJordanData.Mobius(index);
-            if (coefficient == 0 || index % 2 == 0 && sign == -1) continue;
-            var traces = LaurentPolynomial.Variable.Pow(e) - 2;
-            sum += coefficient * (index % 2 == 0 ? 2 * traces : traces - sign);
-        }
-        return sum * new Rational(1, 2L * degree);
-    }
-
     internal static LaurentPolynomial GroupOrder(int rank)
     {
+        if (rank == 0) return LaurentPolynomial.One;
         var weyl = CoxeterGroup.C(rank);
         var q = LaurentPolynomial.Variable;
         return weyl.Degrees.Aggregate(q.Pow(weyl.PositiveRootCount), (order, d) => order * (q.Pow(d) - 1));

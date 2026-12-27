@@ -41,6 +41,22 @@ and the projective image conventions of `selection/type-a/{Catalog,Projector}.ts
 The transport tests include cases from `intermediate-type-a-catalog.test.ts`,
 `intermediate-type-a-masses.test.ts` and `ordinary-type-a-centre.test.ts`.
 
+## Reciprocal families in odd characteristic
+
+The joint Sp and odd-dimensional SO catalog follows
+[TsChevie at 1782610c](https://github.com/darkl/TsChevie/tree/1782610c2ca606db3adbe961dbdbd76a5e7d2315/src/unipotent/class-functions)
+(MIT, copyright 2026 Elad Zelingher, see [LICENSE](LICENSE)).
+`selection/Reciprocal.ts` specifies the two streams and the Sp expression
+binding. `catalogs/{PrimaryProfiles,TraceOrbits,TraceOrbitCounts}.ts`
+specify the signed shapes, trace marks and multiplicities.
+`irreducible/spin-catalog/rows/Spectra.ts` and
+`irreducible/orthogonal/OrthogonalPairedExpansion.ts` give the ordered
+fixed symbols. The rational blocks and centralizers use
+`catalogs/orthogonal/{OddOrthogonalJordanCatalog,OrthogonalJordanData}.ts`
+and `symbolic/orthogonal/OrthogonalBlockClasses.ts`. The generator
+`eng/oracles/reciprocal-selection.mjs` derives the two reciprocal
+fixtures from the public selector at this revision.
+
 ## Type A term pages
 
 Paging and direct marked selection follow [TsChevie at 1782610c](https://github.com/darkl/TsChevie/tree/1782610c2ca606db3adbe961dbdbd76a5e7d2315/src/unipotent/class-functions/selection)

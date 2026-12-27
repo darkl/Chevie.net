@@ -45,7 +45,7 @@ internal static class SpCharacterDomain
         return field;
     }
 
-    private static void CheckOrbit(HashSet<Rational> points, BigInteger q, Rational phase, int degree,
+    internal static void CheckOrbit(HashSet<Rational> points, BigInteger q, Rational phase, int degree,
         int sign, string parameter)
     {
         var start = TypeAClassPhases.ModuloOne(phase);
