@@ -10,7 +10,7 @@ internal sealed class LinearSpecialization
     internal LinearSpecialization(TypeAJordanData label, TypeACharacterExpansion expansion, BigInteger fieldSize,
         IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
     {
-        TypeAClassPhases.ValidateExtension(fieldSize);
+        PrimePower.Validate(fieldSize, native: true);
         TypeAClassPhases.Spectrum(label, fieldSize, phases);
         expansion.CheckedSpectrum(fieldSize, exponents);
         // Even GU dual coordinates change sign only when comparing orbits.

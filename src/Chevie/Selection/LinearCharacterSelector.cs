@@ -102,14 +102,22 @@ public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
 
     /// <summary>Counts the members of a family at a prime power. Zero means insufficient distinct orbits.</summary>
     /// <param name="id">Either a character or a class identifier in this catalog.</param>
-    /// <param name="fieldSize">A prime power q between 2 and 2^53 − 1.</param>
+    /// <param name="fieldSize">A prime power q ≥ 2, with arbitrary-precision size and characteristic.</param>
     /// <exception cref="ArgumentException">The identifier is invalid.</exception>
-    /// <exception cref="ArgumentOutOfRangeException">The field size is outside the supported domain.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The size is not a prime power of at least two.</exception>
+    /// <remarks>Counts use integer and rational arithmetic alone. Large prime characteristics
+    /// beyond the deterministic strong-test bound can require expensive trial division.</remarks>
     public BigInteger Multiplicity(string id, BigInteger fieldSize)
     {
         ArgumentNullException.ThrowIfNull(id);
         var entry = Lookup(id, id.StartsWith(rowPrefix, StringComparison.Ordinal) ? rowPrefix : columnPrefix);
-        TypeAClassPhases.ValidateFieldSize(fieldSize);
+        PrimePower.Validate(fieldSize);
+        foreach (var capacity in entry.Row.Capacities)
+        {
+            var supply = capacity.Available.Evaluate(fieldSize);
+            if (!supply.IsInteger) throw new InvalidOperationException("Expected an integral orbit supply.");
+            if (supply.Numerator < capacity.Required) return BigInteger.Zero;
+        }
         var count = entry.Row.Multiplicity.Evaluate(fieldSize);
         if (!count.IsInteger || count.Numerator.Sign < 0)
             throw new InvalidOperationException("Expected a nonnegative integral family size.");

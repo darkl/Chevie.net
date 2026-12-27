@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.72 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.73 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -74,7 +74,7 @@ x ↦ x^(−q), including the norm-one constraint for odd periods.
 `Capacities` compares the required orbits of each length with their
 polynomial supply. The first GL(2) row needs two of the q − 1 available
 orbits and has multiplicity (q − 1)(q − 2)/2. `Multiplicity(id, q)` counts
-the family at a prime power through 2⁵³ − 1. Individual inputs must still
+the family at any prime power. Individual inputs must still
 satisfy the orbit conditions on the expression and its class.
 
 Pages default to 32 items. Pass `NextOffset` as the next zero-based
@@ -85,6 +85,50 @@ and catalog version. `Expression` returns the existing
 [GU](#ordinary-irreducible-characters-on-a-supplied-gu-class) symbolic
 expression with its full ordered terms. The factory's `maximumTerms`
 bounds the expansion independently of page size and defaults to 100,000.
+
+### Field counts and determinant branches
+
+Counting accepts arbitrary-precision prime powers, including fields whose
+characteristic exceeds the limit for marked character evaluation. The
+selector checks each orbit supply before evaluating the family count.
+It returns zero for insufficient supply and rejects a non-prime-power
+size. Counts use rational polynomials and require no cyclotomic field.
+
+```csharp
+using Chevie;
+using System.Numerics;
+
+var gl = OrdinaryCharacterSelector.GL(2);
+var first = gl.Characters(limit: 1).Items[0];
+var q = BigInteger.One << 127;
+Console.WriteLine(gl.Multiplicity(first.Id, q) == (q - 1) * (q - 2) / 2);
+var branches = OrdinaryCharacterSelector.TypeABranches(TypeAGroup.SU, 7);
+Console.WriteLine(string.Join(", ", branches.Select(b => b.FieldIndex)));
+Console.WriteLine(branches.Single(b => b.Admits(13)).FieldIndex);
+// True
+// 1, 2, 14
+// 14
+```
+
+For SL, PSL and PGL the index is gcd(2n, q − 1). For SU, PSU and PGU
+it is gcd(2n, q + 1). An odd index forces characteristic two. In SU(7),
+powers of two never equal −1 modulo seven, so index 7 is absent.
+PSL and PSU use the special group's lift. PGL and PGU use the full
+rational adjoint group with kernel order n.
+
+For an explicit central quotient, call `TypeABranches(form, dimension,
+kernelOrder, kernelCoordinates, frobenius)`. The last two arguments
+are optional. The kernel order m must divide n. The integral matrix M
+acts on the attachment column b and must have order at most 1024.
+The order of M b − ε b modulo m is `RequiredPrimePart`, with ε = 1
+for linear and −1 for unitary. A nontrivial prime power forces its
+prime characteristic. The branch menu lists field conditions and
+central data. Individual determinant row and class catalogs remain
+separate work.
+
+For prime candidates at or above 318665857834031151167461, exact
+validation can require lengthy trial division. A large extension of a
+small prime can be much cheaper to validate than a large prime field.
 
 ### Exact GL and GU values
 
@@ -127,8 +171,8 @@ well below that bound.
 
 | Group | Available | Remaining selector work |
 | --- | --- | --- |
-| GL and GU | Primary family pages, exact counts, symbolic expressions and [marked values](#exact-gl-and-gu-values) | Large-field counts and term paging |
-| Special and projective type A | Expressions on supplied labels and ordered constituents on marked lifts | Determinant branches, family catalogs and intermediate central forms |
+| GL and GU | Primary family pages, exact counts, symbolic expressions and [marked values](#exact-gl-and-gu-values) | Term paging |
+| Special and projective type A | [Field branches](#field-counts-and-determinant-branches) and expressions on supplied lifts | Determinant family catalogs and intermediate quotient values |
 | Sp in odd characteristic | [Symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) on supplied labels | Reciprocal family catalogs and field branches |
 
 Ordinary selectors for general tori, symplectic similitudes and quotients,

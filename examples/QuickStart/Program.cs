@@ -40,6 +40,17 @@ Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount}
     Console.WriteLine($"GU(3, 3) elliptic degree {result.Degree} with {result.Terms.Count} contributions.");
 }
 
+{
+    var picker = OrdinaryCharacterSelector.GL(2);
+    var firstProfile = picker.Characters(limit: 1).Items[0];
+    var size = System.Numerics.BigInteger.One << 127;
+    var branches = OrdinaryCharacterSelector.TypeABranches(TypeAGroup.SU, 7);
+    if (picker.Multiplicity(firstProfile.Id, size) != (size - 1) * (size - 2) / 2 ||
+        branches.Single(b => b.Admits(13)).FieldIndex != 14)
+        throw new InvalidOperationException("Installed package field selection check failed.");
+    Console.WriteLine($"SU(7) determinant indices: {string.Join(", ", branches.Select(b => b.FieldIndex))}.");
+}
+
 var jordan = new GLJordanClass(4, new GLPrimary("b", 2, 1), new GLPrimary("a", 1, 2));
 if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) != 48 ||
     jordan.ClassSize.Evaluate(3) != 505440 || jordan.ClassMultiplicity.Evaluate(3) != 6)

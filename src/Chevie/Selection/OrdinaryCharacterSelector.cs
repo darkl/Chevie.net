@@ -1,7 +1,7 @@
 namespace Chevie;
 
 /// <summary>Opens symbolic catalogs of ordinary irreducible characters and conjugacy classes.</summary>
-public static class OrdinaryCharacterSelector
+public static partial class OrdinaryCharacterSelector
 {
     /// <summary>Opens the GL(n, q) primary catalog under x ↦ x^q.</summary>
     /// <param name="dimension">Positive natural dimension n.</param>

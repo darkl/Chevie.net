@@ -79,6 +79,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.70` | 1812 source/package tests including exact Sp character specialization on marked classes |
 | `0.1.0-alpha.71` | GL and GU selector profiles and symbolic expressions against the pinned TypeScript API |
 | `0.1.0-alpha.72` | Exact GL and GU specialization through native expressions and family selectors |
+| `0.1.0-alpha.73` | Arbitrary-precision GL and GU family counts and attainable type A determinant field branches |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -90,6 +91,24 @@ subwords. Unsupported infinite Cartan matrices are rejected.
 The ranges below describe the reference data. The table algorithms
 generate partitions and symbols from the input dimension and have no
 fixture-based rank limit.
+
+## Selector field conditions
+
+The count and branch fixtures use TsChevie
+`d0a523d82136a27f9014f6aaf1b7adbd89ab2dbf`. Build a clean checkout of
+this revision, set `TSCHEVIE` to that directory and run
+
+```sh
+node eng/oracles/selector-fields.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~SelectorFieldTests|FullyQualifiedName~TypeABranchTests'
+```
+
+The 52 GL and GU profiles in dimensions 2 and 4 compare every coefficient
+of the multiplicity polynomial and the exact count on both sides. Sizes
+include 2¹²⁷, the prime 2⁶¹ − 1 and its square. The determinant cases compare
+42 ordered branch identifiers, the kernel and determinant indices, and
+admission at 17 prime powers per branch. The TypeScript selector distinguishes
+a count of zero on an admitted field from an exception outside the branch.
 
 ## GL and GU family selection
 

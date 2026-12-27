@@ -5,6 +5,20 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Selector field counts and determinant branches
+
+The field-size and determinant checks use [TsChevie at d0a523d8](https://github.com/darkl/TsChevie/tree/d0a523d82136a27f9014f6aaf1b7adbd89ab2dbf/src)
+(MIT, copyright 2026 Elad Zelingher, see [LICENSE](LICENSE)).
+`algebra/FiniteField.ts` separates the extension degree from the characteristic.
+The deterministic range of the first twelve strong probable-prime tests follows
+[Sorenson and Webster, Theorem 1.1](https://arxiv.org/abs/1509.00864).
+`selection/Multiplicity.ts` and `selection/type-a/Branches.ts` supply the
+orbit capacity and field conditions. Central actions and kernel data follow
+`RootDatumCoset.ts` and `irreducible/type-a/intermediate/{CentralKernel,IntermediateCatalog}.ts`.
+The generator `eng/oracles/selector-fields.mjs` uses the public selector
+and intermediate catalog, including cases from `ordinary-field-counts.test.ts`
+and `ordinary-type-a-selection.test.ts`.
+
 ## Ordinary GL and GU family selection
 
 The selector follows [TsChevie at b4758da8](https://github.com/darkl/TsChevie/tree/b4758da8c762c2bf8af754dcc20051fb264cf060/src/unipotent/class-functions)
