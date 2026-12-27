@@ -52,17 +52,15 @@ public sealed record CyclotomicRadicalValue
 internal sealed class SpSpecialization
 {
     private readonly BigInteger q;
-    private readonly Dictionary<string, Rational> byOrbit;
     private readonly IReadOnlyList<BigInteger> exponents;
-    private readonly Dictionary<Rational, Cyclotomic> roots = [];
+    private readonly CharacterPhases pairing;
 
     internal SpSpecialization(SpJordanClass label, BigInteger q, IReadOnlyList<Rational> phases,
         IReadOnlyList<BigInteger> exponents)
     {
         this.q = q;
+        pairing = new(q, label.Primary.Select(p => p.Orbit), phases, exponents);
         this.exponents = exponents;
-        byOrbit = label.Primary.Select((p, i) => (p.Orbit, Phase: TypeAClassPhases.ModuloOne(phases[i])))
-            .ToDictionary(p => p.Orbit, p => p.Phase);
     }
 
     private Rational Phase(SpDeterminantPower power)
@@ -71,13 +69,10 @@ internal sealed class SpSpecialization
         {
             1 => Rational.Zero,
             -1 => new Rational(1, 2),
-            _ => byOrbit[power.Orbit!]
+            _ => pairing[power.Orbit!]
         };
-        var multiplier = BigInteger.Pow(q, power.FrobeniusPower) * power.Exponent;
-        if (power.InvertedInNorm) multiplier = -multiplier;
-        if (power.NormFromDegree is int from && power.NormToDegree is int to)
-            multiplier *= (BigInteger.Pow(q, from) - 1) / (BigInteger.Pow(q, to) - 1);
-        return phase * multiplier;
+        return pairing.Power(phase, power.FrobeniusPower, power.Exponent,
+            power.NormFromDegree ?? 1, power.NormToDegree ?? 1, power.InvertedInNorm);
     }
 
     internal Rational TorusPhase(SpDeligneLusztigTerm term)
@@ -88,42 +83,12 @@ internal sealed class SpSpecialization
         return phase;
     }
 
-    internal Rational DeterminantPhase(IReadOnlyList<IReadOnlyList<SpDeterminantPower>> arguments)
-    {
-        var phase = Rational.Zero;
-        for (var i = 0; i < arguments.Count; i++)
-            foreach (var power in arguments[i]) phase += Phase(power) * exponents[i];
-        return phase;
-    }
-
-    private Cyclotomic Theta(Rational phase)
-    {
-        phase = TypeAClassPhases.ModuloOne(phase);
-        if (phase.IsZero) return Cyclotomic.One;
-        if (roots.TryGetValue(phase, out var value)) return value;
-        return roots[phase] = Cyclotomic.RootOfUnity((int)phase.Denominator).Pow((int)phase.Numerator);
-    }
-
-    private BigInteger Degree(LaurentPolynomial polynomial)
-    {
-        var degree = polynomial.Evaluate(q);
-        if (!degree.IsInteger) throw new ArithmeticException("The specialized character degree must be integral.");
-        return degree.Numerator;
-    }
+    internal Rational DeterminantPhase(IReadOnlyList<IReadOnlyList<SpDeterminantPower>> arguments) =>
+        pairing.Pair(arguments, Phase);
 
     internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Sum(
-        LaurentPolynomial degree, IEnumerable<(LaurentPolynomial Coefficient, Rational Phase)> terms)
-    {
-        var result = new List<SpCharacterContribution>();
-        var value = Cyclotomic.Zero;
-        foreach (var (coefficient, phase) in terms)
-        {
-            var term = new SpCharacterContribution(coefficient.Evaluate(q), Theta(phase));
-            result.Add(term);
-            value += term.Contribution;
-        }
-        return (Degree(degree), value, result.AsReadOnly());
-    }
+        LaurentPolynomial degree, IEnumerable<(LaurentPolynomial Coefficient, Rational Phase)> terms) =>
+        pairing.Sum(degree, terms, static (coefficient, theta) => new SpCharacterContribution(coefficient, theta));
 
     internal (BigInteger Degree, CyclotomicRadicalValue Value) OrderedSum(
         SpOrthogonalCharacterExpression row, (long Prime, int Exponent) field)
@@ -135,11 +100,11 @@ internal sealed class SpSpecialization
         {
             var phase = DeterminantPhase(term.Arguments);
             foreach (var power in term.QuadraticPowers)
-                phase += byOrbit[power.Orbit] * power.Exponent.Evaluate(q);
-            var theta = Theta(phase);
+                phase += pairing[power.Orbit] * power.Exponent.Evaluate(q);
+            var theta = pairing.Theta(phase);
             constant += theta * term.RationalPart.Evaluate(q);
             gauss += theta * term.GaussCoefficient.Evaluate(q);
         }
-        return (Degree(row.Degree), new(constant, gauss, field.Prime, field.Exponent, imaginary));
+        return (pairing.Degree(row.Degree), new(constant, gauss, field.Prime, field.Exponent, imaginary));
     }
 }

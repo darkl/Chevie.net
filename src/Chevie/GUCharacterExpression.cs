@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Chevie;
 
 /// <summary>A symbolic ordinary irreducible character of GU(n, q) evaluated on one rational Jordan class.</summary>
@@ -55,5 +57,23 @@ public sealed class GUCharacterExpression
         Terms = Expansion.Expand<GUNormPower, GUCharacterTerm>(maximumTerms, GUCharacterTerm.Normalize,
             static (coefficient, arguments) => new(coefficient, arguments));
         Degree = Expansion.CharacterDegree();
+    }
+
+    /// <summary>Evaluates the ordinary character on the supplied class and dual marks.</summary>
+    /// <param name="fieldSize">A prime power q with characteristic at most 2^53 − 1.</param>
+    /// <param name="phases">One rational turn modulo one per entry of <see cref="GUJordanClass.Primary"/> in order.</param>
+    /// <param name="exponents">One integer per entry of <see cref="Factors"/>, modulo q^d − (−1)^d for period d.</param>
+    /// <remarks>Both spectra must have their declared periods under multiplication by −q. Orbits on
+    /// each side must be disjoint. These conditions apply even when the symbolic sum is empty.</remarks>
+    /// <returns>Degree, exact cyclotomic value and ordered contributions at q.</returns>
+    /// <exception cref="ArgumentNullException">A list of marks is null.</exception>
+    /// <exception cref="ArgumentException">A mark count, orbit length or disjointness condition fails.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The field size is outside the supported domain.</exception>
+    /// <exception cref="OverflowException">A required cyclotomic conductor exceeds the supported integer range.</exception>
+    public LinearCharacterValue Specialize(BigInteger fieldSize, IReadOnlyList<Rational> phases,
+        IReadOnlyList<BigInteger> exponents)
+    {
+        var marks = new LinearSpecialization(Class.Data, Expansion, fieldSize, phases, exponents);
+        return new(marks.Pairing, Degree, Terms.Select(t => (t.Coefficient, marks.Phase(t.Arguments))));
     }
 }

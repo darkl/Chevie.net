@@ -78,6 +78,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.69` | 1729 source/package tests including simultaneous nonuniform Sp factors at dual ±1 |
 | `0.1.0-alpha.70` | 1812 source/package tests including exact Sp character specialization on marked classes |
 | `0.1.0-alpha.71` | GL and GU selector profiles and symbolic expressions against the pinned TypeScript API |
+| `0.1.0-alpha.72` | Exact GL and GU specialization through native expressions and family selectors |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -109,6 +110,23 @@ The 22 selected pairs include empty sums, mixed periods and proper
 norms. Each term is checked by rational coefficient and ordered phase
 argument. Dimension 5 exercises paging, identifier replay and expansion
 limits. These are test dimensions. The catalogs generate profiles from n.
+
+## Marked GL and GU character values
+
+With the same checkout as for family selection, run
+`node eng/oracles/linear-specialization.mjs "$TSCHEVIE"` and
+`dotnet test tests/Chevie.Tests -c Release --filter FullyQualifiedName~LinearSpecializationTests`.
+The native TypeScript expressions and the public selector agree on
+28 accepted and 13 rejected points. The fixtures record all 58 ordered
+coefficients, character phases and contributions, including exact zero
+sums and the GL(2) principal series over the field of order 2⁶⁴.
+
+Independent tests use the elliptic orbits in GL(3, 2) and GU(3, 3).
+For GU write z = exp(2πi/28), i = z⁷ and P = z⁴ + z⁸ + z¹⁶.
+At powers 1, 2, 3 and 8 of a generator the values are iP, P,
+−i conjugate(P) and −P. The scalar seventh power gives 32i.
+Twisting the row exponent from 1 to 8 multiplies the value at power j
+by iʲ and gives 32 on the same scalar.
 
 ## Reading symbolic fixtures
 

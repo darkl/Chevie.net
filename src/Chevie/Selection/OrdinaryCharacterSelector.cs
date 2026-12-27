@@ -15,7 +15,8 @@ public static class OrdinaryCharacterSelector
                 new GLPrimary(Name('x', i), s.Degree, s.Partition)).ToArray());
             var factors = slots.Select((s, i) => new GLCharacterFactor(Name('k', i), s.Degree, s.Partition)).ToArray();
             return (label, label.Data, factors, factors.Select(f => f.Data).ToArray());
-        }, static (label, factors, limit) => new(label, factors, limit));
+        }, static (label, factors, limit) => new(label, factors, limit),
+            static (expression, q, phases, exponents) => expression.Specialize(q, phases, exponents));
 
     /// <summary>Opens the GU(n, q) isometry group catalog under x ↦ x^(−q).</summary>
     /// <param name="dimension">Positive Hermitian dimension n.</param>
@@ -29,7 +30,8 @@ public static class OrdinaryCharacterSelector
                 new GUPrimary(Name('x', i), s.Degree, s.Partition)).ToArray());
             var factors = slots.Select((s, i) => new GUCharacterFactor(Name('k', i), s.Degree, s.Partition)).ToArray();
             return (label, label.Data, factors, factors.Select(f => f.Data).ToArray());
-        }, static (label, factors, limit) => new(label, factors, limit));
+        }, static (label, factors, limit) => new(label, factors, limit),
+            static (expression, q, phases, exponents) => expression.Specialize(q, phases, exponents));
 
     private static string Name(char prefix, int index) => FormattableString.Invariant($"{prefix}{index + 1}");
 }

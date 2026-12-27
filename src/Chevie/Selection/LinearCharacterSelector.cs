@@ -10,7 +10,7 @@ namespace Chevie;
 /// <remarks>
 /// Use <see cref="OrdinaryCharacterSelector.GL"/> or <see cref="OrdinaryCharacterSelector.GU"/>.
 /// The two sides share a stream of profiles. Paging caches the visited prefix and one lookahead.
-/// Only <see cref="Expression"/> expands a selected row and column.
+/// Only <see cref="Expression"/> and <see cref="Specialize"/> expand a selected row and column.
 /// </remarks>
 public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
 {
@@ -20,16 +20,20 @@ public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
     private readonly string rowPrefix;
     private readonly string columnPrefix;
     private readonly Func<TClass, IReadOnlyList<TFactor>, int, TExpression> evaluate;
+    internal delegate LinearCharacterValue Specializer(TExpression expression, BigInteger fieldSize,
+        IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents);
+    private readonly Specializer specialize;
     private readonly int maximumTerms;
 
     internal LinearCharacterSelector(string kind, int dimension, int maximumTerms,
         Func<LinearSlot[], (TClass Label, TypeAJordanData Data, TFactor[] Factors, TypeADualFactor[] Dual)> bind,
-        Func<TClass, IReadOnlyList<TFactor>, int, TExpression> evaluate)
+        Func<TClass, IReadOnlyList<TFactor>, int, TExpression> evaluate, Specializer specialize)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(dimension, 1);
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
         this.maximumTerms = maximumTerms;
         this.evaluate = evaluate;
+        this.specialize = specialize;
 
         // Field.ts and Selection.ts encode sorted group keys and [series, label] as URI components.
         var group = FormattableString.Invariant($"{{\"dimension\":{dimension},\"kind\":\"{kind}\"}}");
@@ -65,6 +69,35 @@ public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
         var row = Lookup(characterId, rowPrefix).Row;
         var column = Lookup(classId, columnPrefix).Column;
         return evaluate(column.Class, row.Factors, maximumTerms);
+    }
+
+    /// <summary>Evaluates a selected pair at named class phases and ordered dual exponents.</summary>
+    /// <param name="characterId">A row ID from <see cref="Characters"/>.</param>
+    /// <param name="classId">A column ID from <see cref="Classes"/>.</param>
+    /// <param name="fieldSize">A prime power q with characteristic at most 2^53 − 1.</param>
+    /// <param name="eigenvalues">Exactly the selected class names, case sensitive, with rational turns modulo one.</param>
+    /// <param name="exponents">Integer exponents in the order of the selected character factors.</param>
+    /// <returns>The exact degree, character value and contributions in symbolic order.</returns>
+    /// <exception cref="ArgumentException">An ID, mark name, orbit or exponent list is invalid.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The field size is outside the supported domain.</exception>
+    /// <exception cref="InvalidOperationException">The selected expansion exceeds the term budget.</exception>
+    /// <exception cref="OverflowException">A required cyclotomic conductor exceeds the supported integer range.</exception>
+    public LinearCharacterValue Specialize(string characterId, string classId, BigInteger fieldSize,
+        IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents)
+    {
+        ArgumentNullException.ThrowIfNull(eigenvalues);
+        ArgumentNullException.ThrowIfNull(exponents);
+        var row = Lookup(characterId, rowPrefix).Row;
+        var column = Lookup(classId, columnPrefix).Column;
+        var primary = column.Data.Primary;
+        var named = new Dictionary<string, Rational>(eigenvalues, StringComparer.Ordinal);
+        var phases = new Rational[primary.Count];
+        if (named.Count != phases.Length)
+            throw new ArgumentException("Supply one named turn per class orbit.", nameof(eigenvalues));
+        for (var i = 0; i < phases.Length; i++)
+            if (!named.TryGetValue(primary[i].Orbit, out phases[i]))
+                throw new ArgumentException($"Missing class mark {primary[i].Orbit}.", nameof(eigenvalues));
+        return specialize(evaluate(column.Class, row.Factors, maximumTerms), fieldSize, phases, exponents);
     }
 
     /// <summary>Counts the members of a family at a prime power. Zero means insufficient distinct orbits.</summary>

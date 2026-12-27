@@ -28,6 +28,18 @@ Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount}
     Console.WriteLine($"GL(2) principal series has {expression.Terms.Count} terms on {selectedColumn.Label}.");
 }
 
+{
+    var picker = OrdinaryCharacterSelector.GU(3);
+    var selectedRow = picker.Characters().Items.Single(r => r.Label == "3:[1]");
+    var selectedColumn = picker.Classes().Items.Single(c => c.Label == "3:[1]");
+    var point = new Dictionary<string, Rational> { ["x1"] = new Rational(1, 28) };
+    var result = picker.Specialize(selectedRow.Id, selectedColumn.Id, 3, point, [1]);
+    var root = Cyclotomic.RootOfUnity(28);
+    if (result.Degree != 32 || result.Value != -(root + root.Pow(25) + root.Pow(9)))
+        throw new InvalidOperationException("Installed package GU specialization check failed.");
+    Console.WriteLine($"GU(3, 3) elliptic degree {result.Degree} with {result.Terms.Count} contributions.");
+}
+
 var jordan = new GLJordanClass(4, new GLPrimary("b", 2, 1), new GLPrimary("a", 1, 2));
 if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) != 48 ||
     jordan.ClassSize.Evaluate(3) != 505440 || jordan.ClassMultiplicity.Evaluate(3) != 6)

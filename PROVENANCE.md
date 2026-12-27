@@ -17,6 +17,18 @@ versioned identifiers and paging. The generator
 vectors. The underlying Jordan data and expansions retain the sources
 listed below.
 
+The marked values follow the same revision's
+`irreducible/type-a/{GeneralLinearCharacter,UnitaryCharacter,LinearCharacterDomain}.ts`,
+`irreducible/CharacterPhases.ts`, `symbolic/EigenvalueSpecialization.ts`
+and `algebra/FiniteField.ts`. The generator `eng/oracles/linear-specialization.mjs`
+uses the native expressions and selector, including cases from
+`ordinary-selection.test.ts`, `ordinary-field-counts.test.ts` and
+`unitary-ordinary.test.ts`. For the independent elliptic character
+checks see [Proposition 7.1](https://doi.org/10.1007/s00209-022-03193-3)
+on regular semisimple values and
+[Ennola, §7](https://www.acadsci.fi/mathematica/1963/no323pp01-35.pdf#page=29)
+on the unitary group in three variables.
+
 ## Rational Jordan classes for GL
 
 The named class input and the class polynomials follow

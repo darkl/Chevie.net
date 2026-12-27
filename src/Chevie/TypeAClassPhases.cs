@@ -67,7 +67,7 @@ internal static class TypeAClassPhases
         return new Rational(residue.Sign < 0 ? residue + x.Denominator : residue, x.Denominator);
     }
 
-    // Match the exact integer domain of TsChevie's algebra/FiniteField.ts.
+    // The original determinant and symplectic routes bound q itself.
     internal static (long Prime, int Exponent) ValidateFieldSize(BigInteger fieldSize)
     {
         if (fieldSize < 2 || fieldSize > (BigInteger.One << 53) - 1)
@@ -88,5 +88,55 @@ internal static class TypeAClassPhases
         }
         if (q != 1) throw new ArgumentOutOfRangeException(nameof(fieldSize), "A prime power is required.");
         return (p, exponent);
+    }
+
+    // FiniteField.ts bounds the characteristic, independently of the extension size.
+    // Every proper power has a prime divisor of its exponent. For a large q,
+    // take exact integer roots until the existing prime-power check applies.
+    internal static void ValidateExtension(BigInteger fieldSize)
+    {
+        var q = fieldSize;
+        while (q > (BigInteger.One << 53) - 1)
+        {
+            // Remove small characteristics directly, as in the reference.
+            foreach (var p in new[] { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 })
+            {
+                if (q % p != 0) continue;
+                while (q % p == 0) q /= p;
+                if (q.IsOne) return;
+                throw new ArgumentOutOfRangeException(nameof(fieldSize), "A prime power is required.");
+            }
+            q = ProperRoot(q);
+            if (q.IsZero)
+                throw new ArgumentOutOfRangeException(nameof(fieldSize), "Expected a prime power of characteristic at most 2^53 − 1.");
+        }
+        TypeAClassPhases.ValidateFieldSize(q);
+    }
+
+    private static BigInteger ProperRoot(BigInteger q)
+    {
+        var bits = checked((int)q.GetBitLength());
+        for (var d = 2; 5L * d < bits; d++)
+        {
+            if (!IsPrime(d)) continue;
+            var low = new BigInteger(41);
+            var high = BigInteger.One << ((bits - 1) / d + 1);
+            while (low < high)
+            {
+                var mid = (low + high) >> 1;
+                var power = BigInteger.Pow(mid, d);
+                if (power == q) return mid;
+                if (power < q) low = mid + 1;
+                else high = mid;
+            }
+        }
+        return BigInteger.Zero;
+
+        static bool IsPrime(int n)
+        {
+            for (var p = 2; p <= n / p; p++)
+                if (n % p == 0) return false;
+            return true;
+        }
     }
 }

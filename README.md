@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.71 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.72 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -86,11 +86,48 @@ and catalog version. `Expression` returns the existing
 expression with its full ordered terms. The factory's `maximumTerms`
 bounds the expansion independently of page size and defaults to 100,000.
 
+### Exact GL and GU values
+
+In GU(3, 3) the degree-three norm-one torus has order 28. Its generator
+has phase 1/28 of a turn, or 26/728 in the ambient multiplicative group.
+The three conjugates under multiplication by −3 have numerators 1, 25
+and 9 modulo 28. The character with exponent 1 has degree 32.
+
+```csharp
+using Chevie;
+
+var gu = OrdinaryCharacterSelector.GU(3);
+var row = gu.Characters().Items.Single(r => r.Label == "3:[1]");
+var column = gu.Classes().Items.Single(c => c.Label == "3:[1]");
+var point = new Dictionary<string, Rational> { ["x1"] = new Rational(1, 28) };
+var result = gu.Specialize(row.Id, column.Id, 3, point, [1]);
+var z = Cyclotomic.RootOfUnity(28);
+Console.WriteLine(result.Degree);
+Console.WriteLine(result.Value == -(z + z.Pow(25) + z.Pow(9)));
+// 32
+// True
+```
+
+The selector takes the exact class names and an exponent for each row
+factor in order. For an existing `GLCharacterExpression` or
+`GUCharacterExpression`, call `Specialize(fieldSize, phases, exponents)`
+with phases in `Class.Primary` order. Both routes check full, disjoint
+orbits separately on each side, including for an empty sum. In this
+example 7/28 has period one and belongs to the scalar class `1:[1,1,1]`.
+Exponent 7 also has period one and cannot label the degree-three row.
+
+The result retains the symbolic term order. Each `Contribution` is the
+signed coefficient evaluated at q times the cyclotomic `Theta`. The
+characteristic must be at most 2⁵³ − 1. Larger extension sizes are
+accepted as `BigInteger`. Reduced phase orders and common cyclotomic
+conductors must fit `Int32`. Dense polynomial arithmetic can be costly
+well below that bound.
+
 ### Ordinary character coverage
 
 | Group | Available | Remaining selector work |
 | --- | --- | --- |
-| GL and GU | Primary family pages, exact counts and symbolic values | Specialization at marked points, large-field counts and term paging |
+| GL and GU | Primary family pages, exact counts, symbolic expressions and [marked values](#exact-gl-and-gu-values) | Large-field counts and term paging |
 | Special and projective type A | Expressions on supplied labels and ordered constituents on marked lifts | Determinant branches, family catalogs and intermediate central forms |
 | Sp in odd characteristic | [Symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) on supplied labels | Reciprocal family catalogs and field branches |
 
