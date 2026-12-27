@@ -41,10 +41,10 @@ internal sealed class TypeAJordanData
         var type = primary.Order(Comparer<TypeAPrimary>.Create(TypeAPrimary.CompareType)).ToArray();
         TypeName = string.Join(" | ", type.Select(p => p.TypeLabel));
         centralizerOrder = new(ComputeCentralizer);
-        classSize = new(() => GroupOrder(dimension).DivideExact(CentralizerOrder));
+        classSize = new(() => GroupOrder(dimension, unitary).DivideExact(CentralizerOrder));
         // Rows, columns and the multiplicity polynomial use the same exact-period supplies.
         capacities = new(() => Array.AsReadOnly(type.GroupBy(p => p.Degree)
-            .Select(g => new OrbitCapacity(g.Key, g.Count(), OrbitCount(g.Key))).ToArray()));
+            .Select(g => new OrbitCapacity(g.Key, g.Count(), OrbitSupply(g.Key, 0, 1, unitary))).ToArray()));
         classMultiplicity = new(() => CountClasses(type));
     }
 
@@ -72,14 +72,14 @@ internal sealed class TypeAJordanData
     internal bool UnitaryReturn(int degree) => unitary && degree % 2 != 0;
 
     // The e-th iterate fixes q^e − s^e nonzero elements, with s = −1 in GU and +1 in GL.
-    internal LaurentPolynomial FixedPoints(int e) =>
-        LaurentPolynomial.Variable.Pow(e) - (UnitaryReturn(e) ? -1 : 1);
+    internal static LaurentPolynomial FixedPoints(int e, bool unitary) =>
+        LaurentPolynomial.Variable.Pow(e) - (unitary && e % 2 != 0 ? -1 : 1);
 
-    private LaurentPolynomial GroupOrder(int n)
+    internal static LaurentPolynomial GroupOrder(int n, bool unitary)
     {
         var q = LaurentPolynomial.Variable;
         var result = q.Pow(checked((int)((long)n * (n - 1) / 2)));
-        for (var i = 1; i <= n; i++) result *= FixedPoints(i);
+        for (var i = 1; i <= n; i++) result *= FixedPoints(i, unitary);
         return result;
     }
 
@@ -143,15 +143,23 @@ internal sealed class TypeAJordanData
         return result * new Rational(1, symmetry);
     }
 
-    // Möbius inversion on the nonzero elements fixed by each power of Frobenius.
-    private LaurentPolynomial OrbitCount(int degree)
+    // Exact-period orbits with determinant in a specified residue class.
+    // Restricting a degree d orbit to period e multiplies its determinant
+    // exponent by d/e. Modulus one recovers the full GL or GU supply.
+    internal static LaurentPolynomial OrbitSupply(int degree, int residue, int modulus, bool unitary)
     {
         var count = LaurentPolynomial.Zero;
-        foreach (var e in Enumerable.Range(1, degree))
-            if (degree % e == 0)
-                count += Mobius(degree / e) * FixedPoints(e);
-        return count * new Rational(1, degree);
+        foreach (var e in Divisors(degree))
+        {
+            var divisor = (int)BigInteger.GreatestCommonDivisor(degree / e, modulus);
+            if (residue % divisor == 0)
+                count += Mobius(degree / e) * divisor * FixedPoints(e, unitary);
+        }
+        return count * new Rational(1, (long)degree * modulus);
     }
+
+    internal static IEnumerable<int> Divisors(int n) =>
+        Enumerable.Range(1, n).Where(d => n % d == 0);
 
     internal static int Mobius(int n)
     {

@@ -51,6 +51,18 @@ Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount}
     Console.WriteLine($"SU(7) determinant indices: {string.Join(", ", branches.Select(b => b.FieldIndex))}.");
 }
 
+{
+    var branch = OrdinaryCharacterSelector.TypeABranches(TypeAGroup.PSL, 2).Single(b => b.Admits(5));
+    var catalog = OrdinaryCharacterSelector.TypeA(branch);
+    var splitRows = catalog.Characters().Items.Where(r => r.ScalarOrder == 2).ToArray();
+    var involutions = catalog.Classes().Items.Single(c => c.Stabilizer == 2);
+    var size = catalog.GroupOrder.Evaluate(5) / involutions.CentralizerOrder.Evaluate(5);
+    if (!splitRows.Select(r => r.Index).SequenceEqual([0, 1]) || size != 15 ||
+        splitRows.Any(r => r.Degree.Evaluate(5) != 3 || catalog.Multiplicity(r.Id, 5) != 1))
+        throw new InvalidOperationException("Installed package determinant catalog check failed.");
+    Console.WriteLine($"PSL(2, 5) has {splitRows.Length} degree-three constituents and {size} involutions.");
+}
+
 var jordan = new GLJordanClass(4, new GLPrimary("b", 2, 1), new GLPrimary("a", 1, 2));
 if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) != 48 ||
     jordan.ClassSize.Evaluate(3) != 505440 || jordan.ClassMultiplicity.Evaluate(3) != 6)

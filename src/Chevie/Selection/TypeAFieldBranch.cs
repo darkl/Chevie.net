@@ -80,6 +80,9 @@ public sealed class TypeAFieldBranch
     /// <summary>Index gcd(n/m, q − ε) used for determinant marks on the lift.</summary>
     public int DeterminantIndex { get; }
 
+    internal bool IsImage => Group is TypeAGroup.PSL or TypeAGroup.PSU;
+    internal int ScalarIndex => (int)BigInteger.GreatestCommonDivisor(Dimension, FieldIndex);
+
     internal TypeAFieldBranch(TypeAPresentation input, long index, int? characteristic)
     {
         Group = input.Group;

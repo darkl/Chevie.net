@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.73 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.74 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -122,13 +122,50 @@ are optional. The kernel order m must divide n. The integral matrix M
 acts on the attachment column b and must have order at most 1024.
 The order of M b − ε b modulo m is `RequiredPrimePart`, with ε = 1
 for linear and −1 for unitary. A nontrivial prime power forces its
-prime characteristic. The branch menu lists field conditions and
-central data. Individual determinant row and class catalogs remain
-separate work.
+prime characteristic.
 
 For prime candidates at or above 318665857834031151167461, exact
 validation can require lengthy trial division. A large extension of a
 small prime can be much cheaper to validate than a large prime field.
+
+### Determinant family catalogs
+
+Pass a branch to `OrdinaryCharacterSelector.TypeA` to page through the
+characters and classes separately. In PSL(2, 5), a scalar stabilizer of
+order two gives two distinct degree-three constituents. Each has
+multiplicity one. The class with the same stabilizer has size 15.
+
+```csharp
+using Chevie;
+
+var branch = OrdinaryCharacterSelector.TypeABranches(TypeAGroup.PSL, 2)
+    .Single(b => b.Admits(5));
+var catalog = OrdinaryCharacterSelector.TypeA(branch);
+foreach (var row in catalog.Characters().Items.Where(r => r.ScalarOrder == 2))
+    Console.WriteLine($"{row.Index} of {row.Order}, degree {row.Degree.Evaluate(5)}, count {catalog.Multiplicity(row.Id, 5)}");
+var column = catalog.Classes().Items.Single(c => c.Stabilizer == 2);
+Console.WriteLine(catalog.GroupOrder.Evaluate(5) / column.CentralizerOrder.Evaluate(5));
+// 0 of 2, degree 3, count 1
+// 1 of 2, degree 3, count 1
+// 15
+```
+
+The family series records the exact scalar stabilizer order h of the
+decorated GL or GU lift. A slot `e:[λ]@r` represents an orbit of period e
+after compression by h. Its cyclic start k satisfies k ≡ r modulo h.
+Copy i has exponent `Slope × k + i × Stride` at the chosen q.
+`Permutation` describes translation by 1/h on the expanded Frobenius
+positions. Row marks give the constituent index in Whittaker order.
+Class marks give the obstruction coset and determinant power relative
+to the fixed cut.
+
+Use `Multiplicity(id, q)` to count actual members at a prime power
+on the selected branch. Sufficient orbit capacity alone does not
+guarantee a positive count. The determinant condition and the exact
+stabilizer can exclude all assignments. For PSL and PSU the count
+also identifies scalar lifts in the projective image. Family IDs
+include the branch and side. Use the supplied-lift APIs below for
+individual character values.
 
 ### Exact GL and GU values
 
@@ -172,7 +209,7 @@ well below that bound.
 | Group | Available | Remaining selector work |
 | --- | --- | --- |
 | GL and GU | Primary family pages, exact counts, symbolic expressions and [marked values](#exact-gl-and-gu-values) | Term paging |
-| Special and projective type A | [Field branches](#field-counts-and-determinant-branches) and expressions on supplied lifts | Determinant family catalogs and intermediate quotient values |
+| Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), exact counts and expressions on supplied special and projective lifts | Marked representatives, family pair expressions and intermediate quotient values |
 | Sp in odd characteristic | [Symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) on supplied labels | Reciprocal family catalogs and field branches |
 
 Ordinary selectors for general tori, symplectic similitudes and quotients,

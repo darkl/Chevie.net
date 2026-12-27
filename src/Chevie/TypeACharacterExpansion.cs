@@ -26,14 +26,18 @@ internal sealed class TypeACharacterExpansion(int dimension, TypeAJordanData lab
 
     // Each hook of length h contributes q^(d*h) − s^(d*h), with s = −1 for GU.
     // The local hook numerators cancel the dual centralizer order products.
-    internal LaurentPolynomial CharacterDegree()
+    internal LaurentPolynomial CharacterDegree() =>
+        CharacterDegree(dimension, label.Unitary, factors.Select(f => (f.Degree, f.Partition)));
+
+    internal static LaurentPolynomial CharacterDegree(int n, bool unitary,
+        IEnumerable<(int Degree, IReadOnlyList<int> Partition)> spectrum)
     {
         var q = LaurentPolynomial.Variable;
         var numerator = LaurentPolynomial.One;
-        for (var k = 1; k <= dimension; k++) numerator *= label.FixedPoints(k);
+        for (var k = 1; k <= n; k++) numerator *= TypeAJordanData.FixedPoints(k, unitary);
         var denominator = LaurentPolynomial.One;
         var shift = 0;
-        foreach (var f in factors)
+        foreach (var f in spectrum)
         {
             var parts = f.Partition;
             for (var i = 0; i < parts.Count; i++)
@@ -43,7 +47,7 @@ internal sealed class TypeACharacterExpansion(int dimension, TypeAJordanData lab
                 {
                     var hook = parts[i] - j;
                     for (var r = i + 1; r < parts.Count && parts[r] > j; r++) hook++;
-                    denominator *= label.FixedPoints(f.Degree * hook);
+                    denominator *= TypeAJordanData.FixedPoints(f.Degree * hook, unitary);
                 }
             }
         }

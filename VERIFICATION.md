@@ -80,6 +80,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.71` | GL and GU selector profiles and symbolic expressions against the pinned TypeScript API |
 | `0.1.0-alpha.72` | Exact GL and GU specialization through native expressions and family selectors |
 | `0.1.0-alpha.73` | Arbitrary-precision GL and GU family counts and attainable type A determinant field branches |
+| `0.1.0-alpha.74` | Compressed determinant profiles, ordered marks and exact family counts across type A central quotients |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -92,7 +93,7 @@ The ranges below describe the reference data. The table algorithms
 generate partitions and symbols from the input dimension and have no
 fixture-based rank limit.
 
-## Selector field conditions
+## Selector field conditions and determinant families
 
 The count and branch fixtures use TsChevie
 `d0a523d82136a27f9014f6aaf1b7adbd89ab2dbf`. Build a clean checkout of
@@ -100,7 +101,8 @@ this revision, set `TSCHEVIE` to that directory and run
 
 ```sh
 node eng/oracles/selector-fields.mjs "$TSCHEVIE"
-dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~SelectorFieldTests|FullyQualifiedName~TypeABranchTests'
+node eng/oracles/determinant-families.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~SelectorFieldTests|FullyQualifiedName~TypeABranchTests|FullyQualifiedName~DeterminantFamilyTests'
 ```
 
 The 52 GL and GU profiles in dimensions 2 and 4 compare every coefficient
@@ -109,6 +111,22 @@ include 2¹²⁷, the prime 2⁶¹ − 1 and its square. The determinant cases c
 42 ordered branch identifiers, the kernel and determinant indices, and
 admission at 17 prime powers per branch. The TypeScript selector distinguishes
 a count of zero on an admitted field from an exception outside the branch.
+
+The 400 ordered determinant families cover 11 catalogs in dimensions
+2 through 4. Tests compare the compressed slots, translation permutations,
+marks, capacities, degrees, centralizers and multiplicities coefficient
+by coefficient. Each family count is checked at a small field and its
+81st power. The generator checks unique finite representative keys and
+counts per family for the eight special, adjoint and central catalogs.
+The three projective images use the public selector's descent. A separate
+test checks the character degrees and class sizes of PSL(2, 5) against A₅.
+
+The sum of squared degrees and the sum of class sizes, each weighted
+by multiplicity, both recover the group order as polynomial identities.
+Tests also check uniqueness of the series and label pairs, equality of
+the total row and class counts, every attainable dimension-four branch
+of the six named groups, a unitary dimension-six central quotient and
+a rank-one presentation with a sheared central basis.
 
 ## GL and GU family selection
 

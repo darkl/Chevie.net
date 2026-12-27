@@ -58,24 +58,56 @@ internal sealed class TypeAPresentation
         return Array.AsReadOnly(rows);
     }
 
+    // Central torus order det(qI − M) from integral power traces.
+    // The same exact matrix products certify finite order in a sheared basis.
+    internal static LaurentPolynomial CentralOrder(IReadOnlyList<IReadOnlyList<int>> matrix)
+    {
+        var n = matrix.Count;
+        var coefficients = new Rational[n + 1];
+        coefficients[n] = 1;
+        var traces = new BigInteger[n + 1];
+        var power = Identity(n);
+        for (var k = 1; k <= n; k++)
+        {
+            power = Multiply(power, matrix);
+            for (var i = 0; i < n; i++) traces[k] += power[i, i];
+            for (var j = 1; j <= k; j++)
+                coefficients[n - k] -= coefficients[n - k + j] * traces[j];
+            coefficients[n - k] /= k;
+        }
+        return new(coefficients);
+    }
+
+    private static BigInteger[,] Identity(int n)
+    {
+        var matrix = new BigInteger[n, n];
+        for (var i = 0; i < n; i++) matrix[i, i] = 1;
+        return matrix;
+    }
+
+    private static BigInteger[,] Multiply(BigInteger[,] left, IReadOnlyList<IReadOnlyList<int>> right)
+    {
+        var n = right.Count;
+        var product = new BigInteger[n, n];
+        for (var i = 0; i < n; i++)
+            for (var j = 0; j < n; j++)
+                for (var k = 0; k < n; k++) product[i, j] += left[i, k] * right[k][j];
+        return product;
+    }
+
     // A positive power equal to the identity also certifies integral invertibility.
     private static bool HasFiniteOrder(IReadOnlyList<int>[] matrix)
     {
         var n = matrix.Length;
-        var power = new BigInteger[n, n];
-        for (var i = 0; i < n; i++) power[i, i] = 1;
+        var power = Identity(n);
         for (var order = 1; order <= 1024; order++)
         {
-            var next = new BigInteger[n, n];
+            power = Multiply(power, matrix);
             var identity = true;
-            for (var i = 0; i < n; i++)
+            for (var i = 0; i < n && identity; i++)
                 for (var j = 0; j < n; j++)
-                {
-                    for (var k = 0; k < n; k++) next[i, j] += power[i, k] * matrix[k][j];
-                    if (next[i, j] != (i == j ? 1 : 0)) identity = false;
-                }
+                    if (power[i, j] != (i == j ? 1 : 0)) identity = false;
             if (identity) return true;
-            power = next;
         }
         return false;
     }

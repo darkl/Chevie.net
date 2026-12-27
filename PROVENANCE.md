@@ -19,6 +19,17 @@ The generator `eng/oracles/selector-fields.mjs` uses the public selector
 and intermediate catalog, including cases from `ordinary-field-counts.test.ts`
 and `ordinary-type-a-selection.test.ts`.
 
+The determinant families use the same revision's
+`irreducible/type-a/intermediate/{OrbitProfiles,OrbitCounts,IntermediateCatalog}.ts`
+and `selection/type-a/Catalog.ts`. The allocation of distinct orbits
+to partitions follows `catalogs/projective/ScalarOrbitCounts.ts`.
+The central torus order uses Newton identities as in
+`algebra/CharacteristicPolynomial.ts`, which credits Meinolf Geck,
+Jean Michel, The Chevie Team and the contributors listed in
+[Chevie.jl.txt](LICENSES/Chevie.jl.txt). The fixture generator
+`eng/oracles/determinant-families.mjs` reads the public selector and
+checks small fields against the intermediate quotient enumerator.
+
 ## Ordinary GL and GU family selection
 
 The selector follows [TsChevie at b4758da8](https://github.com/darkl/TsChevie/tree/b4758da8c762c2bf8af754dcc20051fb264cf060/src/unipotent/class-functions)

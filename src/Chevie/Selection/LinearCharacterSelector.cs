@@ -15,8 +15,7 @@ namespace Chevie;
 public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
 {
     private sealed record Entry(LinearCharacterFamily<TFactor> Row, LinearClassFamily<TClass> Column);
-    private readonly List<Entry> entries = [];
-    private readonly IEnumerator<Entry> stream;
+    private readonly FamilyStream<Entry> stream;
     private readonly string rowPrefix;
     private readonly string columnPrefix;
     private readonly Func<TClass, IReadOnlyList<TFactor>, int, TExpression> evaluate;
@@ -40,7 +39,7 @@ public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
         var key = "ordinary/v1/" + Uri.EscapeDataString(group);
         rowPrefix = key + "/character/";
         columnPrefix = key + "/class/";
-        stream = LinearSlot.Profiles(dimension).Select((slots, index) =>
+        stream = new(LinearSlot.Profiles(dimension).Select((slots, index) =>
         {
             var (label, data, factors, dual) = bind(slots);
             var suffix = index.ToString(CultureInfo.InvariantCulture) + "/" +
@@ -48,16 +47,16 @@ public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
             var expansion = new TypeACharacterExpansion(dimension, data, dual);
             return new Entry(new(rowPrefix + suffix, data, factors, expansion),
                 new(columnPrefix + suffix, data, label));
-        }).GetEnumerator();
+        }));
     }
 
     /// <summary>Lists dual profiles, starting at a zero-based offset. The limit must be positive.</summary>
     public OrdinaryPage<LinearCharacterFamily<TFactor>> Characters(int offset = 0, int limit = 32) =>
-        Page(offset, limit, entry => entry.Row);
+        stream.Page(offset, limit, entry => entry.Row);
 
     /// <summary>Lists class profiles, starting at a zero-based offset. The limit must be positive.</summary>
     public OrdinaryPage<LinearClassFamily<TClass>> Classes(int offset = 0, int limit = 32) =>
-        Page(offset, limit, entry => entry.Column);
+        stream.Page(offset, limit, entry => entry.Column);
 
     /// <summary>Forms the exact symbolic character value for a pair of family identifiers.</summary>
     /// <param name="characterId">A row ID from <see cref="Characters"/>.</param>
@@ -112,58 +111,10 @@ public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
         ArgumentNullException.ThrowIfNull(id);
         var entry = Lookup(id, id.StartsWith(rowPrefix, StringComparison.Ordinal) ? rowPrefix : columnPrefix);
         PrimePower.Validate(fieldSize);
-        foreach (var capacity in entry.Row.Capacities)
-        {
-            var supply = capacity.Available.Evaluate(fieldSize);
-            if (!supply.IsInteger) throw new InvalidOperationException("Expected an integral orbit supply.");
-            if (supply.Numerator < capacity.Required) return BigInteger.Zero;
-        }
-        var count = entry.Row.Multiplicity.Evaluate(fieldSize);
-        if (!count.IsInteger || count.Numerator.Sign < 0)
-            throw new InvalidOperationException("Expected a nonnegative integral family size.");
-        return count.Numerator;
+        return FamilyCount.Evaluate(fieldSize, entry.Row.Multiplicity,
+            entry.Row.Capacities.Select(c => (c.Required, c.Available)));
     }
 
-    private void Advance(int index)
-    {
-        while (entries.Count <= index && stream.MoveNext()) entries.Add(stream.Current);
-    }
-
-    private OrdinaryPage<T> Page<T>(int offset, int limit, Func<Entry, T> select)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(offset);
-        ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(limit, int.MaxValue - offset);
-        var end = offset + limit;
-        lock (entries)
-        {
-            Advance(end);
-            var result = new T[Math.Max(0, Math.Min(end, entries.Count) - offset)];
-            for (var i = 0; i < result.Length; i++) result[i] = select(entries[offset + i]);
-            return new(result, entries.Count > end ? end : null);
-        }
-    }
-
-    private Entry Lookup(string id, string prefix)
-    {
-        ArgumentNullException.ThrowIfNull(id);
-        if (id.StartsWith(prefix, StringComparison.Ordinal))
-        {
-            var rest = id.AsSpan(prefix.Length);
-            var slash = rest.IndexOf('/');
-            if (slash > 0 && int.TryParse(rest[..slash], NumberStyles.None, CultureInfo.InvariantCulture, out var index))
-            {
-                lock (entries)
-                {
-                    Advance(index);
-                    if (index < entries.Count)
-                    {
-                        var entry = entries[index];
-                        if (id == (prefix == rowPrefix ? entry.Row.Id : entry.Column.Id)) return entry;
-                    }
-                }
-            }
-        }
-        throw new ArgumentException("Unknown family for this group, dimension or catalog side.", nameof(id));
-    }
+    private Entry Lookup(string id, string prefix) =>
+        stream.Lookup(id, prefix, entry => prefix == rowPrefix ? entry.Row.Id : entry.Column.Id);
 }
