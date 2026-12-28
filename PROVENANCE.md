@@ -5,6 +5,33 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Even-dimensional GO ordinary values
+
+The value localization uses MIT
+[TsChevie 63ea83a](https://github.com/darkl/TsChevie/tree/63ea83a9ef4ee32df34d10d5e8aa252e7d74962f/src/unipotent/class-functions).
+The principal sources are
+`irreducible/gso/full/{GOCharacterExpression,GOInducedExpression,GOOuterOrdinary,GOOuterUnipotent}.ts`,
+`irreducible/full-orthogonal/OddFieldTraces.ts` and the shared
+signed-block allocation and orthogonal Fourier routines. Connected
+values reuse the existing GSO implementation before resolving the
+field residue. Improper values retain both extension choices, ordered
+fixed symbols, native fork constituents, local Green traces and
+unreduced multiplier relations.
+
+`eng/oracles/go-values.mjs` records 4,286 selected pairs and 16,722
+marked inputs in ranks 2–6. It compares polynomial coefficients,
+formal argument trees, fixed powers, exact cyclotomic values and
+native term windows. Existing source fixtures remain unchanged.
+The return-field averages use the shared C# signed-block traversal,
+exact arithmetic and Green providers, with no runtime oracle data.
+
+Independent checks use tensor interchange and Frobenius descent
+of GL2 Steinberg characters, determinant/multiplier quotient
+characters, and maximal-isotropic-plane induction in SO5 over q².
+The Steinberg normalization agrees with
+[Digne–Michel, Proposition 2.13](https://msp.org/pjm/2015/279-1/pjm-v279-n1-p10-p.pdf#page=11).
+The existing orthogonal scholarly and MIT attribution is retained.
+
 ## Even-dimensional GO ordinary character catalogs
 
 The Clifford catalogs use MIT

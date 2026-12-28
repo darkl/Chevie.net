@@ -11,6 +11,7 @@ public sealed class SOEvenFixedCharacter
     private readonly Lazy<(Rational Norm, SOEvenFourierTerm[] Terms)> projection;
     private readonly Lazy<LaurentPolynomial> degree;
     internal SpSymbolFourier Fourier { get; }
+    internal int? ForkConstituent { get; }
 
     /// <summary>Positive rank of the fixed dual factor.</summary>
     public int Rank { get; }
@@ -55,6 +56,7 @@ public sealed class SOEvenFixedCharacter
             if (characterIndex >= order.Length) throw new ArgumentOutOfRangeException(nameof(characterIndex));
             var index = order[characterIndex];
             var raw = symbols[index];
+            ForkConstituent = raw.Constituent;
             weights = BCCharacters.FourierRow(symbols, index, preferred).Take(basis.Characters.Length).ToArray();
             upper = raw.Upper;
             lower = raw.Lower;

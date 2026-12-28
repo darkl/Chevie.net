@@ -27,6 +27,9 @@ internal static class SpTorusPoints
         private int remaining = capacity;
 
         internal int? Root => root;
+        internal string? Orbit => orbit;
+        internal int Remaining => remaining;
+        internal IReadOnlyList<int> Assigned => cycles;
         internal bool Complete => remaining == 0 &&
             (requiredSign == null || cycles.Aggregate(1, (v, c) => v * Math.Sign(c)) == requiredSign);
         internal bool FixedSpace => requiredSign != null;
@@ -135,48 +138,57 @@ internal static class SpTorusPoints
         Func<Block, Cycle, bool>? twist = null, bool omitZero = false, bool? reverse = null)
     {
         var terms = new List<TTerm>();
-        var atoms = new TPoint[cycles.Count];
-        for (var i = 0; i < atoms.Length; i++)
-            if (!blocks.Any(b => b.Accepts(cycles[i].Length, cycles[i].Sign)))
-                return Array.Empty<TTerm>();
-
         var fixedSpace = blocks.Any(b => b.FixedSpace);
-        void Assign(int position, int phaseSign, bool odd)
+        VisitBlocks(blocks, cycles, point, (atoms, _, _, phaseSign, odd) =>
         {
-            if (position == atoms.Length)
-            {
-                if (blocks.Any(b => !b.Complete) || reverse != null && !fixedSpace && odd) return;
-                if (terms.Count >= maximumTerms)
-                    throw new InvalidOperationException("The symbolic torus sum exceeds maximumTerms.");
-                var product = DeterminantTransport.One;
-                foreach (var block in blocks) product = product.Multiply(block.Coefficient());
-                var coefficient = (phaseSign == 1 ? shift : -shift) *
-                    (reverse == null ? product.Total : odd ? product.Reversed : product.Direct);
-                if (!omitZero || !coefficient.IsZero) terms.Add(term(coefficient, atoms));
-                return;
-            }
+            if (blocks.Any(b => !b.Complete) || reverse != null && !fixedSpace && odd) return false;
+            if (terms.Count >= maximumTerms)
+                throw new InvalidOperationException("The symbolic torus sum exceeds maximumTerms.");
+            var product = DeterminantTransport.One;
+            foreach (var block in blocks) product = product.Multiply(block.Coefficient());
+            var coefficient = (phaseSign == 1 ? shift : -shift) *
+                (reverse == null ? product.Total : odd ? product.Reversed : product.Direct);
+            if (!omitZero || !coefficient.IsZero) terms.Add(term(coefficient, atoms));
+            return true;
+        }, twist, reverse);
+        return terms.AsReadOnly();
+    }
 
+    // The callback sees transient point, index, assigned-cycle and remaining-capacity buffers.
+    // An unoriented Fourier average can collapse phase-independent starts with their multiplicity.
+    internal static void VisitBlocks<TPoint>(IReadOnlyList<Block> blocks, IReadOnlyList<Cycle> cycles,
+        Func<Block, Cycle, int, TPoint> point, Func<TPoint[], int[], System.Numerics.BigInteger, int, bool, bool> emit,
+        Func<Block, Cycle, bool>? twist = null, bool? reverse = null, int commonStarts = 0)
+    {
+        if (cycles.Any(c => !blocks.Any(b => b.Accepts(c.Length, c.Sign)))) return;
+        var atoms = new TPoint[cycles.Count];
+        var indices = new int[cycles.Count];
+        bool Assign(int position, int phaseSign, bool odd, System.Numerics.BigInteger multiplicity)
+        {
+            if (position == atoms.Length) return emit(atoms, indices, multiplicity, phaseSign, odd);
             var cycle = cycles[position];
-            var (length, sign, character) = cycle;
-            foreach (var block in blocks)
+            var any = false;
+            for (var i = 0; i < blocks.Count; i++)
             {
-                if (!block.Accepts(length, sign)) continue;
+                var block = blocks[i];
+                if (!block.Accepts(cycle.Length, cycle.Sign)) continue;
                 var negate = twist?.Invoke(block, cycle) ?? false;
-                block.Add(length, sign);
-                for (var phase = 0; phase < block.Phases; phase++)
+                block.Add(cycle.Length, cycle.Sign);
+                indices[position] = i;
+                var collapse = position < commonStarts;
+                for (var phase = 0; phase < (collapse ? 1 : block.Phases); phase++)
                 {
                     atoms[position] = point(block, cycle, phase);
-                    var before = terms.Count;
-                    Assign(position + 1, negate ? -phaseSign : phaseSign,
-                        odd ^ (reverse != null && block.PhaseIsOdd(length, sign, phase)));
-                    // Feasibility depends on remaining capacities, never the chosen phase.
-                    if (reverse == null && terms.Count == before) break;
+                    var found = Assign(position + 1, negate ? -phaseSign : phaseSign,
+                        odd ^ (reverse != null && block.PhaseIsOdd(cycle.Length, cycle.Sign, phase)),
+                        multiplicity * (collapse ? block.Phases : 1));
+                    any |= found;
+                    if (reverse == null && !found) break;
                 }
                 block.RemoveLast();
             }
+            return any;
         }
-
-        Assign(0, 1, reverse ?? false);
-        return terms.AsReadOnly();
+        Assign(0, 1, reverse ?? false, System.Numerics.BigInteger.One);
     }
 }

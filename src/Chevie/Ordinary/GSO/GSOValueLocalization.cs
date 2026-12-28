@@ -5,17 +5,23 @@ internal static class GSOValueLocalization
 {
     internal static IReadOnlyList<GSOCharacterTerm> Compute(GSOCharacterFamily character, GSOJordanClass label,
         int residue, int budget)
+        => Array.AsReadOnly(Native(character, label, budget).Select(t => new GSOCharacterTerm(
+            t.MinusOne && residue == 3 ? -t.Coefficient : t.Coefficient, t.Arguments, t.Powers)).ToArray());
+
+    internal sealed record Trace(LaurentPolynomial Coefficient, CharacterArgument[] Arguments, GSpCharacterPower[] Powers, bool MinusOne);
+    internal static IReadOnlyList<Trace> Native(GSOCharacterFamily character, GSOJordanClass label, int budget)
     {
+        var flags = new Dictionary<string, bool>(StringComparer.Ordinal);
         var sums = new GSpTermCollector(budget, sort: false);
         if (label.Catalog.MultiplierSquareClass == MultiplierSquareClass.Square) Square();
         else Nonsquare();
-        return sums.Terms(static (c, a, p) => new GSOCharacterTerm(c, a, p));
+        return sums.Terms((key, c, a, p) => new Trace(c, a, p, flags[key]));
 
         void Add(LaurentPolynomial coefficient, CharacterArgument[] arguments, GSpCharacterPower[] powers, bool minusOne)
         {
-            // Keep the two original residue keys separate even after fixing their signs.
-            sums.Add(minusOne && residue == 3 ? -coefficient : coefficient, arguments, powers,
-                GSOArguments.Key(minusOne, arguments, powers));
+            var key = GSOArguments.Key(minusOne, arguments, powers);
+            flags[key] = minusOne;
+            sums.Add(coefficient, arguments, powers, key);
         }
         void Square()
         {

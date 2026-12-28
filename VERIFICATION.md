@@ -222,6 +222,38 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Even-dimensional GO ordinary values
+
+Alpha.104 fixes the source at
+`63ea83a9ef4ee32df34d10d5e8aa252e7d74962f`.
+Exact public-entry-point tests were added before implementation;
+the initial build failed on the missing GO value types and methods.
+The fixture compares 4,286 selected pairs and 16,722 marked inputs
+over both Witt forms and odd residues in ranks 2–6. Every symbolic
+coefficient, argument tree, ordered fixed power and recorded term
+window is exact. Marked checks include q=9 and 27, higher-rank
+nonsquare fork values, cuspidal D₄ contributions and induced zeros.
+
+Independent tests recover the reflection Steinberg values from
+the split tensor and nonsplit Frobenius models, all four quotient
+characters on the multiplier/determinant charts, isotropic-plane
+induction degrees and regular-return values over q², and the coupled
+unitary relation at q=9 and 27. Further checks cover very-even
+fusion, immutable replay, field/name/orbit validation on zeros,
+scope rejection and complete budgets before term paging. A
+characteristic-three field of size 3^100 specializes exactly.
+
+Focused source and fresh-cache installed-package checks include GO,
+GSO and the affected shared torus/ordinary routes. Alpha.103 API and
+parameter-name compatibility, the new package example and affected
+existing examples are checked. No hosted CI is required. The source
+and package target remain .NET 10.
+
+The arbitrary-rank domain is n ≥ 2 over odd fields. The finite exact
+comparisons above cover ranks 2–6; they do not enumerate large groups.
+Native marked characteristic and reduced-conductor limits remain
+separate. PGO descent is subsequent work.
+
 ## Even-dimensional GO character catalogs
 
 Alpha.103 fixes the source at

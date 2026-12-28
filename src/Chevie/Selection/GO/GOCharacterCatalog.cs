@@ -4,7 +4,7 @@ namespace Chevie;
 
 public static partial class OrdinaryCharacterSelector
 {
-    /// <summary>Opens even-dimensional GO ordinary Clifford and class catalogs over an odd-field residue.</summary>
+    /// <summary>Opens even-dimensional GO ordinary catalogs and exact marked values over an odd-field residue.</summary>
     /// <param name="rank">SO Lie rank n, at least two.</param><param name="wittSign">+1 split or −1 nonsplit.</param>
     /// <param name="qMod4">Required odd residue one or three.</param>
     public static GOCharacterCatalog GOEven(int rank, int wittSign = 1, int qMod4 = 1)

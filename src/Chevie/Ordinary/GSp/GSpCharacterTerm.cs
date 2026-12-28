@@ -40,6 +40,13 @@ internal sealed class GSpTermCollector(int budget, bool sort)
     }
     internal IReadOnlyList<GSpCharacterTerm> Terms() => Terms(static (c, a, p) => new GSpCharacterTerm(c, a, p));
 
+    internal IReadOnlyList<T> Terms<T>(Func<string, LaurentPolynomial, CharacterArgument[], GSpCharacterPower[], T> create)
+    {
+        var ordered = sort ? entries.OrderBy(p => p.Key, CharacterArguments.NativeOrder) : entries.AsEnumerable();
+        return Array.AsReadOnly(ordered.Where(p => !p.Value.Coefficient.IsZero)
+            .Select(p => p.Value.Create((c, a, powers) => create(p.Key, c, a, powers))).ToArray());
+    }
+
     internal IReadOnlyList<T> Terms<T>(Func<LaurentPolynomial, CharacterArgument[], GSpCharacterPower[], T> create)
     {
         var ordered = sort ? entries.OrderBy(p => p.Key, CharacterArguments.NativeOrder).Select(p => p.Value) : entries.Values.AsEnumerable();
