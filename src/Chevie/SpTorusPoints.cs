@@ -17,14 +17,16 @@ internal static class SpTorusPoints
 
     // Each trace orbit is distinct in SpJordanClass. Each self-dual root
     // occurs at most once, so assignments and phases uniquely specify points.
-    private sealed class Block(int capacity, int degree, int? returnSign, string? orbit, int? root,
-        Func<int[], LaurentPolynomial> green)
+    internal sealed class Block(int capacity, int degree, int? returnSign, string? orbit, int? root,
+        Func<int[], LaurentPolynomial> green, int? requiredSign = null)
     {
         private readonly SortedDictionary<int[], LaurentPolynomial> values = new(TypeAPrimaryGreen.CycleOrder);
         private readonly List<int> cycles = [];
         private int remaining = capacity;
 
         internal int? Root => root;
+        internal bool Complete => remaining == 0 &&
+            (requiredSign == null || cycles.Aggregate(1, (v, c) => v * Math.Sign(c)) == requiredSign);
         internal bool SelfDual => root.HasValue;
         internal int Phases => SelfDual ? 1 : 2 * degree;
 
@@ -77,23 +79,34 @@ internal static class SpTorusPoints
             blocks.Add(new(b.Rank - t, 1, null, null, b.Root, green.SelfDual(b, t)));
         }
 
+        return MatchBlocks(blocks, cycles, maximumTerms, support?.Shift ?? series.Shift,
+            (block, cycle) => cycle.Sign < 0 && (support is { } ordered
+                ? block.Root is int root && ordered.At(root).Twist
+                : series.Twist && block.SelfDual != cycle.IsResidual), support != null);
+    }
+
+    // Shared allocation for Sp and odd SO. A fixed orthogonal block can
+    // constrain its total torus sign before its Green column is evaluated.
+    internal static IReadOnlyList<SpDeligneLusztigTerm> MatchBlocks(IReadOnlyList<Block> blocks,
+        IReadOnlyList<Cycle> cycles, int maximumTerms, LaurentPolynomial shift,
+        Func<Block, Cycle, bool>? twist = null, bool omitZero = false)
+    {
         var terms = new List<SpDeligneLusztigTerm>();
         var atoms = new SpTorusCharacterAtom[cycles.Count];
         for (var i = 0; i < atoms.Length; i++)
             if (!blocks.Any(b => b.Accepts(cycles[i].Length, cycles[i].Sign)))
                 return Array.Empty<SpDeligneLusztigTerm>();
 
-        var shift = support?.Shift ?? series.Shift;
         void Assign(int position, int phaseSign)
         {
             if (position == atoms.Length)
             {
-                // Total rank equality forces every block's capacity to be exhausted.
+                if (blocks.Any(b => !b.Complete)) return;
                 if (terms.Count >= maximumTerms)
                     throw new InvalidOperationException("The symbolic torus sum exceeds maximumTerms.");
                 var coefficient = phaseSign == 1 ? shift : -shift;
                 foreach (var block in blocks) coefficient *= block.Coefficient();
-                if (support is null || !coefficient.IsZero) terms.Add(new(coefficient, atoms));
+                if (!omitZero || !coefficient.IsZero) terms.Add(new(coefficient, atoms));
                 return;
             }
 
@@ -102,18 +115,13 @@ internal static class SpTorusPoints
             foreach (var block in blocks)
             {
                 if (!block.Accepts(length, sign)) continue;
-                // For odd h, preferred extension twists negative residual
-                // cycles on GL/GU and negative inducing cycles on ±1 spaces.
-                // In an ordered series each local height twists all cycles at its own root.
-                var twist = sign < 0 && (support is { } ordered
-                    ? block.Root is int root && ordered.At(root).Twist
-                    : series.Twist && block.SelfDual != cycle.IsResidual);
+                var negate = twist?.Invoke(block, cycle) ?? false;
                 block.Add(length, sign);
                 for (var phase = 0; phase < block.Phases; phase++)
                 {
                     atoms[position] = block.Atom(character, length, sign, phase);
                     var before = terms.Count;
-                    Assign(position + 1, twist ? -phaseSign : phaseSign);
+                    Assign(position + 1, negate ? -phaseSign : phaseSign);
                     // Feasibility depends on remaining capacities, never the chosen phase.
                     if (terms.Count == before) break;
                 }

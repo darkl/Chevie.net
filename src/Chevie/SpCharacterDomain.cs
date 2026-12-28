@@ -17,13 +17,18 @@ internal static class SpCharacterDomain
 
     internal static (long Prime, int Exponent) Validate(SpJordanClass label, IReadOnlyList<(int Degree, int Sign)> coordinates,
         BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
+        => Validate(label.Primary, coordinates, fieldSize, phases, exponents);
+
+    internal static (long Prime, int Exponent) Validate(IReadOnlyList<(string Orbit, SpPrimary Block)> primary,
+        IReadOnlyList<(int Degree, int Sign)> coordinates, BigInteger fieldSize,
+        IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
     {
         ArgumentNullException.ThrowIfNull(phases);
         ArgumentNullException.ThrowIfNull(exponents);
         var field = TypeAClassPhases.ValidateFieldSize(fieldSize);
         if (field.Prime == 2)
             throw new ArgumentOutOfRangeException(nameof(fieldSize), "An odd prime power is required.");
-        if (phases.Count != label.Primary.Count)
+        if (phases.Count != primary.Count)
             throw new ArgumentException("Supply one phase per trace orbit.", nameof(phases));
         if (exponents.Count != coordinates.Count)
             throw new ArgumentException("Supply one exponent per dual orbit.", nameof(exponents));
@@ -31,7 +36,7 @@ internal static class SpCharacterDomain
         var points = new HashSet<Rational>();
         for (var i = 0; i < phases.Count; i++)
         {
-            var block = label.Primary[i].Block;
+            var block = primary[i].Block;
             CheckOrbit(points, fieldSize, phases[i], block.Degree, block.Sign, nameof(phases));
         }
 

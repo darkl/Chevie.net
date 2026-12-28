@@ -118,9 +118,13 @@ internal sealed class BCTableData
 
     // Keep the signed cycle labels even in rank one. A nonprincipal series
     // omits its square-root shift here so two local factors can share a shift in q.
-    internal IEnumerable<(Bipartition Pair, LaurentPolynomial[] Values)> SpGreenRows(int cuspidalRank)
+    internal Series RelativeSeries(int localRank) => Series.Single(s => s.Rank == Rank - localRank);
+
+    internal IEnumerable<(Bipartition Pair, LaurentPolynomial[] Values)> SpGreenRows(int cuspidalRank) =>
+        RelativeGreenRows(RelativeSeries(cuspidalRank));
+
+    internal IEnumerable<(Bipartition Pair, LaurentPolynomial[] Values)> RelativeGreenRows(Series block)
     {
-        var block = Series.Single(s => s.Rank == Rank - cuspidalRank);
         var rows = Expand(block, green: true);
         for (var i = 0; i < rows.Length; i++)
             yield return (block.Basis.Cycles[i].Pair, rows[i]);

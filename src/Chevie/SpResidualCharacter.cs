@@ -48,6 +48,9 @@ public class SpResidualCharacter
     // The Fourier columns occur in defect order, then signed Weyl order.
     // Collect equal relative cycle types before matching them against the class.
     internal IEnumerable<(int[] Cycles, Rational Weight, SpTraceSeries Series)> Expansion(int localLimit)
+        => RelativeExpansion(localLimit).Select(t => (t.Pair.SignedLengths(), t.Weight, t.Series));
+
+    internal IEnumerable<(Bipartition Pair, Rational Weight, SpTraceSeries Series)> RelativeExpansion(int localLimit)
     {
         var weyl = new SignedCharacters();
         var offset = 0;
@@ -65,7 +68,7 @@ public class SpResidualCharacter
                     foreach (var i in support)
                         trace += fourier[offset + i] * new Rational(weyl.Character(pairs[i], pair));
                     if (!trace.IsZero)
-                        yield return (pair.SignedLengths(), trace / new Rational(pair.Centralizer()), series);
+                        yield return (pair, trace / new Rational(pair.Centralizer()), series);
                 }
             }
             offset += pairs.Length;

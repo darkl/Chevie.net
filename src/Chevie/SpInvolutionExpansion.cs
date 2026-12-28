@@ -101,15 +101,8 @@ internal static class SpInvolutionExpansion
         return (sign, power, powers);
     }
 
-    private static Piece[] LinearExpansion(IReadOnlyList<SpCharacterFactor> factors, int maximumTerms)
-    {
-        Piece[] outer = [new([], Rational.One)];
-        foreach (var choices in SpLeviExpansion.TorusChoices(factors, null, 0, maximumTerms))
-            outer = (from prior in outer
-                     from choice in choices
-                     select new Piece([.. prior.Cycles, .. choice.Cycles], prior.Weight * choice.Weight)).ToArray();
-        return outer;
-    }
+    private static Piece[] LinearExpansion(IReadOnlyList<SpCharacterFactor> factors, int maximumTerms) =>
+        SpLeviExpansion.LinearExpansion(factors, maximumTerms).Select(p => new Piece(p.Cycles, p.Weight)).ToArray();
 
     private static IEnumerable<Core> OrderedTerms(SpOrthogonalSymbol negative,
         SpResidualCharacter? positive, int maximumTerms)

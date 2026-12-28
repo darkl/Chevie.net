@@ -46,6 +46,8 @@ public sealed class ReciprocalClassFamily : ReciprocalFamily
         }
     }
 
+    internal Lazy<SOOddJordanClass>? OddClass { get; private set; }
+
     internal SpJordanClass SymplecticClass => jordan!.Value;
 
     internal ReciprocalClassFamily(string id, string label, ReciprocalProfile profile, int rank,
@@ -58,7 +60,13 @@ public sealed class ReciprocalClassFamily : ReciprocalFamily
                 blocks.Select(b => new SpSelfDualBlock(b.Sign, b.Rank, b.Label)).ToArray()));
             centralizer = new(() => jordan.Value.CentralizerOrder);
         }
-        else centralizer = new(orthogonal);
+        else
+        {
+            centralizer = new(orthogonal);
+            OddClass = new(() => new SOOddJordanClass(checked(2 * rank + 1), profile.Primary,
+                new(1, blocks[0].Rank, blocks[0].Label),
+                blocks.Length < 2 ? null : new(-1, blocks[1].Rank, blocks[1].Label, blocks[1].WittSign)));
+        }
     }
 }
 
@@ -115,7 +123,7 @@ internal static class ReciprocalBlocks
             }
             if (profile.Shape.Length != 0) label += " " + profile.Shape;
             yield return new(id(index++, label), label, profile, rank, blocks.ToArray(),
-                () => Centralizer(plus, minus, profile.Primary));
+                () => OrthogonalBlockChoice.JordanCentralizer(plus, minus, profile.Primary));
         }
 
         IEnumerable<OrthogonalBlockChoice?> Choices(int r)
@@ -128,15 +136,4 @@ internal static class ReciprocalBlocks
         }
     }
 
-    private static LaurentPolynomial Centralizer(OrthogonalBlockChoice plus, OrthogonalBlockChoice? minus,
-        SpPrimary[] primary)
-    {
-        var order = plus.Centralizer.Value;
-        // A determinant-reversing isometry stabilizes the even block precisely
-        // when its connected class is fixed by the natural graph action.
-        if (minus != null) order *= minus.Centralizer.Value * (minus.Labels.Count == 1 ? 2 : 1);
-        foreach (var p in primary)
-            order *= TypeAJordanData.PrimaryCentralizer(p.Partition, p.Degree, p.Sign == -1);
-        return order;
-    }
 }

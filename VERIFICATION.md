@@ -85,6 +85,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.76` | Ordered determinant projectors, symbolic Gauss cases, central phases and exact marked values |
 | `0.1.0-alpha.77` | Replayable type A term pages and direct determinant specialization with central turns or Smith digits |
 | `0.1.0-alpha.78` | Reciprocal Sp and odd SO family catalogs, centralizers and selected Sp values at odd q |
+| `0.1.0-alpha.79` | Ordinary odd SO Jordan values, nonuniform local traces, spinor phases and exact marked specialization |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -147,6 +148,37 @@ Additional tests transport origins and weights through nonlifting
 dimension-six examples, exercise central ties and remove the characteristic
 part of a kernel of order six. Smith digit and weight tests at 2¹²⁷
 and 2⁶¹ − 1 use exact integer and rational arithmetic.
+
+## Ordinary odd SO character values
+
+The reference is TsChevie at `1782610c2ca606db3adbe961dbdbd76a5e7d2315`.
+Build that checkout, set `TSCHEVIE` to it and run
+
+```sh
+node eng/oracles/so-odd-values.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~SOOdd'
+```
+
+The selector fixture compares 1,227 exact symbolic expressions. It
+covers every pair of SO(3) and SO(5) families, 32 SO(7) pairs, 66 SO(9)
+pairs and four SO(13) component classes. The checks retain ordered
+polynomial coefficients, formal arguments, quadratic powers and both
+residue branches where present. They also compare 3,061 marked exact
+values at q = 3, 5, 9. A direct SO(17) input checks genuine determinant
+norms, their Frobenius powers and products with a marked exact value.
+
+Independent checks recover the complete S₄ table in SO(3, 3), the two
+nonuniform line-Levi coefficients (±q − 1)/2, and the defect-five
+component projector 4q⁵. Regression tests restrict to the existing
+unipotent tables. Guards cover class roots and Witt forms, incomplete
+dimensions, collisions, wrong signed returns, cross-group IDs, the
+expansion budget and validation before specializing a torus miss.
+
+The algorithms accept arbitrary rank. These finite comparisons do
+not exhaust all ranks, primary partitions or cyclotomic conductors.
+The native specialization range remains q ≤ 2⁵³ − 1. General even SO
+ordinary selectors and arbitrary based-root-datum Type A recognition
+are separate remaining tasks.
 
 ## Reciprocal family catalogs
 

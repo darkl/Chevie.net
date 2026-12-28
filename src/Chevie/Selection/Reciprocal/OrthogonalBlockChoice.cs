@@ -4,12 +4,19 @@ namespace Chevie;
 internal sealed record OrthogonalBlockChoice(int? WittSign, IReadOnlyList<string> Labels,
     Lazy<LaurentPolynomial> Centralizer)
 {
+    internal int Rank { get; init; }
+    internal int[] Partition { get; init; } = [];
+    internal int[] Columns { get; init; } = [];
+    internal BCTableData? Data { get; init; }
+    internal bool Identity => Partition.Length == 0 || Partition[0] == 1;
+
     internal static IEnumerable<OrthogonalBlockChoice> Enumerate(int rank, int? witt)
     {
         var order = new Lazy<LaurentPolynomial>(() => FactorOrder(rank, witt));
         if (rank == 0 || rank == 1 && witt != null)
         {
-            yield return new(witt, Array.AsReadOnly(new[] { rank == 0 ? "1" : "11" }), order);
+            yield return new(witt, Array.AsReadOnly(new[] { rank == 0 ? "1" : "11" }), order)
+                { Rank = rank, Partition = Enumerable.Repeat(1, witt == null ? 1 : 2).ToArray() };
             yield break;
         }
 
@@ -33,11 +40,27 @@ internal sealed record OrthogonalBlockChoice(int? WittSign, IReadOnlyList<string
             {
                 if (data.ColumnPartitions[column][0] == 1) return order.Value;
                 lock (data) return order.Value.DivideExact(data.SingleClassSize(column));
-            }));
+            }))
+            {
+                Rank = rank,
+                Partition = data.Supports[data.Classes[column].Geometric].Partition,
+                Columns = orbit.ToArray(),
+                Data = data
+            };
         }
     }
 
-    private static LaurentPolynomial FactorOrder(int rank, int? witt)
+    internal static LaurentPolynomial JordanCentralizer(OrthogonalBlockChoice plus,
+        OrthogonalBlockChoice? minus, IReadOnlyList<SpPrimary> primary)
+    {
+        var order = plus.Centralizer.Value;
+        if (minus != null) order *= minus.Centralizer.Value * (minus.Labels.Count == 1 ? 2 : 1);
+        foreach (var p in primary)
+            order *= TypeAJordanData.PrimaryCentralizer(p.Partition, p.Degree, p.Sign == -1);
+        return order;
+    }
+
+    internal static LaurentPolynomial FactorOrder(int rank, int? witt)
     {
         if (witt == null) return SpJordanClass.GroupOrder(rank);
         var q = LaurentPolynomial.Variable;

@@ -91,6 +91,15 @@ internal static class SpLeviExpansion
         }
     }
 
+    internal static Choice[] LinearExpansion(IReadOnlyList<SpCharacterFactor> factors, int maximumTerms)
+    {
+        Choice[] expansion = [new([], Rational.One)];
+        foreach (var choices in TorusChoices(factors, null, 0, maximumTerms))
+            expansion = (from before in expansion from after in choices
+                         select new Choice([.. before.Cycles, .. after.Cycles], before.Weight * after.Weight)).ToArray();
+        return expansion;
+    }
+
     // A relative part k gives length dk with sign ε^k. For GU the preferred
     // row sign is independent of d because the return field already has size q^d.
     private static IEnumerable<Choice> LinearChoices(SpCharacterFactor factor, SymmetricCharacters symmetric)

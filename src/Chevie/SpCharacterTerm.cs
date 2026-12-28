@@ -19,12 +19,20 @@ public readonly record struct SpDeterminantPower(string? Orbit, long FieldDegree
 
     // Preserve TsChevie expressionKey order by node kind, then nested argument
     // and decimal fields. Terminate fields before the next digit in ordinal order.
-    internal string Key()
+    internal string Key(bool normalizedNorm = false)
     {
         var key = Root.HasValue ? "constant" + Number(Root.Value) : "eigenvalue" + Orbit + "!" + Number(FieldDegree);
-        if (FrobeniusPower != 0) key = "frobenius" + key + Number(FrobeniusPower);
-        if (InvertedInNorm) key = "power" + key + Number(-1);
-        if (NormFromDegree is int from && NormToDegree is int to) key = "norm" + key + Number(from) + Number(to);
+        if (normalizedNorm && NormFromDegree is int source && NormToDegree is int target)
+        {
+            key = "norm" + key + Number(source) + Number(target);
+            if (FrobeniusPower != 0) key = "frobenius" + key + Number(FrobeniusPower);
+        }
+        else
+        {
+            if (FrobeniusPower != 0) key = "frobenius" + key + Number(FrobeniusPower);
+            if (InvertedInNorm) key = "power" + key + Number(-1);
+            if (NormFromDegree is int from && NormToDegree is int to) key = "norm" + key + Number(from) + Number(to);
+        }
         return Exponent == 1 ? key : "power" + key + Number(Exponent);
 
         static string Number(long n) => n.ToString(CultureInfo.InvariantCulture) + "!";
@@ -56,17 +64,31 @@ internal sealed class SpDeterminant
 {
     private readonly Dictionary<SpDeterminantPower, int> powers = [];
     private int sign = 1;
+    private bool normalizedNorm;
 
-    internal void Add(SpCharacterFactor factor, SpTorusCharacterAtom atom, int traceDegree)
+    internal void Add(SpCharacterFactor factor, SpTorusCharacterAtom atom, int traceDegree, bool foldNorms = false)
     {
+        normalizedNorm = foldNorms;
         var length = atom.TorusDegree / factor.Degree;
         if (atom.Root == 1) return;
+        if (foldNorms && factor.Sign == 1 && length > 1 &&
+            (atom.Root != null || factor.Degree % traceDegree == 0))
+        {
+            if (atom.Root == -1) { if (length % 2 == 1) sign = -sign; return; }
+            var fixedByReturn = atom.FieldDegree == traceDegree || factor.Degree / traceDegree % 2 == 0;
+            if (fixedByReturn)
+                Accumulate(new(atom.Orbit, atom.FieldDegree, atom.FrobeniusPower, null,
+                    null, null, false, 1), atom.Inverted ? -length : length);
+            return;
+        }
         if (factor.Sign == 1 && length > 1)
         {
             // A split determinant keeps the formal norm, even on a proper
             // subfield. Its input can itself be a reciprocal.
-            Accumulate(new(atom.Orbit, atom.FieldDegree, atom.FrobeniusPower, atom.Root,
-                atom.TorusDegree, factor.Degree, atom.Inverted, 1), 1);
+            Accumulate(new(atom.Orbit, atom.FieldDegree,
+                foldNorms ? atom.FrobeniusPower % factor.Degree : atom.FrobeniusPower, atom.Root,
+                atom.TorusDegree, factor.Degree, !foldNorms && atom.Inverted, 1),
+                foldNorms && atom.Inverted ? -1 : 1);
             return;
         }
         if (atom.Root == -1)
@@ -95,7 +117,7 @@ internal sealed class SpDeterminant
     {
         var product = powers.Where(p => p.Value != 0).Select(p => p.Key with { Exponent = p.Value }).ToList();
         if (sign == -1 || product.Count == 0) product.Add(new(null, 1, 0, sign, null, null, false, 1));
-        var sorted = product.Select(p => (Key: p.Key(), Power: p)).OrderBy(p => p.Key, StringComparer.Ordinal).ToArray();
+        var sorted = product.Select(p => (Key: p.Key(normalizedNorm), Power: p)).OrderBy(p => p.Key, StringComparer.Ordinal).ToArray();
         // A further product factor sorts before the closing delimiter.
         var key = sorted.Length == 1 ? sorted[0].Key : "product" + string.Join(',', sorted.Select(p => p.Key)) + "}";
         return (key, sorted.Select(p => p.Power).ToArray());

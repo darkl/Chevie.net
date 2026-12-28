@@ -1,0 +1,296 @@
+[
+  {
+    "degree": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "-1",
+      "0",
+      "-1",
+      "0",
+      "-2",
+      "0",
+      "-2",
+      "0",
+      "-1",
+      "0",
+      "-1",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0",
+      "3",
+      "0",
+      "2",
+      "0",
+      "3",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0",
+      "-1",
+      "0",
+      "-1",
+      "0",
+      "-2",
+      "0",
+      "-2",
+      "0",
+      "-1",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "0",
+      "1"
+    ],
+    "terms": [
+      {
+        "coefficient": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "arguments": [
+          [
+            {
+              "exponent": 2,
+              "from": 4,
+              "to": 2,
+              "orbit": "x1",
+              "fieldDegree": 4
+            }
+          ]
+        ],
+        "powers": []
+      },
+      {
+        "coefficient": [
+          "4",
+          "0",
+          "0",
+          "0",
+          "4"
+        ],
+        "arguments": [
+          [
+            {
+              "exponent": 1,
+              "root": 1,
+              "fieldDegree": 1
+            }
+          ]
+        ],
+        "powers": []
+      },
+      {
+        "coefficient": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "arguments": [
+          [
+            {
+              "exponent": 1,
+              "from": 4,
+              "to": 2,
+              "orbit": "x1",
+              "fieldDegree": 4,
+              "frobenius": 1
+            },
+            {
+              "exponent": 1,
+              "from": 4,
+              "to": 2,
+              "orbit": "x1",
+              "fieldDegree": 4
+            }
+          ]
+        ],
+        "powers": []
+      },
+      {
+        "coefficient": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "arguments": [
+          [
+            {
+              "exponent": 1,
+              "from": 4,
+              "to": 2,
+              "orbit": "x1",
+              "fieldDegree": 4
+            },
+            {
+              "exponent": -1,
+              "from": 4,
+              "to": 2,
+              "orbit": "x1",
+              "fieldDegree": 4,
+              "frobenius": 1
+            }
+          ]
+        ],
+        "powers": []
+      },
+      {
+        "coefficient": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "arguments": [
+          [
+            {
+              "exponent": -2,
+              "from": 4,
+              "to": 2,
+              "orbit": "x1",
+              "fieldDegree": 4
+            }
+          ]
+        ],
+        "powers": []
+      },
+      {
+        "coefficient": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "arguments": [
+          [
+            {
+              "exponent": 1,
+              "from": 4,
+              "to": 2,
+              "orbit": "x1",
+              "fieldDegree": 4,
+              "frobenius": 1
+            },
+            {
+              "exponent": -1,
+              "from": 4,
+              "to": 2,
+              "orbit": "x1",
+              "fieldDegree": 4
+            }
+          ]
+        ],
+        "powers": []
+      },
+      {
+        "coefficient": [
+          "2",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "arguments": [
+          [
+            {
+              "exponent": -1,
+              "from": 4,
+              "to": 2,
+              "orbit": "x1",
+              "fieldDegree": 4,
+              "frobenius": 1
+            },
+            {
+              "exponent": -1,
+              "from": 4,
+              "to": 2,
+              "orbit": "x1",
+              "fieldDegree": 4
+            }
+          ]
+        ],
+        "powers": []
+      },
+      {
+        "coefficient": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "arguments": [
+          [
+            {
+              "exponent": 2,
+              "from": 4,
+              "to": 2,
+              "orbit": "x1",
+              "fieldDegree": 4,
+              "frobenius": 1
+            }
+          ]
+        ],
+        "powers": []
+      },
+      {
+        "coefficient": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "arguments": [
+          [
+            {
+              "exponent": -2,
+              "from": 4,
+              "to": 2,
+              "orbit": "x1",
+              "fieldDegree": 4,
+              "frobenius": 1
+            }
+          ]
+        ],
+        "powers": []
+      }
+    ],
+    "value": {
+      "order": 1,
+      "coefficients": [
+        "0"
+      ]
+    }
+  }
+]

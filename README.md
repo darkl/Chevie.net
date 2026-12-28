@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.78 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.79 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -390,6 +390,57 @@ the `Levi` expansion or the `Orthogonal` branches. The second case
 retains the ordered dual −1 symbol. `Specialize` uses named class turns
 and ordered dual exponents, with the existing [Sp limits](#exact-sp-character-values).
 
+### Odd SO character values
+
+The odd SO selector evaluates ordinary irreducibles on every supplied
+Jordan profile represented by its class catalog. The dual fixed spaces
+carry symplectic unipotent rows, including nonuniform rows. The expression
+retains the determinant arguments, fixed quadratic powers and rational
+class labels.
+
+This SO(7) example induces a cuspidal SO(5) row through a line Levi.
+Exchanging `2,2(11)` with `2,2(2)` changes the two formal coefficients
+from (q − 1)/2 to −(q + 1)/2.
+
+```csharp
+using Chevie;
+
+var so = OrdinaryCharacterSelector.SOOdd(3);
+var row = so.Characters(limit: 200).Items.Single(r => r.Label == "(0,1,2 | ) +1[1]");
+var column = so.Classes(limit: 200).Items.Single(c => c.Label == "+ 1 − split 2,2(11) +1[1]");
+var expression = so.Expression(row.Id, column.Id);
+var point = so.Specialize(row.Id, column.Id, 7,
+    new Dictionary<string, Rational> { ["x1"] = new(1, 6) }, [1]);
+Console.WriteLine($"terms {expression.Terms.Count}, value {point.Value}");
+// terms 2, value 3
+```
+
+`SOOddSelection` adds `Expression` and `Specialize` to the existing
+reciprocal selector type. IDs keep their group, rank and side checks.
+The optional `maximumTerms` bounds the native expansion. A pair and
+budget reuse the last immutable expression.
+
+For directly supplied data, construct `SOOddJordanClass` with signed
+`SpPrimary` factors and `SOOddSelfDualBlock` labels at +1 and −1.
+The positive block is compulsory and can be a line. A negative block
+requires its Witt sign. Then construct `SOOddCharacterExpression`
+with named `SpCharacterFactor` entries and optional positive and
+negative `SpResidualCharacter` rows. These types describe the
+symplectic factors of the dual group. `spinorTwist` applies an
+additional spinor-norm character.
+
+`Terms` preserves the source encounter order. `QuadraticMinusOne`
+denotes (−1)^((q − 1)/2). When this sign occurs, `Branches` exposes
+both residues 1 and 3 modulo four with adjusted coefficients.
+`QuadraticPowers` records the other fixed phases. Specialization
+checks both lists of full reciprocal orbits before evaluating exact
+cyclotomic values, including when the symbolic sum is empty.
+
+The native field range is odd prime powers q ≤ 2⁵³ − 1. Reduced
+cyclotomic conductors must fit `Int32`, and dense exact arithmetic
+can be costly at smaller conductors. Family counts continue to
+accept arbitrary-precision prime powers.
+
 ### Ordinary character coverage
 
 | Group | Available | Scope and limits |
@@ -397,7 +448,7 @@ and ordered dual exponents, with the existing [Sp limits](#exact-sp-character-va
 | GL and GU | Primary family pages, exact counts, [term pages](#paging-symbolic-terms) and [marked values](#exact-gl-and-gu-values) | Explicit GL or GU dimension. Marked values require characteristic ≤ 2⁵³ − 1. |
 | Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
 | Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
-| SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts, rational fixed blocks and centralizers | Ordinary character evaluation remains open. |
+| SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles. Marked values require q ≤ 2⁵³ − 1. Exact tests cover ranks one through four and six. |
 
 Ordinary selectors for general tori, symplectic similitudes and quotients,
 Sp and SO in characteristic two, even-dimensional orthogonal groups,

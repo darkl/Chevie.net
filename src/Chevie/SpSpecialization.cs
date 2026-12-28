@@ -60,9 +60,13 @@ internal sealed class SpSpecialization
 
     internal SpSpecialization(SpJordanClass label, BigInteger q, IReadOnlyList<Rational> phases,
         IReadOnlyList<BigInteger> exponents)
+        : this(label.Primary.Select(p => p.Orbit), q, phases, exponents) { }
+
+    internal SpSpecialization(IEnumerable<string> names, BigInteger q, IReadOnlyList<Rational> phases,
+        IReadOnlyList<BigInteger> exponents)
     {
         this.q = q;
-        pairing = new(q, label.Primary.Select(p => p.Orbit), phases, exponents);
+        pairing = new(q, names, phases, exponents);
         this.exponents = exponents;
     }
 
@@ -77,6 +81,9 @@ internal sealed class SpSpecialization
         return pairing.Power(phase, power.FrobeniusPower, power.Exponent,
             power.NormFromDegree ?? 1, power.NormToDegree ?? 1, power.InvertedInNorm);
     }
+
+    internal Rational QuadraticPhase(IEnumerable<SpQuadraticPower> powers) =>
+        powers.Aggregate(Rational.Zero, (sum, p) => sum + pairing[p.Orbit] * p.Exponent.Evaluate(q));
 
     internal Rational TorusPhase(SpDeligneLusztigTerm term)
     {

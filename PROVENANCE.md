@@ -41,6 +41,26 @@ and the projective image conventions of `selection/type-a/{Catalog,Projector}.ts
 The transport tests include cases from `intermediate-type-a-catalog.test.ts`,
 `intermediate-type-a-masses.test.ts` and `ordinary-type-a-centre.test.ts`.
 
+## Ordinary odd-dimensional SO values
+
+The evaluator follows the odd-dimensional route in
+[TsChevie at 1782610c](https://github.com/darkl/TsChevie/tree/1782610c2ca606db3adbe961dbdbd76a5e7d2315/src/unipotent/class-functions/irreducible/orthogonal)
+(MIT, copyright 2026 Elad Zelingher, see [LICENSE](LICENSE)).
+The sources are `OrthogonalCharacterExpression.ts`,
+`Orthogonal{Core,Paired}Expansion.ts`, `OrthogonalTraceMatches.ts`,
+`OrthogonalSpinorPhase.ts` and `OrthogonalCharacterArguments.ts`.
+The fixed-block provider also uses
+`symbolic/orthogonal/OrthogonalBlock{Classes,Green}.ts`. The
+localized Fourier normalization and interval-character signs follow
+Waldspurger, Astérisque 269, §§2.1, 3.7–3.8 and VIII.11–12, as
+implemented in these TypeScript modules.
+
+The generator `eng/oracles/so-odd-values.mjs` compares the public
+selector and a supplied native norm example at this pinned revision.
+The nonuniform line-Levi and defect-five seed checks also use
+`test/orthogonal-character-cores.test.ts`. The independent rank-one
+check uses the ordinary character table of S₄ under SO(3, 3) ≅ S₄.
+
 ## Reciprocal families in odd characteristic
 
 The joint Sp and odd-dimensional SO catalog follows

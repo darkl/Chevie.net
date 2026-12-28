@@ -108,6 +108,19 @@ Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount}
     Console.WriteLine("Sp(2, 7) split principal series has degree 8 and value 1 at a generator of the split torus.");
 }
 
+{
+    var soPicker = OrdinaryCharacterSelector.SOOdd(3);
+    var r = soPicker.Characters(limit: 200).Items.Single(r => r.Label == "(0,1,2 | ) +1[1]");
+    var c = soPicker.Classes(limit: 200).Items.Single(c => c.Label == "+ 1 − split 2,2(11) +1[1]");
+    var f = soPicker.Expression(r.Id, c.Id);
+    var atGenerator = soPicker.Specialize(r.Id, c.Id, 7,
+        new Dictionary<string, Rational> { ["x1"] = new(1, 6) }, [1]);
+    if (f.Terms.Count != 2 || atGenerator.Value != 3 ||
+        f.Terms.Any(t => t.Coefficient != (q - 1) * half))
+        throw new InvalidOperationException("Installed package SO(7) nonuniform character check failed.");
+    Console.WriteLine("SO(7, 7) nonuniform line-Levi character has value 3 on the marked mixed class.");
+}
+
 var jordan = new GLJordanClass(4, new GLPrimary("b", 2, 1), new GLPrimary("a", 1, 2));
 if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) != 48 ||
     jordan.ClassSize.Evaluate(3) != 505440 || jordan.ClassMultiplicity.Evaluate(3) != 6)
