@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.83 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.84 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -2491,6 +2491,37 @@ default limit of 100,000 before enumeration. Pass an explicit `maxElements` to
 change that bound. Group construction generates roots, not all group elements.
 Infinite and non-crystallographic types, full root data and isogenies, reflection
 subgroups, full character tables, Hecke tables, and other unipotent data remain unimplemented.
+
+## Source layout
+
+The public namespace is `Chevie`. Class inputs, ordinary values and
+selector transport have separate source folders.
+
+| Folder under `src/Chevie` | Responsibility |
+| --- | --- |
+| `Classes/Sp`, `Classes/SOOdd`, `Classes/SOEven` | Supplied Jordan profiles, rational labels and group-specific torus facades |
+| `Classes/Tori` | Shared torus charts, signed-cycle matching and local Sp/type-A Green providers |
+| `Ordinary/Sp`, `Ordinary/SOOdd`, `Ordinary/SOEven` | Ordinary series, localized Fourier/Jordan terms and group-specific value APIs |
+| `Ordinary` | Shared determinant collection, exact phase pairing and symbol Fourier machinery |
+| `Selection` | Family identity encoding, lazy streams, term windows, phase snapshots and typed selector bindings |
+
+GL, GU, Sp and SO selectors share the native versioned group-key and
+family-suffix encoding. Fixed field branches remain part of their
+existing scopes. Determinant presentations retain their separate
+central-lattice ID conventions. Existing exact fixtures check replay
+and label order across these boundaries.
+
+Named class inputs are copied with ordinal name matching before
+validation and phase pairing. An even-SO specialization reuses that
+validated snapshot; an immutable representative retains the same
+snapshot that its name checks used. Mathematical providers and public
+API names keep their existing group conventions.
+
+The classical coverage table distinguishes ordinary evaluation from
+unipotent tables. GSp currently has Green and unipotent table factories.
+Its fixed-multiplier Jordan catalog, including square/nonsquare multiplier
+branches and the joint action on self-dual labels, remains an ordinary
+class-input gap.
 
 ## Acknowledgments
 

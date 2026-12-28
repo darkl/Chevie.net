@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 
 namespace Chevie;
@@ -32,17 +31,13 @@ public partial class ReciprocalFamilySelector
         Rank = rank;
         groupOrder = new(() => SpJordanClass.GroupOrder(rank));
         var kind = symplectic ? "sp" : "so-odd";
-        var characteristic = symplectic ? "\"characteristic\":0," : "";
-        var group = FormattableString.Invariant($"{{{characteristic}\"kind\":\"{kind}\",\"rank\":{rank}}}");
-        var key = "ordinary/v1/" + Uri.EscapeDataString(group);
-        rowPrefix = key + "/character/";
-        columnPrefix = key + "/class/";
-        rows = new(ReciprocalSymbols.Rows(rank, symplectic, (i, label) => rowPrefix + Suffix(i, label)));
-        columns = new(ReciprocalBlocks.Columns(rank, symplectic, (i, label) => columnPrefix + Suffix(i, label)));
-
-        // encodeURIComponent leaves parentheses in the native symbol and class labels.
-        string Suffix(int index, string label) => index.ToString(CultureInfo.InvariantCulture) + "/" +
-            Uri.EscapeDataString($"[\"{kind}\",\"{label}\"]").Replace("%28", "(").Replace("%29", ")");
+        var group = new Dictionary<string, object> { ["kind"] = kind, ["rank"] = rank };
+        if (symplectic) group["characteristic"] = 0;
+        var identity = new FamilyIdentity(group, kind);
+        rowPrefix = identity.Prefix("character");
+        columnPrefix = identity.Prefix("class");
+        rows = new(ReciprocalSymbols.Rows(rank, symplectic, (i, label) => identity.Id("character", i, label)));
+        columns = new(ReciprocalBlocks.Columns(rank, symplectic, (i, label) => identity.Id("class", i, label)));
     }
 
     /// <summary>Lie rank n of the selected group.</summary>

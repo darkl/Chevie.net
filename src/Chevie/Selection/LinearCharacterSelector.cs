@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 
 namespace Chevie;
@@ -35,16 +34,15 @@ public sealed class LinearCharacterSelector<TFactor, TClass, TExpression>
         this.evaluate = evaluate;
         this.specialize = specialize;
 
-        // Field.ts and Selection.ts encode sorted group keys and [series, label] as URI components.
-        var group = FormattableString.Invariant($"{{\"dimension\":{dimension},\"kind\":\"{kind}\"}}");
-        var key = "ordinary/v1/" + Uri.EscapeDataString(group);
-        rowPrefix = key + "/character/";
-        columnPrefix = key + "/class/";
+        var identity = new FamilyIdentity(new Dictionary<string, object> {
+            ["dimension"] = dimension, ["kind"] = kind
+        }, kind);
+        rowPrefix = identity.Prefix("character");
+        columnPrefix = identity.Prefix("class");
         stream = new(LinearSlot.Profiles(dimension).Select((slots, index) =>
         {
             var (label, data, factors, dual) = bind(slots);
-            var suffix = index.ToString(CultureInfo.InvariantCulture) + "/" +
-                Uri.EscapeDataString($"[\"{kind}\",\"{data.TypeName}\"]");
+            var suffix = identity.Suffix(index, data.TypeName);
             var expansion = new TypeACharacterExpansion(dimension, data, dual);
             return new Entry(new(rowPrefix + suffix, data, factors, expansion),
                 new(columnPrefix + suffix, data, label));

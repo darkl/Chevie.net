@@ -92,6 +92,9 @@ public class SOEvenSelectorIndependentTests
             new Dictionary<string, Rational> { ["x1"] = new(1, 8) }, [1, 2]));
         Assert.Throws<ArgumentException>(() => selector.Representative(row.Id, zero.Id, 9,
             new Dictionary<string, Rational> { ["X1"] = new(1, 10) }, [1, 2]));
+        var insensitive = new Dictionary<string, Rational>(StringComparer.OrdinalIgnoreCase) { ["X1"] = new(1, 10) };
+        Assert.Throws<ArgumentException>(() => selector.Representative(row.Id, zero.Id, 9, insensitive, [1, 2]));
+        Assert.Throws<ArgumentException>(() => selector.Specialize(row.Id, zero.Id, 9, insensitive, [1, 2]));
         Assert.Throws<ArgumentException>(() => selector.Expression(zero.Id, row.Id));
         Assert.Throws<ArgumentException>(() => selector.Expression(row.Id, zero.Id + "x"));
         Assert.Throws<ArgumentException>(() => OrdinaryCharacterSelector.SOEven(3).Expression(row.Id, zero.Id));

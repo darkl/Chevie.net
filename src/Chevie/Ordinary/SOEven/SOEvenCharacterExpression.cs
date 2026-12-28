@@ -42,11 +42,15 @@ public sealed class SOEvenCharacterExpression
     /// <param name="eigenvalues">Exactly the canonical class names x1, x2, … with rational turns modulo one.</param>
     /// <param name="exponents">One integer per free dual factor in Character.Factors order.</param>
     public void ValidateParameters(BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues,
+        IReadOnlyList<BigInteger> exponents) => _ = ValidatedPhases(fieldSize, eigenvalues, exponents);
+
+    private Rational[] ValidatedPhases(BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues,
         IReadOnlyList<BigInteger> exponents)
     {
         var phases = SelectorPhases.Named(eigenvalues, Class.Primary.Count, i => Class.Primary[i].Orbit);
         SpCharacterDomain.ValidateOrbits(Class.Primary, Character.Factors.Select(f => (f.Degree, f.Sign)).ToArray(),
             fieldSize, phases, exponents);
+        return phases;
     }
 
     /// <summary>Evaluates every determinant, spinor and residue phase with exact cyclotomic arithmetic.</summary>
@@ -59,8 +63,7 @@ public sealed class SOEvenCharacterExpression
     public (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Specialize(
         BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents)
     {
-        ValidateParameters(fieldSize, eigenvalues, exponents);
-        var phases = SelectorPhases.Named(eigenvalues, Class.Primary.Count, i => Class.Primary[i].Orbit);
+        var phases = ValidatedPhases(fieldSize, eigenvalues, exponents);
         var pairing = new SpSpecialization(Class.Primary.Select(p => p.Orbit), fieldSize, phases, exponents);
         return pairing.Sum(Degree, Terms.Select(t => (
             t.QuadraticMinusOne && fieldSize % 4 == 3 ? -t.Coefficient : t.Coefficient,

@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using System.Numerics;
 
 namespace Chevie;
@@ -25,9 +24,8 @@ public sealed class SOEvenRepresentative
         ArgumentNullException.ThrowIfNull(eigenvalues);
         ArgumentNullException.ThrowIfNull(exponents);
         (Character, Class, FieldSize) = (row, column, fieldSize);
-        Eigenvalues = new ReadOnlyDictionary<string, Rational>(new Dictionary<string, Rational>(eigenvalues, StringComparer.Ordinal));
+        (Eigenvalues, var phases) = SelectorPhases.Snapshot(eigenvalues, column.Orbits.Count, i => column.Orbits[i].Name);
         Exponents = Array.AsReadOnly(exponents.ToArray());
-        var phases = SelectorPhases.Named(Eigenvalues, column.Orbits.Count, i => column.Orbits[i].Name);
         SpCharacterDomain.ValidateOrbits(column.Class.Primary, row.Orbits.Select(o => (o.Degree, o.Sign)).ToArray(),
             fieldSize, phases, Exponents);
     }
