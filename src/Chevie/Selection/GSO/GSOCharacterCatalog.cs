@@ -125,7 +125,7 @@ public sealed partial class GSOCharacterCatalog
         return Representative(point.Character.Id, point.FieldSize, point.Exponents);
     }
 
-    private BigInteger[] Parameters(GSOCharacterFamily row, BigInteger q, IReadOnlyList<BigInteger> exponents)
+    internal BigInteger[] Parameters(GSOCharacterFamily row, BigInteger q, IReadOnlyList<BigInteger> exponents)
     {
         ArgumentNullException.ThrowIfNull(exponents);
         SelectorFields.OddResidue(q, QMod4);
@@ -135,6 +135,8 @@ public sealed partial class GSOCharacterCatalog
         orthogonal.ValidateParameters(row.Orthogonal.Id, q, new ArraySegment<BigInteger>(copy, 0, row.Orbits.Count));
         return copy;
     }
+    internal IEnumerable<GSOCharacterFamily> Families => rows.Replay();
+
     private static BigInteger Count(GSOCharacterFamily row, BigInteger q) => FamilyCount.Evaluate(q, row.Multiplicity,
         row.Capacities.Select(c => (c.Required, c.Available)));
 

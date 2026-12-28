@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.102 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.103 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -1210,14 +1210,15 @@ class catalogs take the vector dimension shown below.
 | Odd-dimensional GO/GSO | `GOOdd(n)`, `GSOOdd(n)`; `GOOddClassCatalog(2*n+1)` | [Scalar chart](#odd-dimensional-go-and-gso): all q−1 scalars, with distinct GO/GSO IDs |
 | Even-dimensional GSO values | `GSOEven(n)`, `GSOCharacterCatalog(2*n)` | [Character/class selection and exact values](#even-dimensional-gso-ordinary-values): all multipliers |
 | Proper fixed-multiplier classes | `GSOClassCatalog(2*n)` | [GSO classes](#even-dimensional-gso-fixed-multiplier-classes): one multiplier, with separate proper orientations |
+| Even-dimensional GO characters | `GOEven(n)`, `GOCharacterCatalog(2*n)` | [Clifford catalogs](#even-dimensional-go-character-catalogs): all multipliers, ordered connected restrictions and determinant extensions |
 | Full fixed-multiplier classes | `GOClassCatalog(2*n)` | [GO classes](#even-dimensional-go-fixed-multiplier-classes): one multiplier, both determinant components and their actual fusion |
 
 The even-dimensional class catalogs default to a square multiplier.
 Choose `multiplierSquareClass` and `qMod4` explicitly for another
 branch. `MultiplierBranchClassCount(q)` sums the fixed-multiplier
 count over the (q−1)/2 multipliers in that square class.
-GO character catalogs, GO ordinary values and PGO are the next
-orthogonal similitude domains.
+[GO character catalogs](#even-dimensional-go-character-catalogs) are available
+through GOEven; GO ordinary values and PGO are the next similitude domains.
 
 ### Odd-dimensional GO and GSO
 
@@ -1591,9 +1592,85 @@ pairs and the regular A1 quadratic return over a nonprime field.
 
 Counts accept arbitrary-precision odd prime powers. Marked validation
 retains the source characteristic bound 2⁵³−1. The algorithms accept
-arbitrary rank; these finite tests cover dimensions 2–10. GO character
-catalogs and ordinary values, followed by PGO descent, are separate
-parts of the ordinary port.
+arbitrary rank; these finite tests cover dimensions 2–10. The following
+section describes GO character catalogs. Ordinary values and PGO descent
+are subsequent parts of the port.
+
+### Even-dimensional GO character catalogs
+
+`OrdinaryCharacterSelector.GOEven(n, wittSign, qMod4)` or
+`new GOCharacterCatalog(2*n, wittSign, qMod4)` opens native ordinary
+families for n ≥ 2 at odd q. Both Witt forms use the established
+GSO degrees, determinant orbit validation and multiplier coordinates.
+`Characters` pages families; `Character(id)` replays their exact
+native IDs. `Classes`, `Class(id)` and `ClassCatalog` reuse the GO
+class engine across both multiplier branches and determinant components.
+
+The Clifford choices keep the connected multiplier lift and outer
+determinant extension separate:
+
+| `GraphAction` on a GSO row | GO choice | GSO restriction |
+| --- | --- | --- |
+| `Invariant` | `GOExtension.Positive` then `Negative` | One connected row |
+| `Orientation` | One `Induced` label for each connected multiplier lift | Both proper embeddings, in even/odd order |
+| `Multiplier` | One `Induced` label | The marked GSO lift and its quadratic multiplier twist |
+
+`Connected` is the first GSO row. `Restriction` contains the
+actual ordered GSO rows, while `OrthogonalRestriction` retains the
+complete SO restriction with multiplicities. A multiplier graph pair
+restricts to two copies of the same SO irreducible. An induced GSO
+row instead already contains two ordered SO constituents; either
+GO extension retains that restriction. `GraphOrbitSize` is one or
+two, and `DeterminantTwistStabilizer` is two exactly for GO induction.
+Connected multiplier stabilizers remain metadata of the GSO rows.
+
+`Degree` is the sum of the connected restriction degrees.
+`Multiplicity` includes the compressed omega choices for this fixed
+Clifford label. `CharacterCount(q)` and `ClassCount(q)` count the
+full GO group over all multipliers; fixed-multiplier class counts
+remain on `ClassCatalog`.
+
+`Inputs` lists the free determinant starts followed by omega, with
+omega modulus (q−1)/2. `Coordinates` retains the full coupled GSO
+relations: omega has modulus q−1, and a unitary generator of primary
+size m satisfies generator^(q^d+1)=omega^m. `MultiplierPowers` records
+m. `ValidateParameters` checks full disjoint orbits using the
+original starts. `Representative` copies the starts and Clifford
+labels; an identical reopened catalog can replay the immutable
+character snapshot. No coordinate is silently reduced.
+
+```csharp
+using Chevie;
+
+var catalog = OrdinaryCharacterSelector.GOEven(2, 1, qMod4: 1);
+Console.WriteLine(catalog.CharacterCount(9)); // 524
+Console.WriteLine(catalog.CharacterCount(9) == catalog.ClassCount(9)); // True
+var row = catalog.Characters(limit: 1000).Items.Single(r =>
+    r.Orthogonal.Positive == null && r.Orthogonal.Negative?.Rank == 2 &&
+    r.Degree == (LaurentPolynomial)2);
+Console.WriteLine(row.GraphAction); // Multiplier
+Console.WriteLine(row.Restriction.Count); // 2
+Console.WriteLine(row.OrthogonalRestriction[0].Id ==
+    row.OrthogonalRestriction[1].Id); // True
+var point = catalog.Representative(row.Id, 9, [0]);
+Console.WriteLine(catalog.Representative(point).Degree); // 2
+```
+
+The [package-only example](examples/GOCharacters/Program.cs) also
+covers the four ordered quotient characters, both Witt forms and
+unreduced unitary starts. Exact source fixtures compare 10,568 ordered
+families and 45,900 marked parameter sets in dimensions 4–10.
+Independent complete degree inventories use
+(GL2(q) × GL2(q))/F_q^× with inverse-transpose swap, and
+GL2(q²)/U1 with q-Frobenius, including q=9. Exact polynomial
+degree-square sums equal the full GO order; character counts agree
+with the separate class inventory.
+
+The catalog algorithms accept arbitrary n ≥ 2. Counts accept
+arbitrary-precision odd prime powers; marked characteristic is at
+most 2⁵³−1. The source common ordinary selector treats planes through
+a separate entry point. These finite comparisons cover ranks 2–5.
+Ordinary GO value localization and PGO descent are subsequent domains.
 
 ### Even SO classes and determinant orientation
 
@@ -1841,10 +1918,10 @@ the algorithm's arbitrary-rank domain.
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 | Even-dimensional GSO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-gso-fixed-multiplier-classes) and [ordinary character catalogs](#even-dimensional-gso-character-catalogs), [ordinary values](#even-dimensional-gso-ordinary-values), exact term pages and marked pair replay | Both Witt forms, n ≥ 2 and an explicit odd residue. Square/nonsquare branches, proper labels, Clifford lifts and nonuniform returns are retained. Characteristic ≤ 2⁵³−1; reduced cyclotomic conductor ≤ Int32. |
 | Even-dimensional GO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-go-fixed-multiplier-classes), full component marks, exact counts, centralizers, class sizes and native replay | Both Witt forms, n ≥ 1 and an explicit odd residue. Counts are per one fixed multiplier. Proper/improper classes and even/odd quadratic returns are distinct. |
+| Even-dimensional GO characters at odd q | [Native Clifford catalogs](#even-dimensional-go-character-catalogs), exact degrees/counts, ordered GSO/SO restrictions and immutable character replay | Both Witt forms, n ≥ 2, explicit odd residue. Multiplier lifts, determinant extensions and graph orbits remain distinct. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-Even-dimensional GO character catalogs and ordinary values, PGO catalogs
-and values, SO ordinary
+Even-dimensional GO ordinary values, PGO catalogs and values, SO ordinary
 selection in characteristic two, general tori, spin families and exceptional
 groups remain outside this ordinary-value coverage.
 The [unipotent tables](#tables-on-unipotent-classes)

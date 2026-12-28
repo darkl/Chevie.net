@@ -158,6 +158,7 @@ public sealed class GOClassCatalog
     /// <param name="fieldSize">Compatible arbitrary-precision odd prime power.</param>
     public BigInteger MultiplierBranchClassCount(BigInteger fieldSize) => ClassCount(fieldSize) * (fieldSize - 1) / 2;
 
+    internal IEnumerable<GOClassFamily> AllFamilies() => all.Replay();
     internal void ValidateField(BigInteger fieldSize) => SelectorFields.OddResidue(fieldSize, QMod4);
     private bool Contains(GOJordanClass c) => c.Profile.Branch == MultiplierSquareClass &&
         (DeterminantSign == null || c.DeterminantSign == DeterminantSign) && (!SemisimpleOnly || c.IsSemisimple);

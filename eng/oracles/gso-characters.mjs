@@ -6,6 +6,7 @@ import {writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {polynomial} from './pgsp-data.mjs';
+import {reciprocalStarts} from './similitude-character-data.mjs';
 const root=resolve(process.argv[2]),revision='481a276ce56b57e3a4de186a38fd93a02d811649';
 assert.equal(execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),revision);
 const moduleAt=name=>import(pathToFileURL(resolve(root,'dist/'+name+'.js')));
@@ -19,25 +20,6 @@ const a=process.argv[3]?await import(pathToFileURL(resolve(process.argv[3]))):{
   orthogonalFieldSize:(await moduleAt('unipotent/class-functions/catalogs/orthogonal/RegularOrthogonalClasses')).orthogonalFieldSize
 };
 const coefficients=p=>Array.from({length:Math.max(1,p.degree+1)},(_,i)=>String(p.coefficient(i)));
-const R=(n,d=1n)=>new a.Rational(BigInt(n),BigInt(d));
-const mod=x=>R((x.numerator%x.denominator+x.denominator)%x.denominator,x.denominator);
-function starts(slots,q) {
-  const used=new Set(),digits=[];
-  for(const s of slots) {
-    const m=q**BigInt(s.degree)-BigInt(s.sign);let found;
-    for(let k=1n;k<m&&k<128n;k++) {
-      const orbit=[];
-      for(let j=0;j<s.degree;j++) {
-        const x=mod(R(k*q**BigInt(j),m));orbit.push(String(x),String(mod(x.neg())));
-      }
-      if(new Set(orbit).size!==2*s.degree||orbit.some(x=>used.has(x)))continue;
-      found=k;for(const x of orbit)used.add(x);break;
-    }
-    if(found===undefined)return;
-    digits.push(found);
-  }
-  return digits;
-}
 const catalogs=[];
 for(const rank of [2,3,4,5])for(const witt of [1,-1])for(const residue of [1,3]) {
   const group={kind:'orthogonal',group:'GSO',dimension:2*rank,form:witt===1?'split':'nonsplit',
@@ -57,7 +39,7 @@ for(const rank of [2,3,4,5])for(const witt of [1,-1])for(const residue of [1,3])
     if(index<16)sizes.push(residue===1?3n**100n:3n**101n);
     for(const q of sizes) {
       if(selector.multiplicity(r.id,String(q))==='0')continue;
-      const free=starts(r.domain.slots,q);if(free===undefined)continue;
+      const free=reciprocalStarts(a,r.domain.slots,q);if(free===undefined)continue;
       const marked=[...free,0n],shifted=marked.slice();
       const unitary=r.domain.slots.findIndex(s=>s.sign===-1);
       if(unitary>=0)shifted[unitary]+=q**BigInt(r.domain.slots[unitary].degree)+1n;

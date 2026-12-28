@@ -5,6 +5,35 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Even-dimensional GO ordinary character catalogs
+
+The Clifford catalogs use MIT
+[TsChevie 63ea83a](https://github.com/darkl/TsChevie/tree/63ea83a9ef4ee32df34d10d5e8aa252e7d74962f/src/unipotent/class-functions).
+The relevant algorithms are unchanged from 8848596:
+`selection/orthogonal/Characters.ts`,
+`irreducible/gso/{GSOCharacterData.ts,full/GOCharacterParameters.ts}`
+and the common connected coordinate validator. Invariant connected
+rows have two determinant extensions; orientation and multiplier graph
+pairs induce to one GO row per orbit.
+
+C# reuses the complete GSO family stream, exact degrees, orbit
+capacities and unreduced coordinate validation. Structural graph
+pairing retains native order without matching labels heuristically.
+GO restrictions retain both GSO rows and all SO multiplicities;
+a multiplier graph pair has equal SO restrictions despite distinct
+connected lifts. The existing GO class catalog supplies class IDs
+and all four multiplier/determinant charts.
+
+`eng/oracles/go-characters.mjs` records 10,568 exact ordered families
+and 45,900 validated original mark sets in dimensions 4–10, both Witt
+forms and both odd residues. Common formal mark generation is shared
+with the GSO oracle without changing its pinned fixtures. Independent
+inventories use GL2 character labels, common-scalar quotient conditions,
+inverse-transpose swap on the split tensor model, and q-Frobenius
+on the nonsplit Hermitian GL2(q²)/U1 model. No runtime oracle data,
+field-coordinate recovery or logarithm routines are introduced.
+Existing orthogonal scholarly and MIT attribution remains applicable.
+
 ## Even-dimensional GO class catalogs
 
 The full GO catalogs use MIT

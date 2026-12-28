@@ -222,6 +222,41 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Even-dimensional GO character catalogs
+
+Alpha.103 fixes the source at
+`63ea83a9ef4ee32df34d10d5e8aa252e7d74962f`; the relevant catalog
+algorithms are unchanged from 8848596. Exact fixtures were generated
+before implementation, and the initial public-entry-point tests failed
+on the missing API. They compare 10,568 ordered families, their GSO
+restriction IDs, fixed symbols, native row and extension labels,
+graph actions, exact degree/multiplicity coefficients, coordinate
+relations and field capacities. The 45,900 marked sets include
+unreduced unitary starts, negative omega and large characteristic-three
+field powers. Counts also use the prime 2^61−1. Marked validation
+retains its separate native characteristic bound.
+
+Polynomial degree-square sums equal the full GO group order, and
+character counts equal the existing class inventory. Class selection
+reuses both multiplier branches and determinant components with
+unchanged IDs. Independent GL2 Clifford models recover full degree
+inventories for the split four-space quotient at q=3, 5, 9 and 27,
+and the nonsplit Hermitian quotient at q=3, 5 and 9. Further checks
+distinguish both determinant extensions, the two proper embeddings,
+equal SO restrictions on multiplier induction and the ordered SO
+constituents of a connected induced row.
+
+Focused source and fresh-cache installed checks cover GO and the
+affected GSO routes. Alpha.102 API and parameter-name compatibility
+and the affected package examples are checked. Existing fixtures
+remain unchanged. No hosted CI is required.
+
+The native common GO vector selector has n ≥ 2. Class catalogs
+separately include both planes; their ordinary selector is a distinct
+source route. The algorithms use arbitrary rank and arbitrary-precision
+field counts; these finite differential tests cover ranks 2–5.
+GO ordinary value localization and PGO remain subsequent work.
+
 ## Orthogonal similitude cleanup
 
 Alpha.102 consolidates the existing GO/GSO canonical profile keys,
