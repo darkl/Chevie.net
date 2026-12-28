@@ -3,7 +3,7 @@
 Run `bash eng/verify.sh` with the .NET 10 SDK. The script runs the source
 tests, packs the library, installs it into a fresh cache and repeats the
 tests against that package. It then runs the package-only QuickStart
-and the GSp, PGSp and PSp class, character, ordinary value and selector examples.
+and the symplectic class, character, ordinary value and selector examples.
 [GitHub Actions](.github/workflows/ci.yml) runs the same script.
 
 | Checkpoint | Verified behavior |
@@ -221,6 +221,37 @@ Four additional marked points check q = 3¹⁰⁰, 3¹⁰¹ and
 Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
+
+## Characteristic-two Sp catalog foundations
+
+Alpha.92 pins `3cf1acbf5edd7231241c4f4b31bf71f9d9eaf7a6` for the
+new Sp Jordan and ordinary metadata. Exact tests compare complete
+ordered row/class catalogs in ranks one through four, all native IDs,
+primary partitions, fixed symbols, epsilon and rational-component
+marks, degrees, centralizers and multiplicity coefficients. Distinct
+trace-orbit counts are checked in both signs through degree eight.
+Mixed/repeated class fixtures extend through rank six.
+
+Independent low-rank degree and class-size checks use S3, A5,
+SL(2,8) and S6. Polynomial degree-square and class-size masses in rank
+two both equal the group order. Epsilon-marked `(22)` remains distinct
+from `22`; regular labels `4(11)` and `4(2)` have distinct components
+and equal centralizer 2q². Repeated colored primary factors share the
+same finite trace pools.
+
+Tests reject odd fields, non-prime-powers, short or intersecting
+reciprocal orbits and stale IDs. Both even and odd starts in an odd
+torus modulus are accepted when the orbit is full. Counts and orbit
+validation use q = 2¹⁰⁰ without cyclotomic construction; rank-twenty
+prefix pages construct no ordinary value expansion. Existing odd-field
+Sp/GSp/PGSp/PSp catalog and value regressions retain their fixtures.
+
+Focused source and fresh installed-package checks exercise these
+entry points; API and parameter-name compatibility use alpha.91.
+The eighth package-only example covers Sp(4,2), epsilon/rational
+marks, a centralizer over F4 and large-field counts. Ordinary value
+localization, term pages and characteristic-two similitude/quotient
+selectors remain separate features.
 
 ## Finite-image PSp ordinary values
 

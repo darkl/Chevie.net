@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Chevie;
 
-/// <summary>A marked pair of reciprocal roots with a primary partition, away from ±1.</summary>
+/// <summary>A marked pair of reciprocal roots with a primary partition, away from the self-dual roots.</summary>
 /// <remarks>The trace x + x⁻¹ has an irreducible polynomial of degree d. The roots over its
 /// Frobenius conjugates form one orbit of size 2d under Frobenius and inversion.</remarks>
 public sealed class ReciprocalOrbit
@@ -33,27 +33,42 @@ public sealed class ReciprocalOrbit
     }
 }
 
-internal sealed class ReciprocalProfile(SpPrimary[] primary, char prefix)
+internal sealed class ReciprocalProfile(SpPrimary[] primary, char prefix, bool characteristicTwo = false)
 {
     internal SpPrimary[] Primary => primary;
-    internal ReciprocalSupply Supply { get; } = new(primary);
+    internal ReciprocalSupply Supply { get; } = new(primary, characteristicTwo ?
+        static (d, s) => ReciprocalCounts.OrbitCount(d, s, MultiplierSquareClass.Square, characteristicTwo: true) : null);
     internal IReadOnlyList<ReciprocalOrbit> Orbits { get; } = Array.AsReadOnly(primary.Select((p, i) =>
         new ReciprocalOrbit(p, OrdinaryCharacterSelector.Name(prefix, i))).ToArray());
     internal string Shape { get; } = string.Join(" ", primary.Select(p =>
         FormattableString.Invariant($"{(p.Sign == 1 ? "+" : "−")}{p.Degree}[{PartitionLabels.Cycles(p.Partition.ToArray())}]")));
 
-    internal static IEnumerable<ReciprocalProfile> Enumerate(int rank, char prefix) =>
+    internal string NativeShape => string.Join(' ', primary.Select(p => ReciprocalLabels.Primary(p.Degree, p.Sign, p.Partition)));
+
+    internal void ValidateOrbits(BigInteger fieldSize, IReadOnlyList<Rational> phases)
+    {
+        ArgumentNullException.ThrowIfNull(phases);
+        if (characteristicTwo) SelectorFields.CharacteristicTwo(fieldSize);
+        else ReciprocalFamilySelector.ValidateField(fieldSize);
+        if (phases.Count != Orbits.Count)
+            throw new ArgumentException("Supply one phase per reciprocal orbit.", nameof(phases));
+        var points = new HashSet<Rational>();
+        for (var i = 0; i < Orbits.Count; i++)
+            SpCharacterDomain.CheckOrbit(points, fieldSize, phases[i], Orbits[i].Degree, Orbits[i].Sign, nameof(phases));
+    }
+
+    internal static IEnumerable<ReciprocalProfile> Enumerate(int rank, char prefix, bool characteristicTwo = false) =>
         PrimaryProfiles.Enumerate(rank, signed: true, static (d, s, p) => new SpPrimary(d, s, p))
-            .Select(p => new ReciprocalProfile(p, prefix));
+            .Select(p => new ReciprocalProfile(p, prefix, characteristicTwo));
 }
 
-/// <summary>A character or class family over odd fields with distinct reciprocal orbits.</summary>
+/// <summary>A character or class family with distinct reciprocal orbits in its selected characteristic.</summary>
 public abstract class ReciprocalFamily
 {
-    private readonly ReciprocalSupply supply;
+    private readonly ReciprocalProfile profile;
 
     private protected ReciprocalFamily(string id, string label, ReciprocalProfile profile) =>
-        (Id, Label, Orbits, supply) = (id, label, profile.Orbits, profile.Supply);
+        (Id, Label, Orbits, this.profile) = (id, label, profile.Orbits, profile);
 
     /// <summary>Replayable identifier bound to the group, rank, side, index and label.</summary>
     public string Id { get; }
@@ -63,22 +78,14 @@ public abstract class ReciprocalFamily
     public IReadOnlyList<ReciprocalOrbit> Orbits { get; }
     /// <summary>Existence conditions. Each available count at q must meet its required count.</summary>
     public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> Capacities =>
-        supply.Capacities;
+        profile.Supply.Capacities;
     /// <summary>Family size in q, dividing out permutations of equally decorated orbits.</summary>
-    public LaurentPolynomial Multiplicity => supply.Multiplicity.Value;
+    public LaurentPolynomial Multiplicity => profile.Supply.Multiplicity.Value;
 
     /// <summary>Checks signed returns, full periods and disjointness without evaluating a character.</summary>
-    /// <param name="fieldSize">An odd prime power.</param>
+    /// <param name="fieldSize">A prime power in the family's selected characteristic.</param>
     /// <param name="phases">Rational turns in orbit order. For a dual exponent k use k/(qᵈ − sign).</param>
     /// <exception cref="ArgumentException">The field or the supplied marks violate the family conditions.</exception>
-    public void ValidateOrbits(BigInteger fieldSize, IReadOnlyList<Rational> phases)
-    {
-        ArgumentNullException.ThrowIfNull(phases);
-        ReciprocalFamilySelector.ValidateField(fieldSize);
-        if (phases.Count != Orbits.Count)
-            throw new ArgumentException("Supply one phase per reciprocal orbit.", nameof(phases));
-        var points = new HashSet<Rational>();
-        for (var i = 0; i < Orbits.Count; i++)
-            SpCharacterDomain.CheckOrbit(points, fieldSize, phases[i], Orbits[i].Degree, Orbits[i].Sign, nameof(phases));
-    }
+    public void ValidateOrbits(BigInteger fieldSize, IReadOnlyList<Rational> phases) =>
+        profile.ValidateOrbits(fieldSize, phases);
 }

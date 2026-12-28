@@ -53,12 +53,12 @@ internal static class ReciprocalSymbols
         }
     }
 
-    internal static IEnumerable<ReciprocalRow> Profiles(int rank, bool symplectic, bool restoreNegativeOrder = true)
+    internal static IEnumerable<ReciprocalRow> Profiles(int rank, bool symplectic, bool restoreNegativeOrder = true, bool characteristicTwo = false)
     {
         var cache = new Dictionary<(int Rank, bool Even), ReciprocalSymbol[]>();
         for (var fixedRank = 0; fixedRank <= rank; fixedRank++)
-        foreach (var profile in ReciprocalProfile.Enumerate(rank - fixedRank, 'k'))
-        for (var b = 0; b <= fixedRank; b++)
+        foreach (var profile in ReciprocalProfile.Enumerate(rank - fixedRank, 'k', characteristicTwo))
+        for (var b = 0; b <= (characteristicTwo ? 0 : fixedRank); b++)
         foreach (var negative in b == 0 ? new ReciprocalSymbol?[] { null } : Fixed(b, symplectic))
         foreach (var positive in Fixed(fixedRank - b, false))
         {

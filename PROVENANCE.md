@@ -5,6 +5,30 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Characteristic-two Sp Jordan and ordinary catalogs
+
+The class and selector foundations follow the MIT
+[TsChevie revision 3cf1acbf](https://github.com/darkl/TsChevie/tree/3cf1acbf5edd7231241c4f4b31bf71f9d9eaf7a6/src/unipotent/class-functions).
+`catalogs/{SymplecticClassCatalog,SymplecticSelfDualProfiles,TraceOrbitCounts}.ts`
+supply the unique-root profiles and Artin–Schreier trace counts.
+`selection/Reciprocal.ts` supplies native row and class order with
+only the positive fixed dual symbol in characteristic two.
+
+The C# implementation reuses its existing characteristic-two Springer
+metadata and local class-size computation, retaining epsilon-zero parts
+and rational component indices separately. The shared reciprocal
+Möbius counter removes the unique trace y=0; the existing colored
+distinct-orbit counter and GL/GU primary centralizers are unchanged.
+Degrees use the existing Jordan product and positive unipotent degree.
+
+`eng/oracles/sp-characteristic-two-catalog.mjs` records complete
+ordered metadata through rank four and selected mixed profiles through
+rank six from the public selector and native class catalog.
+Independent checks use SL(2,2) ≅ S3, SL(2,4) ≅ A5, SL(2,8) and
+Sp(4,2) ≅ S6, together with exact polynomial mass identities.
+The existing classical Springer references and third-party MIT notices
+remain applicable. This layer adds no ordinary value formula.
+
 ## Finite-image PSp ordinary descent
 
 The PSp selector follows the MIT

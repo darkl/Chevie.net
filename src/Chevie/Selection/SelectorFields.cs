@@ -4,6 +4,12 @@ namespace Chevie;
 
 internal static class SelectorFields
 {
+    internal static void CharacteristicTwo(BigInteger fieldSize)
+    {
+        if (PrimePower.Validate(fieldSize).Characteristic != 2)
+            throw new ArgumentOutOfRangeException(nameof(fieldSize), "A power of two is required.");
+    }
+
     internal static void OddResidue(BigInteger fieldSize, int residue)
     {
         ReciprocalFamilySelector.ValidateField(fieldSize);

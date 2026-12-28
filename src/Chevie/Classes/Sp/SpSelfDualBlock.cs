@@ -7,6 +7,7 @@ public sealed class SpSelfDualBlock
     private readonly BCTableData data;
     internal LaurentPolynomial Centralizer => centralizer.Value;
     internal int Column { get; }
+    internal IReadOnlyList<int> EpsilonZeroParts => data.CharacteristicTwo ? data.EpsilonZeroParts[Column] : [];
 
     /// <summary>The eigenvalue +1 or −1.</summary>
     public int Root { get; }
@@ -36,12 +37,12 @@ public sealed class SpSelfDualBlock
     public SpSelfDualBlock(int root, int rank, string unipotentLabel)
         : this(root, Find(root, rank, unipotentLabel)) { }
 
-    private static (BCTableData Data, int Column) Find(int root, int rank, string unipotentLabel)
+    private static (BCTableData Data, int Column) Find(int root, int rank, string unipotentLabel, bool characteristicTwo = false)
     {
         if (root is not (1 or -1)) throw new ArgumentOutOfRangeException(nameof(root));
         ArgumentOutOfRangeException.ThrowIfLessThan(rank, 1);
         ArgumentNullException.ThrowIfNull(unipotentLabel);
-        var data = new BCTableData(checked(2 * rank));
+        var data = new BCTableData(checked(2 * rank), characteristicTwo ? BCFamily.SpCharacteristicTwo : BCFamily.SpOdd);
         var column = Enumerable.Range(0, data.ColumnNames.Count)
             .FirstOrDefault(i => data.ColumnNames[i] == unipotentLabel, -1);
         if (column < 0)
@@ -57,17 +58,20 @@ public sealed class SpSelfDualBlock
         UnipotentLabel = data.ColumnNames[Column];
         Partition = data.ColumnPartitions[Column];
         (GeometricClassIndex, ComponentRepresentative) = data.Classes[Column];
-        SimilitudePartner = data.SpSimilitudePartner(Column);
+        SimilitudePartner = data.CharacteristicTwo ? UnipotentLabel : data.SpSimilitudePartner(Column);
         centralizer = new(() => Partition[0] == 1 ? SpJordanClass.GroupOrder(Rank)
             : SpJordanClass.GroupOrder(Rank).DivideExact(data.SingleClassSize(Column)));
     }
 
-    internal static IReadOnlyList<SpSelfDualBlock> Choices(int rank)
+    internal static IReadOnlyList<SpSelfDualBlock> Choices(int rank, bool characteristicTwo = false)
     {
-        var data = new BCTableData(checked(2 * rank));
+        var data = new BCTableData(checked(2 * rank), characteristicTwo ? BCFamily.SpCharacteristicTwo : BCFamily.SpOdd);
         return Array.AsReadOnly(Enumerable.Range(0, data.ColumnNames.Count)
             .Select(column => new SpSelfDualBlock(1, (data, column))).ToArray());
     }
+
+    internal static SpSelfDualBlock InCharacteristicTwo(int rank, string label) =>
+        new(1, Find(1, rank, label, characteristicTwo: true));
 
     internal SpSelfDualBlock AtRoot(int root) => root == Root ? this : new(root, (data, Column));
 

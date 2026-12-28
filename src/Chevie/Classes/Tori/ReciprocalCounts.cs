@@ -3,7 +3,7 @@ namespace Chevie;
 // TraceOrbitCounts.ts (MIT, see PROVENANCE.md).
 internal static class ReciprocalCounts
 {
-    internal static LaurentPolynomial OrbitCount(int degree, int sign, MultiplierSquareClass branch)
+    internal static LaurentPolynomial OrbitCount(int degree, int sign, MultiplierSquareClass branch, bool characteristicTwo = false)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(degree, 1);
         if (sign is not (1 or -1)) throw new ArgumentOutOfRangeException(nameof(sign));
@@ -13,9 +13,9 @@ internal static class ReciprocalCounts
             var index = degree / e;
             var coefficient = TypeAJordanData.Mobius(index);
             if (coefficient == 0 || index % 2 == 0 && sign == -1) continue;
-            // A nonsquare base-field multiplier acquires two square roots
-            // precisely in even extensions. Remove these self-dual traces.
-            var zeros = branch == MultiplierSquareClass.Square || e % 2 == 0 ? 2 : 0;
+            // In characteristic two y=0 is the unique self-dual trace.
+            // Otherwise a nonsquare multiplier acquires its two roots in even extensions.
+            var zeros = characteristicTwo ? 1 : branch == MultiplierSquareClass.Square || e % 2 == 0 ? 2 : 0;
             var traces = LaurentPolynomial.Variable.Pow(e) - zeros;
             sum += coefficient * (index % 2 == 0 ? 2 * traces : traces - sign);
         }
