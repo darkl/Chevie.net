@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Globalization;
 
 namespace Chevie;
 
@@ -156,15 +155,10 @@ public sealed partial class GSpCharacterCatalog
 
     private static string Description(ReciprocalRow row)
     {
-        var parts = new List<string> { Symbol(row.Positive) };
-        if (row.Negative != null) parts.Add("−1 " + Symbol(row.Negative));
+        var parts = new List<string> { GSpLabels.Symbol(row.Positive) };
+        if (row.Negative != null) parts.Add("−1 " + GSpLabels.Symbol(row.Negative));
         foreach (var p in row.Profile.Primary)
-            parts.Add(FormattableString.Invariant($"{(p.Sign == 1 ? "+" : "−")}{p.Degree}[{Numbers(p.Partition)}]"));
+            parts.Add(GSpLabels.Primary(p.Degree, p.Sign, p.Partition));
         return string.Join(' ', parts);
-
-        static string Numbers(IEnumerable<int> values) =>
-            string.Join(',', values.Select(x => x.ToString(CultureInfo.InvariantCulture)));
-        static string Symbol(ReciprocalSymbol symbol) =>
-            "(" + Numbers(symbol.Upper) + " | " + Numbers(symbol.Lower) + ")";
     }
 }

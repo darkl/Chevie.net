@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.89 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.90 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -2861,7 +2861,8 @@ selector transport have separate source folders.
 | `Classes/Tori` | Shared torus charts, signed-cycle matching and local Sp/type-A Green providers |
 | `Ordinary/Sp`, `Ordinary/GSp`, `Ordinary/SOOdd`, `Ordinary/SOEven` | Ordinary series, localized Fourier/Jordan terms and group-specific value APIs |
 | `Ordinary` | Shared Jordan degrees, determinant collection, exact phase pairing and symbol Fourier machinery |
-| `Selection` | Family identity encoding, lazy streams, term windows, phase snapshots and typed selector bindings |
+| `Selection` | Family identity encoding, lazy streams, term windows and typed selector bindings |
+| `Specialization` | Immutable validated points and exact cyclotomic phase pairing |
 
 GL, GU, Sp, GSp and SO selectors share the native versioned group-key and
 family-suffix encoding. Fixed field branches remain part of their
@@ -2870,10 +2871,14 @@ central-lattice ID conventions. Existing exact fixtures check replay
 and label order across these boundaries.
 
 Named class inputs are copied with ordinal name matching before
-validation and phase pairing. An even-SO specialization reuses that
-validated snapshot; an immutable representative retains the same
-snapshot that its name checks used. Mathematical providers and public
-API names keep their existing group conventions.
+validation and phase pairing. GSp and PGSp share one immutable validated
+specialization snapshot, including the complete GSp determinant and
+multiplier digits. Representative replay checks the native family IDs
+and chart before reusing those marks. PGSp validates its additional
+decorated scalar stratum when constructing the representative. Raw-input
+calls perform the same domain checks before evaluation. The generic
+argument evaluator retains exact Frobenius, norm and fixed-power
+arithmetic; mathematical providers keep their group conventions.
 
 The classical coverage table distinguishes ordinary evaluation from
 unipotent tables. GSp has Green and unipotent table factories and an

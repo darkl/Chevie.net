@@ -87,4 +87,14 @@ internal static class CharacterArguments
         var numerator = value * new Rational(denominator);
         return denominator.IsOne ? numerator.ToString() : "(" + numerator + ")/" + denominator.ToString(CultureInfo.InvariantCulture);
     }
+
+    internal static Rational Phase(CharacterArgument argument, IReadOnlyDictionary<string, Rational> values, BigInteger q) => argument switch {
+        CharacterArgument.Constant c => c.Value == 1 ? Rational.Zero : new Rational(1, 2),
+        CharacterArgument.Eigenvalue x => values[x.Name],
+        CharacterArgument.IntegerPower p => p.Exponent * Phase(p.Value, values, q),
+        CharacterArgument.Frobenius f => BigInteger.Pow(q, f.Power) * Phase(f.Value, values, q),
+        CharacterArgument.Norm n => ((BigInteger.Pow(q, n.FromDegree) - 1) / (BigInteger.Pow(q, n.ToDegree) - 1)) * Phase(n.Value, values, q),
+        CharacterArgument.Product p => p.Factors.Aggregate(Rational.Zero, (s, f) => s + Phase(f, values, q)),
+        _ => throw new InvalidOperationException("Unknown argument node.")
+    };
 }

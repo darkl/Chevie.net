@@ -7,6 +7,9 @@ namespace Chevie;
 internal sealed class CharacterPhases(BigInteger q, IEnumerable<string> names,
     IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
 {
+    // Already-paired argument trees use only the exact cyclotomic sum.
+    internal CharacterPhases(BigInteger q) : this(q, [], [], []) { }
+
     private readonly Dictionary<Rational, Cyclotomic> roots = [];
 
     private readonly Dictionary<string, Rational> byOrbit = names.Select((name, i) =>

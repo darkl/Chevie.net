@@ -103,6 +103,7 @@ public sealed partial class GSpCharacterCatalog
         GSpRepresentative point, int maximumTerms = 100_000)
     {
         ArgumentNullException.ThrowIfNull(point);
-        return Specialize(point.Character.Id, point.Class.Id, point.FieldSize, point.Eigenvalues, point.Exponents, maximumTerms);
+        var expression = Expression(point.Character.Id, point.Class.Id, maximumTerms);
+        return expression.Native.SpecializeValidated(point.Marked);
     }
 }

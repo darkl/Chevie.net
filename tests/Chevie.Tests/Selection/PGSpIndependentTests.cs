@@ -155,6 +155,8 @@ public class PGSpIndependentTests
         var value = OrdinaryCharacterSelector.PGSp(1, 1).Specialize(point);
         Assert.Equal(q - 1, value.Degree);
         Assert.Equal((Cyclotomic)new Rational(q - 1), value.Value);
+        Assert.Throws<ArgumentException>(() => OrdinaryCharacterSelector.PGSp(1, 3).Specialize(point));
+        Assert.Throws<ArgumentException>(() => OrdinaryCharacterSelector.PGSp(2, 1).Specialize(point));
         var high = OrdinaryCharacterSelector.PGSp(20, 1);
         var first = high.Classes(limit: 1);
         Assert.Equal(1, first.NextOffset);

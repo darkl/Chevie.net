@@ -16,7 +16,7 @@ internal static class GSpValueDomain
     }
 
     // Both public routes retain the same ordinal snapshot that passed name checks.
-    internal static (IReadOnlyDictionary<string, Rational> Values, BigInteger[] Digits) Marked(
+    internal static GSpMarkedPoint Marked(
         GSpCharacterCatalog catalog, GSpCharacterFamily row, GSpJordanClass label, BigInteger fieldSize,
         IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents,
         IReadOnlyList<(string Name, long FieldDegree)> inputs)
@@ -27,7 +27,7 @@ internal static class GSpValueDomain
         catalog.ValidateParameters(row.Id, fieldSize, digits);
         var (values, _) = SelectorPhases.Snapshot(eigenvalues, inputs.Count, i => inputs[i].Name);
         Validate(label, fieldSize, values);
-        return (values, digits);
+        return new(row, label, fieldSize, values, digits);
     }
 
     internal static void Validate(GSpJordanClass label, BigInteger q, IReadOnlyDictionary<string, Rational> values)
@@ -66,14 +66,4 @@ internal static class GSpValueDomain
     }
 
     private static Rational Modulo(Rational value) => TypeAClassPhases.ModuloOne(value);
-
-    internal static Rational Phase(CharacterArgument argument, IReadOnlyDictionary<string, Rational> values, BigInteger q) => argument switch {
-        CharacterArgument.Constant c => c.Value == 1 ? Rational.Zero : new Rational(1, 2),
-        CharacterArgument.Eigenvalue x => values[x.Name],
-        CharacterArgument.IntegerPower p => p.Exponent * Phase(p.Value, values, q),
-        CharacterArgument.Frobenius f => BigInteger.Pow(q, f.Power) * Phase(f.Value, values, q),
-        CharacterArgument.Norm n => ((BigInteger.Pow(q, n.FromDegree) - 1) / (BigInteger.Pow(q, n.ToDegree) - 1)) * Phase(n.Value, values, q),
-        CharacterArgument.Product p => p.Factors.Aggregate(Rational.Zero, (s, f) => s + Phase(f, values, q)),
-        _ => throw new InvalidOperationException("Unknown argument node.")
-    };
 }

@@ -39,7 +39,7 @@ public sealed class GSpCharacterExpression
     public void ValidateParameters(BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues,
         IReadOnlyList<BigInteger> exponents) => _ = Validated(fieldSize, eigenvalues, exponents);
 
-    private (IReadOnlyDictionary<string, Rational> Values, BigInteger[] Digits) Validated(BigInteger q,
+    private GSpMarkedPoint Validated(BigInteger q,
         IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents) =>
         GSpValueDomain.Marked(catalog, Character, Class, q, eigenvalues, exponents, Variables);
 
@@ -51,17 +51,26 @@ public sealed class GSpCharacterExpression
     /// <exception cref="ArgumentException">A field, name, period, norm, root or disjointness condition fails.</exception>
     /// <exception cref="OverflowException">A reduced phase conductor exceeds Int32.</exception>
     public (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Specialize(
-        BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents)
+        BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents) =>
+        SpecializeValidated(Validated(fieldSize, eigenvalues, exponents));
+
+    // The public raw-input route validates first. Representative replay verifies
+    // its native IDs before forwarding the same owned snapshot here.
+    internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) SpecializeValidated(
+        GSpMarkedPoint point)
     {
-        var (values, digits) = Validated(fieldSize, eigenvalues, exponents);
-        var pairing = new CharacterPhases(fieldSize, Variables.Select(v => v.Name), Variables.Select(v => values[v.Name]).ToArray(), digits);
+        point.RequireScope(Character, Class);
+        var fieldSize = point.FieldSize;
+        var values = point.Values;
+        var digits = point.Digits;
+        var pairing = new CharacterPhases(fieldSize);
         Rational Phase(GSpCharacterTerm term)
         {
             var result = Rational.Zero;
             for (var i = 0; i < term.Arguments.Count; i++)
-                result += GSpValueDomain.Phase(term.Arguments[i], values, fieldSize) * digits[i];
+                result += CharacterArguments.Phase(term.Arguments[i], values, fieldSize) * digits[i];
             foreach (var power in term.Powers)
-                result += GSpValueDomain.Phase(power.Argument, values, fieldSize) * power.Exponent.Evaluate(fieldSize);
+                result += CharacterArguments.Phase(power.Argument, values, fieldSize) * power.Exponent.Evaluate(fieldSize);
             return result;
         }
         return pairing.Sum(Degree, Terms.Select(t => (t.Coefficient, Phase(t))),

@@ -35,7 +35,7 @@ public sealed class PGSpCharacterExpression
         BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents)
     {
         var point = new PGSpRepresentative(cover, Character, Class, fieldSize, eigenvalues, exponents);
-        return Native.Specialize(fieldSize, point.Eigenvalues, [.. point.Exponents, point.MultiplierExponent]);
+        return Native.SpecializeValidated(point.Marked);
     }
 }
 

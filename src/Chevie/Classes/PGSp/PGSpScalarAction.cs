@@ -37,7 +37,7 @@ internal static class PGSpScalarAction
         }
         foreach (var b in lift.SelfDual)
         {
-            var phase = GSpValueDomain.Phase(CharacterArguments.Root(lift.Catalog, b.Root), values, q);
+            var phase = CharacterArguments.Phase(CharacterArguments.Root(lift.Catalog, b.Root), values, q);
             for (var j = 0; j < b.ReturnDegree; j++) Add(phase * BigInteger.Pow(q, j), b.Partition);
         }
         var fixedSpectrum = column.SelfDualFixed && points.All(p =>

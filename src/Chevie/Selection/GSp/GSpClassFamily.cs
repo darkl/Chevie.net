@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Chevie;
 
 /// <summary>A compressed ordinary GSp class family over one odd-field residue branch.</summary>
@@ -41,8 +39,7 @@ public sealed class GSpClassFamily
         var branch = label.Catalog.MultiplierSquareClass == MultiplierSquareClass.Square ? "square" : "nonsquare";
         var parts = new List<string> { branch };
         parts.AddRange(label.SelfDual.Select(b => b.Root.ToString().ToLowerInvariant() + " " + b.UnipotentLabel));
-        parts.AddRange(label.Primary.Select(p => FormattableString.Invariant(
-            $"{(p.Sign == 1 ? "+" : "−")}{p.Degree}[{string.Join(',', p.Partition.Select(i => i.ToString(CultureInfo.InvariantCulture)))}]")));
+        parts.AddRange(label.Primary.Select(p => GSpLabels.Primary(p.Degree, p.Sign, p.Partition)));
         Label = string.Join(' ', parts);
         Id = identity.Id("class", index, Label);
         var inputs = new List<(string, long)> { (label.Catalog.Multiplier.Name!, 1) };

@@ -33,6 +33,8 @@ public class GSpSelectorIndependentTests
         Assert.Equal(BigInteger.Zero, point.Exponents[0]);
         var reopened = OrdinaryCharacterSelector.GSp(2, 1);
         Assert.Equal((Cyclotomic)(-82), reopened.Specialize(point).Value);
+        Assert.Throws<ArgumentException>(() => OrdinaryCharacterSelector.GSp(2, 3).Specialize(point));
+        Assert.Throws<ArgumentException>(() => OrdinaryCharacterSelector.GSp(1, 1).Specialize(point));
         Assert.Equal((Cyclotomic)82, selector.Specialize(row.Id, column.Id, 9, point.Eigenvalues, [4]).Value);
         Assert.Equal(new[] { "mu", "rho" }, column.Inputs.Select(i => i.Name));
         var expression = selector.Expression(row.Id, column.Id);

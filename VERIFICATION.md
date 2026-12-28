@@ -222,6 +222,30 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## GSp/PGSp specialization cleanup
+
+Alpha.90 retains the alpha.89 public APIs, native IDs, exact fixtures and
+formulas. GSp and PGSp now carry one immutable validated snapshot through
+representative replay and specialization. Public raw inputs still pass
+the same field, full-orbit, name, root and norm checks; PGSp additionally
+checks its decorated scalar stratum. Reopened selectors validate the
+native IDs and chart before evaluating the stored marks.
+
+Generic argument-tree phase arithmetic moved beside its normalization.
+The cyclotomic sum accepts already-paired phases without building an
+unused named-orbit table. Native comma-separated class and character
+labels share one invariant-culture formatter.
+
+Focused source and fresh installed-package checks cover GSp class and
+character catalogs, supplied-class values, selector pages and PGSp
+center descent. Existing source fixtures are unchanged. Scope-replay
+regressions reject immutable points from another rank or residue branch.
+API and parameter-name validation uses alpha.89; all six package-only
+examples retain their documented output. The source pins remain
+`99d9c70a6a9c1b2b37bf02191a5955286cb2b61e` for existing GSp fixtures
+and `30a4cb03a71fdbf96b6f1a8c6aa1644063a0b32e` for PGSp.
+No group family or numerical feature is added by this cleanup.
+
 ## Adjoint PGSp catalogs and exact descent
 
 The oracle is pinned at `30a4cb03a71fdbf96b6f1a8c6aa1644063a0b32e`.
