@@ -10,6 +10,7 @@ const cwd = resolve(process.argv[2]);
 assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim(),
   '1782610c2ca606db3adbe961dbdbd76a5e7d2315');
 const a = await import(pathToFileURL(resolve(cwd, 'dist/index.js')));
+if (process.argv.includes('--large-only')) { largeFields(); process.exit(0); }
 function polynomial({ terms }) {
   const result = [];
   for (const { twicePower, coefficient } of terms) {
@@ -130,3 +131,26 @@ const normValue = native.specialize({ fieldSize: 3, eigenvalues: { x1: new a.Rat
 writeFileSync(new URL('../../tests/Chevie.Tests/Fixtures/so-odd-norms.json', import.meta.url),
   JSON.stringify([{ degree: coefficients(native.degree), terms: nativeTerms, value: normValue.value.toJSON() }], null, 2) + '\n');
 console.log('SO(17)', nativeTerms.length, 'direct norm terms');
+
+function largeFields() {
+  const selector = a.ordinaryCharacterSelector({ kind: 'so-odd', rank: 1 });
+  const rows = selector.characters().items, columns = selector.classes().items;
+  const result = [];
+  for (const [fieldSize, row, column, eigenvalues, character] of [
+    [3n ** 101n, 5, 2, {}, []],
+    [3n ** 100n, 5, 2, {}, []],
+    [3n ** 100n, 0, 0, { x1: '1/5' }, ['1']],
+    [(2n ** 31n - 1n) ** 4n, 0, 0, { x1: '1/5' }, ['1']],
+  ]) {
+    const pair = { characterId: rows[row].id, classId: columns[column].id };
+    const point = { fieldSize: String(fieldSize), eigenvalues, character };
+    const value = selector.specialize(pair, point);
+    assert.deepEqual(value.b, { order: 1, coefficients: ['0'] });
+    assert.equal(value.radicand, '1');
+    result.push({ ...pair, ...point, degree: String(row === 5 ? 1 : fieldSize + 1n), value: value.a });
+  }
+  writeFileSync(new URL('../../tests/Chevie.Tests/Fixtures/so-odd-large.json', import.meta.url),
+    JSON.stringify(result, null, 2) + '\n');
+  console.log('SO(3)', result.length, 'arbitrary-precision marked values');
+}
+largeFields();

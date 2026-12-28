@@ -1,0 +1,72 @@
+[
+  {
+    "characterId": "ordinary/v1/%7B%22kind%22%3A%22so-odd%22%2C%22rank%22%3A1%7D/character/5/%5B%22so-odd%22%2C%22(0%20%7C%20)%20%E2%88%921%20(1%20%7C%20)%22%5D",
+    "classId": "ordinary/v1/%7B%22kind%22%3A%22so-odd%22%2C%22rank%22%3A1%7D/class/2/%5B%22so-odd%22%2C%22%2B%201%20%E2%88%92%20split%2011%22%5D",
+    "fieldSize": "1546132562196033993109383389296863818106322566003",
+    "eigenvalues": {},
+    "character": [],
+    "degree": "1",
+    "value": {
+      "order": 1,
+      "coefficients": [
+        "-1"
+      ]
+    }
+  },
+  {
+    "characterId": "ordinary/v1/%7B%22kind%22%3A%22so-odd%22%2C%22rank%22%3A1%7D/character/5/%5B%22so-odd%22%2C%22(0%20%7C%20)%20%E2%88%921%20(1%20%7C%20)%22%5D",
+    "classId": "ordinary/v1/%7B%22kind%22%3A%22so-odd%22%2C%22rank%22%3A1%7D/class/2/%5B%22so-odd%22%2C%22%2B%201%20%E2%88%92%20split%2011%22%5D",
+    "fieldSize": "515377520732011331036461129765621272702107522001",
+    "eigenvalues": {},
+    "character": [],
+    "degree": "1",
+    "value": {
+      "order": 1,
+      "coefficients": [
+        "1"
+      ]
+    }
+  },
+  {
+    "characterId": "ordinary/v1/%7B%22kind%22%3A%22so-odd%22%2C%22rank%22%3A1%7D/character/0/%5B%22so-odd%22%2C%22(0%20%7C%20)%20%2B1%5B1%5D%22%5D",
+    "classId": "ordinary/v1/%7B%22kind%22%3A%22so-odd%22%2C%22rank%22%3A1%7D/class/0/%5B%22so-odd%22%2C%22%2B%201%20%2B1%5B1%5D%22%5D",
+    "fieldSize": "515377520732011331036461129765621272702107522001",
+    "eigenvalues": {
+      "x1": "1/5"
+    },
+    "character": [
+      "1"
+    ],
+    "degree": "515377520732011331036461129765621272702107522002",
+    "value": {
+      "order": 5,
+      "coefficients": [
+        "-1",
+        "0",
+        "-1",
+        "-1"
+      ]
+    }
+  },
+  {
+    "characterId": "ordinary/v1/%7B%22kind%22%3A%22so-odd%22%2C%22rank%22%3A1%7D/character/0/%5B%22so-odd%22%2C%22(0%20%7C%20)%20%2B1%5B1%5D%22%5D",
+    "classId": "ordinary/v1/%7B%22kind%22%3A%22so-odd%22%2C%22rank%22%3A1%7D/class/0/%5B%22so-odd%22%2C%22%2B%201%20%2B1%5B1%5D%22%5D",
+    "fieldSize": "21267647892944572736998860269687930881",
+    "eigenvalues": {
+      "x1": "1/5"
+    },
+    "character": [
+      "1"
+    ],
+    "degree": "21267647892944572736998860269687930882",
+    "value": {
+      "order": 5,
+      "coefficients": [
+        "-1",
+        "0",
+        "-1",
+        "-1"
+      ]
+    }
+  }
+]

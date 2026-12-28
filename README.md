@@ -436,8 +436,9 @@ both residues 1 and 3 modulo four with adjusted coefficients.
 checks both lists of full reciprocal orbits before evaluating exact
 cyclotomic values, including when the symbolic sum is empty.
 
-The native field range is odd prime powers q ≤ 2⁵³ − 1. Reduced
-cyclotomic conductors must fit `Int32`, and dense exact arithmetic
+The field size is an arbitrary-precision odd prime power. Its
+characteristic must be at most 2⁵³ − 1. Reduced cyclotomic
+conductors must fit `Int32`, and dense exact arithmetic
 can be costly at smaller conductors. Family counts continue to
 accept arbitrary-precision prime powers.
 
@@ -448,7 +449,7 @@ accept arbitrary-precision prime powers.
 | GL and GU | Primary family pages, exact counts, [term pages](#paging-symbolic-terms) and [marked values](#exact-gl-and-gu-values) | Explicit GL or GU dimension. Marked values require characteristic ≤ 2⁵³ − 1. |
 | Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
 | Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
-| SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles. Marked values require q ≤ 2⁵³ − 1. Exact tests cover ranks one through four and six. |
+| SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 
 Ordinary selectors for general tori, symplectic similitudes and quotients,
 Sp and SO in characteristic two, even-dimensional orthogonal groups,

@@ -91,16 +91,16 @@ public sealed class SOOddCharacterExpression
     }
 
     /// <summary>Checks both marked domains, including for an empty symbolic value.</summary>
-    /// <param name="fieldSize">Odd prime power q at most 2^53 − 1.</param>
+    /// <param name="fieldSize">Odd prime power of arbitrary-precision size, with characteristic at most 2^53 − 1.</param>
     /// <param name="phases">One rational turn per class primary in canonical order.</param>
     /// <param name="exponents">One integer per free dual factor in supplied order.</param>
     public void ValidateParameters(BigInteger fieldSize, IReadOnlyList<Rational> phases,
         IReadOnlyList<BigInteger> exponents) =>
-        SpCharacterDomain.Validate(Class.Primary, Factors.Select(f => (f.Degree, f.Sign)).ToArray(),
+        SpCharacterDomain.ValidateOrbits(Class.Primary, Factors.Select(f => (f.Degree, f.Sign)).ToArray(),
             fieldSize, phases, exponents);
 
     /// <summary>Evaluates exact cyclotomic phases and the appropriate residue case at a validated point.</summary>
-    /// <param name="fieldSize">Odd prime power q at most 2^53 − 1.</param>
+    /// <param name="fieldSize">Odd prime power of arbitrary-precision size, with characteristic at most 2^53 − 1.</param>
     /// <param name="phases">Rational turns in canonical class-primary order.</param>
     /// <param name="exponents">Integer exponents in free dual-factor order.</param>
     /// <returns>The ordinary degree, exact value and contributions in symbolic order.</returns>

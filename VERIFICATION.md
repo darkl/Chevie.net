@@ -176,7 +176,10 @@ expansion budget and validation before specializing a torus miss.
 
 The algorithms accept arbitrary rank. These finite comparisons do
 not exhaust all ranks, primary partitions or cyclotomic conductors.
-The native specialization range remains q ≤ 2⁵³ − 1. General even SO
+Four additional marked points check q = 3¹⁰⁰, 3¹⁰¹ and
+(2³¹ − 1)⁴, including both spinor residues and a fifth-root phase.
+Field size and cyclotomic conductor bounds are checked separately.
+The characteristic bound is 2⁵³ − 1. General even SO
 ordinary selectors and arbitrary based-root-datum Type A recognition
 are separate remaining tasks.
 
