@@ -5,6 +5,36 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Even-dimensional GO class catalogs
+
+The full GO catalogs use MIT
+[TsChevie 8848596](https://github.com/darkl/TsChevie/tree/8848596b37af839c6717847dd3969cdbbea87f59/src/unipotent/class-functions).
+The relevant algorithms are unchanged from 481a276:
+`catalogs/orthogonal/GOClass{Catalog,Marks,Records}.ts`,
+`selection/orthogonal/{Similitudes,Columns}.ts` and
+`irreducible/gso/full/GOClassParameters.ts`.
+They provide the proper and determinant-reversing charts, simultaneous
+diagonal action, canonical root exchange, quadratic returns and full
+centralizer orders.
+
+C# shares one profile, centralizer, connected-tuple and marked-root
+implementation with GSO. Typed marks distinguish two even spaces,
+two odd spaces and the even/odd quadratic returns. Full GO fuses the
+proper frames while retaining their connected labels. The scalar
+stabilizer uses the existing decorated trace-negation calculation;
+no finite-field coordinate or logarithm computation is added.
+
+`eng/oracles/go-classes.mjs` queries 6,450 ordered families and 4,104
+marked lifts in dimensions 2–10, on both odd residues and Witt forms.
+It records exact multiplicity, centralizer and class-size coefficients,
+rational marks, profile keys, native order and field capacities.
+Dimensions at least four use the public common selector's IDs; plane
+class profiles use the source's versioned identity encoder.
+Independent checks use torus-normalizer semidirect products, the
+tensor/Hermitian four-space inventories, trace-zero discriminants and
+the regular A1 centralizer over q². Existing orthogonal scholarly and
+MIT attribution remains applicable.
+
 ## Even-dimensional GSO ordinary values
 
 The value engine uses MIT

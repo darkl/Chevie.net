@@ -222,6 +222,48 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Even-dimensional GO fixed-multiplier classes
+
+Alpha.101 pins `8848596b37af839c6717847dd3969cdbbea87f59`.
+The relevant GO class and selector algorithms are unchanged from
+481a276. Differential fixtures were generated before implementation;
+the initial C# tests failed on the missing public types.
+They compare 6,450 exact ordered families in ranks 1–5, both Witt forms
+and both odd residues. Checks include canonical profile keys, native
+IDs, full component marks, both odd discriminants, connected-label
+tuples, scalar stabilizers, signed trace capacities, centralizers and
+class-size coefficients. The 4,104 source-validated lifts test the
+scalar/root and orbit domain. Class counts also use q=3^100 and
+3^101 with arbitrary-precision arithmetic.
+
+Polynomial class equations are checked independently on every fixed
+multiplier/determinant component. Branch, component and semisimple
+filters retain original IDs. Each supplied canonical profile
+round-trips without enumerating lower-rank families. Independent
+plane checks enumerate only formal cyclic norm fibres in
+(C_(q−1) × C_(q−1)) ⋊ C2 and C_(q²−1) ⋊ C2. They recover complete
+class-size and centralizer inventories at q=3, 5, 9 and 27.
+Four-space tensor/Hermitian counts, simultaneous odd discriminants,
+trace-zero existence, very-even GO fusion versus separate GSO classes,
+and an odd regular A1 quadratic return provide additional normalizations.
+Guards cover scopes, field branches, scalar strata, native replay and
+culture-independent IDs.
+
+Focused source and fresh-cache installed tests include the affected
+GSO class, character and ordinary-value routes. Alpha.100 public API
+and parameter-name compatibility and the five affected package examples
+are checked. Existing fixtures and prior example outputs remain
+unchanged. The full verification script includes the new GOClasses
+example with the other package examples. Hosted CI is not required.
+
+The catalog and supplied-profile algorithms accept arbitrary rank
+n ≥ 1. These finite comparisons cover dimensions 2–10 rather than
+all primary partitions or ranks. Counts accept arbitrary-precision q;
+marked validation keeps characteristic ≤ 2⁵³−1. The source common
+orthogonal ordinary selector starts above the plane; rank-one class
+identities use the same versioned encoding. GO character catalogs,
+ordinary values and full rational PGO remain separate work.
+
 ## Even-dimensional GSO ordinary values
 
 Alpha.100 fixes the source at

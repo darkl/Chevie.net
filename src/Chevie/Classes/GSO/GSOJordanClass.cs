@@ -101,19 +101,7 @@ public sealed class GSOJordanClass
         supply = new(profile.Primary, catalog.OrbitCount);
         multiplicity = new(() => TraceNegationCounts.Projective(profile.Primary, supply.Multiplicity.Value,
             catalog.OrbitCount, branch, SelfDualFixed, scalarOrder, catalog.QMod4) * new Rational(2, scalarOrder));
-        centralizer = new(() =>
-        {
-            var order = OrthogonalBlockChoice.FixedCentralizer([], profile.Primary);
-            foreach (var block in new[] { profile.Positive, profile.Negative, profile.Exchanged }.OfType<OrthogonalBlockChoice>())
-            {
-                var factor = block.Centralizer.Value;
-                if (branch == MultiplierSquareClass.Nonsquare) factor = factor.Substitute(LaurentPolynomial.Variable.Pow(2));
-                if (block.Partition.Any(p => p % 2 != 0)) factor *= 2;
-                order *= factor;
-            }
-            return order * (LaurentPolynomial.Variable - 1) *
-                new Rational(1, profile.Marks.Count * (orientation == SOOrientation.Unique ? 2 : 1));
-        });
+        centralizer = new(() => GOProfiles.Centralizer(profile.Full) * new Rational(1, orientation == SOOrientation.Unique ? 2 : 1));
         size = new(() => catalog.GroupOrder.DivideExact(CentralizerOrder));
     }
 
@@ -143,18 +131,7 @@ public sealed class GSOJordanClass
             foreach (var label in m.Exchanged.Labels) yield return Array.AsReadOnly(new[] { label });
             yield break;
         }
-        if (m.Positive == null && m.Negative == null && orientation != SOOrientation.Unique)
-        {
-            yield return Array.Empty<string>();
-            yield break;
-        }
-        var first = 0; var second = 0;
-        if (orientation == SOOrientation.Odd) { if (m.Negative != null) second = 1; else if (m.Positive != null) first = 1; }
-        yield return Tuple(first, second);
-        if (m.Positive != null && m.Negative != null && (m.Positive.Labels.Count == 2 || m.Negative.Labels.Count == 2))
-            yield return Tuple(m.Positive.Labels.Count - 1 - first, m.Negative.Labels.Count - 1 - second);
-        IReadOnlyList<string> Tuple(int a, int b) => Array.AsReadOnly(new[] { m.Positive?.Labels[a], m.Negative?.Labels[b] }
-            .OfType<string>().ToArray());
+        foreach (var tuple in OrthogonalConnectedTuples.Read(m.Positive, m.Negative, orientation)) yield return tuple;
     }
 
     private static string Name(GSOProfile p, int order)
