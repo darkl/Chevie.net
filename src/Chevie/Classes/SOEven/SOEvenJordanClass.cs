@@ -115,12 +115,8 @@ public sealed class SOEvenJordanClass
                 parts, semisimple);
     }
 
-    internal static int WittSignOf(IReadOnlyList<SpPrimary> primary, SOEvenBlock? plus, SOEvenBlock? minus)
-    {
-        var sign = (plus?.WittSign ?? 1) * (minus?.WittSign ?? 1);
-        foreach (var p in primary) if (p.Sign == -1 && p.Multiplicity % 2 != 0) sign *= -1;
-        return sign;
-    }
+    internal static int WittSignOf(IReadOnlyList<SpPrimary> primary, SOEvenBlock? plus, SOEvenBlock? minus) =>
+        ReciprocalSupply.ProfileWittSign(primary, (plus?.WittSign ?? 1) * (minus?.WittSign ?? 1));
 
     /// <summary>Conjugates by a determinant −1 isometry in the canonical paired frame.</summary>
     /// <remarks>A unique orientation is fixed. Otherwise the result is the other proper

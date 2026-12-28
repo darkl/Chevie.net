@@ -93,19 +93,20 @@ internal static class BCCharacters
         return new Rational(intersection % 2 == 0 ? 1 : -1, target.Denominator);
     }
 
-    // One type C target against all almost characters, in the same order as Transform.
-    internal static Rational[] FourierRow(Symbol[] symbols, int index)
+    // One classical target against the principal almost characters, in Transform order.
+    internal static Rational[] FourierRow(Symbol[] symbols, int index, Symbol[]? preferred = null)
     {
-        var target = ParameterOf(symbols[index], index, twisted: false);
-        var row = new Rational[symbols.Length];
-        if (target.Denominator.IsOne)
+        var target = ParameterOf(symbols[index], index, preferred != null);
+        var sourceSymbols = preferred ?? symbols;
+        var row = new Rational[sourceSymbols.Length];
+        if (preferred == null && target.Denominator.IsOne)
         {
             row[index] = Rational.One;
             return row;
         }
-        for (var i = 0; i < symbols.Length; i++)
+        for (var i = 0; i < sourceSymbols.Length; i++)
         {
-            var source = ParameterOf(symbols[i], i, twisted: false);
+            var source = ParameterOf(sourceSymbols[i], i, preferred != null);
             if (target.Family == source.Family) row[i] = FourierWeight(target, source);
         }
         return row;

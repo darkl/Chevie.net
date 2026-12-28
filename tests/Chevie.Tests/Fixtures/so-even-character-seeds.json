@@ -1,0 +1,394 @@
+[
+  {
+    "dimension": 4,
+    "witt": 1,
+    "index": 22,
+    "terms": [
+      {
+        "coefficient": [
+          "1/2"
+        ],
+        "minusOne": false
+      },
+      {
+        "coefficient": [
+          "0",
+          "1/2"
+        ],
+        "minusOne": true
+      }
+    ],
+    "values": [
+      {
+        "fieldSize": 3,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "-1"
+          ]
+        }
+      },
+      {
+        "fieldSize": 5,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "3"
+          ]
+        }
+      },
+      {
+        "fieldSize": 9,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "5"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "dimension": 4,
+    "witt": 1,
+    "index": 23,
+    "terms": [
+      {
+        "coefficient": [
+          "1/2"
+        ],
+        "minusOne": false
+      },
+      {
+        "coefficient": [
+          "0",
+          "-1/2"
+        ],
+        "minusOne": true
+      }
+    ],
+    "values": [
+      {
+        "fieldSize": 3,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "2"
+          ]
+        }
+      },
+      {
+        "fieldSize": 5,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "-2"
+          ]
+        }
+      },
+      {
+        "fieldSize": 9,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "-4"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "dimension": 4,
+    "witt": 1,
+    "index": 24,
+    "terms": [
+      {
+        "coefficient": [
+          "1/2"
+        ],
+        "minusOne": false
+      },
+      {
+        "coefficient": [
+          "0",
+          "1/2"
+        ],
+        "minusOne": true
+      }
+    ],
+    "values": [
+      {
+        "fieldSize": 3,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "-1"
+          ]
+        }
+      },
+      {
+        "fieldSize": 5,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "3"
+          ]
+        }
+      },
+      {
+        "fieldSize": 9,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "5"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "dimension": 4,
+    "witt": 1,
+    "index": 25,
+    "terms": [
+      {
+        "coefficient": [
+          "1/2"
+        ],
+        "minusOne": false
+      },
+      {
+        "coefficient": [
+          "0",
+          "-1/2"
+        ],
+        "minusOne": true
+      }
+    ],
+    "values": [
+      {
+        "fieldSize": 3,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "2"
+          ]
+        }
+      },
+      {
+        "fieldSize": 5,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "-2"
+          ]
+        }
+      },
+      {
+        "fieldSize": 9,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "-4"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "dimension": 4,
+    "witt": -1,
+    "index": 10,
+    "terms": [
+      {
+        "coefficient": [
+          "1/2"
+        ],
+        "minusOne": false
+      },
+      {
+        "coefficient": [
+          "0",
+          "-1/2"
+        ],
+        "minusOne": true
+      }
+    ],
+    "values": [
+      {
+        "fieldSize": 3,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "2"
+          ]
+        }
+      },
+      {
+        "fieldSize": 5,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "-2"
+          ]
+        }
+      },
+      {
+        "fieldSize": 9,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "-4"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "dimension": 4,
+    "witt": -1,
+    "index": 11,
+    "terms": [
+      {
+        "coefficient": [
+          "1/2"
+        ],
+        "minusOne": false
+      },
+      {
+        "coefficient": [
+          "0",
+          "1/2"
+        ],
+        "minusOne": true
+      }
+    ],
+    "values": [
+      {
+        "fieldSize": 3,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "-1"
+          ]
+        }
+      },
+      {
+        "fieldSize": 5,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "3"
+          ]
+        }
+      },
+      {
+        "fieldSize": 9,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "5"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "dimension": 4,
+    "witt": -1,
+    "index": 12,
+    "terms": [
+      {
+        "coefficient": [
+          "1/2"
+        ],
+        "minusOne": false
+      },
+      {
+        "coefficient": [
+          "0",
+          "-1/2"
+        ],
+        "minusOne": true
+      }
+    ],
+    "values": [
+      {
+        "fieldSize": 3,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "2"
+          ]
+        }
+      },
+      {
+        "fieldSize": 5,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "-2"
+          ]
+        }
+      },
+      {
+        "fieldSize": 9,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "-4"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "dimension": 4,
+    "witt": -1,
+    "index": 13,
+    "terms": [
+      {
+        "coefficient": [
+          "1/2"
+        ],
+        "minusOne": false
+      },
+      {
+        "coefficient": [
+          "0",
+          "1/2"
+        ],
+        "minusOne": true
+      }
+    ],
+    "values": [
+      {
+        "fieldSize": 3,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "-1"
+          ]
+        }
+      },
+      {
+        "fieldSize": 5,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "3"
+          ]
+        }
+      },
+      {
+        "fieldSize": 9,
+        "value": {
+          "order": 1,
+          "coefficients": [
+            "5"
+          ]
+        }
+      }
+    ]
+  }
+]

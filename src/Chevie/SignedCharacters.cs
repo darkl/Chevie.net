@@ -142,7 +142,7 @@ internal sealed class SignedCharacters
 
     // Equal bipartitions restrict to two irreducibles. Their difference is
     // supported on split cycles and uses the character on the halved partition.
-    private BigInteger RestrictedCharacter(SignedParameter shape, SignedParameter cycles)
+    internal BigInteger RestrictedCharacter(SignedParameter shape, SignedParameter cycles)
     {
         var value = Character(shape.Pair, cycles.Pair, 0);
         if (shape.Constituent is null) return value;

@@ -7,6 +7,12 @@ internal sealed class ReciprocalSupply
     internal IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> Capacities { get; }
     internal Lazy<LaurentPolynomial> Multiplicity { get; }
 
+    internal static int ProfileWittSign(IEnumerable<SpPrimary> primary, int fixedSign = 1)
+    {
+        foreach (var p in primary) if (p.Sign == -1 && p.Multiplicity % 2 != 0) fixedSign *= -1;
+        return fixedSign;
+    }
+
     internal ReciprocalSupply(SpPrimary[] sorted)
     {
         var pools = sorted.GroupBy(p => (p.Degree, p.Sign)).ToArray();

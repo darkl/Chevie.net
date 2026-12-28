@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.80 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.81 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -495,10 +495,60 @@ named class turns and one exponent per torus cycle. Field sizes
 can have arbitrary precision with characteristic ≤ 2⁵³ − 1.
 Reduced cyclotomic conductors must fit `Int32`.
 
-This foundation covers class catalogs and oriented torus values.
-Even SO ordinary irreducible rows and their dual Fourier expansion
-remain the next evaluator dependency. Characteristic two and other
-orthogonal isogenies have separate routes.
+The class catalog supplies oriented torus values. The dual catalog below
+supplies ordinary rows and their normalized expansion. Characteristic
+two and other orthogonal isogenies have separate routes.
+
+### Even SO dual symbols and Fourier expansion
+
+`SOEvenCharacterCatalog(2 * n, wittSign)` pages ordinary dual families
+for both Witt forms over odd fields, with n ≥ 2. A row retains the native
+unipotent character index, ordered beta sets and free GL/GU partitions.
+Two degenerate fixed symbols carry separate `Even` and `Odd` embeddings.
+Two nondegenerate fixed symbols carry constituents 0 (+) and 1 (−).
+The component group and the connected-label stabilizer are recorded
+separately.
+
+```csharp
+using Chevie;
+
+var catalog = new SOEvenCharacterCatalog(4);
+var pair = catalog.Characters(limit: 64).Items.Where(r =>
+    r.Positive is { Rank: 1, WittSign: 1 } &&
+    r.Negative is { Rank: 1, WittSign: 1 }).ToArray();
+Console.WriteLine($"{pair.Length} constituents, degree {pair[0].Degree.Evaluate(3)} at q = 3");
+foreach (var row in pair)
+{
+    var correction = row.Expansion.Single(t => t.Defects.SequenceEqual(new[] { 2, 0 }));
+    Console.WriteLine($"{row.Constituent}: {correction.Coefficient}");
+}
+// 2 constituents, degree 8 at q = 3
+// 0: 1/2
+// 1: -1/2
+```
+
+`Degree` and `Multiplicity` are exact polynomials. `Multiplicity(id, q)`
+checks orbit supplies at arbitrary-precision odd prime powers.
+`ValidateParameters` checks supplied dual exponents for full signed
+Frobenius periods and disjoint reciprocal orbits. These marked checks
+require characteristic ≤ 2⁵³ − 1, independently of the field-size count.
+IDs replay within the same dimension, Witt form and catalog version.
+
+`Expansion` contains the exact ordered rational Fourier/Jordan weights,
+including the global induction sign, nonuniform heights or signed defect
+pairs, factor-indexed cycles and reversed orthogonal frames. A negative-only
+fixed chart also records its spinor twist. The two constituents above have
+the same torus projection and opposite nonzero contributions on a cuspidal
+SO(4) support. A torus projection alone would lose this distinction.
+`maximumTerms`, default 100,000, bounds each requested expansion.
+
+The next dependency is localization of these terms on arbitrary supplied
+Jordan classes, followed by selected-pair evaluation and exact specialization.
+This catalog does not expose those value APIs. Exact reference tests cover
+all dual families in ranks 2–4, all normalized expansions in ranks 2–3 and
+selected rank-4 expansions. Independent checks include degree-square sums,
+the two very-even product classes and nonzero cuspidal seed values in both
+Witt forms at q = 3, 5 and 9.
 
 ### Ordinary character coverage
 
@@ -508,11 +558,12 @@ orthogonal isogenies have separate routes.
 | Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
 | Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
-| Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), both Witt forms | Dimension 2n ≥ 4. Ordinary irreducible evaluation remains open. |
+| Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), both Witt forms | Dimension 2n ≥ 4. Localization on arbitrary classes and selected ordinary values remain open. |
 
 Ordinary irreducible selection for general tori, symplectic similitudes
-and quotients, Sp and SO in characteristic two, even SO, spin families
-and exceptional groups remains outside this coverage.
+and quotients, Sp and SO in characteristic two, spin families and
+exceptional groups remains outside this coverage. Even SO has the catalog
+and expansion foundation above.
 The [unipotent tables](#tables-on-unipotent-classes)
 have separate coverage.
 

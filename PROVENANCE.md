@@ -62,6 +62,31 @@ actual vector root frame before comparing words, symbolic coefficients,
 formal atoms and marked values. Independent tests use the A₁ × A₁
 Green coefficients and their determinant-one products.
 
+## Even SO ordinary dual symbols and Fourier/Jordan expansion
+
+The dual catalog and expansion follow
+[TsChevie at f0307aaf](https://github.com/darkl/TsChevie/tree/f0307aafd07d9ff70b222ccb907dde8567c356fb/src/unipotent/class-functions)
+(MIT, copyright 2026 Elad Zelingher, see [LICENSE](LICENSE)).
+The row order, graph-orbit symbols and component marks use
+`selection/orthogonal/Characters.ts`,
+`irreducible/orthogonal/OrthogonalCharacterDomain.ts` and
+`irreducible/orthogonal/OrthogonalPairedExpansion.ts`. The exact expansion
+uses `OrthogonalCoreExpansion.ts`, `OrthogonalPairedExpansion.ts`,
+`OrthogonalCharacterTori.ts` and `irreducible/ClassicalSymbolExpansion.ts`.
+The local Fourier normalization follows Waldspurger, Astérisque 269,
+§§2.1 and 3.7–3.8, as implemented in those modules. Native SO(4) product
+axes use `type-d/so4/SO4Data.ts`. The type D symbol and preferred-extension
+sources retain the Chevie.jl attribution listed below.
+
+`eng/oracles/so-even-characters.mjs` reads the public selector and native
+expansion at this fixed revision. It records exact ordered metadata for
+936 families in ranks 2–4 and 415 normalized expansions. The separate
+seed fixture records eight component-marked nonuniform expressions and
+exact values at q = 3, 5 and 9. C# tests localize these seeds with the
+existing generalized Green functions. Independent checks use the
+A₁ × A₁ ordinary characters on the two very-even classes and the identity
+that the sum of character degree squares equals the group order.
+
 ## Ordinary odd-dimensional SO values
 
 The evaluator follows the odd-dimensional route in

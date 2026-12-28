@@ -78,7 +78,7 @@ internal static class ReciprocalSymbols
         return symbols.Select((s, i) => new ReciprocalSymbol(rank, i, s.Upper, s.Lower)).ToArray();
     }
 
-    private static IEnumerable<ReciprocalSymbol> Orthogonal(int rank)
+    internal static IEnumerable<ReciprocalSymbol> Orthogonal(int rank)
     {
         if (rank == 1)
         {

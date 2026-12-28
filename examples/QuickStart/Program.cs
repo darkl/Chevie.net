@@ -134,6 +134,18 @@ Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount}
     Console.WriteLine("SO+(8, 3) determinant transport retains the opposite very-even class and value -32.");
 }
 
+{
+    var dualCatalog = new SOEvenCharacterCatalog(4);
+    var pair = dualCatalog.Characters(limit: 64).Items.Where(r =>
+        r.Positive is { Rank: 1, WittSign: 1 } &&
+        r.Negative is { Rank: 1, WittSign: 1 }).ToArray();
+    var defects = pair.Select(r => r.Expansion.Single(t => t.Defects.SequenceEqual(new[] { 2, 0 })).Coefficient).ToArray();
+    if (pair.Length != 2 || pair[0].Degree.Evaluate(3) != 8 ||
+        defects[0] != half || defects[1] != -half || pair.Any(r => r.ComponentGroupOrder != 2))
+        throw new InvalidOperationException("Installed package even SO Fourier/Jordan check failed.");
+    Console.WriteLine("SO+(4) ordered constituents retain opposite nonuniform coefficients 1/2 and -1/2.");
+}
+
 var jordan = new GLJordanClass(4, new GLPrimary("b", 2, 1), new GLPrimary("a", 1, 2));
 if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) != 48 ||
     jordan.ClassSize.Evaluate(3) != 505440 || jordan.ClassMultiplicity.Evaluate(3) != 6)

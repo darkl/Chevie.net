@@ -131,14 +131,11 @@ internal static class SpInvolutionExpansion
     // Positive cycles precede negative cycles within each signed Weyl type.
     private static IEnumerable<Piece> SignedTerms(SignedCharacters weyl, Bipartition shape, bool twist)
     {
-        foreach (var pair in weyl.Bipartitions(shape.Positive.Sum() + shape.Negative.Sum()))
+        foreach (var (pair, weight) in SignedCharacterExpansion.Terms(weyl, shape, twist))
         {
-            var trace = weyl.Character(shape, pair);
-            if (trace.IsZero) continue;
-            if (twist && pair.Negative.Length % 2 != 0) trace = -trace;
             var cycles = pair.Positive.Concat(pair.Negative.Select(n => -n))
                 .Select(SpTorusPoints.Cycle.Residual).ToArray();
-            yield return new(cycles, new Rational(trace, pair.Centralizer()));
+            yield return new(cycles, weight);
         }
     }
 }
