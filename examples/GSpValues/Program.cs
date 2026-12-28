@@ -13,5 +13,5 @@ Console.WriteLine(expression.Degree.Evaluate(9));
 Console.WriteLine(expression.Specialize(9, point, [0]).Value);
 Console.WriteLine(expression.Specialize(9, point, [4]).Value);
 // 738
-// 82
 // -82
+// 82

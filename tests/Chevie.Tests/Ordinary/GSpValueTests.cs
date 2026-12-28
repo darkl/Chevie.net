@@ -130,8 +130,9 @@ public class GSpValueTests
             var expression = OrdinaryCharacterSelector.GSp(2, sample.QMod4).Expression(sample.CharacterId, Label(sample));
             var q = BigInteger.Parse(sample.Points[0].Q);
             var values = sample.Points.Select(p => expression.Specialize(q, Marks(p), p.Exponents.Select(BigInteger.Parse).ToArray()).Value).ToArray();
-            Assert.Contains((Cyclotomic)(new Rational(q * q + 1)), values);
-            Assert.Contains((Cyclotomic)(new Rational(-q * q - 1)), values);
+            var first = sample.QMod4 == 3 ? q * q + 1 : -q * q - 1;
+            Assert.Equal((Cyclotomic)new Rational(first), values[0]);
+            Assert.Equal((Cyclotomic)new Rational(-first), values[1]);
         }
         // At q=3 these are the values ±10 of the degree-30 adjoint extensions
         // in U4(2).2 (GAP3 rows 15 and 16), as cited by the TypeScript fixture.
