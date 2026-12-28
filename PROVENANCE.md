@@ -5,6 +5,33 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Even-dimensional proper orthogonal similitude classes
+
+The fixed-multiplier GSO catalogs use MIT
+[TsChevie ff1fd766](https://github.com/darkl/TsChevie/tree/ff1fd7664ddee8f224063f5743d8d02581f2f124/src/unipotent/class-functions).
+`catalogs/orthogonal/GOClass{Marks,Records}.ts` supplies the common
+diagonal action, canonical rational marks, scalar strata and centralizers.
+`selection/orthogonal/Similitudes.ts` restricts to the proper component
+and retains its two orientations. `irreducible/gso/{GSOClass.ts,
+full/GOClassParameters.ts}` supplies the square and quadratic-return
+charts, Witt forms and marked phase conditions.
+
+C# reuses the existing SO unipotent factors, reciprocal trace pools,
+trace-negation counts and signed-primary validation. The component
+kernel shared with Sp uses the Type D local systems of defect divisible
+by four. The fixed-multiplier count divides the native branch count by
+(q−1)/2; it leaves the rational centralizer and proper class size intact.
+The scalar orders in full GO and GSO are recorded separately.
+
+`eng/oracles/gso-classes.mjs` queries the native public GSO class
+selector and its exact catalog at the pinned revision. The fixture
+records 5,702 ordered families and 3,936 valid marked representatives
+in dimensions 4–10 on both Witt forms and residues. Coefficients are
+compared exactly. Independent tests use the split four-space action
+X↦A X B⁻¹, its common-scalar kernel, the nonsplit Hermitian GL2 chart,
+very-even tensor axes and nonprime-field quadratic returns. Existing
+SO/MIT and scholarly attribution remains applicable.
+
 ## Odd-dimensional orthogonal similitudes
 
 GO/GSO use the MIT

@@ -64,13 +64,23 @@ internal sealed class BCTableData
     // codimension. Their common kernel translates the rational component label.
     internal string SpSimilitudePartner(int column)
     {
+        return ColumnNames[SimilitudeColumn(column, s => (Rank - s.Rank) % 2 == 0)];
+    }
+
+    // Type D series have cuspidal rank 2j² and defect 2j. Defect divisible
+    // by four is equivalent to cuspidal rank divisible by eight.
+    internal int OrthogonalSimilitudeColumn(int column) =>
+        SimilitudeColumn(column, s => (Rank - s.Rank) % 8 == 0);
+
+    private int SimilitudeColumn(int column, Func<Series, bool> descends)
+    {
         var (geometric, component) = Classes[column];
         var support = Supports[geometric];
-        var masks = Series.Where(s => (Rank - s.Rank) % 2 == 0).SelectMany(s => s.Systems)
+        var masks = Series.Where(descends).SelectMany(s => s.Systems)
             .Where(system => system.Support == support).Select(system => system.Mask).ToArray();
         var kernel = Enumerable.Range(1, support.Order - 1)
             .SingleOrDefault(i => masks.All(mask => BitOperations.PopCount((uint)(mask & i)) % 2 == 0));
-        return ColumnNames[support.Offset + (component ^ kernel)];
+        return support.Offset + (component ^ kernel);
     }
 
     // For a Jordan factor only the series containing the trivial local system

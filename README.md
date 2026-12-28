@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.97 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.98 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -1269,6 +1269,76 @@ Independent checks use the full S4×C2 table, direct-product mass
 identities and nonprime-field scalar phases. Even-dimensional
 similitudes and disconnected orthogonal components remain separate.
 
+### Even-dimensional GSO fixed-multiplier classes
+
+`GSOClassCatalog(2 * n, wittSign, multiplierSquareClass, qMod4)`
+opens proper similitude Jordan families for n ≥ 2 at odd q. The Witt
+sign is +1 for split and −1 for nonsplit. The square class and odd
+residue are explicit. `ClassTypes` is lazy; `Classes` pages the same
+sequence and `Class(id)` replays a native GSO class ID. Branch and
+semisimple filtering preserve the original IDs and ordering.
+
+A square multiplier uses g=c h with c in F_q and h an existing marked
+`SOEvenJordanClass`. Its free primaries describe h. A nonsquare
+multiplier uses primaries of g paired by x↦mu/x, with c²=mu and
+c^q=−c. An occupied quadratic return is an `SOEvenBlock` over F_(q²).
+Its rank is measured on one root space: it occupies twice that rank
+in the ambient GSO rank. Its Witt form and connected rational labels
+are retained.
+
+`ClassInfo(soClass, fullScalarOrder)` normalizes a square profile.
+For a nonsquare profile use `ClassInfo(primary, exchanged,
+fullScalarOrder, orientation)`. Both routes copy the primary
+collection and normalize one common diagonal action on the rational
+fixed-space labels. `RationalMarks` and `Representatives` retain the
+ordered tuples; the two very-even proper orientations stay distinct.
+`FullScalarOrder` is the stabilizer under scalar negation in full GO.
+`ScalarOrder` is the stabilizer in GSO and can be one when the full
+order is two, because negation exchanges proper orientations.
+
+`Class.ClassMultiplicity`, `ClassCountFormula`, `ClassCount(q)` and
+`Specialize(q)` count classes at **one fixed multiplier**. The family
+`Multiplicity` and `MultiplierBranchClassCount(q)` additionally sum
+over the (q−1)/2 multipliers in that square class, as in the common
+selector protocol. `CentralizerOrder` is the full rational centralizer
+inside GSO; `ClassSize` uses the full order (q−1)|SO|. `ClassExists(q)`
+applies the exact orbit-capacity and scalar-stratum conditions.
+
+```csharp
+using Chevie;
+
+var catalog = new GSOClassCatalog(4, -1,
+    MultiplierSquareClass.Nonsquare, qMod4: 1);
+Console.WriteLine(catalog.ClassCount(9)); // 82
+var returned = catalog.ClassInfo([], new SOEvenBlock(1, -1, "11"),
+    fullScalarOrder: 2);
+returned.ValidateRepresentative(9, new Dictionary<string, Rational>
+{
+    ["mu"] = new(1, 8),
+    ["c"] = new(1, 16)
+});
+Console.WriteLine(returned.FullScalarOrder); // 2
+Console.WriteLine(returned.ScalarOrder);     // 1
+```
+
+`ValidateRepresentative` requires precisely `mu`, `c`, then the free
+names x1,x2,… in `Inputs`. Values are exact multiplicative phases in
+turns. It checks base/quadratic root conditions, signed Frobenius
+returns, disjoint full orbits and the decorated scalar stabilizer.
+No finite-field coordinates are recovered. Counts accept
+arbitrary-precision odd prime powers; marked validation retains the
+source characteristic bound 2⁵³−1 without imposing a bound on q.
+
+The [package-only example](examples/GSOClasses/Program.cs) runs both
+Witt forms and multiplier branches, distinct very-even labels and
+native ID replay. Exact fixtures compare complete ordered metadata
+in dimensions 4–10 on both odd residues. Independent small GL2-pair
+quotients, nonprime q=9 inventories and symbolic class-mass identities
+check normalization. The class algorithm is arbitrary rank; character
+catalogs and ordinary value localization for even-dimensional GSO
+remain to be ported. Dimension two has a separate native plane selector
+and is outside these class IDs.
+
 ### Even SO classes and determinant orientation
 
 `SOEvenClassCatalog(2 * n, wittSign)` supplies the split (+1) and
@@ -1513,11 +1583,13 @@ the algorithm's arbitrary-rank domain.
 | PSp in odd characteristic | [Finite-image catalogs and exact ordinary values](#finite-image-psp-ordinary-values), center-trivial individual Sp rows, decorated scalar strata and ordered term pages | Arbitrary rank n ≥ 1; order \|Sp\|/2. Individual Sp rational marks and ordered symbols remain distinct from PGSp fusion. |
 | GO/GSO in odd dimension at odd q | [Scalar class/character catalogs and ordinary values](#odd-dimensional-go-and-gso), native replay IDs and exact ordered term pages | Arbitrary SO rank n ≥ 1; explicit odd residue. Inputs use h and the actual scalar c in g=c h. Marked evaluation requires characteristic ≤ 2⁵³−1. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
+| Even-dimensional GSO classes at odd q | [Fixed-multiplier Jordan catalogs](#even-dimensional-gso-fixed-multiplier-classes), exact counts, centralizers, class sizes, native class IDs and supplied-phase validation | Both Witt forms, n ≥ 2, square/nonsquare multipliers and an explicit odd residue. Proper orientation and coupled rational marks are retained; character values remain open. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-Even-dimensional orthogonal similitudes, disconnected orthogonal
-components, SO ordinary selection in characteristic two, general tori, spin families
-and exceptional groups remain outside this coverage.
+Even-dimensional GSO character catalogs and ordinary values, full GO/PGO
+classes and ordinary values, disconnected orthogonal components, SO ordinary
+selection in characteristic two, general tori, spin families and exceptional
+groups remain outside this ordinary-value coverage.
 The [unipotent tables](#tables-on-unipotent-classes)
 have separate coverage.
 

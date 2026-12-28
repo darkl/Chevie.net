@@ -33,8 +33,11 @@ internal static class GSpValueDomain
     internal static void Validate(GSpJordanClass label, BigInteger q, IReadOnlyDictionary<string, Rational> values)
     {
         label.Catalog.ValidateField(q);
-        var mu = label.Catalog.Multiplier.Constant switch {
-            1 => Rational.Zero, -1 => new Rational(1, 2), _ => values[label.Catalog.Multiplier.Name!]
+        var mu = label.Catalog.Multiplier.Constant switch
+        {
+            1 => Rational.Zero,
+            -1 => new Rational(1, 2),
+            _ => values[label.Catalog.Multiplier.Name!]
         };
         if (!Modulo((q - 1) * mu).IsZero) throw Invalid("The multiplier must lie in the base field.");
         var square = Modulo((q - 1) * mu * new Rational(1, 2)).IsZero;
@@ -47,8 +50,15 @@ internal static class GSpValueDomain
                 !Modulo((BigInteger.Pow(q, label.Catalog.SquareRootFieldDegree) - 1) * rho).IsZero)
                 throw Invalid("The marked root must have the declared return field and square to the multiplier.");
         }
+        ValidatePrimary(label.Primary, q, values, mu);
+        static ArgumentException Invalid(string message) => new(message, "eigenvalues");
+    }
+
+    internal static void ValidatePrimary(IEnumerable<GSpTraceOrbit> primary, BigInteger q,
+        IReadOnlyDictionary<string, Rational> values, Rational mu)
+    {
         var seen = new HashSet<Rational>();
-        foreach (var orbit in label.Primary)
+        foreach (var orbit in primary)
         {
             var first = Modulo(values[orbit.Name]);
             var current = first;

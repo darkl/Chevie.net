@@ -32,7 +32,7 @@ internal static class TraceNegationCounts
         Projective(lift.Primary.Select(p => p.Block), lift.ClassMultiplicity, ReciprocalFamilySelector.OrbitCount,
             MultiplierSquareClass.Square, selfDualFixed, scalarOrder, residue);
 
-    private static LaurentPolynomial Projective(IEnumerable<SpPrimary> primary, LaurentPolynomial total,
+    internal static LaurentPolynomial Projective(IEnumerable<SpPrimary> primary, LaurentPolynomial total,
         Func<int, int, LaurentPolynomial> orbitCount, MultiplierSquareClass branch,
         bool selfDualFixed, int scalarOrder, int residue)
     {

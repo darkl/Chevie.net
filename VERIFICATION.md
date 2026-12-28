@@ -222,6 +222,39 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Even-dimensional GSO fixed-multiplier classes
+
+Alpha.98 pins `ff1fd7664ddee8f224063f5743d8d02581f2f124`.
+Exact source fixtures compare 5,702 native class families in dimensions
+4–10, both vector Witt forms and both odd residues. Tests retain native
+IDs, labels, rational connected tuples, multiplier square classes,
+scalar stabilizers, signed trace capacities, exact multiplicity,
+centralizer and individual class-size polynomials. Field counts include
+nonprime q=9, 25, 27 and arbitrary-precision 3¹⁰⁰ and 3¹⁰¹.
+The 3,936 source-validated phase representatives exercise both root
+fields, signed returns and the decorated scalar stratum.
+
+Independent checks enumerate only GL2(3) and GL2(5), then their
+common-scalar class-pair orbits in the split four-space action. The
+comparison includes the complete centralizer distribution on each
+fixed multiplier. Tensor-axis tests distinguish both very-even labels;
+Hermitian GL2(q²)/U1 inventories and exact q=9 root/norm phases check
+the nonsplit normalization. Symbolic class-mass identities hold on
+every tested dimension, form, branch and residue.
+
+Focused source and fresh installed-package tests include the affected
+SO orientation, GSp class/ordinary and scalar-negation suites. Alpha.97
+API and parameter-name compatibility and thirteen package-only examples
+are checked. Existing fixtures and public APIs remain unchanged.
+This is class-catalog coverage: even-dimensional GSO character catalogs
+and ordinary localization remain open. The common source GSO route
+starts at dimension four; orthogonal planes use a separate selector.
+The algorithm is arbitrary rank in this domain; finite fixtures do not
+independently exhaust higher ranks.
+Metadata has no artificial q bound; marked phase validation retains
+the source characteristic bound 2⁵³−1. Hosted CI is not needed for this
+focused verification.
+
 ## Odd-dimensional GO/GSO scalar values
 
 Alpha.97 pins `7664409cfb17da9f66d215f86ddab6884a4c3a76`.
