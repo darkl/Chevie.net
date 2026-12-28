@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.98 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.99 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -1334,10 +1334,85 @@ Witt forms and multiplier branches, distinct very-even labels and
 native ID replay. Exact fixtures compare complete ordered metadata
 in dimensions 4–10 on both odd residues. Independent small GL2-pair
 quotients, nonprime q=9 inventories and symbolic class-mass identities
-check normalization. The class algorithm is arbitrary rank; character
-catalogs and ordinary value localization for even-dimensional GSO
-remain to be ported. Dimension two has a separate native plane selector
-and is outside these class IDs.
+check normalization. The class algorithm is arbitrary rank. The
+[ordinary character catalogs](#even-dimensional-gso-character-catalogs)
+use these same native class IDs. Dimension two has a separate native
+plane selector and is outside these class IDs.
+
+### Even-dimensional GSO character catalogs
+
+`OrdinaryCharacterSelector.GSOEven(n, wittSign, qMod4)` or
+`new GSOCharacterCatalog(2 * n, wittSign, qMod4)` opens the ordinary
+GSO catalogs for n ≥ 2 at odd q. The Witt sign is +1 for split and
+−1 for nonsplit. `Characters` pages native families with exact generic
+degrees, counts, fixed symbols, input moduli and Clifford labels.
+`Character(id)` replays a native character ID. `Classes` and `Class(id)`
+reuse the existing proper similitude class engine across both multiplier
+square classes; `ClassCatalog(branch)` retains counts per fixed multiplier.
+Character-family multiplicities include their compressed omega choices.
+Class-family multiplicities include all (q−1)/2 multipliers in their
+square class, and the selector's `ClassCount(q)` sums both branches.
+
+`GSOCharacterFamily.Restriction` contains the actual ordered SO
+constituents. `Orthogonal` is its first row and retains the existing
+fixed-factor character indices, beta sets, spinor twist and embedding
+mark. A two-constituent restriction has one `GSOExtension.Induced` lift.
+Its degree is the sum of the two SO degrees. A one-constituent restriction
+has `Marked` and `QuadraticTwist` lifts, in that order; the latter tensors
+by the quadratic character of the multiplier. Very-even embeddings keep
+their separate native IDs. `GraphAction` records whether an outer
+isometry fixes the connected row, exchanges its proper embeddings or
+exchanges its multiplier lifts. GO induction and outer values use a
+separate group convention.
+
+`Inputs` lists k1,k2,… followed by `omega`, of compressed modulus
+(q−1)/2. The two extension labels account for the other multiplier
+choice; an induced lift has multiplier-twist stabilizer two.
+`Coordinates` instead describes the full coupled character relations:
+omega has modulus q−1, and a unitary generator of primary size m
+satisfies generator^(q^d+1)=omega^m. `MultiplierPowers` records m.
+These relations make the original, unreduced determinant starts part
+of the marked input. Independently reducing each displayed cyclic
+coordinate can change its multiplier phase.
+
+`ValidateParameters(id, q, exponents)` checks full disjoint reciprocal
+orbits and the field branch. `Representative` copies the supplied
+integer exponents, including omega last; a reopened catalog can replay
+the immutable snapshot. The representative exposes the positive integer
+`Degree` without preparing a class value.
+
+```csharp
+using Chevie;
+
+var selector = OrdinaryCharacterSelector.GSOEven(2, -1, qMod4: 1);
+Console.WriteLine(selector.CharacterCount(9)); // 664
+var row = selector.Characters(limit: 1000).Items.Single(r =>
+    r.Extension == GSOExtension.Induced &&
+    r.Orthogonal.Positive?.Rank == 1 && r.Orthogonal.Positive.WittSign == 1 &&
+    r.Orthogonal.Negative?.Rank == 1);
+Console.WriteLine(row.Restriction.Count);       // 2
+Console.WriteLine(row.Degree.Evaluate(9));      // 82
+var point = selector.Representative(row.Id, 9, [0]);
+Console.WriteLine(new GSOCharacterCatalog(4, -1, 1).Representative(point).Degree);
+// 82
+```
+
+The [package-only example](examples/GSOCharacters/Program.cs) covers
+both Witt forms, Clifford restrictions, coupled unitary coordinates and
+unreduced mark replay. Exact source fixtures compare 9,520 ordered
+families and 40,408 mark sets in dimensions 4–10 on both odd residues.
+Independent degree inventories use the split tensor quotient
+(GL2(q) × GL2(q))/F_q^× and the nonsplit Hermitian quotient
+GL2(q²)/U1, including q=9 and 27. Exact degree-square sums and equality
+of character/class counts check completeness on the tested domains.
+Identical fixture payloads are shared while retaining every source query.
+
+The algorithms accept arbitrary rank in this vector domain. Counts
+accept arbitrary-precision odd prime powers, including large
+characteristics. Marked representatives retain the source characteristic
+bound 2⁵³−1; q can still have arbitrary precision. Dimension two uses the
+separate native plane selector. Even-dimensional GSO ordinary value
+localization, followed by GO/PGO catalogs and values, remains open.
 
 ### Even SO classes and determinant orientation
 
@@ -1583,10 +1658,10 @@ the algorithm's arbitrary-rank domain.
 | PSp in odd characteristic | [Finite-image catalogs and exact ordinary values](#finite-image-psp-ordinary-values), center-trivial individual Sp rows, decorated scalar strata and ordered term pages | Arbitrary rank n ≥ 1; order \|Sp\|/2. Individual Sp rational marks and ordered symbols remain distinct from PGSp fusion. |
 | GO/GSO in odd dimension at odd q | [Scalar class/character catalogs and ordinary values](#odd-dimensional-go-and-gso), native replay IDs and exact ordered term pages | Arbitrary SO rank n ≥ 1; explicit odd residue. Inputs use h and the actual scalar c in g=c h. Marked evaluation requires characteristic ≤ 2⁵³−1. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
-| Even-dimensional GSO classes at odd q | [Fixed-multiplier Jordan catalogs](#even-dimensional-gso-fixed-multiplier-classes), exact counts, centralizers, class sizes, native class IDs and supplied-phase validation | Both Witt forms, n ≥ 2, square/nonsquare multipliers and an explicit odd residue. Proper orientation and coupled rational marks are retained; character values remain open. |
+| Even-dimensional GSO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-gso-fixed-multiplier-classes) and [ordinary character catalogs](#even-dimensional-gso-character-catalogs), native IDs, exact degrees/counts, Clifford restrictions and marked character replay | Both Witt forms, n ≥ 2 and an explicit odd residue. Class marks and multiplier branches are retained. Ordinary class-value localization remains open. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-Even-dimensional GSO character catalogs and ordinary values, full GO/PGO
+Even-dimensional GSO ordinary values, full GO/PGO
 classes and ordinary values, disconnected orthogonal components, SO ordinary
 selection in characteristic two, general tori, spin families and exceptional
 groups remain outside this ordinary-value coverage.

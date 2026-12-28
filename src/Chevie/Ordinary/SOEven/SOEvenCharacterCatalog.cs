@@ -71,6 +71,7 @@ public sealed class SOEvenCharacterCatalog
         new(label, rows.Lookup(id, prefix, static r => r.Id), maximumTerms ?? this.maximumTerms);
 
     internal SOEvenCharacterFamily Row(string id) => rows.Lookup(id, prefix, static r => r.Id);
+    internal IEnumerable<SOEvenCharacterFamily> Families => rows.Replay();
 
     private IEnumerable<SOEvenCharacterFamily> Enumerate(int maximumTerms)
     {

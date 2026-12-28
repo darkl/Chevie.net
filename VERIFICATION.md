@@ -222,6 +222,39 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Even-dimensional GSO character metadata
+
+Alpha.99 pins `481a276ce56b57e3a4de186a38fd93a02d811649`.
+The relevant source route is unchanged from ff1fd766. Exact fixtures
+compare 9,520 native character families in dimensions 4–10 on both
+Witt forms and odd residues. They retain IDs, beta sets, fixed row
+indices, spinor/embedding marks, connected extensions, graph action,
+exact generic degrees, multiplicity coefficients, coordinate relations,
+full/disjoint orbit conditions and count capacities. The 40,408 supplied
+mark sets include negative and unreduced unitary starts, multiplier
+exponents and arbitrary-precision characteristic-three powers.
+Counts also include the prime 2⁶¹−1, whose marked characteristic lies
+outside the native validator's range. Shared payloads preserve every
+original source field and query.
+
+Independent tests derive complete degree inventories from the four
+GL2 character families and their scalar weights. They use the split
+tensor quotient and nonsplit Hermitian quotient at q=3, 5, 9 and 27
+where appropriate. Ordered Clifford restrictions, very-even embeddings,
+quadratic multiplier lifts, lazy high-rank prefixes, immutable replay,
+field/ID scope and exact unitary generator relations are checked.
+Polynomial degree-square sums equal the full GSO group order, and
+character counts equal the separate existing class inventory.
+
+Focused source and fresh installed-package checks include the existing
+GSO class, SO character and SO selector suites. Alpha.98 public API and
+parameter-name compatibility and fourteen package-only examples are
+checked. Existing exact fixtures remain unchanged. Ordinary GSO class
+values and GO/PGO remain separate work. Dimension two follows the source
+plane selector. Metadata counts accept arbitrary-precision q; marked
+representatives retain the source characteristic bound 2⁵³−1. Hosted CI
+is not required for this focused verification.
+
 ## Even-dimensional GSO fixed-multiplier classes
 
 Alpha.98 pins `ff1fd7664ddee8f224063f5743d8d02581f2f124`.
@@ -246,8 +279,8 @@ Focused source and fresh installed-package tests include the affected
 SO orientation, GSp class/ordinary and scalar-negation suites. Alpha.97
 API and parameter-name compatibility and thirteen package-only examples
 are checked. Existing fixtures and public APIs remain unchanged.
-This is class-catalog coverage: even-dimensional GSO character catalogs
-and ordinary localization remain open. The common source GSO route
+This checkpoint covers class catalogs; it leaves even-dimensional GSO
+character catalogs and ordinary localization for subsequent ports. The common source GSO route
 starts at dimension four; orthogonal planes use a separate selector.
 The algorithm is arbitrary rank in this domain; finite fixtures do not
 independently exhaust higher ranks.

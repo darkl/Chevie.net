@@ -135,6 +135,7 @@ public sealed class GSOClassCatalog
     public BigInteger MultiplierBranchClassCount(BigInteger fieldSize) => ClassCount(fieldSize) * (fieldSize - 1) / 2;
 
     internal void ValidateField(BigInteger fieldSize) => SelectorFields.OddResidue(fieldSize, QMod4);
+    internal IEnumerable<GSOClassFamily> AllFamilies() => all.Replay();
     private bool Contains(GSOJordanClass c) => c.Catalog.MultiplierSquareClass == MultiplierSquareClass && (!SemisimpleOnly || c.IsSemisimple);
     private GSOJordanClass Checked(GSOJordanClass c)
     {

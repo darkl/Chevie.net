@@ -5,6 +5,34 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Even-dimensional GSO ordinary character catalogs
+
+The character catalogs use MIT
+[TsChevie 481a276](https://github.com/darkl/TsChevie/tree/481a276ce56b57e3a4de186a38fd93a02d811649/src/unipotent/class-functions).
+The relevant GSO and orthogonal selector algorithms are unchanged from
+ff1fd766. `selection/orthogonal/Characters.ts` provides native ordering,
+compressed multiplier inputs, fixed symbols and exact family counts.
+`irreducible/gso/{GSOCharacterData.ts,full/GOCharacterParameters.ts}`
+provides connected Clifford labels, multiplier relations and graph action.
+The source class-independent coordinate validator checks the original
+unreduced determinant and multiplier starts.
+
+C# reuses the existing SO dual-family stream, exact Jordan degrees and
+fixed-symbol providers. It retains both ordered SO constituents of an
+induced GSO row and both extension labels over a single SO constituent.
+Class selection replays the established GSO catalog; no class or degree
+algorithm is duplicated. Marked representatives copy the original
+integer starts with the native dimension, Witt form and residue ID.
+
+`eng/oracles/gso-characters.mjs` records 9,520 exact ordered families and
+40,408 source-validated mark sets in dimensions 4–10. Identical payloads
+are shared across quadratic lifts without removing any source queries.
+Independent degree inventories use the split tensor quotient of two GL2
+groups by their common scalars and the nonsplit Hermitian quotient
+GL2(q²)/U1, including nonprime fields. Polynomial degree-square identities
+and the separate class inventory check completeness in the tested ranks.
+Existing SO/MIT and scholarly attribution remains applicable.
+
 ## Even-dimensional proper orthogonal similitude classes
 
 The fixed-multiplier GSO catalogs use MIT
