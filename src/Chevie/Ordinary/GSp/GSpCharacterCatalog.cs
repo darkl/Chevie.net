@@ -8,7 +8,8 @@ public static partial class OrdinaryCharacterSelector
     /// <summary>Opens the odd-field GSp(2n, q) ordinary character catalog on one residue branch.</summary>
     /// <param name="rank">Positive semisimple rank n.</param>
     /// <param name="qMod4">Required odd residue, one or three.</param>
-    /// <remarks>This entry point exposes character metadata and degrees. Value localization is a separate layer.</remarks>
+    /// <remarks>Character IDs retain the residue branch. Expression localizes a selected family
+    /// on a supplied fixed-multiplier Jordan class.</remarks>
     public static GSpCharacterCatalog GSp(int rank, int qMod4 = 1)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(rank, 1);
@@ -118,6 +119,17 @@ public sealed class GSpCharacterCatalog
                 orbit.Degree, orbit.Sign, nameof(exponents));
         }
     }
+
+    /// <summary>Localizes one ordinary family on a supplied rational GSp Jordan profile.</summary>
+    /// <param name="id">Exact native character ID on this residue branch.</param>
+    /// <param name="label">A class in the same dimension, with its multiplier and rational marks.</param>
+    /// <param name="maximumTerms">Positive budget for the complete Fourier/cycle expansion and collected terms.</param>
+    /// <returns>Complete exact terms and checked cyclotomic specialization at supplied marks.</returns>
+    /// <exception cref="ArgumentException">The character ID or class dimension belongs to another scope.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The expansion budget is not positive.</exception>
+    /// <exception cref="InvalidOperationException">The complete expansion exceeds the budget.</exception>
+    public GSpCharacterExpression Expression(string id, GSpJordanClass label, int maximumTerms = 100_000) =>
+        new(this, Character(id), label, maximumTerms);
 
     private static BigInteger Count(GSpCharacterFamily row, BigInteger q) =>
         FamilyCount.Evaluate(q, row.Multiplicity, row.Capacities.Select(c => (c.Required, c.Available)));

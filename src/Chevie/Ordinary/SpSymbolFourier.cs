@@ -55,8 +55,8 @@ internal sealed class SpSymbolFourier
             if (index < 0) (top, bottom) = (bottom, top);
             yield return (new(Partition(top), Partition(bottom)), index, new Rational(parity % 2 == 0 ? 1 : -1, denominator));
         }
-
-        static int[] Partition(IEnumerable<int> row) =>
-            row.Order().Select((entry, i) => entry - i).Where(x => x > 0).Reverse().ToArray();
     }
+
+    internal static int[] Partition(IEnumerable<int> row) =>
+        row.Order().Select((entry, i) => entry - i).Where(x => x > 0).Reverse().ToArray();
 }

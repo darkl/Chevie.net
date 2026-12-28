@@ -3,7 +3,7 @@
 Run `bash eng/verify.sh` with the .NET 10 SDK. The script runs the source
 tests, packs the library, installs it into a fresh cache and repeats the
 tests against that package. It then runs the package-only QuickStart
-and GSp class/character catalog examples.
+and GSp class, character and ordinary value examples.
 [GitHub Actions](.github/workflows/ci.yml) runs the same script.
 
 | Checkpoint | Verified behavior |
@@ -222,6 +222,50 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## GSp ordinary values on supplied classes
+
+Build TsChevie at `99d9c70a6a9c1b2b37bf02191a5955286cb2b61e`
+and regenerate its exact supplied-class and public-selector output:
+
+```sh
+node eng/oracles/gsp-values.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~GSpValueTests'
+```
+
+The fixture has 39 selected expressions, with exact dense coefficient
+arrays, native character IDs, rational class names, complete formal
+argument trees and fixed scalar/quadratic powers. The generator checks
+complete public selector expressions and marked values for the small
+default-multiplier cases. Both multiplier branches and q modulo four
+residues are represented. Marked points include q = 3, 7, 9, 25 and 27,
+opposite root choices, constants ±1 and a reserved multiplier name.
+
+The tests distinguish split norms from unitary alternating Frobenius
+products, include torus misses, nonuniform positive and negative symbols,
+and a height-two exchanged cuspidal term in rank six. The mixed rank-five
+negative correction is nonzero. Clifford-stabilized rows vanish on the
+nonsquare coset while retaining all class and character validation.
+
+Independent anchors include the elliptic GL(2,9) value
+−theta(x)−theta(x^9), the coupled generator relation, the two nonsquare
+degree-30 GSp(4,3) extensions with values ±10, and agreement with the
+existing nonuniform Sp row at multiplier one. Another scalar test at
+q = 3^100 returns (q−1)i with conductor four, separating extension-size
+arithmetic from cyclotomic storage.
+
+The alpha.87 source regression filter covers GSp and the affected
+Sp/SO Green matching, ordinary localization, specialization and selector
+paths. Package validation compares the public API, including parameter
+names, with alpha.86. Installed-package checks cover GSp class/character
+catalogs and the new value entry point. The package-only
+`examples/GSpValues` runs the README GSp(4,9) example.
+
+These are finite comparisons of arbitrary-rank algorithms. They do not
+exhaust high-rank symbols, partitions or conductors. Complete expression
+construction is bounded by `maximumTerms`. Common GSp class-ID replay
+and term paging remain a separate integration layer; the supplied-class
+API exposes complete terms and exact specialization.
+
 ## GSp ordinary character catalog
 
 Build TsChevie at `99d9c70a6a9c1b2b37bf02191a5955286cb2b61e`
@@ -254,7 +298,8 @@ class catalog, Sp reciprocal/Levi/specialization paths and even-SO
 character and selector degrees. Package API validation uses alpha.85
 as its compatibility baseline. The package-only
 `examples/GSpCharacters` reproduces its README output; ordinary
-GSp value localization remains outside this checkpoint.
+GSp value localization was outside the alpha.86 checkpoint and is
+covered by the alpha.87 supplied-class checks above.
 
 ## Fixed-multiplier GSp Jordan catalogs
 

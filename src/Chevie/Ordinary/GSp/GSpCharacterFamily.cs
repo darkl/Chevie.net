@@ -9,6 +9,7 @@ public sealed class GSpCharacterFamily
     private readonly ReciprocalSupply supply;
     private readonly Lazy<LaurentPolynomial> degree;
     private readonly IReadOnlyList<SpCharacterFactor> factors;
+    internal IReadOnlyList<SpCharacterFactor> Factors => factors;
 
     /// <summary>Even defining dimension.</summary>
     public int Dimension { get; }

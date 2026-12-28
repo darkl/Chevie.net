@@ -19,7 +19,7 @@ internal static class SpTorusPoints
     // occurs at most once, so assignments and phases uniquely specify points.
     internal sealed class Block(int capacity, int degree, int? returnSign, string? orbit, int? root,
         Func<int[], LaurentPolynomial>? green, int? requiredSign = null,
-        Func<int[], DeterminantTransport>? transports = null)
+        Func<int[], DeterminantTransport>? transports = null, int? phases = null)
     {
         private readonly SortedDictionary<int[], DeterminantTransport> values = new(TypeAPrimaryGreen.CycleOrder);
         private readonly List<int> cycles = [];
@@ -43,7 +43,7 @@ internal static class SpTorusPoints
         }
 
         internal bool SelfDual => root.HasValue;
-        internal int Phases => SelfDual ? 1 : 2 * degree;
+        internal int Phases => phases ?? (SelfDual ? 1 : 2 * degree);
 
         internal SpTorusCharacterAtom Atom(string character, int length, int sign, int phase) =>
             new(character, length, sign, orbit, returnSign == -1 ? 2L * degree : degree,
@@ -107,11 +107,22 @@ internal static class SpTorusPoints
         IReadOnlyList<Cycle> cycles, int maximumTerms, LaurentPolynomial shift,
         Func<Block, Cycle, bool>? twist = null, bool omitZero = false, bool? reverse = null)
     {
-        var terms = new List<SpDeligneLusztigTerm>();
-        var atoms = new SpTorusCharacterAtom[cycles.Count];
+        return MatchBlocks(blocks, cycles, maximumTerms, shift,
+            static (b, c, p) => b.Atom(c.Character, c.Length, c.Sign, p),
+            static (coefficient, atoms) => new SpDeligneLusztigTerm(coefficient, atoms), twist, omitZero, reverse);
+    }
+
+    // The term factory must snapshot the reused point buffer before retaining it.
+    internal static IReadOnlyList<TTerm> MatchBlocks<TPoint, TTerm>(IReadOnlyList<Block> blocks,
+        IReadOnlyList<Cycle> cycles, int maximumTerms, LaurentPolynomial shift,
+        Func<Block, Cycle, int, TPoint> point, Func<LaurentPolynomial, TPoint[], TTerm> term,
+        Func<Block, Cycle, bool>? twist = null, bool omitZero = false, bool? reverse = null)
+    {
+        var terms = new List<TTerm>();
+        var atoms = new TPoint[cycles.Count];
         for (var i = 0; i < atoms.Length; i++)
             if (!blocks.Any(b => b.Accepts(cycles[i].Length, cycles[i].Sign)))
-                return Array.Empty<SpDeligneLusztigTerm>();
+                return Array.Empty<TTerm>();
 
         var fixedSpace = blocks.Any(b => b.FixedSpace);
         void Assign(int position, int phaseSign, bool odd)
@@ -125,7 +136,7 @@ internal static class SpTorusPoints
                 foreach (var block in blocks) product = product.Multiply(block.Coefficient());
                 var coefficient = (phaseSign == 1 ? shift : -shift) *
                     (reverse == null ? product.Total : odd ? product.Reversed : product.Direct);
-                if (!omitZero || !coefficient.IsZero) terms.Add(new(coefficient, atoms));
+                if (!omitZero || !coefficient.IsZero) terms.Add(term(coefficient, atoms));
                 return;
             }
 
@@ -138,7 +149,7 @@ internal static class SpTorusPoints
                 block.Add(length, sign);
                 for (var phase = 0; phase < block.Phases; phase++)
                 {
-                    atoms[position] = block.Atom(character, length, sign, phase);
+                    atoms[position] = point(block, cycle, phase);
                     var before = terms.Count;
                     Assign(position + 1, negate ? -phaseSign : phaseSign,
                         odd ^ (reverse != null && block.PhaseIsOdd(length, phase)));

@@ -12,8 +12,8 @@ internal static class SpInvolutionExpansion
         internal SpInvolutionTerm Term() => new(Rational, Gauss, arguments, quadratic);
     }
 
-    private readonly record struct Piece(SpTorusPoints.Cycle[] Cycles, Rational Weight);
-    private readonly record struct Core(Piece Positive, Piece Negative, SpInvolutionSupport Support, Rational Weight);
+    internal readonly record struct Piece(SpTorusPoints.Cycle[] Cycles, Rational Weight);
+    internal readonly record struct Core(Piece Positive, Piece Negative, SpInvolutionSupport Support, Rational Weight);
 
     internal static (LaurentPolynomial, IReadOnlyList<SpInvolutionBranch>) Compute(SpJordanClass label,
         SpOrthogonalSymbol negative, SpResidualCharacter? positive, IReadOnlyList<SpCharacterFactor> factors,
@@ -77,7 +77,7 @@ internal static class SpInvolutionExpansion
 
     // Quadratic characters are invariant under Frobenius and inversion. Only
     // odd relative lengths survive, and two copies at one primary cancel.
-    private static (int Sign, int Power, SpQuadraticPower[] Powers) QuadraticPhase(SpJordanClass label,
+    internal static (int Sign, int Power, SpQuadraticPower[] Powers) QuadraticPhase(SpJordanClass label,
         IReadOnlyList<SpTorusCharacterAtom> atoms, int start, IReadOnlyDictionary<string, int> traceDegrees)
     {
         var sign = 1;
@@ -104,8 +104,8 @@ internal static class SpInvolutionExpansion
     private static Piece[] LinearExpansion(IReadOnlyList<SpCharacterFactor> factors, int maximumTerms) =>
         SpLeviExpansion.LinearExpansion(factors, maximumTerms).Select(p => new Piece(p.Cycles, p.Weight)).ToArray();
 
-    private static IEnumerable<Core> OrderedTerms(SpOrthogonalSymbol negative,
-        SpResidualCharacter? positive, int maximumTerms)
+    internal static IEnumerable<Core> OrderedTerms(SpOrthogonalSymbol negative,
+        SpResidualCharacter? positive, int maximumTerms, bool sumTransposes = false)
     {
         var weyl = new SignedCharacters();
         var count = 0;
@@ -115,9 +115,10 @@ internal static class SpInvolutionExpansion
         foreach (var (first, a, firstWeight) in family.Columns(maximumTerms))
         foreach (var (second, b, secondWeight) in negative.Family.Columns(maximumTerms))
         {
+            if (sumTransposes && b % 2 != 0) continue;
             var support = new SpInvolutionSupport(a, b);
             var rightTwist = b + (b < 0 ? 1 : 0) + 1;
-            var coefficient = firstWeight * secondWeight;
+            var coefficient = firstWeight * secondWeight * (sumTransposes ? 2 : 1);
             foreach (var left in SignedTerms(weyl, first, (a + b) % 2 != 0))
             foreach (var right in SignedTerms(weyl, second, rightTwist % 2 != 0))
             {

@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.86 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.87 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -529,14 +529,77 @@ cyclotomic conductor limit.
 Changing the branch changes its ID, even when the polynomial degree
 agrees. Native comma-separated GSp labels coexist with the established
 Sp labels and IDs. `ClassCatalog(squareClass, multiplier)` opens the
-existing class catalog in the same dimension. GSp value localization
-on those classes is the next layer; this API currently exposes
-character metadata, degrees and parameter validation.
+existing class catalog in the same dimension. Its supplied classes
+can be passed directly to the value evaluator below.
 
 Run the [package-only character example](examples/GSpCharacters/Program.cs)
 after building the package. Exact fixtures cover complete catalogs
 through rank three and selected rank-four families in both odd
 residue branches, with field sizes 3, 5, 7, 9, 25 and 27.
+
+### GSp ordinary values on marked classes
+
+Call `catalog.Expression(characterId, label)` with a class from
+`ClassCatalog`. The complete formula retains square/nonsquare
+multiplier branches, the coupled determinant generators and fixed
+scalar powers. Nonuniform residual Sp rows use the existing local
+Green/Fourier calculation. A nonuniform negative dual symbol uses the
+simultaneous pair of ordered Sp constituents on square multipliers;
+its odd Gauss-root terms cancel. A multiplier self-twist of order two
+forces zero on the nonsquare coset.
+
+`Terms` preserves the native ordered polynomial coefficients,
+free determinant arguments followed by omega, and fixed `Powers`.
+The immutable `CharacterArgument` nodes distinguish constants,
+supplied eigenvalues, integer powers, Frobenius, norms and products.
+A norm of a product stays a norm node. A unitary determinant retains
+its alternating Frobenius product and multiplier powers.
+
+```csharp
+using Chevie;
+
+var catalog = OrdinaryCharacterSelector.GSp(2, qMod4: 1);
+var fork = catalog.Characters(limit: 100).Items.Single(row =>
+    row.NegativeSymbol?.Rank == 2 && row.NegativeIsDegenerate);
+var classes = catalog.ClassCatalog(MultiplierSquareClass.Nonsquare);
+var label = classes.ClassInfo([], new GSpSelfDualBlock(GSpRoot.Exchanged, 1, "11"));
+var expression = catalog.Expression(fork.Id, label);
+var point = new Dictionary<string, Rational> {
+    ["mu"] = new(1, 8), ["rho"] = new(1, 16)
+};
+Console.WriteLine(expression.Degree.Evaluate(9));
+Console.WriteLine(expression.Specialize(9, point, [0]).Value);
+Console.WriteLine(expression.Specialize(9, point, [4]).Value);
+// 738
+// 82
+// -82
+```
+
+`Variables` lists the exact case-sensitive class names, in multiplier,
+free-primary and occupied-root order. Values are rational turns modulo
+one. Specialization checks the odd prime power, chosen residue,
+multiplier square class, root equation, full signed class periods,
+disjointness and free dual orbit conditions. These checks also apply
+to a zero expression. Changing the chosen root transports the entire
+rational-label tuple; the two roots are not independent inputs.
+
+Character digits are unreduced integers in `Character.Inputs` order,
+with omega last. For a unitary factor of multiplicity m,
+theta^(q^d+1) = omega^m: compensating the omega digit preserves the
+value. `ValidateParameters(q, point, digits)` checks the marked domain
+without constructing cyclotomic roots. Exact specialization accepts
+arbitrary-precision extension sizes with characteristic at most
+2⁵³ − 1. Each reduced phase conductor must fit Int32 for the existing
+cyclotomic representation.
+
+The algorithms accept arbitrary rank and supplied Jordan profiles.
+`maximumTerms` bounds the complete expansion and collected terms;
+exceeding it reports an error. Exact fixtures cover selected classes
+through rank six, both multiplier branches, fields 3, 7, 9, 25 and 27,
+and both constant multipliers. These are finite parity checks.
+The package-only [value example](examples/GSpValues/Program.cs)
+reproduces the output above. Common selector class-ID replay and
+expression-term paging for GSp remain a separate integration task.
 
 ### Odd SO character values
 
@@ -826,11 +889,11 @@ the algorithm's arbitrary-rank domain.
 | GL and GU | Primary family pages, exact counts, [term pages](#paging-symbolic-terms) and [marked values](#exact-gl-and-gu-values) | Explicit GL or GU dimension. Marked values require characteristic ≤ 2⁵³ − 1. |
 | Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
 | Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
-| GSp in odd characteristic | [Ordinary character catalogs](#gsp-ordinary-character-catalogs), exact degrees, multiplier stabilizers and [fixed-multiplier Jordan classes](#gsp-fixed-multiplier-jordan-catalogs) | Arbitrary rank n ≥ 1; explicit odd field residue. Ordinary value localization remains open. |
+| GSp in odd characteristic | [Ordinary character catalogs](#gsp-ordinary-character-catalogs), exact degrees, multiplier stabilizers, [fixed-multiplier Jordan classes](#gsp-fixed-multiplier-jordan-catalogs) and [ordinary marked values](#gsp-ordinary-values-on-marked-classes) | Arbitrary rank n ≥ 1; explicit odd field residue. Supplied-class expressions and exact specialization include nonuniform rows. Common selector class IDs and term pages remain open. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-Ordinary value localization for GSp, selection for general tori and
+Common GSp class-ID/value paging, selection for general tori and
 symplectic quotients, Sp and SO in characteristic two, spin families and
 exceptional groups remain outside this coverage.
 The [unipotent tables](#tables-on-unipotent-classes)
@@ -2669,8 +2732,9 @@ API names keep their existing group conventions.
 The classical coverage table distinguishes ordinary evaluation from
 unipotent tables. GSp has Green and unipotent table factories and an
 odd-characteristic fixed-multiplier Jordan catalog. GSp character catalogs
-expose exact degrees and multiplier twists; localization on these class inputs remains
-a separate layer.
+expose exact degrees and multiplier twists. Their supplied-class expressions
+retain both multiplier branches and nonuniform terms, and specialize exactly
+at supplied class and dual marks.
 
 ## Acknowledgments
 

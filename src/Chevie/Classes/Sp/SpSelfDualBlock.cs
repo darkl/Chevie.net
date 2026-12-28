@@ -69,6 +69,8 @@ public sealed class SpSelfDualBlock
             .Select(column => new SpSelfDualBlock(1, (data, column))).ToArray());
     }
 
+    internal SpSelfDualBlock AtRoot(int root) => root == Root ? this : new(root, (data, Column));
+
     internal SpSelfDualBlock SimilitudeConjugate() => new(Root, (data,
         Enumerable.Range(0, data.ColumnNames.Count).First(i => data.ColumnNames[i] == SimilitudePartner)));
 }

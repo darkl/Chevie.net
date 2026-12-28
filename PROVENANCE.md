@@ -5,6 +5,38 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Odd-field GSp ordinary marked values
+
+The supplied-class evaluator follows the MIT
+[TsChevie revision 99d9c70a](https://github.com/darkl/TsChevie/tree/99d9c70a6a9c1b2b37bf02191a5955286cb2b61e/src/unipotent/class-functions).
+`irreducible/even-symplectic/{SymplecticCharacterExpression,EvenCharacterExpansion}.ts`
+supply the Fourier/Levi weights and determinant arguments.
+`odd-symplectic/{OrthogonalSeries,SimilitudeSeries}.ts` supply the
+fixed quadratic phases, scalar correction and simultaneous ordered
+Sp pair for nonuniform negative symbols. The C# implementation reuses
+the Sp Green matcher, symbol Fourier expansion and cyclotomic phase
+engine; runtime values are computed from those algorithms.
+
+The nonsquare-multiplier trace follows `ExchangedTraces.ts`. Return
+cycles double in length without changing sign, realizing the second
+Adams operation through signed Weyl character values. The cuspidal
+exchange sign uses the source's recursive integral-augmentation rule.
+`SymbolicElementArithmetic.ts` supplies the normalization of products,
+integer powers, norms and Frobenius nodes. The formula preserves the
+coupled multiplier-character relations from `DualCharacterDomain.ts`.
+
+`eng/oracles/gsp-values.mjs` records exact coefficient arrays, native
+character IDs, class labels, complete formal argument trees and marked
+cyclotomic values. For the small default-multiplier cases it also
+checks the complete public selector expression and specialization.
+Independent GL(2,q) regressions use the regular elliptic value
+−theta(x)−theta(x^q). The rank-two nonsquare extension anchor at q=3
+is ±10 for the degree-30 rows of U4(2).2, as in the GAP3 table
+(rows 15 and 16) cited by the source test
+`test/ordinary-symplectic-selection.test.ts`. Nonprime fields include 9, 25
+and 27. Existing licenses and scholarly references for the shared
+Sp calculation remain in force.
+
 ## Odd-field GSp ordinary character families
 
 The character catalog follows [TsChevie at 99d9c70a](https://github.com/darkl/TsChevie/tree/99d9c70a6a9c1b2b37bf02191a5955286cb2b61e/src/unipotent/class-functions)

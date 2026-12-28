@@ -17,6 +17,7 @@ public enum GSpRoot
 public sealed class GSpSelfDualBlock
 {
     private readonly SpSelfDualBlock basis;
+    internal SpSelfDualBlock Basis => basis;
     /// <summary>The oriented root or exchanged root pair.</summary>
     public GSpRoot Root { get; }
     /// <summary>Half the dimension of one eigenspace, before multiplying by the return degree.</summary>
