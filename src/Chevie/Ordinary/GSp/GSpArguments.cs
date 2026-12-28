@@ -46,6 +46,10 @@ internal static class GSpArguments
 
     internal static GSpCharacterPower[] Orthogonal(GSpJordanClass label, int sign, bool reverse,
         IReadOnlyList<SpTorusPoints.Cycle> cycles, IReadOnlyList<CharacterArgument> point, bool keepUnits = false)
+        => Orthogonal(CharacterArguments.Multiplier(label.Catalog), sign, reverse, cycles, point, keepUnits);
+
+    internal static GSpCharacterPower[] Orthogonal(CharacterArgument multiplier, int sign, bool reverse,
+        IReadOnlyList<SpTorusPoints.Cycle> cycles, IReadOnlyList<CharacterArgument> point, bool keepUnits = false)
     {
         var correction = sign == -1 ? 1 : 0;
         var powers = new List<GSpCharacterPower>();
@@ -58,7 +62,7 @@ internal static class GSpArguments
             }
         if (correction % 2 != 0) throw new ArithmeticException("The fixed dual torus has an incompatible Witt sign.");
         LaurentPolynomial exponent = reverse ? (q - 1 + correction) * new Rational(1, 2) : correction / 2;
-        if (!exponent.IsZero) powers.Add(new(CharacterArguments.Multiplier(label.Catalog), exponent));
+        if (!exponent.IsZero) powers.Add(new(multiplier, exponent));
         return keepUnits ? powers.ToArray() : powers.Where(p => p.Argument is not CharacterArgument.Constant { Value: 1 }).ToArray();
     }
 

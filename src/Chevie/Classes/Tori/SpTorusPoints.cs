@@ -19,7 +19,8 @@ internal static class SpTorusPoints
     // occurs at most once, so assignments and phases uniquely specify points.
     internal sealed class Block(int capacity, int degree, int? returnSign, string? orbit, int? root,
         Func<int[], LaurentPolynomial>? green, int? requiredSign = null,
-        Func<int[], DeterminantTransport>? transports = null, int? phases = null)
+        Func<int[], DeterminantTransport>? transports = null, int? phases = null,
+        Func<int, int, int, bool>? phaseParity = null)
     {
         private readonly SortedDictionary<int[], DeterminantTransport> values = new(TypeAPrimaryGreen.CycleOrder);
         private readonly List<int> cycles = [];
@@ -29,8 +30,9 @@ internal static class SpTorusPoints
         internal bool Complete => remaining == 0 &&
             (requiredSign == null || cycles.Aggregate(1, (v, c) => v * Math.Sign(c)) == requiredSign);
         internal bool FixedSpace => requiredSign != null;
-        internal bool PhaseIsOdd(int length, int phase)
+        internal bool PhaseIsOdd(int length, int sign, int phase)
         {
+            if (phaseParity != null) return phaseParity(length, sign, phase);
             if (returnSign == null) return false;
             var copies = length / degree;
             var odd = degree % 2 == 1 && copies % 2 == 1 && phase % 2 == 1;
@@ -166,7 +168,7 @@ internal static class SpTorusPoints
                     atoms[position] = point(block, cycle, phase);
                     var before = terms.Count;
                     Assign(position + 1, negate ? -phaseSign : phaseSign,
-                        odd ^ (reverse != null && block.PhaseIsOdd(length, phase)));
+                        odd ^ (reverse != null && block.PhaseIsOdd(length, sign, phase)));
                     // Feasibility depends on remaining capacities, never the chosen phase.
                     if (reverse == null && terms.Count == before) break;
                 }

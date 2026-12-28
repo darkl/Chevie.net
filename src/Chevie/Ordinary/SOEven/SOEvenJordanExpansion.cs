@@ -8,28 +8,32 @@ internal static class SOEvenJordanExpansion
         var first = row.Positive ?? row.Negative;
         var second = row.Positive == null ? null : row.Negative;
         var core = second == null ? Single(first, limit) : Paired(first!, second, row.Constituent, limit);
-        var free = SpLeviExpansion.LinearExpansion(row.Factors, limit);
+        var free = Linear(row.Factors, limit);
         var result = new List<SOEvenFourierTerm>();
         foreach (var c in core)
         foreach (var f in free)
         {
             if (result.Count >= limit) throw new InvalidOperationException("The combined Fourier/Jordan expansion exceeds maximumTerms.");
-            var cycles = new List<SOEvenExpansionCycle>(c.Cycles);
-            var reverse = c.ReverseOrthogonalFrame;
-            foreach (var cycle in f.Cycles)
-            {
-                var i = Enumerable.Range(0, row.Factors.Count).Single(i => row.Factors[i].Character == cycle.Character);
-                var factor = row.Factors[i];
-                var relative = cycle.Length / factor.Degree;
-                cycles.Add(new(cycle.Length, cycle.Sign, i, relative));
-                if (factor.Sign == -1 && factor.Degree % 2 == 1 && relative / 2 % 2 == 1) reverse = !reverse;
-            }
-            result.Add(new(c.Coefficient * f.Weight * row.InductionSign, cycles, c.Height, c.Defects, reverse));
+            result.Add(new(c.Coefficient * f.Coefficient * row.InductionSign, c.Cycles.Concat(f.Cycles),
+                c.Height, c.Defects, c.ReverseOrthogonalFrame ^ f.ReverseOrthogonalFrame));
         }
         return Array.AsReadOnly(result.ToArray());
     }
 
-    private static IEnumerable<SOEvenFourierTerm> Single(SOEvenFixedCharacter? row, int limit)
+    internal static SOEvenFourierTerm[] Linear(IReadOnlyList<SpCharacterFactor> factors, int limit) =>
+        SpLeviExpansion.LinearExpansion(factors, limit).Select(piece =>
+        {
+            var cycles = piece.Cycles.Select(c =>
+            {
+                var i = Enumerable.Range(0, factors.Count).Single(i => factors[i].Character == c.Character);
+                return new SOEvenExpansionCycle(c.Length, c.Sign, i, c.Length / factors[i].Degree);
+            }).ToArray();
+            var reverse = cycles.Aggregate(false, (odd, c) => odd ^
+                (factors[c.Factor].Sign == -1 && factors[c.Factor].Degree % 2 == 1 && c.RelativeLength / 2 % 2 == 1));
+            return new SOEvenFourierTerm(piece.Weight, cycles, reverse: reverse);
+        }).ToArray();
+
+    internal static IEnumerable<SOEvenFourierTerm> Single(SOEvenFixedCharacter? row, int limit)
     {
         if (row == null) { yield return new(Rational.One, []); yield break; }
         var count = 0;

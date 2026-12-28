@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.99 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.100 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -1411,8 +1411,83 @@ The algorithms accept arbitrary rank in this vector domain. Counts
 accept arbitrary-precision odd prime powers, including large
 characteristics. Marked representatives retain the source characteristic
 bound 2⁵³−1; q can still have arbitrary precision. Dimension two uses the
-separate native plane selector. Even-dimensional GSO ordinary value
-localization, followed by GO/PGO catalogs and values, remains open.
+separate native plane selector. The following section describes class-value
+localization; full GO/PGO catalogs and values remain separate work.
+
+### Even-dimensional GSO ordinary values
+
+`Expression(characterId, classId)` localizes a native row on a selected
+GSO class. `Expression(characterId, suppliedClass)` uses the same engine
+on a `GSOJordanClass` without traversing the class catalog.
+Both Witt forms and both multiplier square classes retain their exact
+proper orientation, coupled rational labels and connected extension.
+
+On a square multiplier, write g=c h. The free class primaries describe
+h, and the SO expression supplies the value on h. An induced GSO row
+sums its two ordered SO restrictions. The determinant arguments acquire
+their scalar powers of c, and the final argument is the actual
+multiplier mu=c². On a nonsquare multiplier, the free primaries describe
+g and use x↦mu/x. The exchanged orthogonal return is over F_(q²).
+Its local Green trace, exchange normalization and complement spinor lift
+supply the nonuniform terms. An induced row vanishes on this coset.
+`Marked` and `QuadraticTwist` lifts have opposite nonsquare-coset values.
+
+Each `GSOCharacterTerm` exposes an exact `Coefficient`, formal
+`Arguments` in determinant order with mu last, and ordered fixed
+`Powers`. The catalog's residue modulo four resolves the quadratic
+minus-one sign. `ExpressionPage` preserves the full native term order,
+family IDs and degree. `maximumTerms` bounds the complete expansion
+and matching sum; a small page size does not truncate the calculation.
+
+`Specialize(q, eigenvalues, exponents)` checks both marked domains,
+including a zero expression, and returns the positive degree, exact
+cyclotomic value and ordered contributions. Eigenvalue inputs are the
+original rational multiplicative turns under the exact names in
+`Class.Inputs`: mu, c, then x1,x2,… .
+The original integer exponents follow `Character.Inputs`, with omega
+last. Coupled unitary periods retain their multiplier phases.
+
+`Representative(characterId, classId, q, eigenvalues, exponents)`
+copies and validates both sets of marks without preparing a character
+sum. `Specialize(point)` replays this immutable pair in the same or an
+identical reopened catalog. Scalar roots, rational orientations and
+unreduced starts remain part of the supplied lift.
+
+```csharp
+using Chevie;
+
+var selector = OrdinaryCharacterSelector.GSOEven(2, -1, qMod4: 3);
+var row = selector.Characters(limit: 1000).Items.Single(r =>
+    r.Extension == GSOExtension.Marked && r.Orthogonal.Positive?.Rank == 2 &&
+    r.Degree == LaurentPolynomial.Variable.Pow(2));
+var column = selector.Classes(limit: 1000).Items.Single(c =>
+    c.Class.Catalog.MultiplierSquareClass == MultiplierSquareClass.Nonsquare &&
+    c.Class.Exchanged is { Rank: 1, WittSign: -1 } &&
+    c.Class.FullScalarOrder == 2 && c.Class.Orientation == SOOrientation.Even);
+var phases = new Dictionary<string, Rational> {
+    ["mu"] = new(1, 2), ["c"] = new(1, 4)
+};
+var point = selector.Representative(row.Id, column.Id, 3, phases, [1]);
+Console.WriteLine(selector.ExpressionPage(row.Id, column.Id, limit: 1)
+    .Terms.Items.Single().Coefficient); // -1
+Console.WriteLine(selector.Specialize(point).Value); // 1
+```
+
+The [package-only example](examples/GSOValues/Program.cs) also checks a
+coupled unitary period and a nonzero D4 correction over q=9.
+Exact differential fixtures cover 8,380 selected pairs in ranks 2, 3,
+4 and 6 on both Witt forms and odd residues. Rank two includes every
+symbolic pair; higher-rank fixtures focus on mixed classes and
+nonuniform fixed factors. Independent regressions use the split GL2
+tensor model, the nonsplit Hermitian model, the mod-two cuspidal trace
+and a mixed complement-spinor calculation.
+
+The algorithm accepts arbitrary rank n ≥ 2. Marked field sizes can have
+arbitrary precision, with characteristic at most 2⁵³−1; the reduced
+cyclotomic conductor must fit Int32. The general exchange recurrence
+is checked through height four. These finite tests do not enumerate
+all higher-rank tables. Full GO/PGO and determinant-reversing components
+remain separate ordinary-value domains.
 
 ### Even SO classes and determinant orientation
 
@@ -1658,11 +1733,10 @@ the algorithm's arbitrary-rank domain.
 | PSp in odd characteristic | [Finite-image catalogs and exact ordinary values](#finite-image-psp-ordinary-values), center-trivial individual Sp rows, decorated scalar strata and ordered term pages | Arbitrary rank n ≥ 1; order \|Sp\|/2. Individual Sp rational marks and ordered symbols remain distinct from PGSp fusion. |
 | GO/GSO in odd dimension at odd q | [Scalar class/character catalogs and ordinary values](#odd-dimensional-go-and-gso), native replay IDs and exact ordered term pages | Arbitrary SO rank n ≥ 1; explicit odd residue. Inputs use h and the actual scalar c in g=c h. Marked evaluation requires characteristic ≤ 2⁵³−1. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
-| Even-dimensional GSO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-gso-fixed-multiplier-classes) and [ordinary character catalogs](#even-dimensional-gso-character-catalogs), native IDs, exact degrees/counts, Clifford restrictions and marked character replay | Both Witt forms, n ≥ 2 and an explicit odd residue. Class marks and multiplier branches are retained. Ordinary class-value localization remains open. |
+| Even-dimensional GSO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-gso-fixed-multiplier-classes) and [ordinary character catalogs](#even-dimensional-gso-character-catalogs), [ordinary values](#even-dimensional-gso-ordinary-values), exact term pages and marked pair replay | Both Witt forms, n ≥ 2 and an explicit odd residue. Square/nonsquare branches, proper labels, Clifford lifts and nonuniform returns are retained. Characteristic ≤ 2⁵³−1; reduced cyclotomic conductor ≤ Int32. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-Even-dimensional GSO ordinary values, full GO/PGO
-classes and ordinary values, disconnected orthogonal components, SO ordinary
+Full even-dimensional GO/PGO classes and ordinary values, disconnected orthogonal components, SO ordinary
 selection in characteristic two, general tori, spin families and exceptional
 groups remain outside this ordinary-value coverage.
 The [unipotent tables](#tables-on-unipotent-classes)

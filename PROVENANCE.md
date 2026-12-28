@@ -5,6 +5,33 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Even-dimensional GSO ordinary values
+
+The value engine uses MIT
+[TsChevie 481a276](https://github.com/darkl/TsChevie/tree/481a276ce56b57e3a4de186a38fd93a02d811649/src/unipotent/class-functions).
+`irreducible/gso/{GSOCharacterExpression,GSONonsquareTerms,GSOClass,
+GSOExchangeSign}.ts` supplies the two multiplier charts, normalized
+exchange recurrence, native term order and coupled spinor phases.
+The common selector fixes the odd residue before presenting terms.
+
+C# reuses the existing SO fixed-symbol expansions, signed torus matcher,
+orthogonal Green providers, generic character arguments, exact phase
+arithmetic and selected-family infrastructure. Square classes sum the
+actual SO restrictions and attach the scalar determinant and spin-lift
+powers. Nonsquare classes use an orthogonal return over q², its proper
+determinant transport and the complement spinor lift for nonuniform
+negative factors. Higher exchange signs follow the source's general
+2-integrality recurrence rather than rank-specific tables.
+
+`eng/oracles/gso-values.mjs` records 8,380 selected symbolic pairs,
+27,188 term windows and 23,902 exact marked values in ranks 2, 3, 4
+and 6, on both Witt forms and odd residues. Shared payloads retain all
+ordered source queries. The general exchange sign is compared through
+height four. Independent normalization checks use the split GL2 tensor
+model, nonsplit Hermitian GL2(q²)/U1, the mod-two cuspidal trace and a
+mixed nonuniform complement-spinor value. They include nonprime q=9.
+All existing SO scholarly and MIT attributions remain applicable.
+
 ## Even-dimensional GSO ordinary character catalogs
 
 The character catalogs use MIT

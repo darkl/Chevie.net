@@ -222,6 +222,47 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Even-dimensional GSO ordinary values
+
+Alpha.100 fixes the source at
+`481a276ce56b57e3a4de186a38fd93a02d811649`. Exact differential fixtures
+were generated before implementation. They compare 8,380 selected pairs
+coefficient by coefficient, with native character/class IDs, argument
+trees, ordered fixed powers and the resolved odd residue. They include
+every rank-two symbolic pair; higher-rank tests select mixed classes,
+D4 nonuniform rows and paired fixed factors. Both Witt forms and
+multiplier branches occur. The 27,188 recorded windows check native
+term order and terminal offsets; 23,902 marked points check exact
+cyclotomic values, contribution sums and immutable reopened replay.
+Identical payloads share storage without removing source queries.
+
+Independent regressions check the tensor axes of split GSO4, the
+elliptic Steinberg value in nonsplit GSO4, opposite connected extensions,
+Clifford restriction sums and zeros on the nonsquare coset. The ordered
+D4 corrections satisfy the mod-two underlying-unipotent trace in both
+forms. A mixed rank-six negative factor has a nonzero complement-spinor
+correction over q=5, 7 and 9. A unitary two-cycle distinguishes the two
+frames and verifies the coupled determinant/multiplier period. The
+general exchange recurrence agrees with the pinned calculation at
+heights zero, two and four. Invalid field branches, roots, names, marks,
+dimensions and complete-expression budgets are rejected even for a
+zero expression.
+
+Focused source and fresh-cache installed-package tests exercise the
+GSO, SO, GSp and characteristic-two Sp paths affected by shared helpers.
+Alpha.99 public API and parameter-name compatibility and fifteen
+package-only examples are checked; prior example outputs are retained.
+Existing exact fixtures remain unchanged. No hosted CI is required.
+
+The supplied-class and selected value algorithms accept arbitrary
+rank n ≥ 2; the finite fixtures do not exhaust higher ranks, primary
+partitions or cyclotomic conductors. Marked validation permits arbitrary
+precision q with characteristic ≤ 2⁵³−1. Reduced cyclotomic conductors
+must fit Int32, and the complete symbolic expansion has an explicit
+budget. Dimension two uses the separate source plane selector.
+Full GO/PGO and determinant-reversing ordinary values remain separate
+domains.
+
 ## Even-dimensional GSO character metadata
 
 Alpha.99 pins `481a276ce56b57e3a4de186a38fd93a02d811649`.
@@ -249,8 +290,8 @@ character counts equal the separate existing class inventory.
 Focused source and fresh installed-package checks include the existing
 GSO class, SO character and SO selector suites. Alpha.98 public API and
 parameter-name compatibility and fourteen package-only examples are
-checked. Existing exact fixtures remain unchanged. Ordinary GSO class
-values and GO/PGO remain separate work. Dimension two follows the source
+checked. Existing exact fixtures remain unchanged. Alpha.100 adds GSO
+class values; full GO/PGO remains separate work. Dimension two follows the source
 plane selector. Metadata counts accept arbitrary-precision q; marked
 representatives retain the source characteristic bound 2⁵³−1. Hosted CI
 is not required for this focused verification.

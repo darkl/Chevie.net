@@ -5,7 +5,11 @@ namespace Chevie;
 // GOClassRecords.ts, GSOClass.ts and ConstrainedSpecialization.ts (MIT).
 internal static class GSOClassDomain
 {
-    internal static void Validate(GSOJordanClass label, BigInteger q, IReadOnlyDictionary<string, Rational> eigenvalues)
+    internal static void Validate(GSOJordanClass label, BigInteger q, IReadOnlyDictionary<string, Rational> eigenvalues) =>
+        _ = Marked(label, q, eigenvalues);
+
+    internal static IReadOnlyDictionary<string, Rational> Marked(GSOJordanClass label, BigInteger q,
+        IReadOnlyDictionary<string, Rational> eigenvalues)
     {
         label.Catalog.ValidateField(q);
         PrimePower.Validate(q, native: true);
@@ -21,6 +25,7 @@ internal static class GSOClassDomain
         var traceMultiplier = square ? Rational.Zero : mu;
         GSpValueDomain.ValidatePrimary(label.Primary, q, values, traceMultiplier);
         SymplecticScalarAction.Validate(Spectrum(), label.SelfDualFixed, label.FullScalarOrder, nameof(eigenvalues));
+        return values;
 
         IEnumerable<(Rational, IReadOnlyList<int>)> Spectrum()
         {

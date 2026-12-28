@@ -23,7 +23,8 @@ internal sealed class GSpTermCollector(int budget, bool sort)
     private sealed class Entry(CharacterArgument[] arguments, GSpCharacterPower[] powers)
     {
         internal LaurentPolynomial Coefficient = LaurentPolynomial.Zero;
-        internal GSpCharacterTerm Term() => new(Coefficient, arguments, powers);
+        internal T Create<T>(Func<LaurentPolynomial, CharacterArgument[], GSpCharacterPower[], T> create) =>
+            create(Coefficient, arguments, powers);
     }
     private readonly Dictionary<string, Entry> entries = new(StringComparer.Ordinal);
     internal void Add(LaurentPolynomial coefficient, CharacterArgument[] arguments, GSpCharacterPower[] powers, string? nativeKey = null)
@@ -37,9 +38,11 @@ internal sealed class GSpTermCollector(int budget, bool sort)
         }
         entry.Coefficient += coefficient;
     }
-    internal IReadOnlyList<GSpCharacterTerm> Terms()
+    internal IReadOnlyList<GSpCharacterTerm> Terms() => Terms(static (c, a, p) => new GSpCharacterTerm(c, a, p));
+
+    internal IReadOnlyList<T> Terms<T>(Func<LaurentPolynomial, CharacterArgument[], GSpCharacterPower[], T> create)
     {
         var ordered = sort ? entries.OrderBy(p => p.Key, CharacterArguments.NativeOrder).Select(p => p.Value) : entries.Values.AsEnumerable();
-        return Array.AsReadOnly(ordered.Where(e => !e.Coefficient.IsZero).Select(e => e.Term()).ToArray());
+        return Array.AsReadOnly(ordered.Where(e => !e.Coefficient.IsZero).Select(e => e.Create(create)).ToArray());
     }
 }
