@@ -4,16 +4,16 @@ namespace Chevie;
 
 public static partial class OrdinaryCharacterSelector
 {
-    /// <summary>Opens ordinary Sp(2n,q) character and class catalog metadata in characteristic two.</summary>
+    /// <summary>Opens characteristic-two Sp(2n,q) ordinary catalogs, expressions and exact marked values.</summary>
     /// <param name="rank">Positive symplectic rank n.</param>
-    /// <remarks>Provides native identities, exact counts, degrees, epsilon-marked profiles and centralizers.
-    /// Ordinary values and term pages are a separate localization API.</remarks>
+    /// <remarks>Native identities, exact metadata, supplied-class ordinary expressions,
+    /// term pages and exact marked values share the characteristic-two Jordan inputs.</remarks>
     public static SpCharacteristicTwoCharacterSelector SpCharacteristicTwo(int rank) => new(rank);
 }
 
 /// <summary>Lazy characteristic-two ordinary Sp family catalogs with native replay identities.</summary>
-/// <remarks>This catalog exposes metadata and orbit validation. It does not construct ordinary value expressions.</remarks>
-public sealed class SpCharacteristicTwoCharacterSelector
+/// <remarks>Class and character marks retain their native ordering through symbolic localization and exact specialization.</remarks>
+public sealed partial class SpCharacteristicTwoCharacterSelector
 {
     private readonly FamilyStream<SpCharacteristicTwoCharacterFamily> rows;
     private readonly FamilyStream<SpCharacteristicTwoClassFamily> columns;

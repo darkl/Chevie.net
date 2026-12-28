@@ -222,6 +222,34 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Characteristic-two Sp ordinary values
+
+Alpha.93 uses TypeScript `3cf1acbf5edd7231241c4f4b31bf71f9d9eaf7a6`.
+Exact symbolic checks cover all row/class family pairs in ranks one and
+two, selected mixed classes in ranks three and four, proper norm and
+Frobenius arguments, and the rank-six higher-series support `84(11,11)`.
+The fixture contains 679 symbolic pairs, 2,260 ordered term windows and
+1,422 exact marked values. Coefficients and native ordered arguments are
+compared directly.
+Repeated supplied/reopened checks are bounded to ranks one through four;
+the expensive higher Green expansion is checked once through selection.
+
+Independent tests recover S3 and A5 values, verify exact weighted
+orthogonality for every Sp(4,2) ≅ S6 irreducible, and compare full pure
+unipotent columns in ranks two and three. Mixed nonuniform norm terms
+retain opposite rational-component corrections. At q = 2¹⁰² a full
+degree-two class mark yields reduced phase order three, verifying that
+field size and cyclotomic conductor bounds are separate.
+
+Domain checks cover invalid fields, names, periods, colliding orbits,
+short character starts, dimensions, replay scope and complete-expansion
+budgets. Immutable representatives retain the original marks. Existing
+odd-characteristic Sp/GSp/PGSp/PSp and catalog fixtures are preserved.
+Focused source and fresh installed-package checks, alpha.92 API and
+parameter-name compatibility, and nine package-only examples exercise
+the public entry points. No runtime oracle or finite-field coordinate
+algorithm is added.
+
 ## Characteristic-two Sp catalog foundations
 
 Alpha.92 pins `3cf1acbf5edd7231241c4f4b31bf71f9d9eaf7a6` for the

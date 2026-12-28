@@ -2,10 +2,11 @@ namespace Chevie;
 
 // TsChevie ClassicalSymbols.ts, EvenMixedPositions.ts and LocalTraces.ts
 // (MIT, see PROVENANCE.md).
-/// <summary>A unipotent row for the residual factor at dual +1 in an odd-characteristic Sp series.</summary>
+/// <summary>A unipotent row for the residual factor at dual +1 in an Sp Jordan series.</summary>
 /// <remarks>
-/// Use the full catalog order, including the higher-defect symbols. The two
+/// Use the full catalog order, including the higher-defect symbols. In odd characteristic the two
 /// rational components at class eigenvalues ±1 determine the paired local traces.
+/// In characteristic two one fixed space carries the entire cuspidal rank.
 /// </remarks>
 public class SpResidualCharacter
 {

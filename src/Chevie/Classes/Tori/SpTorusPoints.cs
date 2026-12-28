@@ -85,18 +85,32 @@ internal static class SpTorusPoints
     internal static IReadOnlyList<SpDeligneLusztigTerm> Match(SpJordanClass label, SpTorusGreen green,
         IReadOnlyList<Cycle> cycles, int maximumTerms, SpTraceSeries series = default,
         SpInvolutionSupport? support = null)
+        => MatchClass(label.Primary, label.SelfDual, green, cycles, maximumTerms, series, support, characteristicTwo: false);
+
+    // The single characteristic-two fixed space contains the whole cuspidal
+    // rank h(h+1). The relative Green column is unshifted; its normalization is q^(h(h+1)/2).
+    internal static IReadOnlyList<SpDeligneLusztigTerm> Match(SpCharacteristicTwoJordanClass label, SpTorusGreen green,
+        IReadOnlyList<Cycle> cycles, int maximumTerms, SpTraceSeries series) =>
+        MatchClass(label.Primary, label.SelfDual == null ? [] : [label.SelfDual.Basis],
+            green, cycles, maximumTerms, series, null, characteristicTwo: true);
+
+    private static IReadOnlyList<SpDeligneLusztigTerm> MatchClass(
+        IReadOnlyList<(string Orbit, SpPrimary Block)> primary, IReadOnlyList<SpSelfDualBlock> selfDual,
+        SpTorusGreen green, IReadOnlyList<Cycle> cycles, int maximumTerms, SpTraceSeries series,
+        SpInvolutionSupport? support, bool characteristicTwo)
     {
         var blocks = new List<Block>();
-        foreach (var (orbit, p) in label.Primary)
+        foreach (var (orbit, p) in primary)
             blocks.Add(new(p.Multiplicity, p.Degree, p.Sign, orbit, null, green.Linear(p)));
-        foreach (var b in label.SelfDual)
+        foreach (var b in selfDual)
         {
-            var t = support?.At(b.Root).LocalRank ?? series.LocalRank;
+            var t = characteristicTwo ? 2 * series.LocalRank : support?.At(b.Root).LocalRank ?? series.LocalRank;
+            if (t > b.Rank) return [];
             blocks.Add(new(b.Rank - t, 1, null, null, b.Root, green.SelfDual(b, t)));
         }
-
+        if (characteristicTwo && series.LocalRank > 0 && selfDual.Count == 0) return [];
         return MatchBlocks(blocks, cycles, maximumTerms, support?.Shift ?? series.Shift,
-            (block, cycle) => cycle.Sign < 0 && (support is { } ordered
+            characteristicTwo ? null : (block, cycle) => cycle.Sign < 0 && (support is { } ordered
                 ? block.Root is int root && ordered.At(root).Twist
                 : series.Twist && block.SelfDual != cycle.IsResidual), support != null);
     }

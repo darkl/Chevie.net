@@ -47,7 +47,8 @@ public sealed class SpCharacterTerm
 
     /// <summary>
     /// Argument i is the product of the displayed powers for factor i in
-    /// <see cref="SpLeviCharacterExpression.Factors"/>. The identity is the constant +1.
+    /// <see cref="SpLeviCharacterExpression.Factors"/>. Characteristic-two selectors
+    /// use Character.Inputs order. The identity is the constant +1.
     /// </summary>
     public IReadOnlyList<IReadOnlyList<SpDeterminantPower>> Arguments { get; }
 

@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.92 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.93 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -835,8 +835,8 @@ character and class metadata for Sp(2n,q) with q a power of two.
 The equivalent class-side constructor
 `new SpCharacteristicTwoClassCatalog(2 * n)` uses the vector dimension.
 This API provides exact counts, degrees, centralizers and replayable
-IDs. Ordinary value expressions, term pages and marked value
-specialization remain the next localization layer.
+IDs. [Ordinary expressions, term pages and exact marked values](#characteristic-two-sp-ordinary-values)
+use these same native inputs.
 
 `SpCharacteristicTwoJordanClass` accepts immutable `SpPrimary`
 decorations and at most one `SpCharacteristicTwoBlock`. Its unique
@@ -900,6 +900,79 @@ and selected mixed/repeated classes through rank six. Independent
 checks include SL(2,2) ≅ S3, SL(2,4) ≅ A5, SL(2,8), Sp(4,2) ≅ S6,
 symbolic degree/class mass identities and counts at q = 2¹⁰⁰.
 These bounds describe the tests, separately from the algorithm's domain.
+
+### Characteristic-two Sp ordinary values
+
+The same `OrdinaryCharacterSelector.SpCharacteristicTwo(n)` catalog
+localizes every ordinary row on its characteristic-two Jordan classes.
+`Expression(characterId, classId)` retains the selected native
+identities; `Expression(characterId, jordanClass)` accepts an arbitrary
+supplied `SpCharacteristicTwoJordanClass` in the same dimension.
+Both use the shared Sp torus expansion and exact Green providers.
+The single fixed space carries the entire cuspidal rank h(h+1);
+its relative Green column has normalization q^(h(h+1)/2).
+Epsilon marks and rational component labels stay attached to that column.
+
+`Terms` gives rational polynomial coefficients and formal determinant
+arguments, including Frobenius and proper norms. Nonprincipal
+Springer terms remain in the sum. `ExpressionPage` windows the native
+complete-expression order; `maximumTerms` bounds the full expansion.
+`Specialize` checks both class and dual signed-return, full-period,
+disjointness and exact-name conditions, including for zero expressions.
+Its result contains an integral degree, exact cyclotomic value and
+every term contribution. `Representative` copies valid marks for
+replay in an identically scoped selector.
+
+This Sp(6,4) example has a nonuniform Sp(4) residual row. Exchanging
+the regular rational labels changes the nonuniform contribution while
+retaining the common constant term. The complete value at the first
+label is 1 − 2(ζ5 + ζ5⁻¹).
+
+```csharp
+using Chevie;
+
+var selector = OrdinaryCharacterSelector.SpCharacteristicTwo(3);
+var row = selector.Characters(limit: 1000).Items.Single(r =>
+    r.PositiveSymbol.Upper.SequenceEqual(new[] { 0, 1, 2 }) && r.PositiveSymbol.Lower.Count == 0 &&
+    r.Orbits is [{ Degree: 1, Sign: -1 }]);
+var columns = selector.Classes(limit: 1000).Items.Where(c =>
+    c.Orbits is [{ Degree: 1, Sign: -1 }] && c.Class.SelfDual?.Rank == 2).ToArray();
+var first = columns.Single(c => c.Class.SelfDual!.UnipotentLabel == "4(11)");
+var second = columns.Single(c => c.Class.SelfDual!.UnipotentLabel == "4(2)");
+var expression = selector.Expression(row.Id, first.Id);
+Console.WriteLine(expression.Terms.Count);
+var turns = new Dictionary<string, Rational> { ["x1"] = new(1, 5) };
+var point = selector.Representative(row.Id, first.Id, 4, turns, [1]);
+var value = OrdinaryCharacterSelector.SpCharacteristicTwo(3).Specialize(point);
+Console.WriteLine(value.Degree);
+var z = Cyclotomic.RootOfUnity(5);
+Console.WriteLine(value.Value == 1 - 2 * (z + z.Conjugate()));
+var other = selector.Specialize(row.Id, second.Id, 4, turns, [1]);
+Console.WriteLine(value.Value + other.Value == 2);
+// 3
+// 14742
+// True
+// True
+```
+
+The [package-only value example](examples/SpCharacteristicTwoValues/Program.cs)
+runs after packing:
+
+```sh
+dotnet run --project examples/SpCharacteristicTwoValues -c Release \
+  -p:RestoreAdditionalProjectSources="$PWD/artifacts"
+```
+
+The algorithm accepts arbitrary rank and arbitrary-precision powers of
+two; only reduced cyclotomic conductors must fit Int32. Tests separate
+field size from conductor size, including a proper norm and nonuniform
+correction at q = 2¹⁰² with reduced phase order three. Exact source
+fixtures cover all symbolic family pairs in ranks one and two,
+selected mixed cases in ranks three and four, and a higher nonprincipal
+series in rank six. Independent checks use S3 and A5 values,
+the full Sp(4,2) ≅ S6 character orthogonality identities, and the
+existing characteristic-two unipotent provider.
+Characteristic-two GSp/PSp/PGSp ordinary selectors remain separate variants.
 
 ### Odd SO character values
 
@@ -1189,15 +1262,15 @@ the algorithm's arbitrary-rank domain.
 | GL and GU | Primary family pages, exact counts, [term pages](#paging-symbolic-terms) and [marked values](#exact-gl-and-gu-values) | Explicit GL or GU dimension. Marked values require characteristic ≤ 2⁵³ − 1. |
 | Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
 | Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
-| Sp in characteristic two | [Jordan catalogs and ordinary selector foundations](#characteristic-two-sp-catalog-foundations), exact degrees, multiplicities, epsilon/rational labels and centralizers | Arbitrary rank n ≥ 1 and powers of two of arbitrary precision. Ordinary value localization and term pages remain open. |
+| Sp in characteristic two | [Jordan catalogs](#characteristic-two-sp-catalog-foundations), exact degrees, multiplicities, epsilon/rational labels and centralizers; [ordinary values and term pages](#characteristic-two-sp-ordinary-values) | Arbitrary rank n ≥ 1 and powers of two of arbitrary precision. Nonprincipal terms and exact phases are retained; the complete expansion budget is explicit. |
 | GSp in odd characteristic | [Ordinary character catalogs](#gsp-ordinary-character-catalogs), exact degrees, multiplier stabilizers, [fixed-multiplier Jordan classes](#gsp-fixed-multiplier-jordan-catalogs) and [ordinary marked values](#gsp-ordinary-values-on-marked-classes) | Arbitrary rank n ≥ 1; explicit odd field residue. [Native class replay, term pages and immutable marked points](#gsp-selector-replay-and-term-pages) retain both multiplier branches and nonuniform rows. |
 | PGSp in odd characteristic | [Scalar-action classes, center-trivial character branches and ordinary marked values](#adjoint-pgsp-ordinary-values), with exact term pages | Full rational adjoint group, arbitrary rank n ≥ 1. Canonical decorated profiles and supplied lifts; finite-image PSp is distinct. |
 | PSp in odd characteristic | [Finite-image catalogs and exact ordinary values](#finite-image-psp-ordinary-values), center-trivial individual Sp rows, decorated scalar strata and ordered term pages | Arbitrary rank n ≥ 1; order \|Sp\|/2. Individual Sp rational marks and ordered symbols remain distinct from PGSp fusion. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-Characteristic-two Sp value localization, GSp/PSp/PGSp and SO
-ordinary selection in characteristic two, general tori, spin families
+GSp/PSp/PGSp and SO ordinary selection in characteristic two,
+general tori, spin families
 and exceptional groups remain outside this coverage.
 The [unipotent tables](#tables-on-unipotent-classes)
 have separate coverage.

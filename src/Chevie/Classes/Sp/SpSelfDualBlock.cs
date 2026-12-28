@@ -7,6 +7,9 @@ public sealed class SpSelfDualBlock
     private readonly BCTableData data;
     internal LaurentPolynomial Centralizer => centralizer.Value;
     internal int Column { get; }
+    internal bool CharacteristicTwo => data.CharacteristicTwo;
+    internal bool SupportsSeries(int cuspidalRank) => data.RelativeSeries(cuspidalRank).Systems
+        .Any(system => system.Support == data.Supports[GeometricClassIndex]);
     internal IReadOnlyList<int> EpsilonZeroParts => data.CharacteristicTwo ? data.EpsilonZeroParts[Column] : [];
 
     /// <summary>The eigenvalue +1 or −1.</summary>

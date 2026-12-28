@@ -10,7 +10,7 @@ public sealed class SpCharacteristicTwoCharacterFamily : ReciprocalFamily
     public ReciprocalSymbol PositiveSymbol { get; }
     /// <summary>Free determinant names and their exact odd moduli.</summary>
     public IReadOnlyList<(string Name, LaurentPolynomial Modulus)> Inputs { get; }
-    /// <summary>Positive generic degree, without ordinary value localization.</summary>
+    /// <summary>Positive generic degree, independent of the selected class.</summary>
     public LaurentPolynomial Degree => degree.Value;
 
     internal SpCharacteristicTwoCharacterFamily(FamilyIdentity identity, int index, int rank, ReciprocalRow row)

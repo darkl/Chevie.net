@@ -5,6 +5,26 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Characteristic-two Sp ordinary localization
+
+The value route follows the MIT
+[TsChevie revision 3cf1acbf](https://github.com/darkl/TsChevie/tree/3cf1acbf5edd7231241c4f4b31bf71f9d9eaf7a6/src/unipotent/class-functions).
+`irreducible/even-symplectic/{EvenCharacterExpansion,EvenMixedPositions,EvenUnipotentInputs,SymplecticCharacterExpression}.ts`
+supply the type-A torus transform, residual induction and exact
+determinant arguments. C# reuses its existing Sp Fourier/cycle expansion,
+with the characteristic-two relative Green provider. A defect 2h+1
+has full cuspidal rank h(h+1) at the unique root and integral shift
+q^(h(h+1)/2). The odd-characteristic paired-root transport is unchanged.
+
+`eng/oracles/sp-characteristic-two-values.mjs` records exact public
+selector expressions, ordered term pages and marked values: all family
+pairs in ranks one and two, selected mixed and proper-norm cases in
+ranks three and four, and the rank-six higher-series support `84(11,11)`.
+Independent tests use S3 and A5 character values, the complete S6
+orthogonality identities, full existing unipotent columns in ranks two
+and three, and nonzero opposite rational-component corrections.
+The existing Sp/classical Springer scholarly and MIT references apply.
+
 ## Characteristic-two Sp Jordan and ordinary catalogs
 
 The class and selector foundations follow the MIT

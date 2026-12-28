@@ -5,7 +5,7 @@ namespace Chevie;
 internal sealed class SpTorusGreen
 {
     private readonly TypeAPrimaryGreen linear = new();
-    private readonly Dictionary<(int Rank, int CuspidalRank), SortedDictionary<int[], LaurentPolynomial[]>> symplectic = [];
+    private readonly Dictionary<(int Rank, int CuspidalRank, bool CharacteristicTwo), SortedDictionary<int[], LaurentPolynomial[]>> symplectic = [];
 
     // Relative cycles are signed lengths. A linear factor uses the absolute
     // lengths after the matcher has checked the return signs.
@@ -34,15 +34,19 @@ internal sealed class SpTorusGreen
                 return sign * degree;
             };
 
+        // Expansion of a Springer block writes only its own geometric supports.
+        // An absent support has a zero column, without factoring the whole Green block.
+        if (!block.SupportsSeries(cuspidalRank)) return _ => LaurentPolynomial.Zero;
+
         return cycles =>
         {
-            if (!symplectic.TryGetValue((block.Rank, cuspidalRank), out var rows))
+            if (!symplectic.TryGetValue((block.Rank, cuspidalRank, block.CharacteristicTwo), out var rows))
             {
                 rows = new(TypeAPrimaryGreen.CycleOrder);
-                var data = new BCTableData(2 * block.Rank);
+                var data = new BCTableData(2 * block.Rank, block.CharacteristicTwo ? BCFamily.SpCharacteristicTwo : BCFamily.SpOdd);
                 foreach (var (pair, values) in data.SpGreenRows(cuspidalRank))
                     rows.Add(pair.SignedLengths(), values);
-                symplectic.Add((block.Rank, cuspidalRank), rows);
+                symplectic.Add((block.Rank, cuspidalRank, block.CharacteristicTwo), rows);
             }
             return rows[cycles][block.Column];
         };

@@ -10,12 +10,31 @@ internal static class SpLeviExpansion
         SpJordanClass label, IReadOnlyList<SpCharacterFactor> factors, SpResidualCharacter? residual,
         int sign, int maximumTerms)
     {
-        var choices = TorusChoices(factors, residual, SpTraceSeries.Limit(label), maximumTerms);
+        var green = new SpTorusGreen();
+        return Compute(label.Dimension, label.Primary, factors, residual, sign, maximumTerms, SpTraceSeries.Limit(label),
+            (cycles, series) => SpTorusPoints.Match(label, green, cycles, maximumTerms, series));
+    }
+
+    internal static (LaurentPolynomial Degree, IReadOnlyList<SpCharacterTerm> Terms) Compute(
+        SpCharacteristicTwoJordanClass label, IReadOnlyList<SpCharacterFactor> factors, SpResidualCharacter? residual,
+        int sign, int maximumTerms)
+    {
+        var green = new SpTorusGreen();
+        return Compute(label.Dimension, label.Primary, factors, residual, sign, maximumTerms,
+            (label.SelfDual?.Rank ?? 0) / 2,
+            (cycles, series) => SpTorusPoints.Match(label, green, cycles, maximumTerms, series));
+    }
+
+    private static (LaurentPolynomial Degree, IReadOnlyList<SpCharacterTerm> Terms) Compute(
+        int dimension, IReadOnlyList<(string Orbit, SpPrimary Block)> primary, IReadOnlyList<SpCharacterFactor> factors,
+        SpResidualCharacter? residual, int sign, int maximumTerms, int localLimit,
+        Func<IReadOnlyList<SpTorusPoints.Cycle>, SpTraceSeries, IReadOnlyList<SpDeligneLusztigTerm>> match)
+    {
+        var choices = TorusChoices(factors, residual, localLimit, maximumTerms);
         var degree = LaurentPolynomial.Zero;
         var sums = new SortedDictionary<string, (SpDeterminantPower[][] Arguments, LaurentPolynomial Value)>(
             StringComparer.Ordinal);
-        var green = new SpTorusGreen();
-        var traceDegrees = label.Primary.ToDictionary(p => p.Orbit, p => p.Block.Degree);
+        var traceDegrees = primary.ToDictionary(p => p.Orbit, p => p.Block.Degree);
         var cycles = new List<SpTorusPoints.Cycle>();
         Visit(0, sign, default);
         return (degree, Array.AsReadOnly(sums.Values.Where(t => !t.Value.IsZero)
@@ -36,15 +55,15 @@ internal static class SpLeviExpansion
                 return;
             }
 
-            // At the identity there is no −1 space, so only defect one
-            // contributes to the degree, irrespective of the supplied class.
+            // Only the principal Springer series contributes to the identity
+            // degree, independently of the supplied class and characteristic.
             if (series.LocalRank == 0)
             {
                 var signed = cycles.Select(c => c.Length * c.Sign).ToArray();
-                var (torusSign, torusDegree) = SpTorusGreen.SpDegree(label.Dimension / 2, signed);
+                var (torusSign, torusDegree) = SpTorusGreen.SpDegree(dimension / 2, signed);
                 degree += weight * torusSign * torusDegree;
             }
-            foreach (var term in SpTorusPoints.Match(label, green, cycles, maximumTerms, series))
+            foreach (var term in match(cycles, series))
             {
                 if (term.Coefficient.IsZero) continue;
                 var (key, arguments) = Determinants(term, factors, traceDegrees);
