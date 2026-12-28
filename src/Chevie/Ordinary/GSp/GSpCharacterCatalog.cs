@@ -5,11 +5,11 @@ namespace Chevie;
 
 public static partial class OrdinaryCharacterSelector
 {
-    /// <summary>Opens the odd-field GSp(2n, q) ordinary character catalog on one residue branch.</summary>
+    /// <summary>Opens ordinary GSp(2n, q) character and class families on one odd-field residue branch.</summary>
     /// <param name="rank">Positive semisimple rank n.</param>
     /// <param name="qMod4">Required odd residue, one or three.</param>
-    /// <remarks>Character IDs retain the residue branch. Expression localizes a selected family
-    /// on a supplied fixed-multiplier Jordan class.</remarks>
+    /// <remarks>Both sides retain branch-scoped native IDs. Complete expressions, term pages
+    /// and exact specializations share the supplied-class evaluation engine.</remarks>
     public static GSpCharacterCatalog GSp(int rank, int qMod4 = 1)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(rank, 1);
@@ -18,10 +18,10 @@ public static partial class OrdinaryCharacterSelector
 }
 
 // selection/symplectic/Characters.ts and DualCharacterDomain.ts (MIT, PROVENANCE.md).
-/// <summary>Lazy ordinary GSp families with exact degrees, multiplier twists and Clifford stabilizers.</summary>
+/// <summary>Lazy ordinary GSp character and class families with replayable exact values.</summary>
 /// <remarks>Native IDs include the odd residue branch. Zero-multiplicity small-field families
 /// remain in the stream, preserving replay and page order. Counts need no cyclotomic realization.</remarks>
-public sealed class GSpCharacterCatalog
+public sealed partial class GSpCharacterCatalog
 {
     private readonly FamilyStream<GSpCharacterFamily> rows;
     private readonly FamilyIdentity identity;
@@ -51,6 +51,8 @@ public sealed class GSpCharacterCatalog
         prefix = identity.Prefix("character");
         groupOrder = new(() => (LaurentPolynomial.Variable - 1) * SpJordanClass.GroupOrder(Rank));
         rows = new(Enumerate());
+        columnPrefix = identity.Prefix("class");
+        columns = new(EnumerateClasses());
     }
 
     /// <summary>Pages native-order character families, with one family per Clifford orbit.</summary>
@@ -68,13 +70,21 @@ public sealed class GSpCharacterCatalog
     /// <exception cref="ArgumentOutOfRangeException">The size is not a prime power.</exception>
     public bool Admits(BigInteger fieldSize) => SelectorFields.AdmitsOddResidue(fieldSize, QMod4);
 
-    /// <summary>Counts members of one character family at an arbitrary-precision field size.</summary>
-    /// <param name="id">A character ID in this catalog.</param>
+    /// <summary>Counts members of a character or class family at an arbitrary-precision field size.</summary>
+    /// <param name="id">A character or class ID in this catalog.</param>
     /// <param name="fieldSize">An odd prime power on this residue branch, of arbitrary size.</param>
     /// <returns>Zero when distinct free reciprocal orbits are unavailable.</returns>
     /// <exception cref="ArgumentException">The ID or field branch is incompatible.</exception>
     public BigInteger Multiplicity(string id, BigInteger fieldSize)
     {
+        ArgumentNullException.ThrowIfNull(id);
+        if (id.StartsWith(columnPrefix, StringComparison.Ordinal))
+        {
+            var column = Class(id);
+            SelectorFields.OddResidue(fieldSize, QMod4);
+            return FamilyCount.Evaluate(fieldSize, column.Multiplicity,
+                column.Capacities.Select(c => (c.Required, c.Available)));
+        }
         var row = Character(id);
         SelectorFields.OddResidue(fieldSize, QMod4);
         return Count(row, fieldSize);

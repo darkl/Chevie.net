@@ -15,6 +15,21 @@ internal static class GSpValueDomain
         return variables.AsReadOnly();
     }
 
+    // Both public routes retain the same ordinal snapshot that passed name checks.
+    internal static (IReadOnlyDictionary<string, Rational> Values, BigInteger[] Digits) Marked(
+        GSpCharacterCatalog catalog, GSpCharacterFamily row, GSpJordanClass label, BigInteger fieldSize,
+        IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents,
+        IReadOnlyList<(string Name, long FieldDegree)> inputs)
+    {
+        ArgumentNullException.ThrowIfNull(exponents);
+        PrimePower.Validate(fieldSize, native: true);
+        var digits = exponents.ToArray();
+        catalog.ValidateParameters(row.Id, fieldSize, digits);
+        var (values, _) = SelectorPhases.Snapshot(eigenvalues, inputs.Count, i => inputs[i].Name);
+        Validate(label, fieldSize, values);
+        return (values, digits);
+    }
+
     internal static void Validate(GSpJordanClass label, BigInteger q, IReadOnlyDictionary<string, Rational> values)
     {
         label.Catalog.ValidateField(q);

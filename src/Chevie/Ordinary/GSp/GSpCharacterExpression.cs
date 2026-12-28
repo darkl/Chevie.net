@@ -40,17 +40,8 @@ public sealed class GSpCharacterExpression
         IReadOnlyList<BigInteger> exponents) => _ = Validated(fieldSize, eigenvalues, exponents);
 
     private (IReadOnlyDictionary<string, Rational> Values, BigInteger[] Digits) Validated(BigInteger q,
-        IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents)
-    {
-        ArgumentNullException.ThrowIfNull(exponents);
-        PrimePower.Validate(q, native: true);
-        var digits = exponents.ToArray();
-        catalog.ValidateParameters(Character.Id, q, digits);
-        var phases = SelectorPhases.Named(eigenvalues, Variables.Count, i => Variables[i].Name);
-        var values = Variables.Select((v, i) => (v.Name, Phase: phases[i])).ToDictionary(p => p.Name, p => p.Phase, StringComparer.Ordinal);
-        GSpValueDomain.Validate(Class, q, values);
-        return (values, digits);
-    }
+        IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents) =>
+        GSpValueDomain.Marked(catalog, Character, Class, q, eigenvalues, exponents, Variables);
 
     /// <summary>Specializes exact coefficients and all coupled torus phases at supplied marks.</summary>
     /// <param name="fieldSize">Odd prime power with characteristic at most 2^53−1; extension sizes are arbitrary precision.</param>

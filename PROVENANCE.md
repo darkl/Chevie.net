@@ -5,6 +5,27 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Common GSp ordinary selector
+
+Native class order, labels and multiplier-branch multiplicities follow
+`selection/symplectic/Classes.ts` at the pinned MIT
+[TsChevie revision 99d9c70a](https://github.com/darkl/TsChevie/tree/99d9c70a6a9c1b2b37bf02191a5955286cb2b61e/src/unipotent/class-functions).
+`selection/{Field,Selection,Primary}.ts` supply the versioned group/side
+identifiers and ordered term windows. The C# selector reuses its existing
+`FamilyIdentity`, `FamilyStream` and `PageWindow` implementations.
+The supplied-class GSp engine below computes every selected value;
+class-ID replay and paging introduce no separate character formula.
+
+`eng/oracles/gsp-selection.mjs` binds the supplied-class regression
+profiles to the actual public TypeScript selector. It records complete
+class metadata through rank three on both odd residues and selected
+higher-rank profiles, preserving the joint rational-label orbit and
+mu/rho/free input order. Every selected expression is checked against
+the existing exact coefficient/argument fixture before term pages
+and exact cyclotomic values are recorded. Independent GL(2,9),
+GSp(4,9) extension and nonuniform rank-four anchors use the same
+mathematical references as the supplied-class tests.
+
 ## Odd-field GSp ordinary marked values
 
 The supplied-class evaluator follows the MIT

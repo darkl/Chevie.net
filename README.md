@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.87 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.88 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -598,8 +598,75 @@ exceeding it reports an error. Exact fixtures cover selected classes
 through rank six, both multiplier branches, fields 3, 7, 9, 25 and 27,
 and both constant multipliers. These are finite parity checks.
 The package-only [value example](examples/GSpValues/Program.cs)
-reproduces the output above. Common selector class-ID replay and
-expression-term paging for GSp remain a separate integration task.
+reproduces the output above. The same engine also supplies the common
+selector API below.
+
+### GSp selector replay and term pages
+
+The same `OrdinaryCharacterSelector.GSp` catalog exposes `Classes`,
+`Class(id)`, `Expression(characterId, classId)` and `ExpressionPage`.
+Character IDs are unchanged. Class IDs retain the rank, odd residue,
+side, native index and complete rational profile label. Square-multiplier
+families precede nonsquare families, including profiles whose
+multiplicity is zero at a small field.
+
+Each `GSpClassFamily` carries its canonical `Class`, full joint
+`Representatives`, trace pairs, capacities, centralizer and class size.
+Its `Multiplicity` counts all (q−1)/2 multipliers in the branch.
+This differs from `GSpJordanClass.ClassMultiplicity`, which counts
+one fixed multiplier. `Multiplicity(id, q)` accepts either side's ID;
+`ClassCount(q)` sums both branches and agrees with `CharacterCount(q)`.
+Counting uses arbitrary-precision field sizes.
+
+`Class.Inputs` follows the native selector order: mu, occupied rho,
+then free class marks. The supplied-class expression's `Variables`
+keeps its established order. Both routes accept the same exact names
+in a dictionary and preserve the supplied rational turns.
+
+```csharp
+using Chevie;
+
+var selector = OrdinaryCharacterSelector.GSp(2, qMod4: 1);
+var row = selector.Characters(limit: 100).Items.Single(r =>
+    r.NegativeSymbol?.Rank == 2 && r.NegativeIsDegenerate);
+var column = selector.Classes(limit: 100).Items.Single(c =>
+    c.Class.SelfDual is [{ Root: GSpRoot.Exchanged, UnipotentLabel: "11" }] && c.Orbits.Count == 0);
+var page = selector.ExpressionPage(row.Id, column.Id, limit: 1);
+Console.WriteLine($"{page.Terms.Items.Count} term; next {page.Terms.NextOffset}");
+
+var point = selector.Representative(row.Id, column.Id, 9,
+    new Dictionary<string, Rational> { ["mu"] = new(1, 8), ["rho"] = new(1, 16) }, [0]);
+var reopened = OrdinaryCharacterSelector.GSp(2, qMod4: 1);
+var value = reopened.Specialize(point);
+Console.WriteLine(value.Degree);
+Console.WriteLine(value.Value);
+Console.WriteLine(reopened.Specialize(row.Id, column.Id, 9, point.Eigenvalues, [4]).Value);
+// 1 term; next 1
+// 738
+// -82
+// 82
+```
+
+Family pages construct one prefix and one lookahead entry. A term page
+retains both family IDs, the field residue and all formal phase trees.
+Continue with `Terms.NextOffset` until null; earlier offsets replay
+the same order. The last selected pair is reused when its IDs and
+`maximumTerms` agree. The budget applies to the complete expansion,
+including terms outside the requested page.
+
+`Representative` validates and copies class turns and unreduced dual
+digits without expanding a character sum. It retains omega, the chosen
+root and the coupled rational-label tuple. `Specialize(point)` replays
+the IDs in a compatible reopened catalog and evaluates every term.
+Zero values still check all field, branch, name and orbit conditions.
+
+The [package-only selector example](examples/GSpSelection/Program.cs)
+reproduces the output above. Exact metadata fixtures are complete
+through rank three on both odd residues; selected values include mixed
+and nonuniform cases through rank five. Ordinary PGSp and finite-image
+PSp need their own scalar-action strata and center descent. The
+existing `GreenTable.PSp` and `UnipotentValues.PSp` continue to use
+the [adjoint PGSp convention](#adjoint-psp-in-odd-characteristic).
 
 ### Odd SO character values
 
@@ -889,13 +956,13 @@ the algorithm's arbitrary-rank domain.
 | GL and GU | Primary family pages, exact counts, [term pages](#paging-symbolic-terms) and [marked values](#exact-gl-and-gu-values) | Explicit GL or GU dimension. Marked values require characteristic ≤ 2⁵³ − 1. |
 | Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
 | Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
-| GSp in odd characteristic | [Ordinary character catalogs](#gsp-ordinary-character-catalogs), exact degrees, multiplier stabilizers, [fixed-multiplier Jordan classes](#gsp-fixed-multiplier-jordan-catalogs) and [ordinary marked values](#gsp-ordinary-values-on-marked-classes) | Arbitrary rank n ≥ 1; explicit odd field residue. Supplied-class expressions and exact specialization include nonuniform rows. Common selector class IDs and term pages remain open. |
+| GSp in odd characteristic | [Ordinary character catalogs](#gsp-ordinary-character-catalogs), exact degrees, multiplier stabilizers, [fixed-multiplier Jordan classes](#gsp-fixed-multiplier-jordan-catalogs) and [ordinary marked values](#gsp-ordinary-values-on-marked-classes) | Arbitrary rank n ≥ 1; explicit odd field residue. [Native class replay, term pages and immutable marked points](#gsp-selector-replay-and-term-pages) retain both multiplier branches and nonuniform rows. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-Common GSp class-ID/value paging, selection for general tori and
-symplectic quotients, Sp and SO in characteristic two, spin families and
-exceptional groups remain outside this coverage.
+Selection for general tori and projective symplectic groups, Sp and SO
+in characteristic two, spin families and exceptional groups remain
+outside this coverage.
 The [unipotent tables](#tables-on-unipotent-classes)
 have separate coverage.
 
@@ -2734,7 +2801,8 @@ unipotent tables. GSp has Green and unipotent table factories and an
 odd-characteristic fixed-multiplier Jordan catalog. GSp character catalogs
 expose exact degrees and multiplier twists. Their supplied-class expressions
 retain both multiplier branches and nonuniform terms, and specialize exactly
-at supplied class and dual marks.
+at supplied class and dual marks. Native class-ID replay, ordered term pages
+and immutable marked points reuse that engine through the common selector.
 
 ## Acknowledgments
 

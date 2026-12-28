@@ -3,7 +3,7 @@
 Run `bash eng/verify.sh` with the .NET 10 SDK. The script runs the source
 tests, packs the library, installs it into a fresh cache and repeats the
 tests against that package. It then runs the package-only QuickStart
-and GSp class, character and ordinary value examples.
+and GSp class, character, ordinary value and selector examples.
 [GitHub Actions](.github/workflows/ci.yml) runs the same script.
 
 | Checkpoint | Verified behavior |
@@ -222,6 +222,54 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Common GSp selector and term pages
+
+Build the same pinned TsChevie revision
+`99d9c70a6a9c1b2b37bf02191a5955286cb2b61e`. The generator reuses
+the supplied-class profiles and compares their exact expressions again
+through the public selector before recording class IDs and pages:
+
+```sh
+node eng/oracles/gsp-selection.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~GSpSelector'
+```
+
+The fixture contains 435 class metadata records, 33 selected pairs,
+114 term windows and 42 exact marked values. All class families in
+ranks 1–3 are recorded on both odd residues: 8, 44 and 164 families,
+respectively. Selected rank-four and rank-five profiles retain nonuniform
+corrections. Tests compare exact polynomial coefficients, native
+character/class IDs and labels, capacities, full GSp centralizers,
+simultaneous rational representatives, trace pairs and mu/rho/free
+input ordering.
+
+Field counts include 3, 5, 7, 9, 25, 27, 3^100 and 3^101 as appropriate
+to the residue. Total class and character counts agree on every complete
+catalog. Independent common-entry regressions check the GL(2,9)
+elliptic formula, the coupled determinant/omega relation, ordered
+GSp(4,9) extension values and a nonzero nonuniform negative correction
+at rank four. A scalar point at 3^100 replays with conductor four.
+
+The lazy-prefix regression opens rank twenty and reads/replays only two
+class families. It computes no high-rank character table. Further checks
+cover immutable mark snapshots, stale IDs, scope and name mismatches,
+wrong roots/norms, nonregular dual marks, zero expressions, backwards
+term windows, empty pages and the complete-expansion budget. A failed
+preparation leaves the previous selected expression intact; the budget
+is part of the cache key.
+
+Alpha.88 uses focused source and installed-package checks for the new
+selector and existing GSp catalogs and supplied-class values. Package
+validation uses alpha.87 as its API and parameter-name baseline.
+`examples/GSpSelection` runs the documented class-replay and term-page
+example through the installed package. These finite comparisons preserve
+the arbitrary-rank domain without exhaustive table enumeration.
+
+The next projective symplectic dependency is the scalar-action class
+catalog and center-trivial dual multiplier branches. Odd-q PGSp is the
+rational adjoint group; Sp/{±I} is its index-two finite subgroup.
+Their ordinary selector APIs are not supplied by this GSp integration.
+
 ## GSp ordinary values on supplied classes
 
 Build TsChevie at `99d9c70a6a9c1b2b37bf02191a5955286cb2b61e`
@@ -262,9 +310,9 @@ catalogs and the new value entry point. The package-only
 
 These are finite comparisons of arbitrary-rank algorithms. They do not
 exhaust high-rank symbols, partitions or conductors. Complete expression
-construction is bounded by `maximumTerms`. Common GSp class-ID replay
-and term paging remain a separate integration layer; the supplied-class
-API exposes complete terms and exact specialization.
+construction is bounded by `maximumTerms`. Alpha.87 exposes complete
+supplied-class terms and exact specialization; alpha.88 adds common
+class-ID replay and term paging as described above.
 
 ## GSp ordinary character catalog
 
@@ -331,7 +379,8 @@ The focused alpha.85 source/package filter also covers the existing
 Sp Jordan, reciprocal, Deligne–Lusztig, specialization, GSp Green
 and even-SO selector regressions. The package-only example is
 `examples/GSpClasses`. These checks cover the catalog foundation;
-GSp ordinary character families and value localization remain to be ported.
+Alpha.86 adds ordinary character families, alpha.87 adds supplied-class values,
+and alpha.88 integrates native class replay and exact term pages above.
 
 ## Reciprocal family catalogs
 

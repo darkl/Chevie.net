@@ -70,7 +70,7 @@ public class GSpValueTests
         }
     }
 
-    private static void Argument(JsonElement expected, CharacterArgument actual)
+    internal static void Argument(JsonElement expected, CharacterArgument actual)
     {
         switch (expected.GetProperty("kind").GetString())
         {
