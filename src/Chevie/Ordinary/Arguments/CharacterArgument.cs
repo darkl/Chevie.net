@@ -12,9 +12,11 @@ public abstract class CharacterArgument : IEquatable<CharacterArgument>
     public override bool Equals(object? obj) => obj is CharacterArgument other && Equals(other);
     public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Key);
     /// <summary>Formats the formal multiplicative expression.</summary>
-    public override string ToString() => this switch {
+    public override string ToString() => this switch
+    {
         Constant c => c.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
         Eigenvalue x => x.Name,
+        EvenSquareRoot r => "sqrt_even(" + r.Value + ")",
         IntegerPower p => "(" + p.Value + ")^" + p.Exponent,
         Frobenius f => "F^" + f.Power + "(" + f.Value + ")",
         Norm n => "N_(" + n.FromDegree + "/" + n.ToDegree + ")(" + n.Value + ")",
@@ -38,6 +40,15 @@ public abstract class CharacterArgument : IEquatable<CharacterArgument>
         public long FieldDegree { get; }
         internal Eigenvalue(string name, long degree) : base(CharacterArguments.Encode("eigenvalue", name, degree)) =>
             (Name, FieldDegree) = (name, degree);
+    }
+    /// <summary>The unique base-field square root in characteristic two.</summary>
+    /// <remarks>At even q the turn is multiplied by q/2 modulo one. This operation
+    /// preserves the odd-order multiplicative group and does not halve a rational turn.</remarks>
+    public sealed class EvenSquareRoot : CharacterArgument
+    {
+        /// <summary>Base-field multiplier argument.</summary>
+        public CharacterArgument Value { get; }
+        internal EvenSquareRoot(CharacterArgument value) : base(CharacterArguments.Encode("even-square-root", value.Key)) => Value = value;
     }
     /// <summary>An exact integral power.</summary>
     public sealed class IntegerPower : CharacterArgument

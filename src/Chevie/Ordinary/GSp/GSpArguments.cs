@@ -5,9 +5,15 @@ internal static class GSpArguments
 {
     internal static CharacterArgument[] Determinants(GSpJordanClass label, IReadOnlyList<SpCharacterFactor> factors,
         IReadOnlyList<SpTorusPoints.Cycle> cycles, IReadOnlyList<CharacterArgument> point)
+        => Determinants(factors, cycles, point, CharacterArguments.Multiplier(label.Catalog),
+            CharacterArguments.Multiplier(label.Catalog), (value, power) => CharacterArguments.Frobenius(value, power, label));
+
+    internal static CharacterArgument[] Determinants(IReadOnlyList<SpCharacterFactor> factors,
+        IReadOnlyList<SpTorusPoints.Cycle> cycles, IReadOnlyList<CharacterArgument> point,
+        CharacterArgument determinantMultiplier, CharacterArgument multiplier, Func<CharacterArgument, int, CharacterArgument> frobenius)
     {
         var arguments = new List<CharacterArgument>();
-        var mu = CharacterArguments.Multiplier(label.Catalog);
+        var mu = determinantMultiplier;
         foreach (var factor in factors)
         {
             var values = new List<CharacterArgument>();
@@ -27,14 +33,14 @@ internal static class GSpArguments
                     for (var j = 0; j < length; j++)
                     {
                         if (j % 2 != 0) product.Add(mu);
-                        product.Add(CharacterArguments.Power(CharacterArguments.Frobenius(value, factor.Degree * j, label), j % 2 == 0 ? 1 : -1));
+                        product.Add(CharacterArguments.Power(frobenius(value, factor.Degree * j), j % 2 == 0 ? 1 : -1));
                     }
                     values.Add(CharacterArguments.Multiply(product));
                 }
             }
             arguments.Add(CharacterArguments.Multiply(values));
         }
-        arguments.Add(mu);
+        arguments.Add(multiplier);
         return arguments.ToArray();
     }
 

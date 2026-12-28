@@ -222,6 +222,36 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Characteristic-two GSp catalogs and values
+
+Alpha.94 pins TypeScript `6d3df4df1cd40eef374df9e6bed78001a53e66ed`.
+Catalog fixtures compare ordered IDs, symbols, scalar weights, free and
+omega moduli, exact multiplicities, per-multiplier class counts and full
+centralizers through rank four. Counts include q=2,4,8,16 and 2¹⁰⁰.
+The value fixture compares 478 exact symbolic pairs, 1,578 term windows
+and 1,903 marked values. It includes all family pairs in ranks one and
+two, and selected mixed, nonuniform and norm cases in ranks three and
+four. Formal multiplier/root nodes are checked structurally, including
+unitary determinants where collecting Sp phases first would change the
+native expression.
+
+Independent checks use GSp(2,q)=GL(2,q), the Sp×F_q^× identification,
+class mass and degree-square sums in ranks one and two. A mixed
+nonuniform value over F4 checks the unequal rational components,
+independent omega and correctly transported scalar class lifts.
+Renamed and unit multiplier charts, immutable replay, zero-expression
+guards, invalid periods/names/counts and characteristic checks exercise
+the public routes. Large fields retain exact small-conductor phases;
+the unique root uses q/2 modulo q−1, avoiding a spurious factor of two.
+
+Focused source and fresh installed-package checks preserve the earlier
+Sp/GSp/PGSp/PSp fixtures. Alpha.93 public API and parameter-name
+compatibility and ten package-only examples are checked. Tests are
+finite; the implementation accepts arbitrary rank subject to its
+complete-expansion budget and Int32 reduced cyclotomic conductor bound.
+No runtime fixture table, field coordinates or discrete-log algorithm
+is introduced. Characteristic-two quotient variants remain separate.
+
 ## Characteristic-two Sp ordinary values
 
 Alpha.93 uses TypeScript `3cf1acbf5edd7231241c4f4b31bf71f9d9eaf7a6`.

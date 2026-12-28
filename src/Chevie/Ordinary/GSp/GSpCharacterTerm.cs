@@ -8,7 +8,7 @@ public readonly record struct GSpCharacterPower(CharacterArgument Argument, Laur
 /// <summary>One exact GSp ordinary character coefficient with determinant, multiplier and fixed powers.</summary>
 public sealed class GSpCharacterTerm
 {
-    /// <summary>Exact polynomial coefficient in the selected odd residue branch.</summary>
+    /// <summary>Exact polynomial coefficient in the selected field branch.</summary>
     public LaurentPolynomial Coefficient { get; }
     /// <summary>Arguments in free determinant order, followed by the multiplier argument.</summary>
     public IReadOnlyList<CharacterArgument> Arguments { get; }

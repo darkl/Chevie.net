@@ -77,6 +77,9 @@ public class GSpValueTests
             case "constant":
                 Assert.Equal(expected.GetProperty("value").GetInt32(), Assert.IsType<CharacterArgument.Constant>(actual).Value);
                 break;
+            case "even-square-root":
+                Argument(expected.GetProperty("value"), Assert.IsType<CharacterArgument.EvenSquareRoot>(actual).Value);
+                break;
             case "eigenvalue":
                 var variable = Assert.IsType<CharacterArgument.Eigenvalue>(actual);
                 Assert.Equal((expected.GetProperty("name").GetString(), expected.GetProperty("degree").GetInt64()),

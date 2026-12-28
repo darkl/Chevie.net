@@ -30,15 +30,42 @@ internal static class SpLeviExpansion
         SpResidualCharacter? residual, int sign, int maximumTerms, int localLimit,
         Func<IReadOnlyList<SpTorusPoints.Cycle>, SpTraceSeries, IReadOnlyList<SpDeligneLusztigTerm>> match)
     {
-        var choices = TorusChoices(factors, residual, localLimit, maximumTerms);
-        var degree = LaurentPolynomial.Zero;
-        var sums = new SortedDictionary<string, (SpDeterminantPower[][] Arguments, LaurentPolynomial Value)>(
-            StringComparer.Ordinal);
+        var sums = new SortedDictionary<string, (SpDeterminantPower[][] Arguments, LaurentPolynomial Value)>(StringComparer.Ordinal);
         var traceDegrees = primary.ToDictionary(p => p.Orbit, p => p.Block.Degree);
-        var cycles = new List<SpTorusPoints.Cycle>();
-        Visit(0, sign, default);
+        var degree = Expand(dimension, factors, residual, sign, maximumTerms, localLimit, match, (weight, term) =>
+        {
+            var (key, arguments) = Determinants(term, factors, traceDegrees);
+            var value = weight * term.Coefficient;
+            if (sums.TryGetValue(key, out var prior)) value += prior.Value;
+            else if (sums.Count >= maximumTerms)
+                throw new InvalidOperationException("The number of determinant tuples exceeds maximumTerms.");
+            sums[key] = (arguments, value);
+        });
         return (degree, Array.AsReadOnly(sums.Values.Where(t => !t.Value.IsZero)
             .Select(t => new SpCharacterTerm(t.Value, t.Arguments)).ToArray()));
+    }
+
+    // Collect before determinant normalization when a similitude chart retains
+    // formal multiplier/root nodes that are absent in the isometry chart.
+    internal static LaurentPolynomial Expand(SpCharacteristicTwoJordanClass label,
+        IReadOnlyList<SpCharacterFactor> factors, SpResidualCharacter? residual, int sign, int maximumTerms,
+        Action<Rational, SpDeligneLusztigTerm> collect)
+    {
+        var green = new SpTorusGreen();
+        return Expand(label.Dimension, factors, residual, sign, maximumTerms, (label.SelfDual?.Rank ?? 0) / 2,
+            (cycles, series) => SpTorusPoints.Match(label, green, cycles, maximumTerms, series), collect);
+    }
+
+    private static LaurentPolynomial Expand(int dimension, IReadOnlyList<SpCharacterFactor> factors,
+        SpResidualCharacter? residual, int sign, int maximumTerms, int localLimit,
+        Func<IReadOnlyList<SpTorusPoints.Cycle>, SpTraceSeries, IReadOnlyList<SpDeligneLusztigTerm>> match,
+        Action<Rational, SpDeligneLusztigTerm> collect)
+    {
+        var choices = TorusChoices(factors, residual, localLimit, maximumTerms);
+        var degree = LaurentPolynomial.Zero;
+        var cycles = new List<SpTorusPoints.Cycle>();
+        Visit(0, sign, default);
+        return degree;
 
         void Visit(int index, Rational weight, SpTraceSeries series)
         {
@@ -48,15 +75,12 @@ internal static class SpLeviExpansion
                 {
                     var start = cycles.Count;
                     cycles.AddRange(choice.Cycles);
-                    // Only the last (residual) choice can have positive local rank.
                     Visit(index + 1, weight * choice.Weight, choice.Series);
                     cycles.RemoveRange(start, choice.Cycles.Length);
                 }
                 return;
             }
-
-            // Only the principal Springer series contributes to the identity
-            // degree, independently of the supplied class and characteristic.
+            // Only the principal Springer series contributes at the identity.
             if (series.LocalRank == 0)
             {
                 var signed = cycles.Select(c => c.Length * c.Sign).ToArray();
@@ -64,15 +88,7 @@ internal static class SpLeviExpansion
                 degree += weight * torusSign * torusDegree;
             }
             foreach (var term in match(cycles, series))
-            {
-                if (term.Coefficient.IsZero) continue;
-                var (key, arguments) = Determinants(term, factors, traceDegrees);
-                var value = weight * term.Coefficient;
-                if (sums.TryGetValue(key, out var prior)) value += prior.Value;
-                else if (sums.Count >= maximumTerms)
-                    throw new InvalidOperationException("The number of determinant tuples exceeds maximumTerms.");
-                sums[key] = (arguments, value);
-            }
+                if (!term.Coefficient.IsZero) collect(weight, term);
         }
     }
 
@@ -114,7 +130,8 @@ internal static class SpLeviExpansion
     {
         Choice[] expansion = [new([], Rational.One)];
         foreach (var choices in TorusChoices(factors, null, 0, maximumTerms))
-            expansion = (from before in expansion from after in choices
+            expansion = (from before in expansion
+                         from after in choices
                          select new Choice([.. before.Cycles, .. after.Cycles], before.Weight * after.Weight)).ToArray();
         return expansion;
     }

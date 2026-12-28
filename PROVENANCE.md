@@ -5,6 +5,31 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Characteristic-two GSp catalogs and ordinary values
+
+The exact oracle is MIT
+[TsChevie revision 6d3df4df](https://github.com/darkl/TsChevie/tree/6d3df4df1cd40eef374df9e6bed78001a53e66ed/src/unipotent/class-functions).
+The relevant code is unchanged from revision 3cf1acbf.
+`selection/symplectic/{Characters,Classes,Values}.ts` supplies native
+ordering, identities, the independent multiplier character and exact
+counts. `EvenMixedPositions.ts` supplies the characteristic-two
+normalization g/√μ; `EigenvalueSpecialization.ts` evaluates its
+unique root as the q/2 power on F_q^×.
+
+C# reuses the existing characteristic-two Sp catalogs and the common
+Fourier/Green expansion. Formal GSp determinant arguments are collected
+before isometry simplification, retaining source norm/Frobenius nodes
+and the unique multiplier-root operation. The shared GL/GU determinant
+transport and exact cyclotomic arithmetic apply to both characteristics.
+
+`eng/oracles/gsp-characteristic-two.mjs` records complete catalog
+metadata through rank four, 478 exact symbolic pairs, 1,578 native term
+windows and 1,903 marked values. Independent tests check GL(2,q) counts,
+class and degree mass identities, the direct-product scalar action,
+nonuniform rational labels over F4, renamed/unit multiplier charts
+and arbitrary-precision powers of two. Existing scholarly and MIT
+attribution for the reused Sp/Green arithmetic remains unchanged.
+
 ## Characteristic-two Sp ordinary localization
 
 The value route follows the MIT

@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.93 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.94 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -972,7 +972,82 @@ selected mixed cases in ranks three and four, and a higher nonprincipal
 series in rank six. Independent checks use S3 and A5 values,
 the full Sp(4,2) ≅ S6 character orthogonality identities, and the
 existing characteristic-two unipotent provider.
-Characteristic-two GSp/PSp/PGSp ordinary selectors remain separate variants.
+[Characteristic-two GSp](#characteristic-two-gsp-multipliers-and-values) uses the same Sp engine with explicit multiplier normalization.
+
+### Characteristic-two GSp multipliers and values
+
+For q a power of two, the map g ↦ (g/√μ, μ) identifies GSp(2n,q)
+with Sp(2n,q) × F_q^×. The square root is unique. In rational turns
+it is μ·q/2 modulo one, since squaring is invertible on the odd-order
+base-field multiplicative group.
+
+`OrdinaryCharacterSelector.GSpCharacteristicTwo(n)` provides native
+character/class pages, replayable IDs, exact counts, selected expressions,
+ordered term pages and exact marked values. The free determinants see
+g/√μ; the final input `omega` is an independent character of μ,
+with modulus q−1. Scalar multiplication by z acts through omega(z²).
+Every Sp epsilon/rational mark remains distinct, and all multiplier
+twist stabilizers equal one.
+
+`new GSpCharacteristicTwoClassCatalog(2 * n)` counts profiles at one
+fixed multiplier. Its `ClassInfo(primary, selfDual)` accepts the
+existing `SpPrimary` and `SpCharacteristicTwoBlock` decorations.
+The ordinary selector counts all q−1 multipliers; its class and character
+multiplicities both acquire that factor. Class sizes stay equal to their
+Sp counterparts; full GSp centralizers acquire q−1.
+
+A supplied catalog may use `new GSpMultiplier("a")` or
+`GSpMultiplier.One`. Primary names reserve the multiplier name.
+`NormalizeEigenvalues(q, marks)` validates the original turns and returns
+the exact Sp turns in `IsometryClass.Primary` order. No independent
+square-root mark is supplied. The formal primitive constant −1 has
+odd-characteristic domain and is rejected here.
+
+The mixed nonuniform example below has value
+omega(μ)·[1 − 2(ζ5 + ζ5⁻¹)] at q=4. Exchanging the two regular rational
+labels reverses the correction, retaining the common omega(μ) term.
+
+```csharp
+using Chevie;
+
+var selector = OrdinaryCharacterSelector.GSpCharacteristicTwo(3);
+var row = selector.Characters(limit: 1000).Items.Single(r =>
+    r.PositiveSymbol.Upper.SequenceEqual(new[] { 0, 1, 2 }) && r.PositiveSymbol.Lower.Count == 0 &&
+    r.Orbits is [{ Degree: 1, Sign: -1 }]);
+var columns = selector.Classes(limit: 1000).Items.Where(c =>
+    c.Class.SelfDual?.Rank == 2 && c.Orbits is [{ Degree: 1, Sign: -1 }]).ToArray();
+var first = columns.Single(c => c.Class.SelfDual!.UnipotentLabel == "4(11)");
+var second = columns.Single(c => c.Class.SelfDual!.UnipotentLabel == "4(2)");
+var marks = new Dictionary<string, Rational> {
+    ["mu"] = new(1, 3), ["x1"] = new Rational(1, 5) + new Rational(2, 3)
+};
+var point = selector.Representative(row.Id, first.Id, 4, marks, [1, 1]);
+var value = OrdinaryCharacterSelector.GSpCharacteristicTwo(3).Specialize(point);
+var z = Cyclotomic.RootOfUnity(5);
+var omega = Cyclotomic.RootOfUnity(3);
+Console.WriteLine(value.Value == omega * (1 - 2 * (z + z.Conjugate())));
+Console.WriteLine(value.Value + selector.Specialize(row.Id, second.Id, 4, marks, [1, 1]).Value == 2 * omega);
+// True
+// True
+```
+
+The [package-only example](examples/GSpCharacteristicTwoValues/Program.cs)
+also reports the exact degree and term count. Both
+`Expression(characterId, classId)` and
+`Expression(characterId, suppliedJordanClass)` use the shared Sp
+Fourier/Green kernel before collecting formal determinant arguments.
+The public `CharacterArgument.EvenSquareRoot` node preserves the
+source's exact multiplier chart, including inside Frobenius and norm
+expressions. Terms are compared structurally before specialization.
+
+The domain is arbitrary rank and arbitrary-precision powers of two.
+The complete expansion budget is explicit; reduced cyclotomic conductors
+must fit Int32. Exact source fixtures cover catalogs through rank four,
+all symbolic pairs in ranks one and two, and selected mixed/nonuniform
+and norm cases in ranks three and four. Independent checks include
+GSp(2,q)=GL(2,q), exact class and degree mass identities, nonprime fields,
+scalar transport and a power-of-two field of size 2¹⁰⁰.
+Characteristic-two PSp/PGSp ordinary selectors remain separate variants.
 
 ### Odd SO character values
 
@@ -1263,13 +1338,14 @@ the algorithm's arbitrary-rank domain.
 | Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
 | Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
 | Sp in characteristic two | [Jordan catalogs](#characteristic-two-sp-catalog-foundations), exact degrees, multiplicities, epsilon/rational labels and centralizers; [ordinary values and term pages](#characteristic-two-sp-ordinary-values) | Arbitrary rank n ≥ 1 and powers of two of arbitrary precision. Nonprincipal terms and exact phases are retained; the complete expansion budget is explicit. |
+| GSp in characteristic two | [Fixed-multiplier catalogs and ordinary values](#characteristic-two-gsp-multipliers-and-values), native replay IDs, exact term pages and independent omega | Arbitrary rank n ≥ 1; powers of two of arbitrary precision. Unique-root normalization preserves every epsilon/rational mark. |
 | GSp in odd characteristic | [Ordinary character catalogs](#gsp-ordinary-character-catalogs), exact degrees, multiplier stabilizers, [fixed-multiplier Jordan classes](#gsp-fixed-multiplier-jordan-catalogs) and [ordinary marked values](#gsp-ordinary-values-on-marked-classes) | Arbitrary rank n ≥ 1; explicit odd field residue. [Native class replay, term pages and immutable marked points](#gsp-selector-replay-and-term-pages) retain both multiplier branches and nonuniform rows. |
 | PGSp in odd characteristic | [Scalar-action classes, center-trivial character branches and ordinary marked values](#adjoint-pgsp-ordinary-values), with exact term pages | Full rational adjoint group, arbitrary rank n ≥ 1. Canonical decorated profiles and supplied lifts; finite-image PSp is distinct. |
 | PSp in odd characteristic | [Finite-image catalogs and exact ordinary values](#finite-image-psp-ordinary-values), center-trivial individual Sp rows, decorated scalar strata and ordered term pages | Arbitrary rank n ≥ 1; order \|Sp\|/2. Individual Sp rational marks and ordered symbols remain distinct from PGSp fusion. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-GSp/PSp/PGSp and SO ordinary selection in characteristic two,
+PSp/PGSp and SO ordinary selection in characteristic two,
 general tori, spin families
 and exceptional groups remain outside this coverage.
 The [unipotent tables](#tables-on-unipotent-classes)

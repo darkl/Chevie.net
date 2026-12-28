@@ -58,22 +58,27 @@ internal static class CharacterArguments
     }
 
     internal static CharacterArgument Frobenius(CharacterArgument value, int power, GSpJordanClass label)
+        => Frobenius(value, power, name => label.Primary.FirstOrDefault(p => p.Name == name), Multiplier(label.Catalog));
+
+    internal static CharacterArgument Frobenius(CharacterArgument value, int power,
+        Func<string, GSpTraceOrbit?> orbitAt, CharacterArgument multiplier)
     {
         switch (value)
         {
             case CharacterArgument.Constant: return value;
-            case CharacterArgument.IntegerPower p: return Power(Frobenius(p.Value, power, label), p.Exponent);
-            case CharacterArgument.Product p: return Multiply(p.Factors.Select(f => Frobenius(f, power, label)));
-            case CharacterArgument.Frobenius f: return Frobenius(f.Value, checked(power + f.Power), label);
+            case CharacterArgument.EvenSquareRoot: return value;
+            case CharacterArgument.IntegerPower p: return Power(Frobenius(p.Value, power, orbitAt, multiplier), p.Exponent);
+            case CharacterArgument.Product p: return Multiply(p.Factors.Select(f => Frobenius(f, power, orbitAt, multiplier)));
+            case CharacterArgument.Frobenius f: return Frobenius(f.Value, checked(power + f.Power), orbitAt, multiplier);
             case CharacterArgument.Norm n:
                 var rest = power % n.ToDegree;
                 return rest == 0 ? value : new CharacterArgument.Frobenius(value, rest);
             case CharacterArgument.Eigenvalue x:
                 var k = (int)(power % x.FieldDegree);
                 if (k == 0) return value;
-                var orbit = label.Primary.FirstOrDefault(p => p.Name == x.Name);
+                var orbit = orbitAt(x.Name);
                 if (orbit is { Sign: -1 } && k >= orbit.Degree)
-                    return Product(Multiplier(label.Catalog), Power(Frobenius(value, k - orbit.Degree, label), -1));
+                    return Product(multiplier, Power(Frobenius(value, k - orbit.Degree, orbitAt, multiplier), -1));
                 return new CharacterArgument.Frobenius(value, k);
             default: throw new InvalidOperationException("Unknown argument node.");
         }
@@ -88,9 +93,19 @@ internal static class CharacterArguments
         return denominator.IsOne ? numerator.ToString() : "(" + numerator + ")/" + denominator.ToString(CultureInfo.InvariantCulture);
     }
 
-    internal static Rational Phase(CharacterArgument argument, IReadOnlyDictionary<string, Rational> values, BigInteger q) => argument switch {
+    private static Rational EvenRootPhase(CharacterArgument.EvenSquareRoot root, IReadOnlyDictionary<string, Rational> values, BigInteger q)
+    {
+        var phase = Phase(root.Value, values, q);
+        if (!q.IsEven || !(phase * (q - 1)).IsInteger)
+            throw new ArgumentException("The unique root requires an even field and a base-field multiplier.");
+        return TypeAClassPhases.ModuloOne(phase * (q / 2));
+    }
+
+    internal static Rational Phase(CharacterArgument argument, IReadOnlyDictionary<string, Rational> values, BigInteger q) => argument switch
+    {
         CharacterArgument.Constant c => c.Value == 1 ? Rational.Zero : new Rational(1, 2),
         CharacterArgument.Eigenvalue x => values[x.Name],
+        CharacterArgument.EvenSquareRoot r => EvenRootPhase(r, values, q),
         CharacterArgument.IntegerPower p => p.Exponent * Phase(p.Value, values, q),
         CharacterArgument.Frobenius f => BigInteger.Pow(q, f.Power) * Phase(f.Value, values, q),
         CharacterArgument.Norm n => ((BigInteger.Pow(q, n.FromDegree) - 1) / (BigInteger.Pow(q, n.ToDegree) - 1)) * Phase(n.Value, values, q),

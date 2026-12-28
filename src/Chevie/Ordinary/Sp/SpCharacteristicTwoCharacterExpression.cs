@@ -21,17 +21,24 @@ public sealed class SpCharacteristicTwoCharacterExpression
     internal SpCharacteristicTwoCharacterExpression(SpCharacteristicTwoCharacterFamily row,
         SpCharacteristicTwoJordanClass label, int maximumTerms)
     {
+        var (factors, residual, sign) = Domain(row, label, maximumTerms);
+        (Character, Class) = (row, label);
+        Variables = Array.AsReadOnly(label.Primary.Select(p => (p.Orbit, p.Block.FieldDegree)).ToArray());
+        (Degree, Terms) = SpLeviExpansion.Compute(label, factors, residual, sign, maximumTerms);
+    }
+
+    internal static (IReadOnlyList<SpCharacterFactor> Factors, SpResidualCharacter? Residual, int Sign) Domain(
+        SpCharacteristicTwoCharacterFamily row, SpCharacteristicTwoJordanClass label, int maximumTerms)
+    {
         ArgumentNullException.ThrowIfNull(label);
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
         var fixedRank = row.PositiveSymbol.Rank;
         if (fixedRank + row.Orbits.Sum(o => (long)o.Degree * o.Partition.Sum()) != label.Dimension / 2)
             throw new ArgumentException("Character and class dimensions must agree.", nameof(label));
-        (Character, Class) = (row, label);
         var residual = fixedRank == 0 ? null : new SpResidualCharacter(fixedRank, row.PositiveSymbol.Index);
         var (factors, sign) = SpCharacterDomain.LinearFactors(row.Orbits.Select(o =>
             new SpCharacterFactor(o.Name, o.Degree, o.Sign, o.Partition.ToArray())).ToArray(), label.Dimension / 2 - fixedRank);
-        Variables = Array.AsReadOnly(label.Primary.Select(p => (p.Orbit, p.Block.FieldDegree)).ToArray());
-        (Degree, Terms) = SpLeviExpansion.Compute(label, factors, residual, sign, maximumTerms);
+        return (factors, residual, sign);
     }
 
     /// <summary>Checks the field, exact names and full disjoint class/character orbits without evaluating roots of unity.</summary>

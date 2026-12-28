@@ -18,6 +18,8 @@ public sealed partial class SpCharacteristicTwoCharacterSelector
     private readonly FamilyStream<SpCharacteristicTwoCharacterFamily> rows;
     private readonly FamilyStream<SpCharacteristicTwoClassFamily> columns;
     private readonly string rowPrefix, columnPrefix;
+    internal IEnumerable<SpCharacteristicTwoCharacterFamily> Families => rows.Replay();
+    internal IEnumerable<SpCharacteristicTwoClassFamily> ClassFamilies => columns.Replay();
     /// <summary>Native characteristic-two Jordan catalog for this dimension.</summary>
     public SpCharacteristicTwoClassCatalog ClassCatalog { get; }
     /// <summary>Symplectic rank n.</summary>
