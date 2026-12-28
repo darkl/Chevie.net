@@ -15,8 +15,7 @@ internal sealed record SpCharacteristicTwoPoint(string CharacterId, string Class
         var digits = exponents.ToArray();
         if (digits.Length != row.Orbits.Count)
             throw new ArgumentException("Supply one start per determinant coordinate.", nameof(exponents));
-        row.ValidateOrbits(q, row.Orbits.Select((o, i) =>
-            new Rational(digits[i], BigInteger.Pow(q, o.Degree) - o.Sign)).ToArray());
+        row.ValidateDeterminants(q, digits);
         var (copy, phases) = SelectorPhases.Snapshot(values, label.Primary.Count, i => label.Primary[i].Orbit);
         label.ValidateOrbits(q, phases);
         return new(row.Id, label.TypeName, q, copy, Array.AsReadOnly(phases), Array.AsReadOnly(digits));

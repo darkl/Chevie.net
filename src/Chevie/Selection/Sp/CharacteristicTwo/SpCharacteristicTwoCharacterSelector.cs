@@ -33,8 +33,11 @@ public sealed partial class SpCharacteristicTwoCharacterSelector
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(rank, 1);
         ClassCatalog = new(checked(2 * rank));
-        var identity = new FamilyIdentity(new Dictionary<string, object> {
-            ["kind"] = "sp", ["rank"] = rank, ["characteristic"] = 2
+        var identity = new FamilyIdentity(new Dictionary<string, object>
+        {
+            ["kind"] = "sp",
+            ["rank"] = rank,
+            ["characteristic"] = 2
         }, "sp");
         rowPrefix = identity.Prefix("character");
         columnPrefix = identity.Prefix("class");
@@ -102,7 +105,6 @@ public sealed partial class SpCharacteristicTwoCharacterSelector
         SelectorFields.CharacteristicTwo(fieldSize);
         ArgumentNullException.ThrowIfNull(exponents);
         if (exponents.Count != row.Orbits.Count) throw new ArgumentException("Supply every determinant start.", nameof(exponents));
-        row.ValidateOrbits(fieldSize, row.Orbits.Select((o, i) =>
-            new Rational(exponents[i], BigInteger.Pow(fieldSize, o.Degree) - o.Sign)).ToArray());
+        row.ValidateDeterminants(fieldSize, exponents);
     }
 }

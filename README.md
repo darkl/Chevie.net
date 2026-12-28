@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.95 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.96 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -44,6 +44,25 @@ Console.WriteLine(x.IsBruhatLessThanOrEqualTo(w.LongestElement)); // True
 | Coxeter operations | Roots, generator permutations, exact orders and reflection degrees, Poincaré polynomials, words, reduced words, multiplication, inverses, lengths, longest elements, Bruhat order |
 
 ## Selecting ordinary families
+
+The [ordinary coverage table](#ordinary-character-coverage) lists the supported
+families and field domains. The characteristic-two symplectic APIs share
+their coefficient engine, with these default marked inputs:
+
+| Factory at rank n | Class turns | Character exponents | Family multiplicity relative to Sp |
+| --- | --- | --- | --- |
+| [SpCharacteristicTwo](#characteristic-two-sp-ordinary-values) | x1, x2, … | k1, k2, … | Unchanged |
+| [GSpCharacteristicTwo](#characteristic-two-gsp-multipliers-and-values) | mu, x1, x2, … | k1, k2, …, omega | Multiplied by q−1 |
+| [PSpCharacteristicTwo](#characteristic-two-symplectic-quotients) | x1, x2, … | k1, k2, … | Unchanged |
+| [PGSpCharacteristicTwo](#characteristic-two-symplectic-quotients) | mu, x1, x2, … | k1, k2, … | Unchanged |
+
+All four take rank n; their class catalogs take vector dimension 2n.
+GSp class-catalog counts are per fixed multiplier; its selector counts
+all multipliers. PGSp validates the original lift and divides by the
+unique multiplier root. PSp uses the multiplier-one chart. The quotient
+selectors fix omega to zero, and their IDs remain distinct even when
+their rational groups identify. Named inputs are copied for immutable
+replay and matched case-sensitively.
 
 ### GL and GU family pages
 

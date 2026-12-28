@@ -65,22 +65,29 @@ public sealed class GSpCharacteristicTwoJordanClass
     /// <returns>An immutable dictionary in IsometryClass.Primary names, with x replaced by x/sqrt(mu).</returns>
     /// <remarks>The unique root has turn mu·q/2 modulo one, rather than the rational half-turn mu/2.</remarks>
     public IReadOnlyDictionary<string, Rational> NormalizeEigenvalues(BigInteger fieldSize,
-        IReadOnlyDictionary<string, Rational> eigenvalues) => Snapshot(fieldSize, eigenvalues).Normalized;
+        IReadOnlyDictionary<string, Rational> eigenvalues)
+    {
+        var (_, phases) = ReadChart(fieldSize, eigenvalues);
+        var result = new Dictionary<string, Rational>(StringComparer.Ordinal);
+        for (var i = 0; i < phases.Length; i++) result.Add(IsometryClass.Primary[i].Orbit, phases[i]);
+        return new ReadOnlyDictionary<string, Rational>(result);
+    }
 
-    internal (IReadOnlyDictionary<string, Rational> Original, IReadOnlyDictionary<string, Rational> Normalized) Snapshot(
+    // Specialization retains original names and needs no normalized dictionary.
+    internal IReadOnlyDictionary<string, Rational> Snapshot(BigInteger q, IReadOnlyDictionary<string, Rational> values) =>
+        ReadChart(q, values).Original;
+
+    private (IReadOnlyDictionary<string, Rational> Original, Rational[] Normalized) ReadChart(
         BigInteger q, IReadOnlyDictionary<string, Rational> values)
     {
         SelectorFields.CharacteristicTwo(q);
         var (copy, phases) = SelectorPhases.Snapshot(values, Inputs.Count, i => Inputs[i].Name);
-        var mu = Catalog.Multiplier.Name is null ? Rational.Zero : phases[0];
-        if (!(mu * (q - 1)).IsInteger)
-            throw new ArgumentException("The multiplier must belong to the base-field multiplicative group.", nameof(values));
-        var root = TypeAClassPhases.ModuloOne(mu * (q / 2));
         var offset = Catalog.Multiplier.Name is null ? 0 : 1;
-        var normalized = phases.Skip(offset).Select(p => TypeAClassPhases.ModuloOne(p - root)).ToArray();
+        var root = CharacteristicTwoMultiplier.Root(q, offset == 0 ? Rational.Zero : phases[0], nameof(values));
+        var normalized = new Rational[Primary.Count];
+        for (var i = 0; i < normalized.Length; i++)
+            normalized[i] = TypeAClassPhases.ModuloOne(phases[i + offset] - root);
         IsometryClass.ValidateOrbits(q, normalized);
-        var result = new Dictionary<string, Rational>(StringComparer.Ordinal);
-        for (var i = 0; i < normalized.Length; i++) result.Add(IsometryClass.Primary[i].Orbit, normalized[i]);
-        return (copy, new ReadOnlyDictionary<string, Rational>(result));
+        return (copy, normalized);
     }
 }

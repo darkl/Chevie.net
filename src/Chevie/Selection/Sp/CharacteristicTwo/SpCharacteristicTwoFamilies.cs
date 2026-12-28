@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Chevie;
 
 /// <summary>An ordinary Sp character family in characteristic two, with one positive dual fixed symbol.</summary>
@@ -22,6 +24,12 @@ public sealed class SpCharacteristicTwoCharacterFamily : ReciprocalFamily
             Orbits.Select(o => new SpCharacterFactor(o.Name, o.Degree, o.Sign, o.Partition.ToArray())).ToArray(),
             individual: true));
     }
+
+    // Counts and ownership are checked by the caller. A GSp snapshot may have
+    // one trailing omega coordinate, which is independent of these free orbits.
+    internal void ValidateDeterminants(BigInteger q, IReadOnlyList<BigInteger> digits) =>
+        ValidateOrbits(q, Orbits.Select((o, i) =>
+            new Rational(digits[i], BigInteger.Pow(q, o.Degree) - o.Sign)).ToArray());
 
     private static string LabelOf(ReciprocalRow row) => string.Join(' ',
         new[] { ReciprocalLabels.Symbol(row.Positive), row.Profile.NativeShape }.Where(s => s.Length != 0));

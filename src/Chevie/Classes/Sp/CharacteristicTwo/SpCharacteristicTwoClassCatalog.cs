@@ -52,8 +52,8 @@ public sealed class SpCharacteristicTwoClassCatalog
                 choices = labels;
             }
             foreach (var block in choices)
-            foreach (var profile in PrimaryProfiles.Enumerate(Rank - r, signed: true, static (d, s, p) => new SpPrimary(d, s, p)))
-                yield return new(Dimension, profile, block);
+                foreach (var profile in PrimaryProfiles.Enumerate(Rank - r, signed: true, static (d, s, p) => new SpPrimary(d, s, p)))
+                    yield return new(Dimension, profile, block);
         }
     }
 

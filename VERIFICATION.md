@@ -222,6 +222,28 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Symplectic chart maintenance
+
+Alpha.96 preserves the exact TsChevie fixtures and public contracts of
+alpha.95. The source pin remains
+`6d3df4df1cd40eef374df9e6bed78001a53e66ed`. Typed profile
+serialization replaces JSON string splicing while retaining native
+property order and replay names. Chart validation and formal evaluation
+share the same exact multiplier-root operation. Specialization copies
+the original chart once; normalized dictionaries are created only for
+the public normalization result. The center-trivial quotient point
+owns one full exponent array with omega fixed to zero.
+
+Characteristic-two Sp files are grouped with the corresponding
+class, ordinary and selector variants. No coefficient, Fourier/Green
+algorithm, family order, public signature or fixture is changed.
+The 343 affected source and fresh installed-package checks include
+ordered coefficients, native IDs, large-field counts, renamed charts,
+immutable replay, zero-value guards and independent F8 geometry.
+Alpha.95 API and parameter-name compatibility and the eleven existing
+package-only example outputs are checked. Hosted CI is not required for
+this maintenance verification.
+
 ## Characteristic-two PSp and PGSp
 
 Alpha.95 pins TsChevie `6d3df4df1cd40eef374df9e6bed78001a53e66ed`.

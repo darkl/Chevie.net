@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Text.Json;
 
 namespace Chevie;
 
@@ -50,11 +49,7 @@ public sealed class SpCharacteristicTwoJordanClass
         var sorted = primary.Order(Comparer<SpPrimary>.Create(SpPrimary.Compare)).ToArray();
         Profile = new(sorted, 'x', characteristicTwo: true);
         Primary = Array.AsReadOnly(sorted.Select((p, i) => (Profile.Orbits[i].Name, p)).ToArray());
-        TypeName = "square|" + JsonSerializer.Serialize(new {
-            primary = sorted.Select(p => new { degree = p.Degree, sign = p.Sign, partition = p.Partition }),
-            selfDual = selfDual is { } b ?
-                new[] { new { root = "unique", rank = b.Rank, unipotentLabel = b.UnipotentLabel } } : []
-        });
+        TypeName = SpCharacteristicTwoProfileNames.Isometry(sorted, selfDual);
         centralizer = new(() =>
         {
             var order = selfDual?.Centralizer ?? LaurentPolynomial.One;

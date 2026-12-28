@@ -40,7 +40,7 @@ public sealed class ProjectiveSymplecticCharacteristicTwoJordanClass
     {
         (Quotient, Lift) = (quotient, lift);
         TypeName = quotient == SymplecticQuotientKind.FiniteImage ? lift.TypeName :
-            lift.TypeName["square|".Length..^1] + ",\"multiplierSquareClass\":\"square\",\"scalarOrder\":1}";
+            SpCharacteristicTwoProfileNames.Adjoint(lift.IsometryClass);
     }
     /// <summary>Counts this rational profile at a power of two.</summary>
     /// <param name="fieldSize">Arbitrary-precision power of two.</param>

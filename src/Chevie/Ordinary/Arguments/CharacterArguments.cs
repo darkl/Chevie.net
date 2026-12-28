@@ -93,19 +93,11 @@ internal static class CharacterArguments
         return denominator.IsOne ? numerator.ToString() : "(" + numerator + ")/" + denominator.ToString(CultureInfo.InvariantCulture);
     }
 
-    private static Rational EvenRootPhase(CharacterArgument.EvenSquareRoot root, IReadOnlyDictionary<string, Rational> values, BigInteger q)
-    {
-        var phase = Phase(root.Value, values, q);
-        if (!q.IsEven || !(phase * (q - 1)).IsInteger)
-            throw new ArgumentException("The unique root requires an even field and a base-field multiplier.");
-        return TypeAClassPhases.ModuloOne(phase * (q / 2));
-    }
-
     internal static Rational Phase(CharacterArgument argument, IReadOnlyDictionary<string, Rational> values, BigInteger q) => argument switch
     {
         CharacterArgument.Constant c => c.Value == 1 ? Rational.Zero : new Rational(1, 2),
         CharacterArgument.Eigenvalue x => values[x.Name],
-        CharacterArgument.EvenSquareRoot r => EvenRootPhase(r, values, q),
+        CharacterArgument.EvenSquareRoot r => CharacteristicTwoMultiplier.Root(q, Phase(r.Value, values, q)),
         CharacterArgument.IntegerPower p => p.Exponent * Phase(p.Value, values, q),
         CharacterArgument.Frobenius f => BigInteger.Pow(q, f.Power) * Phase(f.Value, values, q),
         CharacterArgument.Norm n => ((BigInteger.Pow(q, n.FromDegree) - 1) / (BigInteger.Pow(q, n.ToDegree) - 1)) * Phase(n.Value, values, q),

@@ -14,9 +14,28 @@ internal sealed record GSpCharacteristicTwoPoint(string CharacterId, string Clas
         var digits = exponents.ToArray();
         if (digits.Length != row.Inputs.Count)
             throw new ArgumentException("Supply every determinant start followed by omega.", nameof(exponents));
-        var (copy, _) = label.Snapshot(q, values);
-        row.Isometry.ValidateOrbits(q, row.Orbits.Select((o, i) =>
-            new Rational(digits[i], BigInteger.Pow(q, o.Degree) - o.Sign)).ToArray());
+        return FromOwnedDigits(row, label, q, values, digits);
+    }
+
+    // Quotient inputs omit omega. Construct the owned center-trivial extension
+    // once rather than copying through successive free/full-coordinate arrays.
+    internal static GSpCharacteristicTwoPoint CenterTrivial(GSpCharacteristicTwoCharacterFamily row,
+        GSpCharacteristicTwoJordanClass label, BigInteger q, IReadOnlyDictionary<string, Rational> values,
+        IReadOnlyList<BigInteger> exponents)
+    {
+        ArgumentNullException.ThrowIfNull(exponents);
+        if (exponents.Count != row.Inputs.Count - 1)
+            throw new ArgumentException("Supply only the free determinant starts; omega is fixed to zero.", nameof(exponents));
+        var digits = new BigInteger[row.Inputs.Count];
+        for (var i = 0; i < exponents.Count; i++) digits[i] = exponents[i];
+        return FromOwnedDigits(row, label, q, values, digits);
+    }
+
+    private static GSpCharacteristicTwoPoint FromOwnedDigits(GSpCharacteristicTwoCharacterFamily row,
+        GSpCharacteristicTwoJordanClass label, BigInteger q, IReadOnlyDictionary<string, Rational> values, BigInteger[] digits)
+    {
+        var copy = label.Snapshot(q, values);
+        row.Isometry.ValidateDeterminants(q, digits);
         return new(row.Id, label.TypeName, label.Catalog.Multiplier.Name, label.Catalog.Multiplier.Constant,
             q, copy, Array.AsReadOnly(digits));
     }

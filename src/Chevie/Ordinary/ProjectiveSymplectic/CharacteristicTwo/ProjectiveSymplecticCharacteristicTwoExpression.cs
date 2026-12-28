@@ -33,10 +33,8 @@ public sealed class ProjectiveSymplecticCharacteristicTwoExpression
         ProjectiveSymplecticCharacteristicTwoJordanClass label, BigInteger q, IReadOnlyDictionary<string, Rational> values,
         IReadOnlyList<BigInteger> exponents)
     {
-        RequireQuotient(row, label); ArgumentNullException.ThrowIfNull(exponents);
-        var digits = exponents.ToArray();
-        if (digits.Length != row.Inputs.Count) throw new ArgumentException("Supply only the free determinant starts; omega is fixed to zero.", nameof(exponents));
-        return GSpCharacteristicTwoPoint.Create(row.Lift, label.Lift, q, values, [.. digits, BigInteger.Zero]);
+        RequireQuotient(row, label);
+        return GSpCharacteristicTwoPoint.CenterTrivial(row.Lift, label.Lift, q, values, exponents);
     }
     /// <summary>Validates the original marked class and free determinant exponents.</summary>
     /// <param name="fieldSize">Arbitrary-precision power of two.</param>
