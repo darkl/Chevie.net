@@ -2,31 +2,17 @@ namespace Chevie;
 
 // OrthogonalBlockGreen.ts and OrthogonalTraceMatches.ts (MIT, see PROVENANCE.md).
 // Keep connected Green columns and the nonsplit interval-character correction separate.
-internal sealed class SOOddGreen
+internal sealed class OrthogonalGreen
 {
     private readonly Dictionary<(OrthogonalBlockChoice, int), SortedDictionary<int[], LaurentPolynomial[]>> rows = [];
 
     internal LaurentPolynomial Value(OrthogonalBlockChoice block, int defect, int[] cycles)
     {
         var localRank = defect * defect / 2;
-        if (block.Identity && localRank == 0)
-        {
-            var q = LaurentPolynomial.Variable;
-            var order = block.WittSign is null ? SpJordanClass.GroupOrder(block.Rank)
-                : OrthogonalBlockChoice.FactorOrder(block.Rank, block.WittSign);
-            var value = order * q.Pow(-order.Valuation);
-            foreach (var c in cycles) value = value.DivideExact(q.Pow(Math.Abs(c)) - Math.Sign(c));
-            var parity = block.Rank - (block.WittSign == -1 ? 1 : 0) - cycles.Count(c => c > 0);
-            if (parity % 2 != 0) value = -value;
-            return block.WittSign is null ? value : 2 * value;
-        }
-        if (block.Data is null) return block.WittSign is null ? LaurentPolynomial.One : 2;
+        if (localRank == 0) return PrincipalTransports(block, cycles).Total;
         var row = Row(block, Math.Abs(defect), cycles);
-        if (localRank == 0)
-            return block.WittSign is null ? row[block.Columns[0]]
-                : row[block.Columns[0]] + row[block.Columns.Length == 2 ? block.Columns[1] : block.Columns[0]];
 
-        var point = block.Data.Classes[block.Columns[0]].Component;
+        var point = block.Data!.Classes[block.Columns[0]].Component;
         var offset = block.Columns[0] - point;
         var result = row[TraceColumn(block, Math.Abs(defect), offset, point)];
         if (block.WittSign == -1)
@@ -51,6 +37,28 @@ internal sealed class SOOddGreen
         return result;
     }
 
+    internal DeterminantTransport PrincipalTransports(OrthogonalBlockChoice block, int[] cycles)
+    {
+        LaurentPolynomial value;
+        if (block.Identity)
+        {
+            var q = LaurentPolynomial.Variable;
+            var order = block.WittSign is null ? SpJordanClass.GroupOrder(block.Rank)
+                : OrthogonalBlockChoice.FactorOrder(block.Rank, block.WittSign);
+            value = order * q.Pow(-order.Valuation);
+            foreach (var c in cycles) value = value.DivideExact(q.Pow(Math.Abs(c)) - Math.Sign(c));
+            var parity = block.Rank - (block.WittSign == -1 ? 1 : 0) - cycles.Count(c => c > 0);
+            if (parity % 2 != 0) value = -value;
+            return new(value, block.WittSign == null ? LaurentPolynomial.Zero : value);
+        }
+        if (block.Data == null)
+            return new(LaurentPolynomial.One, block.WittSign == null ? LaurentPolynomial.Zero : LaurentPolynomial.One);
+        var row = Row(block, block.WittSign == null ? 1 : 0, cycles);
+        value = row[block.Columns[0]];
+        return new(value, block.WittSign == null ? LaurentPolynomial.Zero
+            : row[block.Columns.Length == 2 ? block.Columns[1] : block.Columns[0]]);
+    }
+
     private LaurentPolynomial[] Row(OrthogonalBlockChoice block, int defect, int[] cycles)
     {
         if (!rows.TryGetValue((block, defect), out var table))
@@ -64,9 +72,10 @@ internal sealed class SOOddGreen
                 var i = -1;
                 foreach (var (pair, values) in data.RelativeGreenRows(series))
                 {
-                    // A pure even positive cycle uses the second D fork.
+                    // SO4 uses the native A1 × A1 pure-swap row. Higher
+                    // ranks use the preferred second D fork.
                     i++;
-                    if (series.Basis.Cycles[i].Constituent == 0) continue;
+                    if (series.Basis.Cycles[i].Constituent == (block.Rank == 2 && local == 0 ? 1 : 0)) continue;
                     table[pair.SignedLengths()] = values.Select(v => BCTableData.NormalizeInQ(v, local)).ToArray();
                 }
             }

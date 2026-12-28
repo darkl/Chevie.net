@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace Chevie;
 
-/// <summary>One specialized regular or Levi term in the order of the symbolic expression.</summary>
+/// <summary>One specialized signed character term in symbolic expression order.</summary>
 /// <param name="Coefficient">The signed polynomial coefficient evaluated at the field size.</param>
 /// <param name="Theta">The exact product of the marked determinant character values.</param>
 public sealed record SpCharacterContribution(Rational Coefficient, Cyclotomic Theta)
@@ -99,6 +99,10 @@ internal sealed class SpSpecialization
     internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Sum(
         LaurentPolynomial degree, IEnumerable<(LaurentPolynomial Coefficient, Rational Phase)> terms) =>
         pairing.Sum(degree, terms, static (coefficient, theta) => new SpCharacterContribution(coefficient, theta));
+
+    internal (Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) SumTerms(
+        IEnumerable<(LaurentPolynomial Coefficient, Rational Phase)> terms) =>
+        pairing.SumTerms(terms, static (coefficient, theta) => new SpCharacterContribution(coefficient, theta));
 
     internal (BigInteger Degree, CyclotomicRadicalValue Value) OrderedSum(
         SpOrthogonalCharacterExpression row, (long Prime, int Exponent) field)

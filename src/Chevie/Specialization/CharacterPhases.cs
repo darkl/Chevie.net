@@ -51,6 +51,13 @@ internal sealed class CharacterPhases(BigInteger q, IEnumerable<string> names,
         LaurentPolynomial degree, IEnumerable<(LaurentPolynomial Coefficient, Rational Phase)> terms,
         Func<Rational, Cyclotomic, T> contribution)
     {
+        var (value, result) = SumTerms(terms, contribution);
+        return (Degree(degree), value, result);
+    }
+
+    internal (Cyclotomic Value, IReadOnlyList<T> Terms) SumTerms<T>(
+        IEnumerable<(LaurentPolynomial Coefficient, Rational Phase)> terms, Func<Rational, Cyclotomic, T> contribution)
+    {
         var result = new List<T>();
         var value = Cyclotomic.Zero;
         foreach (var (polynomial, phase) in terms)
@@ -60,6 +67,6 @@ internal sealed class CharacterPhases(BigInteger q, IEnumerable<string> names,
             result.Add(contribution(coefficient, theta));
             value += theta * coefficient;
         }
-        return (Degree(degree), value, result.AsReadOnly());
+        return (value, result.AsReadOnly());
     }
 }

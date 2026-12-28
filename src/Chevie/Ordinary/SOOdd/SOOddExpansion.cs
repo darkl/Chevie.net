@@ -7,7 +7,7 @@ internal static class SOOddExpansion
         SOOddJordanClass label, IReadOnlyList<SpCharacterFactor> factors, SpResidualCharacter? positive,
         SpResidualCharacter? negative, bool spinor, int sign, int limit)
     {
-        var green = new SOOddGreen();
+        var green = new OrthogonalGreen();
         var linearGreen = new SpTorusGreen();
         var traceDegrees = label.Primary.ToDictionary(p => p.Orbit, p => p.Block.Degree);
         var linear = SpLeviExpansion.LinearExpansion(factors, limit);

@@ -18,15 +18,30 @@ internal static class SpTorusPoints
     // Each trace orbit is distinct in SpJordanClass. Each self-dual root
     // occurs at most once, so assignments and phases uniquely specify points.
     internal sealed class Block(int capacity, int degree, int? returnSign, string? orbit, int? root,
-        Func<int[], LaurentPolynomial> green, int? requiredSign = null)
+        Func<int[], LaurentPolynomial>? green, int? requiredSign = null,
+        Func<int[], DeterminantTransport>? transports = null)
     {
-        private readonly SortedDictionary<int[], LaurentPolynomial> values = new(TypeAPrimaryGreen.CycleOrder);
+        private readonly SortedDictionary<int[], DeterminantTransport> values = new(TypeAPrimaryGreen.CycleOrder);
         private readonly List<int> cycles = [];
         private int remaining = capacity;
 
         internal int? Root => root;
         internal bool Complete => remaining == 0 &&
             (requiredSign == null || cycles.Aggregate(1, (v, c) => v * Math.Sign(c)) == requiredSign);
+        internal bool FixedSpace => requiredSign != null;
+        internal bool PhaseIsOdd(int length, int phase)
+        {
+            if (returnSign == null) return false;
+            var copies = length / degree;
+            var odd = degree % 2 == 1 && copies % 2 == 1 && phase % 2 == 1;
+            if (returnSign == -1)
+            {
+                odd ^= degree % 2 == 1 && copies / 2 % 2 == 1;
+                odd ^= copies % 2 == 1 && phase / 2 % 2 == 1;
+            }
+            return odd;
+        }
+
         internal bool SelfDual => root.HasValue;
         internal int Phases => SelfDual ? 1 : 2 * degree;
 
@@ -52,11 +67,12 @@ internal static class SpTorusPoints
             cycles.RemoveAt(cycles.Count - 1);
         }
 
-        internal LaurentPolynomial Coefficient()
+        internal DeterminantTransport Coefficient()
         {
             var key = cycles.Order().ToArray();
             if (values.TryGetValue(key, out var value)) return value;
-            return values[key] = green(key);
+            return values[key] = transports != null ? transports(key)
+                : new(green!(key), LaurentPolynomial.Zero);
         }
     }
 
@@ -89,7 +105,7 @@ internal static class SpTorusPoints
     // constrain its total torus sign before its Green column is evaluated.
     internal static IReadOnlyList<SpDeligneLusztigTerm> MatchBlocks(IReadOnlyList<Block> blocks,
         IReadOnlyList<Cycle> cycles, int maximumTerms, LaurentPolynomial shift,
-        Func<Block, Cycle, bool>? twist = null, bool omitZero = false)
+        Func<Block, Cycle, bool>? twist = null, bool omitZero = false, bool? reverse = null)
     {
         var terms = new List<SpDeligneLusztigTerm>();
         var atoms = new SpTorusCharacterAtom[cycles.Count];
@@ -97,15 +113,18 @@ internal static class SpTorusPoints
             if (!blocks.Any(b => b.Accepts(cycles[i].Length, cycles[i].Sign)))
                 return Array.Empty<SpDeligneLusztigTerm>();
 
-        void Assign(int position, int phaseSign)
+        var fixedSpace = blocks.Any(b => b.FixedSpace);
+        void Assign(int position, int phaseSign, bool odd)
         {
             if (position == atoms.Length)
             {
-                if (blocks.Any(b => !b.Complete)) return;
+                if (blocks.Any(b => !b.Complete) || reverse != null && !fixedSpace && odd) return;
                 if (terms.Count >= maximumTerms)
                     throw new InvalidOperationException("The symbolic torus sum exceeds maximumTerms.");
-                var coefficient = phaseSign == 1 ? shift : -shift;
-                foreach (var block in blocks) coefficient *= block.Coefficient();
+                var product = DeterminantTransport.One;
+                foreach (var block in blocks) product = product.Multiply(block.Coefficient());
+                var coefficient = (phaseSign == 1 ? shift : -shift) *
+                    (reverse == null ? product.Total : odd ? product.Reversed : product.Direct);
                 if (!omitZero || !coefficient.IsZero) terms.Add(new(coefficient, atoms));
                 return;
             }
@@ -121,15 +140,16 @@ internal static class SpTorusPoints
                 {
                     atoms[position] = block.Atom(character, length, sign, phase);
                     var before = terms.Count;
-                    Assign(position + 1, negate ? -phaseSign : phaseSign);
+                    Assign(position + 1, negate ? -phaseSign : phaseSign,
+                        odd ^ (reverse != null && block.PhaseIsOdd(length, phase)));
                     // Feasibility depends on remaining capacities, never the chosen phase.
-                    if (terms.Count == before) break;
+                    if (reverse == null && terms.Count == before) break;
                 }
                 block.RemoveLast();
             }
         }
 
-        Assign(0, 1);
+        Assign(0, 1, reverse ?? false);
         return terms.AsReadOnly();
     }
 }

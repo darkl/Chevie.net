@@ -53,10 +53,18 @@ internal sealed record OrthogonalBlockChoice(int? WittSign, IReadOnlyList<string
     internal static LaurentPolynomial JordanCentralizer(OrthogonalBlockChoice plus,
         OrthogonalBlockChoice? minus, IReadOnlyList<SpPrimary> primary)
     {
-        var order = plus.Centralizer.Value;
-        if (minus != null) order *= minus.Centralizer.Value * (minus.Labels.Count == 1 ? 2 : 1);
+        var stabilizer = minus != null && minus.Labels.Count == 1 ? 2 : 1;
+        return stabilizer * FixedCentralizer(new[] { plus, minus }.OfType<OrthogonalBlockChoice>(), primary);
+    }
+
+    internal static LaurentPolynomial FixedCentralizer(IEnumerable<OrthogonalBlockChoice> blocks,
+        IReadOnlyList<SpPrimary> primary, bool semisimple = false)
+    {
+        var order = LaurentPolynomial.One;
+        foreach (var b in blocks) order *= semisimple ? FactorOrder(b.Rank, b.WittSign) : b.Centralizer.Value;
         foreach (var p in primary)
-            order *= TypeAJordanData.PrimaryCentralizer(p.Partition, p.Degree, p.Sign == -1);
+            order *= TypeAJordanData.PrimaryCentralizer(semisimple ? Enumerable.Repeat(1, p.Multiplicity).ToArray()
+                : p.Partition, p.Degree, p.Sign == -1);
         return order;
     }
 

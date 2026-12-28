@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.79 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.80 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -442,6 +442,64 @@ conductors must fit `Int32`, and dense exact arithmetic
 can be costly at smaller conductors. Family counts continue to
 accept arbitrary-precision prime powers.
 
+### Even SO classes and determinant orientation
+
+`SOEvenClassCatalog(2 * n, wittSign)` supplies the split (+1) and
+nonsplit (−1) SO vector groups in odd characteristic, for n ≥ 2.
+`Classes` pages the rational Jordan families. `ClassInfo` normalizes a
+supplied profile of `SpPrimary` factors and optional `SOEvenBlock`
+labels at +1 and −1.
+
+A very-even fixed block retains its two connected labels. A single
+local reversal changes the SO orientation when no fixed partition has
+an odd part. Reversing both fixed labels preserves it. When an odd
+fixed part permits determinant compensation, `ConnectedLabels`
+lists the equivalent tuples within the same proper SO class.
+`Name` distinguishes the oriented classes and `OrthogonalName`
+identifies their full isometry orbit.
+
+```csharp
+using Chevie;
+
+var catalog = new SOEvenClassCatalog(8);
+var block = new SOEvenBlock(2, 1, "11,2");
+var aligned = catalog.ClassInfo([], block, block);
+var reversed = aligned.OppositeOrientation();
+Console.WriteLine(aligned.ConnectedLabels.Count);
+Console.WriteLine(aligned.ComponentStabilizerOrder);
+var formula = catalog.Expression([1, 3], reversed, ["eta", "psi"]);
+Console.WriteLine(formula.Specialize(3, new Dictionary<string, Rational>(), [0, 0]).Value);
+// 2
+// 1
+// -32
+```
+
+`OppositeOrientation` applies a determinant −1 conjugation. A unique
+orientation is fixed. Otherwise the result is the other proper class.
+An explicit orientation is required for a profile without fixed
+spaces. Supplied orientations on occupied spaces must agree with
+their connected labels. The local Witt signs, with the primary
+multiplicities, must multiply to the ambient form.
+
+The full centralizer uses `ComponentStabilizerOrder`.
+`ComponentGroupOrder` records the semisimple centralizer instead.
+Class multiplicities, capacities and class sizes remain exact
+polynomials. Field-size counts accept arbitrary-precision odd prime
+powers. Set `semisimpleOnly: true` to restrict the catalog.
+
+`Expression` supplies a Deligne–Lusztig torus value. It uses the C#
+type D fork word, ordered torus characters and the shared signed
+character atoms. Both local determinant transports compose before
+the ambient orientation is selected. Exact specialization accepts
+named class turns and one exponent per torus cycle. Field sizes
+can have arbitrary precision with characteristic ≤ 2⁵³ − 1.
+Reduced cyclotomic conductors must fit `Int32`.
+
+This foundation covers class catalogs and oriented torus values.
+Even SO ordinary irreducible rows and their dual Fourier expansion
+remain the next evaluator dependency. Characteristic two and other
+orthogonal isogenies have separate routes.
+
 ### Ordinary character coverage
 
 | Group | Available | Scope and limits |
@@ -450,10 +508,11 @@ accept arbitrary-precision prime powers.
 | Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
 | Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
+| Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), both Witt forms | Dimension 2n ≥ 4. Ordinary irreducible evaluation remains open. |
 
-Ordinary selectors for general tori, symplectic similitudes and quotients,
-Sp and SO in characteristic two, even-dimensional orthogonal groups,
-spin families and exceptional groups remain outside this coverage.
+Ordinary irreducible selection for general tori, symplectic similitudes
+and quotients, Sp and SO in characteristic two, even SO, spin families
+and exceptional groups remains outside this coverage.
 The [unipotent tables](#tables-on-unipotent-classes)
 have separate coverage.
 

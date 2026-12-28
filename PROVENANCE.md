@@ -41,6 +41,27 @@ and the projective image conventions of `selection/type-a/{Catalog,Projector}.ts
 The transport tests include cases from `intermediate-type-a-catalog.test.ts`,
 `intermediate-type-a-masses.test.ts` and `ordinary-type-a-centre.test.ts`.
 
+## Even SO class orientation and torus transport
+
+The class foundation follows
+[TsChevie at f0307aaf](https://github.com/darkl/TsChevie/tree/f0307aafd07d9ff70b222ccb907dde8567c356fb/src/unipotent/class-functions)
+(MIT, copyright 2026 Elad Zelingher, see [LICENSE](LICENSE)).
+`catalogs/orthogonal/EvenOrthogonalJordanCatalog.ts` supplies the
+class order and canonical records. The connected-label orbits and
+orientation checks use `symbolic/orthogonal/EvenOrthogonalJordanLabels.ts`.
+The class-splitting criterion is Fulman–Guralnick, Lemma 3.15, as
+cited in that source.
+
+The two determinant transports follow
+`symbolic/signed-cycles/SignedBlockMatching.ts` and
+`SignedCycleMatching.ts`. Fixed-block coefficients use
+`symbolic/orthogonal/OrthogonalBlockGreen.ts`, including the SO(4)
+pure-swap normalization in `type-d/so4/SO4Data.ts`.
+The generator `eng/oracles/so-even-orientation.mjs` binds the source's
+actual vector root frame before comparing words, symbolic coefficients,
+formal atoms and marked values. Independent tests use the A₁ × A₁
+Green coefficients and their determinant-one products.
+
 ## Ordinary odd-dimensional SO values
 
 The evaluator follows the odd-dimensional route in

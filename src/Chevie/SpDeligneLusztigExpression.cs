@@ -1,6 +1,6 @@
 namespace Chevie;
 
-/// <summary>A formal character evaluated at one signed torus coordinate in Sp.</summary>
+/// <summary>A formal character evaluated at one signed torus coordinate.</summary>
 /// <param name="Character">The supplied name for this cycle's character.</param>
 /// <param name="TorusDegree">Length L of the torus cycle.</param>
 /// <param name="TorusSign">Return sign ε of the cycle, with character modulus q^L − ε.</param>

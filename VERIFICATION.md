@@ -86,6 +86,7 @@ tests against that package. It then runs the package-only QuickStart example.
 | `0.1.0-alpha.77` | Replayable type A term pages and direct determinant specialization with central turns or Smith digits |
 | `0.1.0-alpha.78` | Reciprocal Sp and odd SO family catalogs, centralizers and selected Sp values at odd q |
 | `0.1.0-alpha.79` | Ordinary odd SO Jordan values, nonuniform local traces, spinor phases and exact marked specialization |
+| `0.1.0-alpha.80` | Split and nonsplit even SO class orientation, component stabilizers and exact oriented torus transport |
 
 Coxeter tests include all crystallographic families through E8, rank-zero and
 low-rank boundaries, arbitrary finite Cartan matrices, reordered bases, products,
@@ -148,6 +149,44 @@ Additional tests transport origins and weights through nonlifting
 dimension-six examples, exercise central ties and remove the characteristic
 part of a kernel of order six. Smith digit and weight tests at 2¹²⁷
 and 2⁶¹ − 1 use exact integer and rational arithmetic.
+
+## Even SO determinant orientation
+
+The oracle is TsChevie at `f0307aafd07d9ff70b222ccb907dde8567c356fb`.
+Build that checkout, set `TSCHEVIE` to it and run
+
+```sh
+node eng/oracles/so-even-orientation.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~SOEven'
+```
+
+The fixture covers all 936 ordered rational families in both forms
+in dimensions 4, 6 and 8. It compares canonical SO and orthogonal
+keys, connected label tuples, component orders, stabilizers, exact
+multiplicity and centralizer polynomials, and counts at q = 3, 5, 9.
+The class equation is checked as a polynomial identity in all six
+catalogs, including families absent over small fields.
+
+There are 2,106 symbolic torus expressions and 2,233 marked exact
+values. Dimensions 4 and 6 cover every family and torus class.
+Dimension 8 samples mixed classes and retains very-even fixed blocks.
+The comparisons preserve the signed wF image, cyclic frame parity,
+ordered coefficients and every formal character atom. The source's
+actual vector root frame is bound to the C# D fork before recording
+words, including in rank three.
+
+Independent checks separate q + 1 and 1 − q on the SO(4) fork tori,
+compose 2(q² + 1) and 2(1 − q²) on two very-even blocks, and test the
+repeated-unitary phase reversal. They retain intrinsic nonsplit
+rational labels and reject inconsistent forms, dimensions, orientations,
+marks and budgets. A fifth-root specialization at q = 3¹⁰⁰ checks
+that field size and reduced conductor bounds remain separate.
+
+The algorithms are rank-independent. The finite fixture range is
+rank 2–4. The public foundation provides class catalogs and oriented
+Deligne–Lusztig values for odd q and dimension at least four. Even SO
+ordinary irreducible rows, their dual-symbol catalogs and localized
+Fourier/Jordan sums remain to be integrated.
 
 ## Ordinary odd SO character values
 

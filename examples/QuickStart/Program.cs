@@ -121,6 +121,19 @@ Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount}
     Console.WriteLine("SO(7, 7) nonuniform line-Levi character has value 3 on the marked mixed class.");
 }
 
+{
+    var evenCatalog = new SOEvenClassCatalog(8);
+    var evenBlock = new SOEvenBlock(2, 1, "11,2");
+    var aligned = evenCatalog.ClassInfo([], evenBlock, evenBlock);
+    var reversed = aligned.OppositeOrientation();
+    var f = evenCatalog.Expression([1, 3], reversed, ["eta", "psi"]);
+    var atThree = f.Specialize(3, new Dictionary<string, Rational>(), [0, 0]);
+    if (aligned.ConnectedLabels.Count != 2 || aligned.ComponentStabilizerOrder != 1 ||
+        reversed.Name == aligned.Name || atThree.Value != -32)
+        throw new InvalidOperationException("Installed package even SO orientation check failed.");
+    Console.WriteLine("SO+(8, 3) determinant transport retains the opposite very-even class and value -32.");
+}
+
 var jordan = new GLJordanClass(4, new GLPrimary("b", 2, 1), new GLPrimary("a", 1, 2));
 if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) != 48 ||
     jordan.ClassSize.Evaluate(3) != 505440 || jordan.ClassMultiplicity.Evaluate(3) != 6)
