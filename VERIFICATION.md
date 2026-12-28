@@ -3,7 +3,7 @@
 Run `bash eng/verify.sh` with the .NET 10 SDK. The script runs the source
 tests, packs the library, installs it into a fresh cache and repeats the
 tests against that package. It then runs the package-only QuickStart
-and the symplectic class, character, ordinary value and selector examples.
+and the symplectic and orthogonal class, character, value and selector examples.
 [GitHub Actions](.github/workflows/ci.yml) runs the same script.
 
 | Checkpoint | Verified behavior |
@@ -222,6 +222,35 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Full rational PGO in even dimension
+
+Alpha.105 uses TsChevie `0aff9a341c1a38decd51762a39ba7b89f8077a5a`.
+The public selector tests cover the complete ordered catalogs in ranks
+2–4, both Witt forms and both odd field residues. They compare 4,180
+character families and 1,946 class families, including native IDs,
+the corresponding GO lift, parity capacities, fixed-space offsets,
+degrees, multiplicities, centralizers and class sizes. Counts include
+3^100 and 3^101. Exact degree-square and class-size sums each give
+the order of the full scalar quotient.
+
+The differential fixture contains 926 selected pairs with 3,961
+ordered terms and 1,416 marked points, each with a transported
+scalar lift. Coefficients are compared symbolically before checking
+exact cyclotomic specializations at q = 3, 5, 7, 9 and 27. At q = 27
+the routine value checks use at most one degree-one class trace to
+keep cyclotomic test costs small. The symbolic and family comparisons
+are independent of this sampling choice.
+
+Independent rank-two checks use PGL₂ tensor interchange and the
+field involution on PGL₂(q²), including the two reflection extensions.
+They check all four chart masses, very-even labels, the coupled
+unitary period and both solutions of the scalar equation. Nontrivial
+central action fails even on a zero outer trace. Counts at the prime
+2^61−1 and marked values at 3^100 separate the characteristic bound
+from the field size. Focused source and installed-package tests cover
+the public PGO selector, with SDK compatibility against alpha.104
+and a package-only PGO example.
+
 ## Even-dimensional GO ordinary values
 
 Alpha.104 fixes the source at
@@ -252,7 +281,7 @@ and package target remain .NET 10.
 The arbitrary-rank domain is n ≥ 2 over odd fields. The finite exact
 comparisons above cover ranks 2–6; they do not enumerate large groups.
 Native marked characteristic and reduced-conductor limits remain
-separate. PGO descent is subsequent work.
+separate. Alpha.105 adds PGO descent.
 
 ## Even-dimensional GO character catalogs
 

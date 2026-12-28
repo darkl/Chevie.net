@@ -5,26 +5,13 @@ internal static class PGSpFamilies
 {
     internal static IEnumerable<PGSpCharacterFamily> Rows(GSpCharacterCatalog cover, FamilyIdentity identity)
     {
-        using var reader = cover.Families.GetEnumerator();
-        var more = reader.MoveNext();
         var index = 0;
-        while (more)
+        foreach (var (lift, assignment) in ReciprocalDescent.AssignedLifts(cover.Families, static r => r.Orbits, cover.QMod4))
         {
-            var first = reader.Current;
-            var group = new List<GSpCharacterFamily>();
-            do
-            {
-                group.Add(reader.Current);
-                more = reader.MoveNext();
-            } while (more && ReciprocalDescent.SameProfile(first.Orbits, reader.Current.Orbits));
-            foreach (var assignment in ReciprocalDescent.Assignments(first.Orbits, cover.QMod4))
-            foreach (var lift in group)
-            {
-                if (!ReciprocalDescent.CenterTrivial(lift.ScalarOffset, lift.ScalarWeights, assignment.Signs, cover.QMod4))
-                    continue;
-                for (var solution = 0; solution < (lift.TwistStabilizer == 1 ? 2 : 1); solution++)
-                    yield return new(identity, index++, lift, assignment, solution);
-            }
+            if (!ReciprocalDescent.CenterTrivial(lift.ScalarOffset, lift.ScalarWeights, assignment.Signs, cover.QMod4))
+                continue;
+            for (var solution = 0; solution < (lift.TwistStabilizer == 1 ? 2 : 1); solution++)
+                yield return new(identity, index++, lift, assignment, solution);
         }
     }
 

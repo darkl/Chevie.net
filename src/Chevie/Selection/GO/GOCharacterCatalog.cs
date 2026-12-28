@@ -45,7 +45,8 @@ public sealed partial class GOCharacterCatalog
         var identity = FamilyIdentity.OddOrthogonal("GO", dimension, wittSign, qMod4);
         rowPrefix = identity.Prefix("character"); columnPrefix = identity.Prefix("class");
         rows = new(GOCliffordFamilies.Enumerate(proper, identity));
-        columns = new(new GOClassCatalog(dimension, wittSign, qMod4: qMod4).AllFamilies());
+        ClassSource = new(dimension, wittSign, qMod4: qMod4);
+        columns = new(ClassSource.AllFamilies());
     }
 
     /// <summary>Pages exact native ordinary families in connected-lift and outer-extension order.</summary>
@@ -118,6 +119,9 @@ public sealed partial class GOCharacterCatalog
         ArgumentNullException.ThrowIfNull(point);
         return Representative(point.Character.Id, point.FieldSize, point.Exponents);
     }
+
+    internal IEnumerable<GOCharacterFamily> Families => rows.Replay();
+    internal GOClassCatalog ClassSource { get; }
 
     private static BigInteger Count(GOCharacterFamily row, BigInteger q) => FamilyCount.Evaluate(q, row.Multiplicity,
         row.Capacities.Select(c => (c.Required, c.Available)));

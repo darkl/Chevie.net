@@ -91,12 +91,13 @@ public sealed class SOEvenCharacterCatalog
             {
                 var label = (positive?.Symbol.Label ?? "( | )") + " −1 " + (negative?.Symbol.Label ?? "( | )");
                 if (profile.Shape.Length != 0) label += " " + profile.Shape;
+                var primaryLength = label.Length;
                 if (orientation != null) label += " frame " + orientation.ToString()!.ToLowerInvariant();
                 if (constituent != null) label += " constituent " + (constituent == 0 ? "+" : "-");
                 var id = identity?.Id("character", index, label) ??
                     prefix + index.ToString(CultureInfo.InvariantCulture) + "/" + Uri.EscapeDataString(label);
                 index++;
-                yield return new(Dimension, WittSign, id, label, profile, positive, negative,
+                yield return new(Dimension, WittSign, id, label, primaryLength, profile, positive, negative,
                     orientation, constituent, maximumTerms);
             }
         }

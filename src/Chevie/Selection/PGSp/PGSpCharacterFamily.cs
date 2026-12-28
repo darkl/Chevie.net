@@ -54,16 +54,6 @@ public sealed class PGSpCharacterFamily
         Id = identity.Id("character", index, Label);
     }
 
-    internal BigInteger Omega(BigInteger q, IReadOnlyList<BigInteger> digits)
-    {
-        ReciprocalDescent.ValidateParity(QuadraticSigns, digits, nameof(digits));
-        var numerator = MultiplierConstant.Evaluate(q);
-        for (var i = 0; i < digits.Count; i++)
-        {
-            numerator -= new Rational(ScalarWeights[i] * digits[i]);
-        }
-        var omega = numerator * new Rational(1, 2);
-        if (!omega.IsInteger) throw new ArgumentException("No center-trivial multiplier on the supplied starts.", nameof(digits));
-        return omega.Numerator;
-    }
+    internal BigInteger Omega(BigInteger q, IReadOnlyList<BigInteger> digits) =>
+        ReciprocalDescent.MultiplierExponent(q, digits, QuadraticSigns, ScalarWeights, MultiplierConstant);
 }

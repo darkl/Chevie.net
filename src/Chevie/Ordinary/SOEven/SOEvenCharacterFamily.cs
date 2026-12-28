@@ -7,6 +7,9 @@ public sealed class SOEvenCharacterFamily : ReciprocalFamily
 {
     private static readonly ReciprocalSymbol EmptySymbol = new(0, 0, [], []);
     private readonly Lazy<LaurentPolynomial> degree;
+    // Quotient selectors insert the determinant parities after the symbols
+    // and primaries, before the frame, constituent and Clifford suffixes.
+    internal int PrimaryLabelLength { get; }
     private readonly Lazy<IReadOnlyList<SOEvenFourierTerm>> expansion;
 
     /// <summary>Vector dimension of the ambient SO group.</summary>
@@ -41,10 +44,11 @@ public sealed class SOEvenCharacterFamily : ReciprocalFamily
     /// <remarks>SOEvenCharacterExpression applies the local class traces and exact character phases to these columns.</remarks>
     public IReadOnlyList<SOEvenFourierTerm> Expansion => expansion.Value;
 
-    internal SOEvenCharacterFamily(int dimension, int witt, string id, string label, ReciprocalProfile profile,
+    internal SOEvenCharacterFamily(int dimension, int witt, string id, string label, int primaryLabelLength, ReciprocalProfile profile,
         SOEvenFixedCharacter? positive, SOEvenFixedCharacter? negative, SOOrientation? orientation, int? constituent,
         int maximumTerms) : base(id, label, profile)
     {
+        PrimaryLabelLength = primaryLabelLength;
         (Dimension, WittSign, Positive, Negative, Orientation, Constituent) =
             (dimension, witt, positive, negative, orientation, constituent);
         Factors = Array.AsReadOnly(Orbits.Select(o => new SpCharacterFactor(o.Name, o.Degree, o.Sign, o.Partition.ToArray())).ToArray());

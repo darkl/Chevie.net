@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.104 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.105 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -1212,13 +1212,14 @@ class catalogs take the vector dimension shown below.
 | Proper fixed-multiplier classes | `GSOClassCatalog(2*n)` | [GSO classes](#even-dimensional-gso-fixed-multiplier-classes): one multiplier, with separate proper orientations |
 | Even-dimensional GO characters | `GOEven(n)`, `GOCharacterCatalog(2*n)` | [Clifford catalogs](#even-dimensional-go-character-catalogs): all multipliers, ordered connected restrictions and determinant extensions |
 | Full fixed-multiplier classes | `GOClassCatalog(2*n)` | [GO classes](#even-dimensional-go-fixed-multiplier-classes): one multiplier, both determinant components and their actual fusion |
+| Even-dimensional PGO | `PGOEven(n)`, `PGOClassCatalog(2*n)` | [Scalar quotient and marked values](#even-dimensional-pgo-ordinary-values) over both multiplier branches |
 
-The even-dimensional class catalogs default to a square multiplier.
+The GO and GSO fixed-multiplier class catalogs default to a square multiplier.
 Choose `multiplierSquareClass` and `qMod4` explicitly for another
 branch. `MultiplierBranchClassCount(q)` sums the fixed-multiplier
 count over the (q−1)/2 multipliers in that square class.
 [GO character catalogs](#even-dimensional-go-character-catalogs) are available
-through GOEven, including [ordinary values](#even-dimensional-go-ordinary-values). PGO is the next similitude domain.
+through GOEven, including [ordinary values](#even-dimensional-go-ordinary-values).
 
 ### Odd-dimensional GO and GSO
 
@@ -1432,8 +1433,7 @@ accept arbitrary-precision odd prime powers, including large
 characteristics. Marked representatives retain the source characteristic
 bound 2⁵³−1; q can still have arbitrary precision. Dimension two uses the
 separate native plane selector. The following section describes class-value
-localization. GO class catalogs follow below; GO character catalogs and
-values and PGO descent are separate parts of the port.
+localization. The full GO and PGO catalogs follow below.
 
 ### Even-dimensional GSO ordinary values
 
@@ -1507,8 +1507,8 @@ The algorithm accepts arbitrary rank n ≥ 2. Marked field sizes can have
 arbitrary precision, with characteristic at most 2⁵³−1; the reduced
 cyclotomic conductor must fit Int32. The general exchange recurrence
 is checked through height four. These finite tests do not enumerate
-all higher-rank tables. Full GO/PGO and determinant-reversing components
-remain separate ordinary-value domains.
+all higher-rank tables. The full GO and PGO selectors also include
+determinant-reversing components.
 
 ### Even-dimensional GO fixed-multiplier classes
 
@@ -1593,7 +1593,7 @@ pairs and the regular A1 quadratic return over a nonprime field.
 Counts accept arbitrary-precision odd prime powers. Marked validation
 retains the source characteristic bound 2⁵³−1. The algorithms accept
 arbitrary rank; these finite tests cover dimensions 2–10. The following
-section describes GO character catalogs. GO ordinary values follow below; PGO descent is a separate part of the port.
+section describes GO character catalogs.
 
 ### Even-dimensional GO character catalogs
 
@@ -1669,7 +1669,7 @@ The catalog algorithms accept arbitrary n ≥ 2. Counts accept
 arbitrary-precision odd prime powers; marked characteristic is at
 most 2⁵³−1. The source common ordinary selector treats planes through
 a separate entry point. These finite comparisons cover ranks 2–5.
-[Ordinary GO values](#even-dimensional-go-ordinary-values) use these same catalogs. PGO descent remains a separate domain.
+[Ordinary GO values](#even-dimensional-go-ordinary-values) use these same catalogs.
 
 ### Even-dimensional GO ordinary values
 
@@ -1731,7 +1731,75 @@ The algorithms accept arbitrary n ≥ 2. The finite comparisons above
 bound the tested ranks. Marked fields retain characteristic ≤ 2⁵³−1;
 a reduced cyclotomic conductor must fit Int32. `maximumTerms`
 bounds the complete Fourier and matching expansion before paging.
-PGO descent is the next orthogonal similitude domain.
+
+### Even-dimensional PGO ordinary values
+
+`OrdinaryCharacterSelector.PGOEven(n, wittSign, qMod4)` opens the full
+rational quotient GO±(2n,q)/F_q^× for n ≥ 2 over odd fields. Use +1
+for split and −1 for nonsplit. The group order is 2|SO±(2n,q)|.
+The finite image O±(2n,q)/{±I} has index two and occupies the square
+multiplier branch.
+
+`PGOClassCatalog(2*n, wittSign, qMod4)` includes both multiplier
+branches and both relative determinant components. A filtered
+`ClassCatalog` view preserves the same native IDs. A scalar stabilizer
+of order s gives (q−1)/s GO classes over one PGO class. The projective
+class size is the GO class size divided by s. The `Lift` of each family
+keeps its GO replay ID and the complete rational marks, including
+very-even orientations. `ClassInfo` projects a supplied `GOJordanClass`
+directly.
+
+Character inputs are the free determinant starts k in marked orbit
+order. `QuadraticSigns` gives +1 for even starts and −1 for odd starts.
+The scalar condition determines the unreduced multiplier exponent
+
+```text
+omega = −(ScalarOffset(q) + ScalarWeights · k) / 2.
+```
+
+The offset includes the normalized negative space and spinor twist.
+The connected Clifford choices already account for the quadratic
+multiplier twist. In particular, shifting a unitary start by its torus
+period can change the selected lift. `ExpressionPage` keeps the
+dependent multiplier argument, weights and constant on each term.
+
+This nonsplit four-space example uses a determinant-reversing class at
+q = 9. Its two phases are x₁²/μ and μ/x₁², a pair of inverse tenth roots.
+
+```csharp
+using Chevie;
+
+var pgo = OrdinaryCharacterSelector.PGOEven(2, wittSign: -1, qMod4: 1);
+var row = pgo.Characters(limit: 100).Items.Single(r =>
+    r.Lift.Orthogonal.Positive?.Rank == 1 && r.Lift.Extension == GOExtension.Positive &&
+    r.Lift.Connected.Extension == GSOExtension.Marked &&
+    r.Orbits is [{ Sign: -1, Degree: 1 }] && r.QuadraticSigns[0] == 1);
+var column = pgo.ClassCatalog(MultiplierSquareClass.Nonsquare, determinantSign: -1)
+    .ClassTypes.Single(c => c.Class.ScalarOrder == 1 && c.Class.Lift.Primary is [{ Sign: -1 }]);
+var turns = new Dictionary<string, Rational> {
+    ["mu"] = new(1, 8), ["c"] = new(1, 16), ["x1"] = new(1, 80) };
+var point = pgo.Representative(row.Id, column.Id, 9, turns, [2]);
+var exact = pgo.Specialize(point);
+var z = Cyclotomic.RootOfUnity(10);
+Console.WriteLine(exact.Degree); // 82
+Console.WriteLine(point.MultiplierExponent); // -1
+Console.WriteLine(exact.Value == z + z.Conjugate()); // True
+```
+
+`Representative` copies the original inputs for immutable replay.
+`SpecializeLift` accepts an existing `GORepresentative` and checks
+triviality on the whole scalar center, including for zero traces.
+The [package example](examples/PGOSelection/Program.cs) also transports
+the rational scalar lift. Scaling by a sends μ to a²μ and c to ac.
+Nonsquare primaries scale with g, while square primaries describe g/c
+and stay fixed.
+
+The selector uses the named vector frame and the full GO engine.
+Counts accept arbitrary-precision odd prime powers on the declared
+residue. Marked inputs retain the characteristic bound 2⁵³−1 and
+each reduced cyclotomic conductor must fit Int32. The expansion
+budget applies before paging. Exact reference checks cover ranks 2–4
+in both Witt forms and both odd residues.
 
 ### Even SO classes and determinant orientation
 
@@ -1980,10 +2048,11 @@ the algorithm's arbitrary-rank domain.
 | Even-dimensional GSO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-gso-fixed-multiplier-classes) and [ordinary character catalogs](#even-dimensional-gso-character-catalogs), [ordinary values](#even-dimensional-gso-ordinary-values), exact term pages and marked pair replay | Both Witt forms, n ≥ 2 and an explicit odd residue. Square/nonsquare branches, proper labels, Clifford lifts and nonuniform returns are retained. Characteristic ≤ 2⁵³−1; reduced cyclotomic conductor ≤ Int32. |
 | Even-dimensional GO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-go-fixed-multiplier-classes), full component marks, exact counts, centralizers, class sizes and native replay | Both Witt forms, n ≥ 1 and an explicit odd residue. Counts are per one fixed multiplier. Proper/improper classes and even/odd quadratic returns are distinct. |
 | Even-dimensional GO characters at odd q | [Native Clifford catalogs](#even-dimensional-go-character-catalogs), [ordinary values](#even-dimensional-go-ordinary-values), exact degrees/counts, ordered GSO/SO restrictions and immutable pair replay with term pages | Both Witt forms, n ≥ 2, explicit odd residue. Multiplier lifts, determinant extensions and graph orbits remain distinct. |
+| Even-dimensional PGO at odd q | [Scalar-quotient classes, center-trivial characters and ordinary values](#even-dimensional-pgo-ordinary-values) with exact term pages and immutable replay | Both Witt forms, n ≥ 2. The full rational quotient includes both multiplier branches and both relative determinant components. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-PGO catalogs and values, SO ordinary
-selection in characteristic two, general tori, spin families and exceptional
+The finite images of O and SO, the proper adjoint orthogonal selector,
+SO ordinary selection in characteristic two, general tori, spin families and exceptional
 groups remain outside this ordinary-value coverage.
 The [unipotent tables](#tables-on-unipotent-classes)
 have separate coverage.

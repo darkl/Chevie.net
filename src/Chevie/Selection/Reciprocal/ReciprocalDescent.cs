@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Chevie;
 
 // selection/ReciprocalDescent.ts (MIT, PROVENANCE.md).
@@ -6,7 +8,28 @@ internal static class ReciprocalDescent
     internal sealed record Assignment(int[] Signs, LaurentPolynomial Multiplicity,
         (int Degree, int Sign, int Quadratic, int Required, LaurentPolynomial Available)[] Capacities);
 
-    internal static bool SameProfile(IReadOnlyList<ReciprocalOrbit> a, IReadOnlyList<ReciprocalOrbit> b) =>
+    // The parity assignment precedes the local symbols and Clifford choices
+    // in native order. Buffer only one consecutive decorated profile.
+    internal static IEnumerable<(T Lift, Assignment Parity)> AssignedLifts<T>(IEnumerable<T> source,
+        Func<T, IReadOnlyList<ReciprocalOrbit>> orbits, int residue)
+    {
+        using var reader = source.GetEnumerator();
+        var more = reader.MoveNext();
+        while (more)
+        {
+            var profile = orbits(reader.Current);
+            var group = new List<T>();
+            do
+            {
+                group.Add(reader.Current);
+                more = reader.MoveNext();
+            } while (more && SameProfile(profile, orbits(reader.Current)));
+            foreach (var parity in Assignments(profile, residue))
+                foreach (var lift in group) yield return (lift, parity);
+        }
+    }
+
+    private static bool SameProfile(IReadOnlyList<ReciprocalOrbit> a, IReadOnlyList<ReciprocalOrbit> b) =>
         a.Count == b.Count && a.Zip(b).All(p => Same(p.First, p.Second));
 
     private static bool Same(ReciprocalOrbit a, ReciprocalOrbit b) =>
@@ -58,7 +81,18 @@ internal static class ReciprocalDescent
         return parity.IsEven;
     }
 
-    internal static void ValidateParity(IReadOnlyList<int> signs, IReadOnlyList<System.Numerics.BigInteger> digits,
+    internal static BigInteger MultiplierExponent(BigInteger q, IReadOnlyList<BigInteger> digits,
+        IReadOnlyList<int> signs, IReadOnlyList<int> weights, LaurentPolynomial constant)
+    {
+        ValidateParity(signs, digits, nameof(digits));
+        var numerator = constant.Evaluate(q);
+        for (var i = 0; i < digits.Count; i++) numerator -= new Rational(weights[i] * digits[i]);
+        if (!numerator.IsInteger || !numerator.Numerator.IsEven)
+            throw new ArgumentException("No center-trivial multiplier on the supplied starts.", nameof(digits));
+        return numerator.Numerator / 2;
+    }
+
+    internal static void ValidateParity(IReadOnlyList<int> signs, IReadOnlyList<BigInteger> digits,
         string parameter)
     {
         ArgumentNullException.ThrowIfNull(digits, parameter);

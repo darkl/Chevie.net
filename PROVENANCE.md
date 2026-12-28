@@ -5,6 +5,27 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Full rational PGO in even dimension
+
+The odd-field class and character catalogs follow MIT
+[TsChevie 0aff9a3](https://github.com/darkl/TsChevie/tree/0aff9a341c1a38decd51762a39ba7b89f8077a5a/src/unipotent/class-functions).
+The primary sources are `catalogs/orthogonal/GOClassRecords.ts`,
+`selection/orthogonal/{Characters,Similitudes,Values}.ts`,
+`selection/ReciprocalDescent.ts` and
+`irreducible/gso/projective/{ProjectiveOrthogonalDescent,PGOCharacterExpression}.ts`.
+The projective selector reuses GO lift profiles, rational marks and
+ordinary traces. The reciprocal parity pools and dependent exponent
+calculation are shared with PGSp.
+
+`eng/oracles/pgo-selection.mjs` records the native row and column
+order, projection to GO IDs, polynomial metadata, exact argument trees,
+multiplier equations and marked values under rational scalar transport.
+The test generator reads the pinned source via its public selector and
+class catalog. The four-dimensional independent checks use the
+PGL₂(q) wreath product in split type and PGL₂(q²) extended by the
+field involution in nonsplit type. The orthogonal and MIT attribution
+below also applies to the underlying GO calculations.
+
 ## Even-dimensional GO ordinary values
 
 The value localization uses MIT
