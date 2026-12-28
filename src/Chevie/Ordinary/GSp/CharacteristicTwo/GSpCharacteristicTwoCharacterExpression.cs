@@ -46,8 +46,14 @@ public sealed class GSpCharacteristicTwoCharacterExpression
     internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) SpecializeValidated(GSpCharacteristicTwoPoint point)
     {
         point.RequireScope(Character, Class);
+        return SpecializeTerms(Degree, Terms, point);
+    }
+
+    internal static (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) SpecializeTerms(
+        LaurentPolynomial degree, IReadOnlyList<GSpCharacterTerm> terms, GSpCharacteristicTwoPoint point)
+    {
         var phases = new CharacterPhases(point.FieldSize);
-        return phases.Sum(Degree, Terms.Select(term =>
+        return phases.Sum(degree, terms.Select(term =>
         {
             var turn = Rational.Zero;
             for (var i = 0; i < term.Arguments.Count; i++)

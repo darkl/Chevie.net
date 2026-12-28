@@ -5,9 +5,13 @@ namespace Chevie;
 internal static class GSpCharacteristicTwoArguments
 {
     internal static (LaurentPolynomial Degree, IReadOnlyList<GSpCharacterTerm> Terms) Expand(
-        GSpCharacteristicTwoCharacterFamily row, GSpCharacteristicTwoJordanClass label, int budget)
+        GSpCharacteristicTwoCharacterFamily row, GSpCharacteristicTwoJordanClass label, int budget) =>
+        Expand(row.Isometry, label, budget, includeMultiplier: true);
+
+    internal static (LaurentPolynomial Degree, IReadOnlyList<GSpCharacterTerm> Terms) Expand(
+        SpCharacteristicTwoCharacterFamily row, GSpCharacteristicTwoJordanClass label, int budget, bool includeMultiplier)
     {
-        var (factors, residual, sign) = SpCharacteristicTwoCharacterExpression.Domain(row.Isometry, label.IsometryClass, budget);
+        var (factors, residual, sign) = SpCharacteristicTwoCharacterExpression.Domain(row, label.IsometryClass, budget);
         var names = label.IsometryClass.Primary.Select((p, i) => (p.Orbit, Block: label.Primary[i]))
             .ToDictionary(p => p.Orbit, p => p.Block, StringComparer.Ordinal);
         var collector = new GSpTermCollector(budget, sort: true);
@@ -18,6 +22,7 @@ internal static class GSpCharacteristicTwoArguments
             var arguments = GSpArguments.Determinants(factors, cycles, point, CharacterArguments.One, label.Multiplier,
                 (value, power) => CharacterArguments.Frobenius(value, power,
                     name => label.Primary.FirstOrDefault(p => p.Name == name), label.Multiplier));
+            if (!includeMultiplier) Array.Resize(ref arguments, arguments.Length - 1);
             collector.Add(term.Coefficient * weight, arguments, []);
         });
         return (degree, collector.Terms());

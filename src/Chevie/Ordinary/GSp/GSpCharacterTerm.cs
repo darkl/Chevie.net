@@ -10,7 +10,7 @@ public sealed class GSpCharacterTerm
 {
     /// <summary>Exact polynomial coefficient in the selected field branch.</summary>
     public LaurentPolynomial Coefficient { get; }
-    /// <summary>Arguments in free determinant order, followed by the multiplier argument.</summary>
+    /// <summary>Arguments in free determinant order. GSp includes the multiplier last; characteristic-two quotient selectors omit it.</summary>
     public IReadOnlyList<CharacterArgument> Arguments { get; }
     /// <summary>Fixed quadratic and scalar-root powers, retained separately from the free marks.</summary>
     public IReadOnlyList<GSpCharacterPower> Powers { get; }

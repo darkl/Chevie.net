@@ -16,6 +16,8 @@ public sealed partial class GSpCharacteristicTwoCharacterSelector
     private readonly FamilyStream<GSpCharacteristicTwoCharacterFamily> rows;
     private readonly FamilyStream<GSpCharacteristicTwoClassFamily> columns;
     private readonly string rowPrefix, columnPrefix;
+    internal IEnumerable<GSpCharacteristicTwoCharacterFamily> Families => rows.Replay();
+    internal IEnumerable<GSpCharacteristicTwoClassFamily> ClassFamilies => columns.Replay();
     /// <summary>Fixed-multiplier class catalog; its counts are per one multiplier.</summary>
     public GSpCharacteristicTwoClassCatalog ClassCatalog { get; }
     /// <summary>Symplectic rank n.</summary>

@@ -5,6 +5,33 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Characteristic-two symplectic quotients
+
+PSp/PGSp catalogs, native identities and quotient value charts follow MIT
+[TsChevie 6d3df4df](https://github.com/darkl/TsChevie/tree/6d3df4df1cd40eef374df9e6bed78001a53e66ed/src/unipotent/class-functions):
+`selection/symplectic/{Characters,Classes,Values}.ts`,
+`ProjectiveSymplecticJordanCatalog.ts` and
+`ProjectiveSymplecticJordanData.ts`. At even q the rational Sp
+scalar kernel and residual scalar stabilizers are trivial. PGSp uses
+the unique multiplier-root normalization and center-trivial GSp
+extension. C# reuses the existing characteristic-two Sp/GSp catalogs,
+Fourier/Green coefficients, formal arguments and exact phase engine.
+
+`eng/oracles/symplectic-characteristic-two-quotients.mjs` reuses
+compatible marked-profile selections from the GSp fixture and queries
+both quotient APIs directly at the pinned source. It records 956
+symbolic pairs, 3,155 ordered term windows and 2,929 exact marked values,
+including correctly transported scalar lifts. Catalogs cover ranks one
+through four.
+
+Independent tests enumerate the 585 projective lines over
+F8=F2[alpha]/(alpha³+alpha+1). The long-root-parabolic W(C2) parameters
+(1|1) and (11|) identify symbols (0,2|1) and (1,2|0) before checking
+values. Fixed and adjacent-image counts recover the degree-324 and
+degree-260 constituents, their transvection and regular split values,
+and the exact scalar-character normalization. This finite geometry is
+test-only and performs no root search or discrete logarithm.
+
 ## Characteristic-two GSp catalogs and ordinary values
 
 The exact oracle is MIT

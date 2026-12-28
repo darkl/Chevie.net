@@ -222,6 +222,33 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Characteristic-two PSp and PGSp
+
+Alpha.95 pins TsChevie `6d3df4df1cd40eef374df9e6bed78001a53e66ed`.
+Both native quotient catalogs are compared through rank four, including
+IDs, free moduli, symbols, scalar orders and exact multiplicities and
+centralizers. The fixture checks 956 exact symbolic pairs, 3,155 ordered
+term windows and 2,929 marked values. Source values are queried directly;
+compatible GSp profile selections supply the marked input samples.
+PGSp samples include scalar-transported lifts and normalized lifts
+yielding the same exact value.
+
+Independent rank-two geometry counts all 585 F8 lines, with explicit
+long-root-parabolic symbol identification. Fixed/adjacent counts give
+(36,36) on a transvection and (2,1) on the marked split semisimple class,
+for ordered degrees (324,260). GSp scalar twists verify multiplier
+exponent four, the factor ζ7³ at mu=alpha⁶, and degree times ζ7⁶ after
+squaring the scalar-transvection lift. Further checks cover class mass,
+degree-square sums, arbitrary-precision field counts, immutable replay,
+wrong quotient/rank/side and original-chart guards, and zero values.
+
+Focused source and fresh installed-package checks, alpha.94 API and
+parameter-name compatibility, and eleven package-only examples cover
+the public entry points. Original exact fixtures remain unchanged.
+The algorithm is arbitrary rank; independent geometric coverage is
+finite. Complete-expansion budgets and Int32 reduced cyclotomic
+conductors are explicit. No runtime oracle is used.
+
 ## Characteristic-two GSp catalogs and values
 
 Alpha.94 pins TypeScript `6d3df4df1cd40eef374df9e6bed78001a53e66ed`.
