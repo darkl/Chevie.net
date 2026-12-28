@@ -12,10 +12,8 @@ export DOTNET_PROCESSOR_COUNT="${DOTNET_PROCESSOR_COUNT:-1}"
 "$dotnet_command" test tests/Chevie.Tests -c Release -m:1 -nr:false -p:UseSharedCompilation=false \
   -p:UsePackedChevie=true -p:RestoreAdditionalProjectSources="$artifacts_path" \
   -p:RestorePackagesPath="$package_cache"
-"$dotnet_command" run --project examples/QuickStart -c Release \
-  -p:RestoreAdditionalProjectSources="$artifacts_path" -p:RestorePackagesPath="$package_cache" \
-  -p:UseSharedCompilation=false
-
-"$dotnet_command" run --project examples/GSpClasses -c Release \
-  -p:RestoreAdditionalProjectSources="$artifacts_path" -p:RestorePackagesPath="$package_cache" \
-  -p:UseSharedCompilation=false
+for example_name in QuickStart GSpClasses GSpCharacters; do
+  "$dotnet_command" run --project "examples/$example_name" -c Release \
+    -p:RestoreAdditionalProjectSources="$artifacts_path" -p:RestorePackagesPath="$package_cache" \
+    -p:UseSharedCompilation=false
+done

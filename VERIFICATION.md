@@ -3,7 +3,7 @@
 Run `bash eng/verify.sh` with the .NET 10 SDK. The script runs the source
 tests, packs the library, installs it into a fresh cache and repeats the
 tests against that package. It then runs the package-only QuickStart
-and GSp catalog examples.
+and GSp class/character catalog examples.
 [GitHub Actions](.github/workflows/ci.yml) runs the same script.
 
 | Checkpoint | Verified behavior |
@@ -221,6 +221,40 @@ Four additional marked points check q = 3¹⁰⁰, 3¹⁰¹ and
 Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
+
+## GSp ordinary character catalog
+
+Build TsChevie at `99d9c70a6a9c1b2b37bf02191a5955286cb2b61e`
+and regenerate the exact metadata through its public selector:
+
+```sh
+node eng/oracles/gsp-characters.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~GSpCharacterTests'
+```
+
+There are 648 coefficient/metadata records across the q modulo four
+branches 1 and 3. Ranks 1–3 are complete; rank 4 retains every
+fixed-only family, nonuniform negative symbols and a deterministic
+sample of mixed profiles. The complete family counts in ranks 1–4
+are 6, 32, 134 and 516. Tests compare exact degrees, multiplicities,
+input moduli, scalar offsets, relation powers, capacities, symbol
+marks and native replay IDs. Numeric count checks at 3, 5, 7, 9,
+25 and 27 use exact integers.
+
+Independent regressions group the GL(2,q) irreducibles into their
+four degree families. Polynomial degree-square sums equal |GSp|
+through rank three, and total multiplicities agree with the two
+fixed-multiplier class inventories. Metadata retains the multiplier
+generator relation powers. Mark validation distinguishes full free
+orbits from the fixed quadratic-plane series and rejects stale branch IDs.
+Counts and parameter predicates also check q = 3^100.
+
+The alpha.86 focused filter additionally covers the previous GSp
+class catalog, Sp reciprocal/Levi/specialization paths and even-SO
+character and selector degrees. Package API validation uses alpha.85
+as its compatibility baseline. The package-only
+`examples/GSpCharacters` reproduces its README output; ordinary
+GSp value localization remains outside this checkpoint.
 
 ## Fixed-multiplier GSp Jordan catalogs
 

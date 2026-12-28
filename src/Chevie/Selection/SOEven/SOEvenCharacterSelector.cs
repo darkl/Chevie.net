@@ -62,18 +62,9 @@ public sealed class SOEvenCharacterSelector
     private SOEvenClassFamily Column(string id) => columns.Lookup(id, columnPrefix, static c => c.Id);
 
     /// <summary>Tests the odd prime-power and residue condition. Non-prime-powers are rejected.</summary>
-    public bool Admits(BigInteger fieldSize)
-    {
-        var field = PrimePower.Validate(fieldSize);
-        return !field.Characteristic.IsEven && fieldSize % 4 == QMod4;
-    }
+    public bool Admits(BigInteger fieldSize) => SelectorFields.AdmitsOddResidue(fieldSize, QMod4);
 
-    internal static void CheckField(BigInteger fieldSize, int residue)
-    {
-        ReciprocalFamilySelector.ValidateField(fieldSize);
-        if (fieldSize % 4 != residue)
-            throw new ArgumentOutOfRangeException(nameof(fieldSize), "The field is outside the selected residue branch.");
-    }
+    internal static void CheckField(BigInteger fieldSize, int residue) => SelectorFields.OddResidue(fieldSize, residue);
 
     /// <summary>Counts a selected family at an arbitrary-precision field size on this branch.</summary>
     /// <param name="id">Either a character or a class ID from this selector.</param>

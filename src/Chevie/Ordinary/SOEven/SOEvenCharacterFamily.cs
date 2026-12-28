@@ -60,23 +60,9 @@ public sealed class SOEvenCharacterFamily : ReciprocalFamily
 
     private LaurentPolynomial ComputeDegree()
     {
-        var q = LaurentPolynomial.Variable;
-        var order = OrthogonalBlockChoice.FactorOrder(Dimension / 2, WittSign);
-        var numerator = order * q.Pow(-order.Valuation);
-        var denominator = LaurentPolynomial.One;
-        foreach (var core in new[] { Positive, Negative }.OfType<SOEvenFixedCharacter>())
-        {
-            var local = OrthogonalBlockChoice.FactorOrder(core.Rank, core.WittSign);
-            denominator *= local * q.Pow(-local.Valuation);
-            numerator *= core.Degree;
-        }
-        foreach (var f in Factors)
-        {
-            numerator *= TypeACharacterExpansion.CharacterDegree(f.Multiplicity, f.Sign == -1,
-                [(1, f.Partition)]).Substitute(q.Pow(f.Degree));
-            for (var i = 1; i <= f.Multiplicity; i++)
-                denominator *= q.Pow(checked(f.Degree * i)) - SpTorusPoints.ReturnSign(f.Sign, i);
-        }
-        return numerator.DivideExact(denominator) * new Rational(1, ConnectedLabelStabilizerOrder);
+        var cores = new[] { Positive, Negative }.OfType<SOEvenFixedCharacter>()
+            .Select(core => (OrthogonalBlockChoice.FactorOrder(core.Rank, core.WittSign), core.Degree));
+        return JordanDegree.Compute(OrthogonalBlockChoice.FactorOrder(Dimension / 2, WittSign),
+            cores, Factors, ConnectedLabelStabilizerOrder);
     }
 }

@@ -5,6 +5,32 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Odd-field GSp ordinary character families
+
+The character catalog follows [TsChevie at 99d9c70a](https://github.com/darkl/TsChevie/tree/99d9c70a6a9c1b2b37bf02191a5955286cb2b61e/src/unipotent/class-functions)
+(MIT, copyright 2026 Elad Zelingher, see [LICENSE](LICENSE)).
+`selection/symplectic/Characters.ts`, `Reciprocal.ts` and
+`irreducible/spin-catalog/rows/Spectra.ts` supply the actual family
+order, graph-orbit symbols and multiplier-twist stabilizers.
+`irreducible/even-symplectic/DualCharacterDomain.ts` supplies the
+scalar offset, free weights and unitary multiplier-generator relations.
+
+Generic degrees use the prime-to-p Jordan product in
+`SymplecticCharacterExpression.ts`. The C# implementation shares
+that product with the even-SO degree provider and uses the existing
+Sp residual Fourier row and orthogonal unipotent degrees. The regular
+embedding stabilizer convention is the one cited in the source's
+`odd-symplectic/SimilitudeSeries.ts`: Li,
+[arXiv:2005.03916, Remark 2.4](https://arxiv.org/abs/2005.03916).
+
+`eng/oracles/gsp-characters.mjs` obtains IDs and metadata from the
+public ordinary selector and reads exact degrees at the identity.
+It records complete ranks 1–3 and selected rank-four profiles on
+both odd residue branches. Independent tests use the GL(2,q)
+degree classification, fixed-multiplier class counts and exact
+degree-square mass identities. No ordinary value table or runtime
+TypeScript oracle is embedded.
+
 ## Odd-characteristic fixed-multiplier GSp classes
 
 The catalog follows [TsChevie at 99d9c70a](https://github.com/darkl/TsChevie/tree/99d9c70a6a9c1b2b37bf02191a5955286cb2b61e/src/unipotent/class-functions)

@@ -36,31 +36,36 @@ public sealed class ReciprocalCharacterFamily : ReciprocalFamily
         (Positive, Negative) = (positive, negative);
 }
 
+internal sealed record ReciprocalRow(ReciprocalProfile Profile, ReciprocalSymbol Positive, ReciprocalSymbol? Negative);
+
 // TsChevie reciprocalRows, fixedLabels and markedSymbol (MIT, see PROVENANCE.md).
 internal static class ReciprocalSymbols
 {
     internal static IEnumerable<ReciprocalCharacterFamily> Rows(int rank, bool symplectic, Func<int, string, string> id)
     {
-        var cache = new Dictionary<(int Rank, bool Even), ReciprocalSymbol[]>();
         var index = 0;
+        foreach (var row in Profiles(rank, symplectic))
+        {
+            var label = row.Positive.Label;
+            if (row.Negative != null) label += " −1 " + row.Negative.Label;
+            if (row.Profile.Shape.Length != 0) label += " " + row.Profile.Shape;
+            yield return new(id(index++, label), label, row.Profile, row.Positive, row.Negative);
+        }
+    }
+
+    internal static IEnumerable<ReciprocalRow> Profiles(int rank, bool symplectic, bool restoreNegativeOrder = true)
+    {
+        var cache = new Dictionary<(int Rank, bool Even), ReciprocalSymbol[]>();
         for (var fixedRank = 0; fixedRank <= rank; fixedRank++)
         foreach (var profile in ReciprocalProfile.Enumerate(rank - fixedRank, 'k'))
         for (var b = 0; b <= fixedRank; b++)
         foreach (var negative in b == 0 ? new ReciprocalSymbol?[] { null } : Fixed(b, symplectic))
         foreach (var positive in Fixed(fixedRank - b, false))
         {
-            yield return Row(negative);
-            // Only the disconnected orthogonal centralizer restores the second order.
-            if (symplectic && negative != null && !negative.Upper.SequenceEqual(negative.Lower))
-                yield return Row(new(b, negative.Index, negative.Lower.ToArray(), negative.Upper.ToArray()));
-
-            ReciprocalCharacterFamily Row(ReciprocalSymbol? second)
-            {
-                var label = positive.Label;
-                if (second != null) label += " −1 " + second.Label;
-                if (profile.Shape.Length != 0) label += " " + profile.Shape;
-                return new(id(index++, label), label, profile, positive, second);
-            }
+            yield return new(profile, positive, negative);
+            // Sp retains both ordered constituents. GSp retains the one graph orbit.
+            if (restoreNegativeOrder && symplectic && negative != null && !negative.Upper.SequenceEqual(negative.Lower))
+                yield return new(profile, positive, new(b, negative.Index, negative.Lower.ToArray(), negative.Upper.ToArray()));
         }
 
         ReciprocalSymbol[] Fixed(int r, bool even)

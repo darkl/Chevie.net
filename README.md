@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.85 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.86 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -456,8 +456,87 @@ The catalog works at arbitrary rank over odd prime powers. Exact
 ordered fixtures cover every profile in ranks 1–3, counts in rank 4,
 and mixed profiles in rank 8, including nonprime fields. The
 [package-only example](examples/GSpClasses/Program.cs) is runnable after
-building the package. GSp ordinary character catalogs and symbolic
-evaluation remain subsequent layers.
+building the package. The [ordinary character catalog](#gsp-ordinary-character-catalogs)
+supplies dual families and degrees; value localization remains a subsequent layer.
+
+### GSp ordinary character catalogs
+
+`OrdinaryCharacterSelector.GSp(n, qMod4)` opens the actual ordinary
+irreducible families of GSp(2n, q) in odd characteristic. Choose the
+field residue 1 or 3 modulo four. The standalone
+`GSpCharacterCatalog(2 * n, qMod4)` uses the vector dimension.
+Both expose native character pages and exact replay IDs.
+
+Each family records `PositiveSymbol`, `NegativeSymbol`, the negative
+Witt form and degeneracy, free determinant orbits, and `Inputs`.
+The final input is the multiplier character `omega`.
+`TwistStabilizer` counts multiplier twists fixing the row. Its value
+is two for a nondegenerate negative symbol and one otherwise. Thus
+omega has modulus (q−1)/2 or q−1, respectively. The two ordered Sp
+constituents of a split restriction belong to one GSp family.
+
+```csharp
+using Chevie;
+
+var gl2 = OrdinaryCharacterSelector.GSp(1, qMod4: 3);
+var first = gl2.Characters(limit: 2).Items;
+gl2.ValidateParameters(first[1].Id, 7, [1, 0]);
+Console.WriteLine(first[0].Degree.Evaluate(7));
+Console.WriteLine(gl2.Multiplicity(first[0].Id, 7));
+Console.WriteLine(first[1].MultiplierPowers[0]);
+
+var plane = gl2.Characters().Items.Last();
+Console.WriteLine(plane.TwistStabilizer);
+Console.WriteLine(plane.Inputs.Single().Modulus.Evaluate(7));
+
+var gsp4 = OrdinaryCharacterSelector.GSp(2, qMod4: 3);
+var fork = gsp4.Characters(limit: 1000).Items.Single(row =>
+    row.NegativeSymbol?.Rank == 2 && row.NegativeIsDegenerate);
+Console.WriteLine(gsp4.CharacterCount(3));
+Console.WriteLine(fork.TwistStabilizer);
+Console.WriteLine(fork.Degree);
+// 8
+// 12
+// 1
+// 2
+// 3
+// 38
+// 1
+// q^3 + q
+```
+
+`Degree` is the positive ordinary degree as an exact rational
+polynomial in q. `Multiplicity` counts members of the family,
+including free-orbit assignments and multiplier twists.
+`CharacterCount(q)` sums all families. It agrees with (q−1)/2 times
+the sum of the two [fixed-multiplier class counts](#gsp-fixed-multiplier-jordan-catalogs).
+Count comparisons include the nonprime fields 9, 25 and 27.
+
+The free coordinates and omega form a coupled character group.
+For a unitary primary of size m, raising its generator to q^d+1
+gives omega^m; `MultiplierPowers` records m. The scalar-center
+exponent is `ScalarOffset + ScalarWeights · k + 2b`, where b is
+the omega exponent. Preserve these relations when transporting marks.
+
+`ValidateParameters(id, q, exponents)` takes unreduced integer
+exponents in `Inputs` order. It checks the field branch, full
+reciprocal periods and disjointness. Trivial or isolated quadratic
+degree-one coordinates use the fixed-symbol series. Counting and
+mark validation use arbitrary-precision field sizes without a
+cyclotomic conductor limit.
+
+`Character(id)` replays a row in the same rank and residue branch.
+Changing the branch changes its ID, even when the polynomial degree
+agrees. Native comma-separated GSp labels coexist with the established
+Sp labels and IDs. `ClassCatalog(squareClass, multiplier)` opens the
+existing class catalog in the same dimension. GSp value localization
+on those classes is the next layer; this API currently exposes
+character metadata, degrees and parameter validation.
+
+Run the [package-only character example](examples/GSpCharacters/Program.cs)
+after building the package. Exact fixtures cover complete catalogs
+through rank three and selected rank-four families in both odd
+residue branches, with field sizes 3, 5, 7, 9, 25 and 27.
 
 ### Odd SO character values
 
@@ -747,12 +826,13 @@ the algorithm's arbitrary-rank domain.
 | GL and GU | Primary family pages, exact counts, [term pages](#paging-symbolic-terms) and [marked values](#exact-gl-and-gu-values) | Explicit GL or GU dimension. Marked values require characteristic ≤ 2⁵³ − 1. |
 | Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
 | Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
+| GSp in odd characteristic | [Ordinary character catalogs](#gsp-ordinary-character-catalogs), exact degrees, multiplier stabilizers and [fixed-multiplier Jordan classes](#gsp-fixed-multiplier-jordan-catalogs) | Arbitrary rank n ≥ 1; explicit odd field residue. Ordinary value localization remains open. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-Ordinary irreducible selection for general tori, symplectic similitudes
-and quotients, Sp and SO in characteristic two, spin families and
-exceptional groups remains outside this coverage.
+Ordinary value localization for GSp, selection for general tori and
+symplectic quotients, Sp and SO in characteristic two, spin families and
+exceptional groups remain outside this coverage.
 The [unipotent tables](#tables-on-unipotent-classes)
 have separate coverage.
 
@@ -2570,11 +2650,11 @@ selector transport have separate source folders.
 | --- | --- |
 | `Classes/Sp`, `Classes/GSp`, `Classes/SOOdd`, `Classes/SOEven` | Supplied Jordan profiles, rational labels and group-specific torus facades |
 | `Classes/Tori` | Shared torus charts, signed-cycle matching and local Sp/type-A Green providers |
-| `Ordinary/Sp`, `Ordinary/SOOdd`, `Ordinary/SOEven` | Ordinary series, localized Fourier/Jordan terms and group-specific value APIs |
-| `Ordinary` | Shared determinant collection, exact phase pairing and symbol Fourier machinery |
+| `Ordinary/Sp`, `Ordinary/GSp`, `Ordinary/SOOdd`, `Ordinary/SOEven` | Ordinary series, localized Fourier/Jordan terms and group-specific value APIs |
+| `Ordinary` | Shared Jordan degrees, determinant collection, exact phase pairing and symbol Fourier machinery |
 | `Selection` | Family identity encoding, lazy streams, term windows, phase snapshots and typed selector bindings |
 
-GL, GU, Sp and SO selectors share the native versioned group-key and
+GL, GU, Sp, GSp and SO selectors share the native versioned group-key and
 family-suffix encoding. Fixed field branches remain part of their
 existing scopes. Determinant presentations retain their separate
 central-lattice ID conventions. Existing exact fixtures check replay
@@ -2588,8 +2668,9 @@ API names keep their existing group conventions.
 
 The classical coverage table distinguishes ordinary evaluation from
 unipotent tables. GSp has Green and unipotent table factories and an
-odd-characteristic fixed-multiplier Jordan catalog. Ordinary GSp character catalogs and
-localization on these class inputs remain separate layers.
+odd-characteristic fixed-multiplier Jordan catalog. GSp character catalogs
+expose exact degrees and multiplier twists; localization on these class inputs remains
+a separate layer.
 
 ## Acknowledgments
 
