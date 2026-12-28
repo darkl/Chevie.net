@@ -41,7 +41,7 @@ public sealed class PGSpCharacterFamily
     public LaurentPolynomial Degree => Lift.Degree;
 
     internal PGSpCharacterFamily(FamilyIdentity identity, int index, GSpCharacterFamily lift,
-        PGSpFamilies.Assignment assignment, int solution)
+        ReciprocalDescent.Assignment assignment, int solution)
     {
         (Lift, MultiplierSolution, Multiplicity) = (lift, solution, assignment.Multiplicity);
         QuadraticSigns = Array.AsReadOnly(assignment.Signs);
@@ -56,13 +56,10 @@ public sealed class PGSpCharacterFamily
 
     internal BigInteger Omega(BigInteger q, IReadOnlyList<BigInteger> digits)
     {
-        ArgumentNullException.ThrowIfNull(digits);
-        if (digits.Count != Orbits.Count) throw new ArgumentException("Supply every free determinant start.", nameof(digits));
+        ReciprocalDescent.ValidateParity(QuadraticSigns, digits, nameof(digits));
         var numerator = MultiplierConstant.Evaluate(q);
         for (var i = 0; i < digits.Count; i++)
         {
-            if (digits[i].IsEven != (QuadraticSigns[i] == 1))
-                throw new ArgumentException("A determinant start has a different parity mark.", nameof(digits));
             numerator -= new Rational(ScalarWeights[i] * digits[i]);
         }
         var omega = numerator * new Rational(1, 2);

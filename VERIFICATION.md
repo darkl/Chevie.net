@@ -3,7 +3,7 @@
 Run `bash eng/verify.sh` with the .NET 10 SDK. The script runs the source
 tests, packs the library, installs it into a fresh cache and repeats the
 tests against that package. It then runs the package-only QuickStart
-and the GSp and PGSp class, character, ordinary value and selector examples.
+and the GSp, PGSp and PSp class, character, ordinary value and selector examples.
 [GitHub Actions](.github/workflows/ci.yml) runs the same script.
 
 | Checkpoint | Verified behavior |
@@ -221,6 +221,37 @@ Four additional marked points check q = 3¹⁰⁰, 3¹⁰¹ and
 Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
+
+## Finite-image PSp ordinary values
+
+The alpha.91 PSp selector uses the fixed TypeScript source
+`3cf1acbf5edd7231241c4f4b31bf71f9d9eaf7a6`. Exact fixtures preserve
+complete ordered metadata in ranks one through three on both odd
+residues, with selected rank-four mixed nonuniform values. Tests
+compare coefficients, ordered determinant arguments, fixed quadratic
+powers, Gauss normalizations, replay IDs, term windows and exact
+cyclotomic radical values. These are coefficient comparisons, independent
+of the finite-field specializations also recorded in the fixture.
+
+Independent checks use the A4, A5, PSL(2,7) and A6 degree and class-size
+lists, rank-two degree/class mass identities, exceptional ordered
+quadratic values and the existing nonuniform Sp unipotent evaluator.
+Rank-four tests retain a nonzero mixed negative-factor correction
+on both residues. Invalid parity, signed return, full orbit, named-input
+and scalar-stratum marks are rejected, including for zero expressions.
+Immutable replay is scoped to the rank and field residue.
+
+Counts and low-conductor marked values are checked at q = 3¹⁰⁰;
+rank-twenty prefix pages require no ordinary value expansion. The
+specialization characteristic is at most 2⁵³−1, while extension sizes
+are arbitrary precision. The original Sp supplied-class API keeps
+its documented q bound; this PSp route uses its shared exact arithmetic
+after native field and orbit validation.
+
+Focused source and fresh installed-package tests cover the affected
+Sp/GSp/PGSp/PSp entry points. API and parameter-name compatibility use
+alpha.90. The seven package-only examples include PSp(2,9). No new
+runtime fixture lookup or finite-field coordinate algorithm is used.
 
 ## GSp/PGSp specialization cleanup
 

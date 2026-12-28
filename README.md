@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.90 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.91 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -664,8 +664,9 @@ The [package-only selector example](examples/GSpSelection/Program.cs)
 reproduces the output above. Exact metadata fixtures are complete
 through rank three on both odd residues; selected values include mixed
 and nonuniform cases through rank five. The adjoint PGSp selector below
-retains scalar-action strata and center descent. Finite-image PSp remains
-a separate ordinary variant. The existing `GreenTable.PSp` and `UnipotentValues.PSp` continue to use
+retains scalar-action strata and center descent. The
+[finite-image PSp selector](#finite-image-psp-ordinary-values) retains
+individual Sp marks under scalar negation. The existing `GreenTable.PSp` and `UnipotentValues.PSp` continue to use
 the [adjoint PGSp convention](#adjoint-psp-in-odd-characteristic).
 
 ### Adjoint PGSp ordinary values
@@ -745,6 +746,87 @@ conductors fitting Int32. Exact fixtures cover complete native catalogs
 through rank three and a nonzero nonuniform correction in rank four,
 including fields 9, 25 and 27. Canonical profiles and immutable supplied
 lifts do not construct finite-field coordinates or matrix representatives.
+
+### Finite-image PSp ordinary values
+
+`OrdinaryCharacterSelector.PSp(n, qMod4)` opens the finite image
+PSp(2n,q) = Sp(2n,q)/{±I} for odd q, of order |Sp|/2.
+This is the index-two subgroup of the rational adjoint PGSp(2n,q).
+The existing `GreenTable.PSp` and `UnipotentValues.PSp` factories
+continue to use their documented adjoint PGSp convention.
+
+`Classes` retains each individual rational Sp label and chooses a
+canonical decorated lift modulo scalar negation. Root exchange acts
+on the entire fixed-space tuple. `ScalarOrder` is two precisely when
+negation preserves the complete primary partitions and those individual
+labels. Its centralizer is ScalarOrder·|C_Sp(lift)|/2; its class size
+is the Sp lift class size divided by ScalarOrder. A nonsquare
+similitude does not fuse the PSp rational labels.
+
+`Characters` keeps the ordered negative beta sets and the exact
+parity of every free determinant start. The scalar offset plus the
+partition-size-weighted sum of these starts is even. No multiplier
+character is supplied. Both ordered constituents survive when their
+central sign is trivial. The degree is that of one individual Sp
+irreducible, including the negative-factor component index.
+
+`Expression` reuses the individual Sp evaluator, including both
+nonuniform dual factors. Its `Terms` have coefficient
+RationalPart + G·GaussCoefficient, where G is √q for q ≡ 1 and i√q
+for q ≡ 3 modulo four. Fixed quadratic powers and native term order
+are retained. `ExpressionPage` windows the complete expression;
+`maximumTerms` bounds its full expansion. `Specialize` returns
+an exact `CyclotomicRadicalValue` and checks the decorated scalar
+stratum even when all terms vanish.
+
+This example uses PSp(2,9) = PSL(2,9), isomorphic to A6.
+The Steinberg value on a regular nonsplit torus is −1.
+
+```csharp
+using Chevie;
+
+var selector = OrdinaryCharacterSelector.PSp(1, qMod4: 1);
+Console.WriteLine(selector.GroupOrder.Evaluate(9));
+Console.WriteLine(selector.ClassCount(9));
+var row = selector.Characters(limit: 100).Items.Single(r => r.Orbits.Count == 0 &&
+    r.NegativeSymbol == null && r.Degree.Evaluate(9) == 9);
+var column = selector.Classes(limit: 100).Items.Single(c =>
+    c.Orbits is [{ Degree: 1, Sign: -1 }] && c.ScalarOrder == 1);
+var point = selector.Representative(row.Id, column.Id, 9,
+    new Dictionary<string, Rational> { ["x1"] = new(1, 10) }, []);
+var value = OrdinaryCharacterSelector.PSp(1, qMod4: 1).Specialize(point);
+Console.WriteLine(value.Value.Constant);
+var negated = selector.Specialize(row.Id, column.Id, 9,
+    new Dictionary<string, Rational> { ["x1"] = new(3, 5) }, []);
+Console.WriteLine(value.Value.Equals(negated.Value));
+// 360
+// 7
+// -1
+// True
+```
+
+After packing into `artifacts`, run the
+[package-only example](examples/PSpSelection/Program.cs) from the repository root:
+
+```sh
+dotnet run --project examples/PSpSelection -c Release \
+  -p:RestoreAdditionalProjectSources="$PWD/artifacts"
+```
+
+The example uses only the installed package. An immutable `Representative` copies
+the marked inputs and replays in an identically scoped selector.
+For rooted tuples fixed by exchange, scalar negation transports every
+free class turn by 1/2 within that chart. Other tuples are first
+normalized to their canonical rooted lift.
+
+The algorithms accept arbitrary positive rank and arbitrary-precision
+odd field sizes for counts. Marked specialization accepts characteristic
+at most 2⁵³−1, independently of extension size; reduced cyclotomic
+conductors must fit Int32. Exact source fixtures cover complete
+catalogs through rank three on both residues, selected rank-four
+mixed nonuniform values, term pages and nonprime fields. Independent
+rank-one regressions use A4, A5, PSL(2,7) and A6. These checks do not
+enumerate full higher-rank character tables.
 
 ### Odd SO character values
 
@@ -1036,10 +1118,11 @@ the algorithm's arbitrary-rank domain.
 | Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
 | GSp in odd characteristic | [Ordinary character catalogs](#gsp-ordinary-character-catalogs), exact degrees, multiplier stabilizers, [fixed-multiplier Jordan classes](#gsp-fixed-multiplier-jordan-catalogs) and [ordinary marked values](#gsp-ordinary-values-on-marked-classes) | Arbitrary rank n ≥ 1; explicit odd field residue. [Native class replay, term pages and immutable marked points](#gsp-selector-replay-and-term-pages) retain both multiplier branches and nonuniform rows. |
 | PGSp in odd characteristic | [Scalar-action classes, center-trivial character branches and ordinary marked values](#adjoint-pgsp-ordinary-values), with exact term pages | Full rational adjoint group, arbitrary rank n ≥ 1. Canonical decorated profiles and supplied lifts; finite-image PSp is distinct. |
+| PSp in odd characteristic | [Finite-image catalogs and exact ordinary values](#finite-image-psp-ordinary-values), center-trivial individual Sp rows, decorated scalar strata and ordered term pages | Arbitrary rank n ≥ 1; order \|Sp\|/2. Individual Sp rational marks and ordered symbols remain distinct from PGSp fusion. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-Selection for general tori and finite-image PSp, Sp and SO in
+Selection for general tori, Sp/GSp/PSp/PGSp and SO in
 characteristic two, spin families and exceptional groups remain
 outside this coverage.
 The [unipotent tables](#tables-on-unipotent-classes)
@@ -2864,7 +2947,7 @@ selector transport have separate source folders.
 | `Selection` | Family identity encoding, lazy streams, term windows and typed selector bindings |
 | `Specialization` | Immutable validated points and exact cyclotomic phase pairing |
 
-GL, GU, Sp, GSp and SO selectors share the native versioned group-key and
+GL, GU, Sp, GSp, PSp, PGSp and SO selectors share the native versioned group-key and
 family-suffix encoding. Fixed field branches remain part of their
 existing scopes. Determinant presentations retain their separate
 central-lattice ID conventions. Existing exact fixtures check replay

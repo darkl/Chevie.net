@@ -13,11 +13,18 @@ public sealed class SpSelectedExpression
     public LaurentPolynomial Degree => Levi?.Degree ?? Orthogonal!.Degree;
 
     internal SpSelectedExpression(ReciprocalCharacterFamily row, SpJordanClass label, int maximumTerms)
+        : this(row.Positive, row.Negative, row.Orbits, label, maximumTerms) { }
+
+    internal SpSelectedExpression(ReciprocalRow row, SpJordanClass label, int maximumTerms)
+        : this(row.Positive, row.Negative, row.Profile.Orbits, label, maximumTerms) { }
+
+    private SpSelectedExpression(ReciprocalSymbol first, ReciprocalSymbol? second,
+        IReadOnlyList<ReciprocalOrbit> orbits, SpJordanClass label, int maximumTerms)
     {
-        var positive = row.Positive.Rank == 0 ? null : new SpResidualCharacter(row.Positive.Rank, row.Positive.Index);
-        var factors = row.Orbits.Select(p =>
+        var positive = first.Rank == 0 ? null : new SpResidualCharacter(first.Rank, first.Index);
+        var factors = orbits.Select(p =>
             new SpCharacterFactor(p.Name, p.Degree, p.Sign, p.Partition.ToArray())).ToArray();
-        if (row.Negative is { } negative)
+        if (second is { } negative)
             Orthogonal = new(label, new SpOrthogonalSymbol(negative.Upper, negative.Lower), factors, positive, maximumTerms);
         else
             Levi = new(label, positive, factors, maximumTerms);

@@ -24,19 +24,29 @@ internal static class TraceNegationCounts
         (ReciprocalCounts.OrbitCount(degree, sign, MultiplierSquareClass.Square) -
             quadratic * FixedPool(degree, sign, MultiplierSquareClass.Square, residue)) * new Rational(1, 2);
 
-    internal static LaurentPolynomial Projective(GSpJordanClass lift, bool selfDualFixed, int scalarOrder, int residue)
+    internal static LaurentPolynomial Projective(GSpJordanClass lift, bool selfDualFixed, int scalarOrder, int residue) =>
+        Projective(lift.Primary.Select(p => p.Block), lift.ClassMultiplicity, lift.Catalog.OrbitCount,
+            lift.Catalog.MultiplierSquareClass, selfDualFixed, scalarOrder, residue);
+
+    internal static LaurentPolynomial Projective(SpJordanClass lift, bool selfDualFixed, int scalarOrder, int residue) =>
+        Projective(lift.Primary.Select(p => p.Block), lift.ClassMultiplicity, ReciprocalFamilySelector.OrbitCount,
+            MultiplierSquareClass.Square, selfDualFixed, scalarOrder, residue);
+
+    private static LaurentPolynomial Projective(IEnumerable<SpPrimary> primary, LaurentPolynomial total,
+        Func<int, int, LaurentPolynomial> orbitCount, MultiplierSquareClass branch,
+        bool selfDualFixed, int scalarOrder, int residue)
     {
-        if (!selfDualFixed) return scalarOrder == 1 ? lift.ClassMultiplicity : LaurentPolynomial.Zero;
+        if (!selfDualFixed) return scalarOrder == 1 ? total : LaurentPolynomial.Zero;
         var fixedCount = LaurentPolynomial.One;
-        foreach (var pool in lift.Primary.GroupBy(p => (p.Degree, p.Sign)))
+        foreach (var pool in primary.GroupBy(p => (p.Degree, p.Sign)))
         {
-            var available = lift.Catalog.OrbitCount(pool.Key.Degree, pool.Key.Sign);
-            var fixedPool = FixedPool(pool.Key.Degree, pool.Key.Sign, lift.Catalog.MultiplierSquareClass, residue);
+            var available = orbitCount(pool.Key.Degree, pool.Key.Sign);
+            var fixedPool = FixedPool(pool.Key.Degree, pool.Key.Sign, branch, residue);
             var pairedPool = (available - fixedPool) * new Rational(1, 2);
             var colours = pool.GroupBy(p => string.Join(',', p.Partition)).Select(g => new Colour(g.Count())).ToArray();
             fixedCount *= Invariant(colours, fixedPool, pairedPool);
         }
-        return scalarOrder == 2 ? fixedCount : (lift.ClassMultiplicity - fixedCount) * new Rational(1, 2);
+        return scalarOrder == 2 ? fixedCount : (total - fixedCount) * new Rational(1, 2);
     }
 
     private sealed record Colour(int Required);

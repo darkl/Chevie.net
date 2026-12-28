@@ -5,6 +5,34 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Finite-image PSp ordinary descent
+
+The PSp selector follows the MIT
+[TsChevie revision 3cf1acbf](https://github.com/darkl/TsChevie/tree/3cf1acbf5edd7231241c4f4b31bf71f9d9eaf7a6/src/unipotent/class-functions).
+`selection/symplectic/{Characters,Classes,Values}.ts` retains individual
+Sp marks, imposes the parity of the scalar exponent, and uses the
+individual ordered Sp value engine. The group is the finite central
+quotient Sp/{±I}, distinct from the full rational adjoint PGSp.
+
+The shared `ReciprocalDescent.ts` parity pools and
+`catalogs/projective/{ProjectiveSymplecticJordanData,ProjectiveTraceCounts}.ts`
+supply the canonical root exchange, colored trace-negation counts and
+decorated scalar stabilizers. Unlike the PGSp route, the class
+normalization applies no simultaneous nonsquare similitude. The
+centralizer is ScalarOrder·|C_Sp(lift)|/2. C# reuses its existing
+Sp Green, Fourier/Jordan, Gauss and cyclotomic computations.
+
+`eng/oracles/psp-selection.mjs` records exact public-selector metadata
+through rank three at both odd residues, selected mixed nonuniform
+rows in rank four, native IDs, ordered coefficient terms, term windows
+and marked values. The fixed-residue source page omits the native
+fixed-factor center sign; the fixture recovers that invariant from
+the exact declared scalar offset. The existing Sp scholarly sources
+below apply. Independent low-rank checks use the standard
+identifications PSL(2,3) ≅ A4, PSL(2,5) ≅ A5 and PSL(2,9) ≅ A6,
+their degree and class-size lists, the PSL(2,7) table, and the
+quadratic values (1 ± √5)/2 in A5.
+
 ## Adjoint PGSp ordinary descent
 
 The PGSp selector follows the MIT

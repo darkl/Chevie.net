@@ -29,6 +29,25 @@ internal static class JordanDegree
         return numerator.DivideExact(denominator) * new Rational(1, divisor);
     }
 
+    // The connected dual order gives the GSp row. An individual Sp row
+    // divides by the component index precisely for a nondegenerate negative symbol.
+    internal static LaurentPolynomial Symplectic(int rank, ReciprocalSymbol positive,
+        ReciprocalSymbol? negative, IReadOnlyList<SpCharacterFactor> factors, bool individual)
+    {
+        var cores = new List<(LaurentPolynomial Order, LaurentPolynomial Degree)>();
+        if (positive.Rank != 0)
+            cores.Add((SpJordanClass.GroupOrder(positive.Rank), SymplecticResidual(positive)));
+        var divisor = 1;
+        if (negative != null)
+        {
+            var sign = (negative.Upper.Count - negative.Lower.Count) % 4 == 0 ? 1 : -1;
+            var core = new SOEvenFixedCharacter(negative.Rank, sign, negative.Index);
+            cores.Add((OrthogonalBlockChoice.FactorOrder(core.Rank, core.WittSign), core.Degree));
+            if (individual && !negative.Upper.SequenceEqual(negative.Lower)) divisor = 2;
+        }
+        return Compute(SpJordanClass.GroupOrder(rank), cores, factors, divisor);
+    }
+
     // At the identity only the principal local traces contribute. Reuse the
     // existing Sp Fourier row and signed torus degree, without class matching.
     internal static LaurentPolynomial SymplecticResidual(ReciprocalSymbol symbol)

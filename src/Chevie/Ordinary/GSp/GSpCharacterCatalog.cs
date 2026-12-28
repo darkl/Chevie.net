@@ -155,10 +155,10 @@ public sealed partial class GSpCharacterCatalog
 
     private static string Description(ReciprocalRow row)
     {
-        var parts = new List<string> { GSpLabels.Symbol(row.Positive) };
-        if (row.Negative != null) parts.Add("−1 " + GSpLabels.Symbol(row.Negative));
+        var parts = new List<string> { ReciprocalLabels.Symbol(row.Positive) };
+        if (row.Negative != null) parts.Add("−1 " + ReciprocalLabels.Symbol(row.Negative));
         foreach (var p in row.Profile.Primary)
-            parts.Add(GSpLabels.Primary(p.Degree, p.Sign, p.Partition));
+            parts.Add(ReciprocalLabels.Primary(p.Degree, p.Sign, p.Partition));
         return string.Join(' ', parts);
     }
 }

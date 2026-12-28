@@ -2,8 +2,8 @@ using System.Globalization;
 
 namespace Chevie;
 
-// Shared comma-separated labels of the native GSp/PGSp catalog protocol.
-internal static class GSpLabels
+// Shared comma-separated labels of the native GSp/PSp/PGSp catalog protocol.
+internal static class ReciprocalLabels
 {
     internal static string Symbol(ReciprocalSymbol symbol) =>
         "(" + Numbers(symbol.Upper) + " | " + Numbers(symbol.Lower) + ")";

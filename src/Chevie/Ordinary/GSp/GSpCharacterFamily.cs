@@ -60,8 +60,7 @@ public sealed class GSpCharacterFamily
         }
         TwistStabilizer = NegativeSymbol != null && !NegativeIsDegenerate ? 2 : 1;
         var q = LaurentPolynomial.Variable;
-        ScalarOffset = NegativeSymbol is { } n ?
-            new Rational(1, 2) * (n.Rank * (q - 1) + 1 - NegativeWittSign!.Value) : LaurentPolynomial.Zero;
+        ScalarOffset = ReciprocalDescent.ScalarOffset(NegativeSymbol);
         ScalarWeights = Array.AsReadOnly(Orbits.Select(o => o.Partition.Sum()).ToArray());
         MultiplierPowers = Array.AsReadOnly(Orbits.Select((o, i) => o.Sign == -1 ? (int?)ScalarWeights[i] : null).ToArray());
         var omegaModulus = (q - 1) * new Rational(1, TwistStabilizer);
@@ -71,17 +70,6 @@ public sealed class GSpCharacterFamily
         degree = new(ComputeDegree);
     }
 
-    private LaurentPolynomial ComputeDegree()
-    {
-        var cores = new List<(LaurentPolynomial Order, LaurentPolynomial Degree)>();
-        if (PositiveSymbol.Rank != 0)
-            cores.Add((SpJordanClass.GroupOrder(PositiveSymbol.Rank), JordanDegree.SymplecticResidual(PositiveSymbol)));
-        if (NegativeSymbol is { } negative)
-        {
-            var core = new SOEvenFixedCharacter(negative.Rank, NegativeWittSign!.Value, negative.Index);
-            cores.Add((OrthogonalBlockChoice.FactorOrder(core.Rank, core.WittSign), core.Degree));
-        }
-        // The common central torus cancels from the prime-to-p order ratio.
-        return JordanDegree.Compute(SpJordanClass.GroupOrder(Dimension / 2), cores, factors);
-    }
+    private LaurentPolynomial ComputeDegree() =>
+        JordanDegree.Symplectic(Dimension / 2, PositiveSymbol, NegativeSymbol, factors, individual: false);
 }

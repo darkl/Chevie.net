@@ -20,7 +20,7 @@ export function terms(value) {
   })) };
 }
 // Search small formal exponent labels; no finite-field coordinates or logarithms are computed.
-export function marked(a, column, row, q) {
+export function marked(a, column, row, q, { fixedMultiplier = false } = {}) {
   const R = (n, d = 1n) => new a.Rational(BigInt(n), BigInt(d));
   const parse = x => new a.Rational(...x.split('/').map(BigInt));
   const mod = x => R((x.numerator % x.denominator + x.denominator) % x.denominator, x.denominator);
@@ -43,8 +43,8 @@ export function marked(a, column, row, q) {
     digits.push(String(found));
   }
   const mu = column.domain.multiplierSquareClass === 'square' ? R(0) : R(1, q - 1);
-  const values = { mu: String(mu) }, occupied = new Map();
-  if (column.domain.selfDual.length) values.rho = String(mu.div(2));
+  const values = fixedMultiplier ? {} : { mu: String(mu) }, occupied = new Map();
+  if (!fixedMultiplier && column.domain.selfDual.length) values.rho = String(mu.div(2));
   for (const block of column.domain.selfDual) {
     const first = mu.div(2).add(block.root === 'minus' ? R(1, 2) : 0);
     occupied.set(String(mod(first)), block.unipotentLabel);
