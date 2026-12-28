@@ -222,6 +222,35 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Odd-dimensional GO/GSO scalar values
+
+Alpha.97 pins `7664409cfb17da9f66d215f86ddab6884a4c3a76`.
+The new scalar selectors query the actual TypeScript GO/GSO entry
+points on both q modulo four branches. Exact fixtures cover all family
+pairs in ranks one and two, selected mixed/nonuniform cases in ranks
+three and four, and complete catalog metadata through rank four.
+They compare 5,348 symbolic pairs, 17,084 native term windows and
+17,776 marked values. Identical payloads are shared without removing
+source queries. Metadata counts include 3¹⁰⁰ and 3¹⁰¹.
+
+Independent checks use the complete S4×C2 character table for GO(3,3)
+and GSO(3,3), with class and row marks retained in native order.
+The scalar c=−1 has multiplier one but negates odd scalar-character
+values. Nonprime q=9 phases, class/degree mass identities and a mixed
+nonuniform package example check the scalar-times-SO normalization.
+Invalid scalar periods, reciprocal periods, collisions, names, counts,
+residues, scopes and zero expressions exercise validation and replay.
+
+Focused source and installed-package checks include the existing odd
+SO and reciprocal suites. Alpha.96 API and parameter-name compatibility
+and twelve package-only examples are checked. Original exact fixtures
+remain unchanged. The implementation is arbitrary rank; finite
+fixtures do not constitute independent higher-rank table verification.
+Counts have no artificial field-size bound. Marked values retain the
+SO characteristic bound 2⁵³−1 and Int32 reduced-conductor limit.
+Even-dimensional similitudes and disconnected orthogonal variants are
+outside this slice.
+
 ## Symplectic chart maintenance
 
 Alpha.96 preserves the exact TsChevie fixtures and public contracts of

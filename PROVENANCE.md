@@ -5,6 +5,31 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Odd-dimensional orthogonal similitudes
+
+GO/GSO use the MIT
+[TsChevie revision 7664409](https://github.com/darkl/TsChevie/tree/7664409cfb17da9f66d215f86ddab6884a4c3a76/src/unipotent/class-functions).
+The relevant source is unchanged from revision 6d3df4df.
+`selection/orthogonal/OddDimension.ts` supplies the scalar fibre,
+native identities, class/character counts and entry-point conventions.
+`irreducible/orthogonal-variants/OrthogonalVariantExpression.ts`
+appends the actual scalar character to the full SO expression.
+
+C# reuses the existing odd SO class, Fourier/Green and specialization
+engines. Generic degrees reuse the existing symplectic dual factors
+and exact Jordan product. The scalar c in g=c h stays distinct from
+the similitude multiplier c²; all SO rational marks remain attached
+to h.
+
+`eng/oracles/go-odd.mjs` queries exact source coefficients and
+ordered phases for both names and both odd residue branches. Catalogs
+cover ranks one through four; 5,348 symbolic pairs, 17,084 term windows
+and 17,776 marked values use a shared exact expression payload pool.
+Independent tests recover GO(3,3)=GSO(3,3)=S4×C2 with the native SO(3)
+A1 labels, and verify class mass, degree-square sums, immutable replay
+and exact scalar phases over nonprime fields. Existing SO scholarly
+and MIT attribution remains applicable.
+
 ## Characteristic-two symplectic quotients
 
 PSp/PGSp catalogs, native identities and quotient value charts follow MIT

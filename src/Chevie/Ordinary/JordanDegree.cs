@@ -48,6 +48,17 @@ internal static class JordanDegree
         return Compute(SpJordanClass.GroupOrder(rank), cores, factors, divisor);
     }
 
+    // The dual of odd SO has two symplectic fixed factors, both connected.
+    internal static LaurentPolynomial OddOrthogonal(int rank, ReciprocalSymbol positive,
+        ReciprocalSymbol? negative, IReadOnlyList<SpCharacterFactor> factors)
+    {
+        var cores = new List<(LaurentPolynomial Order, LaurentPolynomial Degree)>();
+        foreach (var symbol in new[] { positive, negative }.OfType<ReciprocalSymbol>())
+            if (symbol.Rank != 0)
+                cores.Add((SpJordanClass.GroupOrder(symbol.Rank), SymplecticResidual(symbol)));
+        return Compute(SpJordanClass.GroupOrder(rank), cores, factors);
+    }
+
     // At the identity only the principal local traces contribute. Reuse the
     // existing Sp Fourier row and signed torus degree, without class matching.
     internal static LaurentPolynomial SymplecticResidual(ReciprocalSymbol symbol)

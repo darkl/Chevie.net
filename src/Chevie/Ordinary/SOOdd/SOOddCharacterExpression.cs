@@ -7,7 +7,7 @@ public sealed class SOOddCharacterTerm
 {
     /// <summary>Exact coefficient in q before the optional quadratic sign of −1.</summary>
     public LaurentPolynomial Coefficient { get; }
-    /// <summary>One determinant product per free dual factor, in supplied order.</summary>
+    /// <summary>One product per character coordinate, in supplied order. GO/GSO selectors append the scalar character.</summary>
     public IReadOnlyList<IReadOnlyList<SpDeterminantPower>> Arguments { get; }
     /// <summary>Fixed quadratic powers on class primaries in input order.</summary>
     public IReadOnlyList<SpQuadraticPower> QuadraticPowers { get; }

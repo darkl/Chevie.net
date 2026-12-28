@@ -24,6 +24,8 @@ public partial class ReciprocalFamilySelector
     private readonly FamilyStream<ReciprocalCharacterFamily> rows;
     private readonly FamilyStream<ReciprocalClassFamily> columns;
     private readonly Lazy<LaurentPolynomial> groupOrder;
+    internal IEnumerable<ReciprocalCharacterFamily> Families => rows.Replay();
+    internal IEnumerable<ReciprocalClassFamily> ClassFamilies => columns.Replay();
 
     internal ReciprocalFamilySelector(int rank, bool symplectic)
     {

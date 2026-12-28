@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.96 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.97 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -1200,6 +1200,75 @@ conductors must fit `Int32`, and dense exact arithmetic
 can be costly at smaller conductors. Family counts continue to
 accept arbitrary-precision prime powers.
 
+### Odd-dimensional GO and GSO
+
+`OrdinaryCharacterSelector.GOOdd(n, qMod4)` and
+`GSOOdd(n, qMod4)` select the general and special orthogonal
+similitude names in odd vector dimension 2n+1. Both use the same
+rational group SO(2n+1,q) × F_q^× at odd q; their native IDs retain the
+requested name and residue branch.
+
+The chart is g=c h, with h in SO and c the actual scalar. If g has
+multiplier mu, then c=det(g)/mu^n and c²=mu. The class input describes
+h through an existing `SOOddJordanClass` and supplies c separately.
+The free eigenvalue turns x1,x2,… belong to h. They are followed by c
+in `Class.Inputs`. The row inputs are the ordered SO determinants
+k1,k2,… followed by `scalar` of modulus q−1. Its value is
+chi(h)·eta(c).
+
+`GOOddClassCatalog(2 * n + 1, qMod4)` enumerates the native
+profiles and checks supplied SO inputs through `ClassInfo`.
+`new GOOddJordanClass(soClass)` also constructs a supplied profile
+for `Expression(characterId, profile)`. The class retains h as
+`OrthogonalClass`, including the two fixed spaces, Witt and
+discriminant signs, and all rational unipotent labels. Both catalogs
+include every scalar value: class/character multiplicities and full
+centralizers acquire q−1. Degrees and individual class sizes stay equal
+to those of SO.
+
+Selected expressions and `ExpressionPage` preserve the native term
+order, fix the chosen q modulo four and append the scalar argument.
+Every nonuniform SO contribution remains in the sum.
+`Representative` copies exact marked inputs for replay;
+`Specialize` validates the scalar's base-field period and both
+full/disjoint SO orbit domains, including for zero expressions.
+Names are case-sensitive, and GO, GSO and residue IDs are distinct.
+
+At q=3, SO(3,3)=PGL(2,3)=S4. An odd scalar character at c=−1
+negates the SO value even though the multiplier c² is one:
+
+```csharp
+using Chevie;
+
+var selector = OrdinaryCharacterSelector.GSOOdd(1, 3);
+var row = selector.Characters(limit: 100).Items.Single(r =>
+    r.Orbits.Count == 0 && r.NegativeSymbol == null &&
+    r.Degree == LaurentPolynomial.Variable);
+var identity = selector.Classes(limit: 100).Items.Single(c =>
+    c.Class.OrthogonalClass.Positive.Partition.Count == 3 &&
+    c.Class.OrthogonalClass.Positive.Partition.All(p => p == 1));
+var point = selector.Representative(row.Id, identity.Id, 3,
+    new Dictionary<string, Rational> { ["c"] = new(1, 2) }, [1]);
+Console.WriteLine(OrdinaryCharacterSelector.GSOOdd(1, 3).Specialize(point).Value);
+// -3
+```
+
+The [package-only example](examples/GOOddValues/Program.cs) runs both
+names and a mixed nonuniform value. SO(3)'s native identity label is
+`11`; its vector partition is [1,1,1]. The API follows this
+existing A1 convention.
+
+The algorithm is arbitrary rank. Metadata counts accept
+arbitrary-precision odd prime powers on the selected residue branch.
+Marked evaluation inherits SO's characteristic bound 2⁵³−1, while field
+sizes may have arbitrary precision; reduced cyclotomic conductors fit
+Int32 and the complete expansion budget is explicit. Exact fixtures
+cover catalogs through rank four, every symbolic pair in ranks one and
+two, and selected mixed/nonuniform cases in ranks three and four.
+Independent checks use the full S4×C2 table, direct-product mass
+identities and nonprime-field scalar phases. Even-dimensional
+similitudes and disconnected orthogonal components remain separate.
+
 ### Even SO classes and determinant orientation
 
 `SOEvenClassCatalog(2 * n, wittSign)` supplies the split (+1) and
@@ -1442,11 +1511,12 @@ the algorithm's arbitrary-rank domain.
 | GSp in odd characteristic | [Ordinary character catalogs](#gsp-ordinary-character-catalogs), exact degrees, multiplier stabilizers, [fixed-multiplier Jordan classes](#gsp-fixed-multiplier-jordan-catalogs) and [ordinary marked values](#gsp-ordinary-values-on-marked-classes) | Arbitrary rank n ≥ 1; explicit odd field residue. [Native class replay, term pages and immutable marked points](#gsp-selector-replay-and-term-pages) retain both multiplier branches and nonuniform rows. |
 | PGSp in odd characteristic | [Scalar-action classes, center-trivial character branches and ordinary marked values](#adjoint-pgsp-ordinary-values), with exact term pages | Full rational adjoint group, arbitrary rank n ≥ 1. Canonical decorated profiles and supplied lifts; finite-image PSp is distinct. |
 | PSp in odd characteristic | [Finite-image catalogs and exact ordinary values](#finite-image-psp-ordinary-values), center-trivial individual Sp rows, decorated scalar strata and ordered term pages | Arbitrary rank n ≥ 1; order \|Sp\|/2. Individual Sp rational marks and ordered symbols remain distinct from PGSp fusion. |
+| GO/GSO in odd dimension at odd q | [Scalar class/character catalogs and ordinary values](#odd-dimensional-go-and-gso), native replay IDs and exact ordered term pages | Arbitrary SO rank n ≥ 1; explicit odd residue. Inputs use h and the actual scalar c in g=c h. Marked evaluation requires characteristic ≤ 2⁵³−1. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-SO ordinary selection in characteristic two,
-general tori, spin families
+Even-dimensional orthogonal similitudes, disconnected orthogonal
+components, SO ordinary selection in characteristic two, general tori, spin families
 and exceptional groups remain outside this coverage.
 The [unipotent tables](#tables-on-unipotent-classes)
 have separate coverage.
