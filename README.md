@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.82 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.83 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -603,9 +603,73 @@ and retain nonzero mixed nonuniform corrections at both residues,
 including q = 9. Field extensions of size 3¹⁰⁰ also exercise reduced
 cyclotomic phases.
 
-A combined `OrdinaryCharacterSelector` wrapper with replayable class IDs
-remains separate from this supplied-class API. Characteristic two,
-other orthogonal isogenies and similitudes use distinct routes.
+Characteristic two, other orthogonal isogenies and similitudes use
+distinct routes.
+
+### Even SO family selection and term pages
+
+`OrdinaryCharacterSelector.SOEven(n, wittSign, qMod4)` opens the proper
+SO vector group in dimension 2n, with n ≥ 2. Use Witt sign +1 for split
+or −1 for nonsplit, and field residue 1 or 3 modulo four. The default
+is split with residue 1. Both family streams remain compressed in q.
+
+```csharp
+using Chevie;
+
+var picker = OrdinaryCharacterSelector.SOEven(3, qMod4: 3);
+var pair = picker.Characters(limit: 200).Items.Where(r =>
+    r.Positive is { Rank: 1, WittSign: 1 } &&
+    r.Negative is { Rank: 1, WittSign: 1 } &&
+    r.Factors is [{ Degree: 1, Sign: 1 }]).ToArray();
+var column = picker.Classes(limit: 200).Items.Single(c =>
+    c.Class.Positive is { Rank: 2, WittSign: 1, UnipotentLabel: "2,2(11)" } &&
+    c.Class.Negative == null && c.Orbits is [{ Degree: 1, Sign: 1 }]);
+var page = picker.ExpressionPage(pair[0].Id, column.Id, limit: 1);
+Console.WriteLine($"q mod 4 = {page.QMod4}, {page.Terms.Items.Count} term");
+var turns = new Dictionary<string, Rational> { ["x1"] = new(1, 6) };
+var firstPoint = picker.Representative(pair[0].Id, column.Id, 7, turns, [1]);
+var secondPoint = picker.Representative(pair[1].Id, column.Id, 7, turns, [1]);
+Console.WriteLine(picker.Specialize(firstPoint).Value - picker.Specialize(secondPoint).Value);
+// q mod 4 = 3, 1 term
+// -7
+```
+
+`Characters` and `Classes` use the shared zero-based pages and one-entry
+lookahead. IDs match the pinned TypeScript selector and replay within
+the same version, dimension, Witt form, field residue and catalog side.
+The supplied-class catalog retains its existing independent IDs.
+`Multiplicity(id, q)` accepts arbitrary-precision prime powers on the
+selected branch and checks the exact orbit capacities. `Admits(q)`
+tests the branch condition.
+
+A class family exposes its canonical `Class`, reciprocal `Orbits`,
+`TracePairs` and equivalent connected `Representatives`. These preserve
+very-even orientation and simultaneous determinant compensation.
+A character retains its native fixed symbols, component constituent
+and embedding mark. `Representative` validates and snapshots one
+exponent per free dual orbit and one named rational turn per free
+class orbit. It preserves their declared order and chosen frame,
+without Frobenius or inversion relabeling. Construction prepares no
+character sum. The snapshot can be specialized through a reopened
+identical selector.
+
+`Expression` retains the complete supplied-class calculation in `Native`
+and resolves the sign of −1 in its ordered `Terms`. `ExpressionPage`
+uses the common term window and retains both families and `QMod4`,
+including on an empty page. Changing the window reuses the last prepared
+pair. The default `maximumTerms` is 100,000 for the full calculation;
+page size leaves that budget unchanged. `Specialize` always evaluates
+the whole sum and enforces the branch before pairing exact phases.
+The supplied-class evaluation limits above also apply here.
+
+Exact selector fixtures compare all families in ranks 2–4 and selected
+rank-five families in both Witt forms and both residues. They include
+1,156 symbolic pairs, term-page replay and 1,670 marked values.
+An independent rank-five component projector isolates a nonzero
+nonuniform SO(8) line-Levi contribution in SO(10), at both residues
+and in both forms. Tests also exercise immutable representative replay
+and field counts at q = 3¹⁰⁰. These finite checks are separate from
+the algorithm's arbitrary-rank domain.
 
 ### Ordinary character coverage
 
@@ -615,12 +679,11 @@ other orthogonal isogenies and similitudes use distinct routes.
 | Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
 | Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
-| Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. Supplied-class evaluation includes nonuniform terms and exact specialization. A common selector wrapper remains open. |
+| Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
 Ordinary irreducible selection for general tori, symplectic similitudes
 and quotients, Sp and SO in characteristic two, spin families and
-exceptional groups remains outside this coverage. Even SO uses the
-supplied-class API above.
+exceptional groups remains outside this coverage.
 The [unipotent tables](#tables-on-unipotent-classes)
 have separate coverage.
 

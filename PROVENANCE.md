@@ -110,6 +110,30 @@ induced rank-one pair with a nonzero cuspidal SO(4) correction on a mixed
 SO(6) class. The existing split and nonsplit unipotent tables supply a
 separate exact regression for the pure positive dual series.
 
+## Even SO common selector and compressed representatives
+
+The selector integration follows the same
+[TsChevie f0307aaf revision](https://github.com/darkl/TsChevie/tree/f0307aafd07d9ff70b222ccb907dde8567c356fb/src/unipotent/class-functions/selection)
+(MIT, copyright 2026 Elad Zelingher, see [LICENSE](LICENSE)).
+`Field.ts` and `Selection.ts` define the sorted group key, URI-encoded
+family IDs, replay, last-pair cache and ordered term windows.
+`orthogonal/{Characters,Columns,Isometries,Values}.ts` supply the
+component and embedding marks, coupled connected representatives,
+field-residue normalization and native evaluator binding. `Primary.ts`
+resolves the quadratic sign of −1 without changing term order.
+The C# selector delegates family construction and all mathematical
+values to the existing catalogs and supplied-class evaluator.
+
+`eng/oracles/so-even-selector.mjs` records 1,888 character records and
+1,888 class records across both forms and residues. These include all
+families in ranks 2–4 and selected rank-five cases. It compares 1,156
+ordered symbolic pairs, term-page continuations and 1,670 marked values
+through the public TypeScript selector. The independent rank-five
+component projector uses the two rational regular classes on each
+SO(4) fixed space to isolate the cuspidal contribution of an SO(8)
+line Levi in SO(10). Field counts and immutable marked snapshots also
+exercise arbitrary-precision extensions and ID replay.
+
 ## Ordinary odd-dimensional SO values
 
 The evaluator follows the odd-dimensional route in

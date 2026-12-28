@@ -63,6 +63,8 @@ public sealed class SOEvenClassCatalog
         return new(label, word, characters, maximumTerms);
     }
 
+    internal IEnumerable<SOEvenJordanClass> Replay() => classes.Replay();
+
     private IEnumerable<SOEvenJordanClass> Enumerate()
     {
         var choices = new Dictionary<int, SOEvenBlock?[]> { [0] = [null] };

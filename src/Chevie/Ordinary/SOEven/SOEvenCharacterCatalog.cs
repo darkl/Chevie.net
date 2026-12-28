@@ -10,6 +10,7 @@ public sealed class SOEvenCharacterCatalog
 {
     private readonly FamilyStream<SOEvenCharacterFamily> rows;
     private readonly string prefix;
+    private readonly FamilyIdentity? identity;
     private readonly int maximumTerms;
     private readonly Lazy<LaurentPolynomial> order;
     /// <summary>Even defining dimension, at least four.</summary>
@@ -24,12 +25,16 @@ public sealed class SOEvenCharacterCatalog
     /// <param name="wittSign">+1 for split or −1 for nonsplit.</param>
     /// <param name="maximumTerms">Positive bound on each requested Fourier/Jordan expansion.</param>
     public SOEvenCharacterCatalog(int dimension, int wittSign = 1, int maximumTerms = 100_000)
+        : this(dimension, wittSign, maximumTerms, null) { }
+
+    internal SOEvenCharacterCatalog(int dimension, int wittSign, int maximumTerms, FamilyIdentity? identity)
     {
         SOEvenJordanClass.ValidateGroup(dimension, wittSign);
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
         (Dimension, WittSign) = (dimension, wittSign);
         this.maximumTerms = maximumTerms;
-        prefix = FormattableString.Invariant($"ordinary-so-even/v1/{dimension}/{wittSign}/character/");
+        this.identity = identity;
+        prefix = identity?.Prefix("character") ?? FormattableString.Invariant($"ordinary-so-even/v1/{dimension}/{wittSign}/character/");
         order = new(() => OrthogonalBlockChoice.FactorOrder(dimension / 2, wittSign));
         rows = new(Enumerate(maximumTerms));
     }
@@ -65,6 +70,8 @@ public sealed class SOEvenCharacterCatalog
     public SOEvenCharacterExpression Expression(string id, SOEvenJordanClass label, int? maximumTerms = null) =>
         new(label, rows.Lookup(id, prefix, static r => r.Id), maximumTerms ?? this.maximumTerms);
 
+    internal SOEvenCharacterFamily Row(string id) => rows.Lookup(id, prefix, static r => r.Id);
+
     private IEnumerable<SOEvenCharacterFamily> Enumerate(int maximumTerms)
     {
         var cache = new Dictionary<int, SOEvenFixedCharacter?[]> { [0] = [null] };
@@ -85,7 +92,9 @@ public sealed class SOEvenCharacterCatalog
                 if (profile.Shape.Length != 0) label += " " + profile.Shape;
                 if (orientation != null) label += " frame " + orientation.ToString()!.ToLowerInvariant();
                 if (constituent != null) label += " constituent " + (constituent == 0 ? "+" : "-");
-                var id = prefix + (index++).ToString(CultureInfo.InvariantCulture) + "/" + Uri.EscapeDataString(label);
+                var id = identity?.Id("character", index, label) ??
+                    prefix + index.ToString(CultureInfo.InvariantCulture) + "/" + Uri.EscapeDataString(label);
+                index++;
                 yield return new(Dimension, WittSign, id, label, profile, positive, negative,
                     orientation, constituent, maximumTerms);
             }

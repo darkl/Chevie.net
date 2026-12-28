@@ -25,6 +25,12 @@ public sealed class ReciprocalOrbit
     public LaurentPolynomial Modulus => LaurentPolynomial.Variable.Pow(Degree) - Sign;
     /// <summary>Primary unipotent character or Jordan block partition.</summary>
     public IReadOnlyList<int> Partition => block.Partition;
+
+    internal (SpDeterminantPower Element, SpDeterminantPower Reciprocal) TracePair()
+    {
+        var x = new SpDeterminantPower(Name, FieldDegree, 0, null, null, null, false, 1);
+        return (x, x with { Exponent = -1 });
+    }
 }
 
 internal sealed class ReciprocalProfile(SpPrimary[] primary, char prefix)

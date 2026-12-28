@@ -34,17 +34,8 @@ public sealed class ReciprocalClassFamily : ReciprocalFamily
 
     /// <summary>Formal summands of each trace x + x⁻¹ in class input order.</summary>
     /// <remarks>The sum is unchanged when the chosen root is inverted.</remarks>
-    public IEnumerable<(SpDeterminantPower Element, SpDeterminantPower Reciprocal)> TracePairs
-    {
-        get
-        {
-            foreach (var orbit in Orbits)
-            {
-                var x = new SpDeterminantPower(orbit.Name, orbit.FieldDegree, 0, null, null, null, false, 1);
-                yield return (x, x with { Exponent = -1 });
-            }
-        }
-    }
+    public IEnumerable<(SpDeterminantPower Element, SpDeterminantPower Reciprocal)> TracePairs =>
+        Orbits.Select(o => o.TracePair());
 
     internal Lazy<SOOddJordanClass>? OddClass { get; private set; }
 

@@ -161,6 +161,24 @@ Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount}
     Console.WriteLine("SO+(6, 7) ordered constituents differ by -7 on the marked mixed class.");
 }
 
+{
+    var evenPicker = OrdinaryCharacterSelector.SOEven(3, qMod4: 3);
+    var selectedEvenRows = evenPicker.Characters(limit: 200).Items.Where(r =>
+        r.Positive is { Rank: 1, WittSign: 1 } && r.Negative is { Rank: 1, WittSign: 1 } &&
+        r.Factors is [{ Degree: 1, Sign: 1 }]).ToArray();
+    var selectedEvenColumn = evenPicker.Classes(limit: 200).Items.Single(c =>
+        c.Class.Positive is { Rank: 2, WittSign: 1, UnipotentLabel: "2,2(11)" } &&
+        c.Class.Negative == null && c.Orbits is [{ Degree: 1, Sign: 1 }]);
+    var selectedEvenPage = evenPicker.ExpressionPage(selectedEvenRows[0].Id, selectedEvenColumn.Id, limit: 1);
+    var evenTurns = new Dictionary<string, Rational> { ["x1"] = new(1, 6) };
+    var evenPointA = evenPicker.Representative(selectedEvenRows[0].Id, selectedEvenColumn.Id, 7, evenTurns, [1]);
+    var evenPointB = evenPicker.Representative(selectedEvenRows[1].Id, selectedEvenColumn.Id, 7, evenTurns, [1]);
+    if (selectedEvenPage.QMod4 != 3 || selectedEvenPage.Terms.Items.Count != 1 ||
+        evenPicker.Specialize(evenPointA).Value - evenPicker.Specialize(evenPointB).Value != -7)
+        throw new InvalidOperationException("Installed package even SO common selector check failed.");
+    Console.WriteLine("SO+(6, 7) common selector replays marked constituents and exact term pages.");
+}
+
 var jordan = new GLJordanClass(4, new GLPrimary("b", 2, 1), new GLPrimary("a", 1, 2));
 if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) != 48 ||
     jordan.ClassSize.Evaluate(3) != 505440 || jordan.ClassMultiplicity.Evaluate(3) != 6)
