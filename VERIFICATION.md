@@ -2,7 +2,8 @@
 
 Run `bash eng/verify.sh` with the .NET 10 SDK. The script runs the source
 tests, packs the library, installs it into a fresh cache and repeats the
-tests against that package. It then runs the package-only QuickStart example.
+tests against that package. It then runs the package-only QuickStart
+and GSp catalog examples.
 [GitHub Actions](.github/workflows/ci.yml) runs the same script.
 
 | Checkpoint | Verified behavior |
@@ -218,9 +219,40 @@ not exhaust all ranks, primary partitions or cyclotomic conductors.
 Four additional marked points check q = 3¹⁰⁰, 3¹⁰¹ and
 (2³¹ − 1)⁴, including both spinor residues and a fifth-root phase.
 Field size and cyclotomic conductor bounds are checked separately.
-The characteristic bound is 2⁵³ − 1. General even SO
-ordinary selectors and arbitrary based-root-datum Type A recognition
-are separate remaining tasks.
+The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
+recognition remains a separate task.
+
+## Fixed-multiplier GSp Jordan catalogs
+
+Build TsChevie at `99d9c70a6a9c1b2b37bf02191a5955286cb2b61e`,
+set `TSCHEVIE` to that checkout, then regenerate with
+
+```sh
+node eng/oracles/gsp-jordan.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~GSpJordanTests'
+```
+
+The fixture contains 216 complete ordered profiles in ranks 1–3,
+two mixed profiles in rank 8, exact signed trace-pool coefficients
+through degree eight and counts in rank 4. Tests compare canonical
+names, partitions, return fields, norm targets, formal trace products,
+geometric/component marks, joint similitude orbits, multiplicity
+coefficients, centralizers and class sizes. Field counts include
+3, 5, 7, 9, 25 and 27. The polynomial class equation sums one fixed
+multiplier fiber to |Sp|.
+
+Independent checks use the fixed-determinant classification of GL(2,q),
+the two relative-sign classes on a pair of regular Sp(2) blocks,
+and the trivial base-field action on an exchanged return factor.
+The existing GSp unipotent table sizes agree at multiplier one.
+An arbitrary-precision count at q = 3^100 and a rank-100 lazy prefix
+check counting separately from finite-field realizations.
+
+The focused alpha.85 source/package filter also covers the existing
+Sp Jordan, reciprocal, Deligne–Lusztig, specialization, GSp Green
+and even-SO selector regressions. The package-only example is
+`examples/GSpClasses`. These checks cover the catalog foundation;
+GSp ordinary character families and value localization remain to be ported.
 
 ## Reciprocal family catalogs
 

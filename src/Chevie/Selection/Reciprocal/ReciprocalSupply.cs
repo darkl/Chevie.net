@@ -13,11 +13,11 @@ internal sealed class ReciprocalSupply
         return fixedSign;
     }
 
-    internal ReciprocalSupply(SpPrimary[] sorted)
+    internal ReciprocalSupply(SpPrimary[] sorted, Func<int, int, LaurentPolynomial>? orbitCount = null)
     {
         var pools = sorted.GroupBy(p => (p.Degree, p.Sign)).ToArray();
         Capacities = Array.AsReadOnly(pools.Select(g => (g.Key.Degree, g.Key.Sign, g.Count(),
-            ReciprocalFamilySelector.OrbitCount(g.Key.Degree, g.Key.Sign))).ToArray());
+            (orbitCount ?? ReciprocalFamilySelector.OrbitCount)(g.Key.Degree, g.Key.Sign))).ToArray());
         Multiplicity = new(() =>
         {
             var count = LaurentPolynomial.One;
@@ -34,21 +34,6 @@ public partial class ReciprocalFamilySelector
     /// <summary>Counts irreducible trace polynomials of degree d at odd q, excluding the roots ±2.</summary>
     /// <param name="degree">Positive Frobenius period d of y = x + x⁻¹.</param>
     /// <param name="sign">+1 if X² − yX + 1 splits over the trace field, −1 if Frobenius to the d exchanges the roots.</param>
-    // For traces in a proper subfield of even index, every nonzero
-    // discriminant becomes a square. Exclude the two traces ±2 throughout.
-    public static LaurentPolynomial OrbitCount(int degree, int sign)
-    {
-        ArgumentOutOfRangeException.ThrowIfLessThan(degree, 1);
-        if (sign is not (1 or -1)) throw new ArgumentOutOfRangeException(nameof(sign));
-        var sum = LaurentPolynomial.Zero;
-        foreach (var e in TypeAJordanData.Divisors(degree))
-        {
-            var index = degree / e;
-            var coefficient = TypeAJordanData.Mobius(index);
-            if (coefficient == 0 || index % 2 == 0 && sign == -1) continue;
-            var traces = LaurentPolynomial.Variable.Pow(e) - 2;
-            sum += coefficient * (index % 2 == 0 ? 2 * traces : traces - sign);
-        }
-        return sum * new Rational(1, 2L * degree);
-    }
+    public static LaurentPolynomial OrbitCount(int degree, int sign) =>
+        ReciprocalCounts.OrbitCount(degree, sign, MultiplierSquareClass.Square);
 }

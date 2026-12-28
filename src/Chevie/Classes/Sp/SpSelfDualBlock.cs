@@ -4,6 +4,7 @@ namespace Chevie;
 public sealed class SpSelfDualBlock
 {
     private readonly Lazy<LaurentPolynomial> centralizer;
+    private readonly BCTableData data;
     internal LaurentPolynomial Centralizer => centralizer.Value;
     internal int Column { get; }
 
@@ -33,6 +34,9 @@ public sealed class SpSelfDualBlock
     /// <exception cref="ArgumentNullException">The label is null.</exception>
     /// <exception cref="ArgumentException">The label is absent in this rank.</exception>
     public SpSelfDualBlock(int root, int rank, string unipotentLabel)
+        : this(root, Find(root, rank, unipotentLabel)) { }
+
+    private static (BCTableData Data, int Column) Find(int root, int rank, string unipotentLabel)
     {
         if (root is not (1 or -1)) throw new ArgumentOutOfRangeException(nameof(root));
         ArgumentOutOfRangeException.ThrowIfLessThan(rank, 1);
@@ -42,15 +46,29 @@ public sealed class SpSelfDualBlock
             .FirstOrDefault(i => data.ColumnNames[i] == unipotentLabel, -1);
         if (column < 0)
             throw new ArgumentException("Expected a rational Sp column in the specified rank.", nameof(unipotentLabel));
-
-        Column = column;
-        Root = root;
-        Rank = rank;
-        UnipotentLabel = unipotentLabel;
-        Partition = data.ColumnPartitions[column];
-        (GeometricClassIndex, ComponentRepresentative) = data.Classes[column];
-        SimilitudePartner = data.SpSimilitudePartner(column);
-        centralizer = new(() => Partition[0] == 1 ? SpJordanClass.GroupOrder(rank)
-            : SpJordanClass.GroupOrder(rank).DivideExact(data.SingleClassSize(column)));
+        return (data, column);
     }
+
+    private SpSelfDualBlock(int root, (BCTableData Data, int Column) choice)
+    {
+        (data, Column) = choice;
+        Root = root;
+        Rank = data.Rank;
+        UnipotentLabel = data.ColumnNames[Column];
+        Partition = data.ColumnPartitions[Column];
+        (GeometricClassIndex, ComponentRepresentative) = data.Classes[Column];
+        SimilitudePartner = data.SpSimilitudePartner(Column);
+        centralizer = new(() => Partition[0] == 1 ? SpJordanClass.GroupOrder(Rank)
+            : SpJordanClass.GroupOrder(Rank).DivideExact(data.SingleClassSize(Column)));
+    }
+
+    internal static IReadOnlyList<SpSelfDualBlock> Choices(int rank)
+    {
+        var data = new BCTableData(checked(2 * rank));
+        return Array.AsReadOnly(Enumerable.Range(0, data.ColumnNames.Count)
+            .Select(column => new SpSelfDualBlock(1, (data, column))).ToArray());
+    }
+
+    internal SpSelfDualBlock SimilitudeConjugate() => new(Root, (data,
+        Enumerable.Range(0, data.ColumnNames.Count).First(i => data.ColumnNames[i] == SimilitudePartner)));
 }

@@ -5,6 +5,33 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Odd-characteristic fixed-multiplier GSp classes
+
+The catalog follows [TsChevie at 99d9c70a](https://github.com/darkl/TsChevie/tree/99d9c70a6a9c1b2b37bf02191a5955286cb2b61e/src/unipotent/class-functions)
+(MIT, copyright 2026 Elad Zelingher, see [LICENSE](LICENSE)).
+The relevant catalog and block-label algorithms are unchanged from
+`f0307aafd07d9ff70b222ccb907dde8567c356fb`.
+
+`catalogs/SymplecticClassCatalog.ts`, `PrimaryProfiles.ts`,
+`TraceOrbitCounts.ts` and `SymplecticSelfDualProfiles.ts` supply the
+ordered fixed-multiplier profiles, exact trace-pool multiplicities and
+degree-two return convention. The joint rational-label action uses
+`symbolic/symplectic/SymplecticBlockClasses.ts`. Centralizers use the
+same return-field products and multiplier-image index as
+`catalogs/projective/ProjectiveSymplecticJordanData.ts`, retaining the
+GSp scalar factor q−1.
+
+`eng/oracles/gsp-jordan.mjs` records every profile in ranks 1–3,
+mixed profiles in rank 8, exact pool polynomials through degree eight,
+and counts in rank 4. Class-size tests sum the fixed-multiplier fiber
+to |Sp| as an exact polynomial identity. Independent regressions use
+GSp(2,q) = GL(2,q), its fixed-determinant class sizes, and the simultaneous
+action on two regular rank-one rational labels. Nonprime fields include
+9, 25 and 27. The primary-polynomial interpretation follows
+[D. E. Taylor, Conjugacy Classes in Finite Conformal Symplectic Groups (2021)](https://www.maths.usyd.edu.au/u/don/code/Magma/CSpConjugacy.pdf),
+as cited by the TypeScript source. No Magma code or runtime class table
+is embedded.
+
 ## Selector field counts and determinant branches
 
 The field-size and determinant checks use [TsChevie at d0a523d8](https://github.com/darkl/TsChevie/tree/d0a523d82136a27f9014f6aaf1b7adbd89ab2dbf/src)

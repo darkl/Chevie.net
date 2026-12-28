@@ -15,3 +15,7 @@ export DOTNET_PROCESSOR_COUNT="${DOTNET_PROCESSOR_COUNT:-1}"
 "$dotnet_command" run --project examples/QuickStart -c Release \
   -p:RestoreAdditionalProjectSources="$artifacts_path" -p:RestorePackagesPath="$package_cache" \
   -p:UseSharedCompilation=false
+
+"$dotnet_command" run --project examples/GSpClasses -c Release \
+  -p:RestoreAdditionalProjectSources="$artifacts_path" -p:RestorePackagesPath="$package_cache" \
+  -p:UseSharedCompilation=false

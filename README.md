@@ -2,18 +2,19 @@
 
 Chevie.Net provides exact arithmetic, finite crystallographic Coxeter
 groups, rational Jordan classes for [GL](#rational-jordan-classes-for-gl),
-[GU](#rational-jordan-classes-for-gu) and [Sp in odd characteristic](#rational-jordan-classes-for-sp),
+[GU](#rational-jordan-classes-for-gu), [Sp](#rational-jordan-classes-for-sp) and
+[GSp in odd characteristic](#gsp-fixed-multiplier-jordan-catalogs),
 and symbolic tables on unipotent classes in C#. Building and running the
 examples requires the .NET 10 SDK.
 
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.84 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.85 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
-NuGet package, then runs the package-only example. It runs serially and is also
+NuGet package, then runs the package-only examples. It runs serially and is also
 the entry point for GitHub Actions. No NuGet.org release has been published.
 
 ```csharp
@@ -389,6 +390,74 @@ For Sp, `Expression(row.Id, column.Id)` returns the degree and either
 the `Levi` expansion or the `Orthogonal` branches. The second case
 retains the ordered dual −1 symbol. `Specialize` uses named class turns
 and ordered dual exponents, with the existing [Sp limits](#exact-sp-character-values).
+
+### GSp fixed-multiplier Jordan catalogs
+
+For odd q, `GSpClassCatalog(2 * n)` lists rational Jordan families
+at **one fixed multiplier** μ. Select `MultiplierSquareClass.Square`
+or `Nonsquare`. A square multiplier has rooted eigenspaces +ρ and
+−ρ in F_q. A nonsquare multiplier has one Frobenius-exchanged pair
+over F_(q²); its rank is measured on one eigenspace.
+
+`ClassTypes` is lazy and includes profiles whose multiplicity vanishes
+at small fields. `Specialize(q)` retains the realizable families with
+exact `BigInteger` multiplicities, and `ClassCount(q)` sums them.
+The counts do not include the other q−2 multipliers.
+
+```csharp
+using Chevie;
+
+var square = new GSpClassCatalog(6);
+var nonsquare = new GSpClassCatalog(6, MultiplierSquareClass.Nonsquare);
+Console.WriteLine(square.ClassCount(3));
+Console.WriteLine(nonsquare.ClassCount(3));
+Console.WriteLine(nonsquare.ClassCount(9));
+
+var catalog = new GSpClassCatalog(4);
+var aligned = catalog.ClassInfo([],
+    new GSpSelfDualBlock(GSpRoot.Plus, 1, "2(11)"),
+    new GSpSelfDualBlock(GSpRoot.Minus, 1, "2(11)"));
+var opposite = catalog.ClassInfo([],
+    new GSpSelfDualBlock(GSpRoot.Plus, 1, "2(11)"),
+    new GSpSelfDualBlock(GSpRoot.Minus, 1, "2(2)"));
+Console.WriteLine(aligned.TypeName != opposite.TypeName);
+Console.WriteLine(string.Join(" / ", aligned.SimilitudeOrbit.Select(labels => string.Join(", ", labels))));
+Console.WriteLine(aligned.ClassSize.Evaluate(3));
+// 93
+// 45
+// 837
+// True
+// 2(11), 2(11) / 2(2), 2(2)
+// 2880
+```
+
+`ClassInfo(primary, selfDual)` validates and normalizes supplied
+`SpPrimary` decorations and `GSpSelfDualBlock` labels. Repeated
+equal primary decorations require distinct trace polynomials.
+`OrbitCapacities` and `ClassMultiplicity` give their exact existence
+conditions and coefficients in q. All factors share the catalog's
+multiplier and one square-root orientation.
+
+The two relative-sign classes in the example remain distinct.
+`SimilitudeOrbit` applies one common nonsquare similitude to all
+rational labels together. On an exchanged return factor that action
+is trivial, so both regular Sp labels over F_(q²) remain separate.
+`CentralizerOrder` includes the multiplier image; `ClassSize` is
+the size of one rational GSp class.
+
+A formal `GSpMultiplier("mu")` is the default. `One` and `MinusOne`
+are available as constants; the latter checks q modulo four.
+`GSpTraceOrbit` records the containing field and the norm to degree d
+equal to μ in the nonsplit case. Its `TracePair()` gives x and the
+formal product μ/x using the shared exact power representation.
+These declarations do not choose finite-field coordinates.
+
+The catalog works at arbitrary rank over odd prime powers. Exact
+ordered fixtures cover every profile in ranks 1–3, counts in rank 4,
+and mixed profiles in rank 8, including nonprime fields. The
+[package-only example](examples/GSpClasses/Program.cs) is runnable after
+building the package. GSp ordinary character catalogs and symbolic
+evaluation remain subsequent layers.
 
 ### Odd SO character values
 
@@ -2499,7 +2568,7 @@ selector transport have separate source folders.
 
 | Folder under `src/Chevie` | Responsibility |
 | --- | --- |
-| `Classes/Sp`, `Classes/SOOdd`, `Classes/SOEven` | Supplied Jordan profiles, rational labels and group-specific torus facades |
+| `Classes/Sp`, `Classes/GSp`, `Classes/SOOdd`, `Classes/SOEven` | Supplied Jordan profiles, rational labels and group-specific torus facades |
 | `Classes/Tori` | Shared torus charts, signed-cycle matching and local Sp/type-A Green providers |
 | `Ordinary/Sp`, `Ordinary/SOOdd`, `Ordinary/SOEven` | Ordinary series, localized Fourier/Jordan terms and group-specific value APIs |
 | `Ordinary` | Shared determinant collection, exact phase pairing and symbol Fourier machinery |
@@ -2518,10 +2587,9 @@ snapshot that its name checks used. Mathematical providers and public
 API names keep their existing group conventions.
 
 The classical coverage table distinguishes ordinary evaluation from
-unipotent tables. GSp currently has Green and unipotent table factories.
-Its fixed-multiplier Jordan catalog, including square/nonsquare multiplier
-branches and the joint action on self-dual labels, remains an ordinary
-class-input gap.
+unipotent tables. GSp has Green and unipotent table factories and an
+odd-characteristic fixed-multiplier Jordan catalog. Ordinary GSp character catalogs and
+localization on these class inputs remain separate layers.
 
 ## Acknowledgments
 

@@ -4,6 +4,8 @@ namespace Chevie;
 /// <remarks>
 /// The roots x and x⁻¹ of X² − yX + 1 have the same partition. Each occurrence
 /// of this factor in a profile requires a distinct trace orbit of exact degree d.
+/// <see cref="GSpClassCatalog"/> also accepts these degree, sign and partition decorations;
+/// its trace is x + μ/x. Use <see cref="GSpTraceOrbit.NormValue"/> for that prescribed norm.
 /// </remarks>
 public sealed class SpPrimary
 {
