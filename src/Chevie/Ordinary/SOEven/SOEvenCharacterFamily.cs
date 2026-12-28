@@ -38,7 +38,7 @@ public sealed class SOEvenCharacterFamily : ReciprocalFamily
     /// <summary>Positive generic ordinary degree in q.</summary>
     public LaurentPolynomial Degree => degree.Value;
     /// <summary>Normalized rational Fourier/Jordan terms, including nonuniform localized columns.</summary>
-    /// <remarks>These terms prepare class evaluation. They do not yet apply local class traces or exact character phases.</remarks>
+    /// <remarks>SOEvenCharacterExpression applies the local class traces and exact character phases to these columns.</remarks>
     public IReadOnlyList<SOEvenFourierTerm> Expansion => expansion.Value;
 
     internal SOEvenCharacterFamily(int dimension, int witt, string id, string label, ReciprocalProfile profile,

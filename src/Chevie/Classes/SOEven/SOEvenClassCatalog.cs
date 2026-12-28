@@ -1,8 +1,8 @@
 namespace Chevie;
 
 /// <summary>Ordered rational Jordan families for the split and nonsplit even SO vector groups at odd q.</summary>
-/// <remarks>Class enumeration and torus transport prepare ordinary character evaluation.
-/// Ordinary irreducible rows are outside this catalog's current API.</remarks>
+/// <remarks>This catalog supplies class labels and torus transport. SOEvenCharacterCatalog
+/// selects ordinary rows and evaluates them on these marked classes.</remarks>
 public sealed class SOEvenClassCatalog
 {
     private readonly FamilyStream<SOEvenJordanClass> classes;

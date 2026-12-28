@@ -4,12 +4,13 @@ using System.Numerics;
 namespace Chevie;
 
 /// <summary>Ordered ordinary dual symbols and Fourier/Jordan expansions for proper even SO at odd q.</summary>
-/// <remarks>The catalog is independent of field residue. Selected class values and their
-/// specialization require a subsequent localized evaluator.</remarks>
+/// <remarks>The catalog is independent of field residue. Expression localizes a selected row
+/// on a supplied marked class and retains exact spinor and residue phases.</remarks>
 public sealed class SOEvenCharacterCatalog
 {
     private readonly FamilyStream<SOEvenCharacterFamily> rows;
     private readonly string prefix;
+    private readonly int maximumTerms;
     private readonly Lazy<LaurentPolynomial> order;
     /// <summary>Even defining dimension, at least four.</summary>
     public int Dimension { get; }
@@ -27,6 +28,7 @@ public sealed class SOEvenCharacterCatalog
         SOEvenJordanClass.ValidateGroup(dimension, wittSign);
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumTerms, 1);
         (Dimension, WittSign) = (dimension, wittSign);
+        this.maximumTerms = maximumTerms;
         prefix = FormattableString.Invariant($"ordinary-so-even/v1/{dimension}/{wittSign}/character/");
         order = new(() => OrthogonalBlockChoice.FactorOrder(dimension / 2, wittSign));
         rows = new(Enumerate(maximumTerms));
@@ -54,6 +56,14 @@ public sealed class SOEvenCharacterCatalog
         var row = rows.Lookup(id, prefix, static r => r.Id);
         SpCharacterDomain.ValidateOrbits([], row.Orbits.Select(o => (o.Degree, o.Sign)).ToArray(), fieldSize, [], exponents);
     }
+
+    /// <summary>Evaluates one catalog row symbolically on a supplied intrinsically marked SO class.</summary>
+    /// <param name="id">A replayable character ID in this dimension and Witt form.</param>
+    /// <param name="label">The class with its connected labels and determinant orientation.</param>
+    /// <param name="maximumTerms">Optional localized term budget, defaulting to the catalog budget.</param>
+    /// <returns>An exact expression with determinant, spinor and residue phases.</returns>
+    public SOEvenCharacterExpression Expression(string id, SOEvenJordanClass label, int? maximumTerms = null) =>
+        new(label, rows.Lookup(id, prefix, static r => r.Id), maximumTerms ?? this.maximumTerms);
 
     private IEnumerable<SOEvenCharacterFamily> Enumerate(int maximumTerms)
     {

@@ -36,6 +36,31 @@ internal sealed class TorusChart
     internal IReadOnlyList<LaurentPolynomial> CharacterModuli() =>
         Array.AsReadOnly(Degrees.Select((length, i) => LaurentPolynomial.Variable.Pow(length) - Signs[i]).ToArray());
 
+    // OrthogonalCharacterTori.ts constructs this same signed action before
+    // converting it to a word. Keep its original cycle slots and character frame.
+    internal static TorusChart SignedCycles(IReadOnlyList<(int Length, int Sign)> cycles, bool reversed)
+    {
+        var next = new List<int>();
+        var signs = new List<int>();
+        foreach (var (length, sign) in cycles)
+        {
+            var first = next.Count;
+            for (var j = 0; j < length; j++)
+            {
+                next.Add(j + 1 == length ? first : first + j + 1);
+                signs.Add(j + 1 == length ? sign : 1);
+            }
+        }
+        if (reversed && next.Count != 0)
+        {
+            signs[0] *= -1;
+            signs[next.IndexOf(0)] *= -1;
+        }
+        var edges = signs.ToArray();
+        return new(next.ToArray(), c => c.Aggregate(1, (s, i) => s * edges[i]),
+            Enumerable.Range(0, cycles.Count).Select(i => "t" + i).ToArray(), independent: true, edges);
+    }
+
     internal static TorusChart TypeA(int dimension, IReadOnlyList<int> word,
         IReadOnlyList<string> characters, bool unitary)
     {

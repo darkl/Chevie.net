@@ -9,7 +9,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.81 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.82 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -542,13 +542,70 @@ the same torus projection and opposite nonzero contributions on a cuspidal
 SO(4) support. A torus projection alone would lose this distinction.
 `maximumTerms`, default 100,000, bounds each requested expansion.
 
-The next dependency is localization of these terms on arbitrary supplied
-Jordan classes, followed by selected-pair evaluation and exact specialization.
-This catalog does not expose those value APIs. Exact reference tests cover
-all dual families in ranks 2–4, all normalized expansions in ranks 2–3 and
-selected rank-4 expansions. Independent checks include degree-square sums,
-the two very-even product classes and nonzero cuspidal seed values in both
-Witt forms at q = 3, 5 and 9.
+The exact catalog fixtures cover all dual families in ranks 2–4, all
+normalized expansions in ranks 2–3 and selected rank-4 expansions.
+Independent checks include degree-square sums and the two very-even
+product classes.
+
+### Even SO ordinary values on marked classes
+
+Pass a character ID and an intrinsically marked `SOEvenJordanClass`
+to the dual catalog's `Expression` method. The dimension and Witt
+form must agree. This evaluates an ordinary irreducible on a complete
+mixed Jordan profile, retaining both component and embedding marks.
+The two constituents in the example have opposite nonuniform terms
+on the same mixed class.
+
+```csharp
+using Chevie;
+
+var catalog = new SOEvenCharacterCatalog(6);
+var pair = catalog.Characters(limit: 200).Items.Where(r =>
+    r.Positive is { Rank: 1, WittSign: 1 } &&
+    r.Negative is { Rank: 1, WittSign: 1 } &&
+    r.Factors is [{ Degree: 1, Sign: 1 }]).ToArray();
+var label = new SOEvenJordanClass(6, 1, [new(1, 1, 1)], new(2, 1, "2,2(11)"));
+var positive = catalog.Expression(pair[0].Id, label);
+var negative = catalog.Expression(pair[1].Id, label);
+var marks = new Dictionary<string, Rational> { ["x1"] = new(1, 6) };
+Console.WriteLine(positive.Terms.Count(t => t.QuadraticMinusOne));
+Console.WriteLine(positive.Specialize(7, marks, [1]).Value - negative.Specialize(7, marks, [1]).Value);
+// 2
+// -7
+```
+
+`Terms` records exact polynomial coefficients, ordered determinant
+products and prescribed quadratic powers. `QuadraticMinusOne` keeps
+(−1)^((q − 1)/2) symbolic. `Branches` exposes both residues when that
+sign occurs. The principal terms use determinant-one transport of the
+native connected labels. Nonuniform terms use the signed local defects,
+including the nonsplit interval-character correction and spinor phases.
+Changing an embedding transports its first torus character with it.
+
+`Specialize` checks the class and dual orbits before evaluating the
+complete expression, including a zero sum. Supply exactly the named
+class phases and one integer exponent per free dual factor. The result
+contains the degree, exact cyclotomic value and contributions in symbolic
+order. Odd field sizes have arbitrary precision with characteristic
+≤ 2⁵³ − 1. Reduced cyclotomic conductors must fit `Int32`.
+Dense exact field arithmetic grows with the conductor.
+The expression budget defaults to the catalog's `maximumTerms` and
+can be set per call. Each row also retains its catalog Fourier budget.
+Catalog and class constructors retain the canonical
+vector frame rather than recognizing arbitrary root data.
+
+The supplied-class route covers both Witt forms in every dimension
+2n ≥ 4 over odd fields. Exact tests compare 3,678 ordered pairs in ranks
+2–4, four rank-eight norm/embedding cases and their marked contributions
+with the pinned TypeScript implementation. Independent regressions
+recover the existing unipotent tables, distinguish very-even classes,
+and retain nonzero mixed nonuniform corrections at both residues,
+including q = 9. Field extensions of size 3¹⁰⁰ also exercise reduced
+cyclotomic phases.
+
+A combined `OrdinaryCharacterSelector` wrapper with replayable class IDs
+remains separate from this supplied-class API. Characteristic two,
+other orthogonal isogenies and similitudes use distinct routes.
 
 ### Ordinary character coverage
 
@@ -558,12 +615,12 @@ Witt forms at q = 3, 5 and 9.
 | Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
 | Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
-| Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), both Witt forms | Dimension 2n ≥ 4. Localization on arbitrary classes and selected ordinary values remain open. |
+| Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. Supplied-class evaluation includes nonuniform terms and exact specialization. A common selector wrapper remains open. |
 
 Ordinary irreducible selection for general tori, symplectic similitudes
 and quotients, Sp and SO in characteristic two, spin families and
-exceptional groups remains outside this coverage. Even SO has the catalog
-and expansion foundation above.
+exceptional groups remains outside this coverage. Even SO uses the
+supplied-class API above.
 The [unipotent tables](#tables-on-unipotent-classes)
 have separate coverage.
 

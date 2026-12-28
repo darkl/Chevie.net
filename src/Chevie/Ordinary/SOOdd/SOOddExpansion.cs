@@ -12,7 +12,7 @@ internal static class SOOddExpansion
         var traceDegrees = label.Primary.ToDictionary(p => p.Orbit, p => p.Block.Degree);
         var linear = SpLeviExpansion.LinearExpansion(factors, limit);
         var degree = LaurentPolynomial.Zero;
-        var sums = new Dictionary<string, SOOddCharacterTerm>(StringComparer.Ordinal);
+        var sums = new OrthogonalCharacterSums(limit);
         var count = 0;
         foreach (var core in SOOddCore.Expand(positive, negative, limit))
         foreach (var free in linear)
@@ -44,14 +44,10 @@ internal static class SOOddExpansion
             }
             foreach (var term in SpTorusPoints.MatchBlocks(blocks, cycles, limit, localSign))
             {
-                var (arguments, key) = Arguments(term.Atoms, factors, traceDegrees);
-                var (phaseSign, minusOne, powers) = Spinor(label, term.Atoms, negative != null, spinor);
-                key += "|" + minusOne + "|" + string.Join(",", powers.Select(p => p.Orbit));
-                var coefficient = weight * term.Coefficient * phaseSign;
-                if (sums.TryGetValue(key, out var prior)) coefficient += prior.Coefficient;
-                else if (sums.Count >= limit)
-                    throw new InvalidOperationException("The number of marked argument tuples exceeds maximumTerms.");
-                sums[key] = new(coefficient, arguments, powers, minusOne);
+                var (arguments, key) = OrthogonalCharacterArithmetic.Arguments(term.Atoms, factors, traceDegrees);
+                var (phaseSign, minusOne, powers) = OrthogonalCharacterArithmetic.Spinor(label.Primary,
+                    label.Negative?.Rank ?? 0, label.Negative?.WittSign, term.Atoms, negative != null, spinor);
+                sums.Add(key, weight * term.Coefficient * phaseSign, arguments, powers, minusOne);
             }
 
             bool Append(OrthogonalBlockChoice block, int root, int defect)
@@ -64,48 +60,6 @@ internal static class SOOddExpansion
                 return true;
             }
         }
-        return (degree, Array.AsReadOnly(sums.Values.Where(t => !t.Coefficient.IsZero).ToArray()));
-    }
-
-    private static (SpDeterminantPower[][] Arguments, string Key) Arguments(
-        IReadOnlyList<SpTorusCharacterAtom> atoms, IReadOnlyList<SpCharacterFactor> factors,
-        IReadOnlyDictionary<string, int> degrees)
-    {
-        var arguments = new SpDeterminantPower[factors.Count][];
-        var keys = new string[factors.Count];
-        for (var i = 0; i < factors.Count; i++)
-        {
-            var product = new SpDeterminant();
-            foreach (var atom in atoms.Where(a => a.Character == factors[i].Character))
-                product.Add(factors[i], atom, atom.Orbit == null ? 1 : degrees[atom.Orbit], foldNorms: true);
-            (keys[i], arguments[i]) = product.Product();
-        }
-        return (arguments, string.Join("|", keys));
-    }
-
-    private static (int Sign, bool MinusOne, SpQuadraticPower[] Powers) Spinor(SOOddJordanClass label,
-        IReadOnlyList<SpTorusCharacterAtom> atoms, bool paired, bool selected)
-    {
-        var rank = selected ? label.Negative?.Rank ?? 0 : 0;
-        var nonsplit = selected && label.Negative?.WittSign == -1;
-        var odd = new HashSet<string>();
-        if (paired)
-        {
-            var degrees = label.Primary.ToDictionary(p => p.Orbit, p => p.Block.Degree);
-            foreach (var atom in atoms.Where(a => a.Character == "@negative"))
-            {
-                if (atom.Root == -1)
-                {
-                    rank += atom.TorusDegree;
-                    if (atom.TorusSign == -1) nonsplit = !nonsplit;
-                }
-                else if (atom.Orbit is string orbit && atom.TorusDegree / degrees[orbit] % 2 == 1)
-                    if (!odd.Add(orbit)) odd.Remove(orbit);
-            }
-        }
-        var powers = label.Primary.Where(p => odd.Contains(p.Orbit) != (selected && p.Block.Multiplicity % 2 == 1))
-            .Select(p => new SpQuadraticPower(p.Orbit,
-                (LaurentPolynomial.Variable.Pow(p.Block.Degree) - p.Block.Sign) * new Rational(1, 2))).ToArray();
-        return (nonsplit ? -1 : 1, rank % 2 == 1, powers);
+        return (degree, sums.Finish(t => new SOOddCharacterTerm(t.Coefficient, t.Arguments, t.Powers, t.MinusOne)));
     }
 }

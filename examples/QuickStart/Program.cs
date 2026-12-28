@@ -146,6 +146,21 @@ Console.WriteLine($"{group.Name}: order {group.Order}, {group.PositiveRootCount}
     Console.WriteLine("SO+(4) ordered constituents retain opposite nonuniform coefficients 1/2 and -1/2.");
 }
 
+{
+    var evenCatalog = new SOEvenCharacterCatalog(6);
+    var pair = evenCatalog.Characters(limit: 200).Items.Where(r =>
+        r.Positive is { Rank: 1, WittSign: 1 } && r.Negative is { Rank: 1, WittSign: 1 } &&
+        r.Factors is [{ Degree: 1, Sign: 1 }]).ToArray();
+    var evenMixed = new SOEvenJordanClass(6, 1, [new(1, 1, 1)], new(2, 1, "2,2(11)"));
+    var evenPositive = evenCatalog.Expression(pair[0].Id, evenMixed);
+    var evenNegative = evenCatalog.Expression(pair[1].Id, evenMixed);
+    var point = new Dictionary<string, Rational> { ["x1"] = new(1, 6) };
+    if (evenPositive.Terms.Count(t => t.QuadraticMinusOne) != 2 ||
+        evenPositive.Specialize(7, point, [1]).Value - evenNegative.Specialize(7, point, [1]).Value != -7)
+        throw new InvalidOperationException("Installed package mixed even SO ordinary check failed.");
+    Console.WriteLine("SO+(6, 7) ordered constituents differ by -7 on the marked mixed class.");
+}
+
 var jordan = new GLJordanClass(4, new GLPrimary("b", 2, 1), new GLPrimary("a", 1, 2));
 if (jordan.TypeName != "1:[2] | 2:[1]" || jordan.CentralizerOrder.Evaluate(3) != 48 ||
     jordan.ClassSize.Evaluate(3) != 505440 || jordan.ClassMultiplicity.Evaluate(3) != 6)

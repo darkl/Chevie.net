@@ -87,6 +87,29 @@ existing generalized Green functions. Independent checks use the
 A₁ × A₁ ordinary characters on the two very-even classes and the identity
 that the sum of character degree squares equals the group order.
 
+## Even SO ordinary localization and exact specialization
+
+The localized evaluator uses the same
+[TsChevie f0307aaf revision](https://github.com/darkl/TsChevie/tree/f0307aafd07d9ff70b222ccb907dde8567c356fb/src/unipotent/class-functions/irreducible/orthogonal)
+(MIT, copyright 2026 Elad Zelingher, see [LICENSE](LICENSE)).
+`OrthogonalCharacterExpression.ts` transports each first character with
+its torus embedding. `OrthogonalTraceMatches.ts` supplies the signed
+local defects, nonsplit interval masks and component-character column
+normalization. `OrthogonalSpinorPhase.ts`, `OrthogonalCharacterArguments.ts`
+and `OrthogonalCharacterTerms.ts` provide the shared quadratic phases,
+folded determinant norms and ordered collection. These operations reuse
+the same C# exact phase and Green providers as odd SO and Sp.
+
+`eng/oracles/so-even-values.mjs` records 3,678 ordered symbolic pairs,
+4,797 marked points in ranks 2–4 and four rank-eight norm/embedding cases.
+Each marked result includes the coefficient, character phase and exact
+contribution of every term in encounter order. Class inputs come directly
+from the source's native norm-constrained catalog records. The independent
+regressions use A₁ × A₁ product characters on very-even classes and the
+induced rank-one pair with a nonzero cuspidal SO(4) correction on a mixed
+SO(6) class. The existing split and nonsplit unipotent tables supply a
+separate exact regression for the pure positive dual series.
+
 ## Ordinary odd-dimensional SO values
 
 The evaluator follows the odd-dimensional route in

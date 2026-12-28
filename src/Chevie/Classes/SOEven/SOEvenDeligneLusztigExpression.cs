@@ -42,18 +42,7 @@ public sealed class SOEvenDeligneLusztigExpression
         var chart = TorusChart.EvenOrthogonal(label.Dimension / 2, label.WittSign, word, characters);
         (FrobeniusImages, TorusCycles, TorusDegrees, TorusSigns, TorusOddFrames, Characters, CharacterModuli) =
             (chart.Images, chart.Cycles, chart.Degrees, chart.Signs, chart.OddFrames, chart.Characters, chart.CharacterModuli());
-        var linear = new SpTorusGreen();
-        var orthogonal = new OrthogonalGreen();
-        var blocks = new List<SpTorusPoints.Block>();
-        foreach (var (name, p) in label.Primary)
-            blocks.Add(new(p.Multiplicity, p.Degree, p.Sign, name, null, linear.Linear(p)));
-        foreach (var (block, root) in new[] { (label.Positive, 1), (label.Negative, -1) })
-            if (block != null)
-                blocks.Add(new(block.Rank, 1, null, null, root, null, block.WittSign,
-                    cycles => orthogonal.PrincipalTransports(block.Choice, cycles)));
-        var cycles = chart.Degrees.Select((length, i) => new SpTorusPoints.Cycle(length, chart.Signs[i], Characters[i])).ToArray();
-        var reverse = chart.OddFrames.Aggregate(label.Orientation == SOOrientation.Odd, (odd, frame) => odd ^ frame);
-        Terms = SpTorusPoints.MatchBlocks(blocks, cycles, maximumTerms, LaurentPolynomial.One, reverse: reverse);
+        Terms = SOEvenTorusPoints.Match(label, chart, new OrthogonalGreen(), new SpTorusGreen(), maximumTerms);
     }
 
     /// <summary>Evaluates the torus value at supplied class phases and torus-character exponents.</summary>
