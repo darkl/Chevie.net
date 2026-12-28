@@ -1,6 +1,4 @@
 using System.Numerics;
-using System.Text.Encodings.Web;
-using System.Text.Json;
 
 namespace Chevie;
 
@@ -9,7 +7,6 @@ namespace Chevie;
 /// The full group fuses proper orientations and acts on both fixed-space marks together.</remarks>
 public sealed class GOJordanClass
 {
-    private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private readonly ReciprocalSupply supply;
     private readonly Lazy<LaurentPolynomial> count, centralizer, size;
     internal GOProfile Profile { get; }
@@ -60,13 +57,12 @@ public sealed class GOJordanClass
             .Concat(Primary.Select(p => (p.Name, p.FieldDegree))).ToArray());
         RationalMarks = Array.AsReadOnly(profile.Marks.Select(Mark).ToArray());
         Representatives = Array.AsReadOnly(RationalMarks.SelectMany(Tuples).ToArray());
-        TypeName = Name(profile, scalarOrder);
+        TypeName = GOProfileName.Create(profile, scalarOrder);
         ScalarFiber = (LaurentPolynomial.Variable - 1) * new Rational(1, scalarOrder);
         IsSemisimple = new[] { profile.Positive, profile.Negative, profile.Exchanged }.All(b => b?.Identity ?? true) &&
             profile.Primary.All(p => p.Partition[0] == 1);
         supply = new(profile.Primary, catalog.OrbitCount);
-        count = new(() => TraceNegationCounts.Projective(profile.Primary, supply.Multiplicity.Value,
-            catalog.OrbitCount, profile.Branch, profile.SelfDualFixed, scalarOrder, catalog.QMod4) * new Rational(2, scalarOrder));
+        count = new(() => GOProfiles.FixedMultiplierCount(profile, supply, catalog.OrbitCount, scalarOrder, catalog.QMod4));
         centralizer = new(() => GOProfiles.Centralizer(profile));
         size = new(() => catalog.GroupOrder.DivideExact(CentralizerOrder));
 
@@ -126,25 +122,4 @@ public sealed class GOJordanClass
         }
     }
 
-    private static string Name(GOProfile p, int order)
-    {
-        var data = new Dictionary<string, object>
-        {
-            ["kind"] = (p.Branch == MultiplierSquareClass.Square ? "square" : "nonsquare") + (p.Outer ? "-outer" : ""),
-            ["primary"] = p.Primary.Select(b => new { degree = b.Degree, sign = b.Sign, partition = b.Partition }).ToArray(),
-            ["scalarOrder"] = order
-        };
-        if (p.Positive != null) data["plusOne"] = Block(p.Positive);
-        if (p.Negative != null) data["minusOne"] = Block(p.Negative);
-        if (p.Branch == MultiplierSquareClass.Square)
-        {
-            if (p.Outer) data["minusDiscriminant"] = 1;
-            else data["orientation"] = p.FirstOrientation.ToString().ToLowerInvariant();
-        }
-        else if (p.Exchanged != null) data["returnLabel"] = p.Exchanged.Labels[0];
-        return JsonSerializer.Serialize(data, Json);
-        static object Block(OrthogonalBlockChoice b) => b.WittSign == null ?
-            new { rank = b.Rank, unipotentLabel = b.Labels[0] } :
-            (object)new { rank = b.Rank, unipotentLabel = b.Labels[0], form = b.WittSign == 1 ? "split" : "nonsplit" };
-    }
 }

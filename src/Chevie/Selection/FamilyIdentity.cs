@@ -22,6 +22,18 @@ internal sealed class FamilyIdentity
         this.series = series;
     }
 
+    // The odd-field orthogonal names share this descriptor; their series remain distinct.
+    internal static FamilyIdentity OddOrthogonal(string series, int dimension, int wittSign, int qMod4) =>
+        new(new Dictionary<string, object>
+        {
+            ["kind"] = "orthogonal",
+            ["group"] = series,
+            ["dimension"] = dimension,
+            ["form"] = wittSign == 1 ? "split" : "nonsplit",
+            ["characteristic"] = 0,
+            ["qMod4"] = qMod4
+        }, series);
+
     internal string Prefix(string side) => side switch
     {
         "character" => rowPrefix,

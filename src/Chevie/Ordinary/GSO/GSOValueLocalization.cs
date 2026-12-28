@@ -50,7 +50,9 @@ internal static class GSOValueLocalization
                 throw new InvalidOperationException("The complete nonsquare GSO expansion exceeds maximumTerms.");
             var green = new OrthogonalGreen();
             var linear = new SpTorusGreen();
-            var spinor = row.SpinorTwist ? GSOArguments.FullSpinor(label) : [];
+            GSpCharacterPower[]? fullSpinor = null;
+            GSpCharacterPower[] FullSpinor() => fullSpinor ??= GSOArguments.FullSpinor(label);
+            var spinor = row.SpinorTwist ? FullSpinor() : [];
             var used = 0;
             foreach (var first in left)
                 foreach (var second in right)
@@ -74,7 +76,7 @@ internal static class GSOValueLocalization
                                 var sign = row.WittSign * negative.WittSign;
                                 var complement = GSpArguments.Orthogonal(GSOArguments.Mu, sign, complementFrame,
                                     GSOArguments.Cycles(row, cycles, c => c.Factor != -1), match.Point);
-                                powers.AddRange(GSOArguments.FullSpinor(label));
+                                powers.AddRange(FullSpinor());
                                 powers.AddRange(complement.Select(p => new GSpCharacterPower(p.Argument, -p.Exponent)));
                                 if (sign == -1 && negative.WittSign == -1) powers.Add(new(GSOArguments.Mu, LaurentPolynomial.One));
                             }

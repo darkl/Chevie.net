@@ -1,6 +1,4 @@
 using System.Numerics;
-using System.Text.Encodings.Web;
-using System.Text.Json;
 
 namespace Chevie;
 
@@ -24,7 +22,6 @@ public sealed class GSORationalMark
 /// The marked rational root c is retained even if neither root is an eigenvalue.</remarks>
 public sealed class GSOJordanClass
 {
-    private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private readonly ReciprocalSupply supply;
     private readonly Lazy<LaurentPolynomial> centralizer, size, multiplicity;
     /// <summary>Fixed-multiplier domain and native residue convention.</summary>
@@ -55,7 +52,7 @@ public sealed class GSOJordanClass
     public int FullScalarOrder { get; }
     /// <summary>Whether every local unipotent factor is the identity.</summary>
     public bool IsSemisimple { get; }
-    /// <summary>Native eigenvalue input names: μ, c, then x1, x2, … with their containing field degrees.</summary>
+    /// <summary>Case-sensitive eigenvalue input names: mu, c, then x1, x2, … with their containing field degrees.</summary>
     public IReadOnlyList<(string Name, long FieldDegree)> Inputs { get; }
     /// <summary>Required and available distinct trace orbits in each signed degree.</summary>
     public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> OrbitCapacities => supply.Capacities;
@@ -96,11 +93,10 @@ public sealed class GSOJordanClass
         ScalarOrder = orientation != SOOrientation.Unique && scalarOrder == 2 && reverses % 2 != 0 ? 1 : scalarOrder;
         IsSemisimple = new[] { profile.Positive, profile.Negative, profile.Exchanged }.All(b => b?.Identity ?? true) &&
             profile.Primary.All(p => p.Partition[0] == 1);
-        SourceName = Name(profile, scalarOrder);
+        SourceName = GOProfileName.Create(profile.Full, scalarOrder);
         TypeName = SourceName + "|" + orientation.ToString().ToLowerInvariant();
         supply = new(profile.Primary, catalog.OrbitCount);
-        multiplicity = new(() => TraceNegationCounts.Projective(profile.Primary, supply.Multiplicity.Value,
-            catalog.OrbitCount, branch, SelfDualFixed, scalarOrder, catalog.QMod4) * new Rational(2, scalarOrder));
+        multiplicity = new(() => GOProfiles.FixedMultiplierCount(profile.Full, supply, catalog.OrbitCount, scalarOrder, catalog.QMod4));
         centralizer = new(() => GOProfiles.Centralizer(profile.Full) * new Rational(1, orientation == SOOrientation.Unique ? 2 : 1));
         size = new(() => catalog.GroupOrder.DivideExact(CentralizerOrder));
     }
@@ -134,24 +130,4 @@ public sealed class GSOJordanClass
         foreach (var tuple in OrthogonalConnectedTuples.Read(m.Positive, m.Negative, orientation)) yield return tuple;
     }
 
-    private static string Name(GSOProfile p, int order)
-    {
-        var data = new Dictionary<string, object>
-        {
-            ["kind"] = p.Branch == MultiplierSquareClass.Square ? "square" : "nonsquare",
-            ["primary"] = p.Primary.Select(b => new { degree = b.Degree, sign = b.Sign, partition = b.Partition }).ToArray(),
-            ["scalarOrder"] = order
-        };
-        if (p.Positive != null) data["plusOne"] = Block(p.Positive);
-        if (p.Negative != null) data["minusOne"] = Block(p.Negative);
-        if (p.Branch == MultiplierSquareClass.Square) data["orientation"] = p.FirstOrientation.ToString().ToLowerInvariant();
-        else if (p.Exchanged != null) data["returnLabel"] = p.Exchanged.Labels[0];
-        return JsonSerializer.Serialize(data, Json);
-        static object Block(OrthogonalBlockChoice b) => new
-        {
-            rank = b.Rank,
-            unipotentLabel = b.Labels[0],
-            form = b.WittSign == 1 ? "split" : "nonsplit"
-        };
-    }
 }

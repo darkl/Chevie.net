@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.101 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.102 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -1199,6 +1199,25 @@ characteristic must be at most 2⁵³ − 1. Reduced cyclotomic
 conductors must fit `Int32`, and dense exact arithmetic
 can be costly at smaller conductors. Family counts continue to
 accept arbitrary-precision prime powers.
+
+### Orthogonal similitude entry points
+
+These APIs use odd prime powers. Selector factories take Lie rank n;
+class catalogs take the vector dimension shown below.
+
+| Domain | Entry point | Count convention and guide |
+| --- | --- | --- |
+| Odd-dimensional GO/GSO | `GOOdd(n)`, `GSOOdd(n)`; `GOOddClassCatalog(2*n+1)` | [Scalar chart](#odd-dimensional-go-and-gso): all q−1 scalars, with distinct GO/GSO IDs |
+| Even-dimensional GSO values | `GSOEven(n)`, `GSOCharacterCatalog(2*n)` | [Character/class selection and exact values](#even-dimensional-gso-ordinary-values): all multipliers |
+| Proper fixed-multiplier classes | `GSOClassCatalog(2*n)` | [GSO classes](#even-dimensional-gso-fixed-multiplier-classes): one multiplier, with separate proper orientations |
+| Full fixed-multiplier classes | `GOClassCatalog(2*n)` | [GO classes](#even-dimensional-go-fixed-multiplier-classes): one multiplier, both determinant components and their actual fusion |
+
+The even-dimensional class catalogs default to a square multiplier.
+Choose `multiplierSquareClass` and `qMod4` explicitly for another
+branch. `MultiplierBranchClassCount(q)` sums the fixed-multiplier
+count over the (q−1)/2 multipliers in that square class.
+GO character catalogs, GO ordinary values and PGO are the next
+orthogonal similitude domains.
 
 ### Odd-dimensional GO and GSO
 

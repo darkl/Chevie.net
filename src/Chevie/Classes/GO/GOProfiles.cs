@@ -107,6 +107,13 @@ internal sealed class GOProfiles(int rank, int witt)
             r == 0 ? new OrthogonalBlockChoice?[] { null } : Choices(r, 1).Concat(Choices(r, -1)).Cast<OrthogonalBlockChoice?>();
     }
 
+    // Counts at one fixed multiplier use the full GO scalar stabilizer,
+    // including when scalar negation exchanges two separately marked GSO frames.
+    internal static LaurentPolynomial FixedMultiplierCount(GOProfile profile, ReciprocalSupply supply,
+        Func<int, int, LaurentPolynomial> orbitCount, int fullScalarOrder, int residue) =>
+        TraceNegationCounts.Projective(profile.Primary, supply.Multiplicity.Value, orbitCount,
+            profile.Branch, profile.SelfDualFixed, fullScalarOrder, residue) * new Rational(2, fullScalarOrder);
+
     internal static LaurentPolynomial Centralizer(GOProfile profile)
     {
         var order = OrthogonalBlockChoice.FixedCentralizer([], profile.Primary);

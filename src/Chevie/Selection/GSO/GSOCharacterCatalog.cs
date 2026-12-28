@@ -4,11 +4,11 @@ namespace Chevie;
 
 public static partial class OrdinaryCharacterSelector
 {
-    /// <summary>Opens ordinary GSO±(2n,q) catalogs and class selection metadata over an odd-field residue.</summary>
+    /// <summary>Opens native GSO±(2n,q) catalogs and exact marked ordinary values over an odd-field residue.</summary>
     /// <param name="rank">SO rank n, at least two.</param><param name="wittSign">+1 split or −1 nonsplit.</param>
     /// <param name="qMod4">Required odd residue, one or three.</param>
-    /// <remarks>This entry point provides catalogs and marked character representatives.
-    /// Ordinary value localization is a separate calculation.</remarks>
+    /// <remarks>Use Expression or ExpressionPage for symbolic values and Specialize for exact
+    /// cyclotomic values. Representative preserves supplied character and class lifts for replay.</remarks>
     public static GSOCharacterCatalog GSOEven(int rank, int wittSign = 1, int qMod4 = 1)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(rank, 2);
@@ -47,15 +47,7 @@ public sealed partial class GSOCharacterCatalog
         (Dimension, WittSign, QMod4) = (dimension, wittSign, qMod4);
         orthogonal = new(dimension, wittSign);
         order = new(() => (LaurentPolynomial.Variable - 1) * orthogonal.GroupOrder);
-        var identity = new FamilyIdentity(new Dictionary<string, object>
-        {
-            ["kind"] = "orthogonal",
-            ["group"] = "GSO",
-            ["dimension"] = dimension,
-            ["form"] = wittSign == 1 ? "split" : "nonsplit",
-            ["characteristic"] = 0,
-            ["qMod4"] = qMod4
-        }, "GSO");
+        var identity = FamilyIdentity.OddOrthogonal("GSO", dimension, wittSign, qMod4);
         rowPrefix = identity.Prefix("character");
         columnPrefix = identity.Prefix("class");
         rows = new(Enumerate(identity));

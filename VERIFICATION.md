@@ -222,6 +222,29 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Orthogonal similitude cleanup
+
+Alpha.102 consolidates the existing GO/GSO canonical profile keys,
+fixed-multiplier normalization and odd orthogonal identity descriptors.
+The proper GSO projection still retains its own orientation suffix and
+full versus proper scalar stabilizers. Scalar/root validation remains
+shared only where its invariants agree. Odd-dimensional scalar phases
+and even-dimensional multiplier phases retain their existing domains.
+
+GSO catalog and character-replay types now sit with the selection API.
+Nonsquare value localization computes the immutable full-class spinor
+powers once per expression when needed. Ordered term collection,
+component transport, expansion limits and owned replay inputs are
+unchanged. No mathematical source or exact fixture is updated.
+
+Focused source and fresh-cache installed tests cover the five recent
+orthogonal similitude rounds, including native IDs, class counts,
+nonuniform marked values, term windows and immutable replay.
+Alpha.101 API and parameter-name compatibility and six affected
+package examples are checked; all example outputs remain unchanged.
+Hosted CI is not required. GO character selectors, ordinary values
+and PGO remain the next porting domains.
+
 ## Even-dimensional GO fixed-multiplier classes
 
 Alpha.101 pins `8848596b37af839c6717847dd3969cdbbea87f59`.

@@ -51,11 +51,7 @@ public sealed class GOClassCatalog
             (dimension, wittSign, multiplierSquareClass, qMod4, determinantSign, semisimpleOnly);
         order = new(() => 2 * (LaurentPolynomial.Variable - 1) * OrthogonalBlockChoice.FactorOrder(dimension / 2, wittSign));
         profiles = new(dimension / 2, wittSign);
-        var identity = new FamilyIdentity(new Dictionary<string, object>
-        {
-            ["kind"] = "orthogonal", ["group"] = "GO", ["dimension"] = dimension,
-            ["form"] = wittSign == 1 ? "split" : "nonsplit", ["characteristic"] = 0, ["qMod4"] = qMod4
-        }, "GO");
+        var identity = FamilyIdentity.OddOrthogonal("GO", dimension, wittSign, qMod4);
         prefix = identity.Prefix("class");
         all = new(Enumerate(identity));
         selected = new(all.Replay().Where(f => Contains(f.Class)));

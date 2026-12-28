@@ -37,15 +37,7 @@ public sealed partial class GOOddCharacterSelector
         var so = new ReciprocalFamilySelector(rank, symplectic: false);
         ClassCatalog = new(so, residue); Kind = kind;
         var name = kind == OddOrthogonalSimilitudeKind.General ? "GO" : "GSO";
-        var identity = new FamilyIdentity(new Dictionary<string, object>
-        {
-            ["kind"] = "orthogonal",
-            ["group"] = name,
-            ["dimension"] = Dimension,
-            ["form"] = "split",
-            ["characteristic"] = 0,
-            ["qMod4"] = residue
-        }, name);
+        var identity = FamilyIdentity.OddOrthogonal(name, Dimension, 1, residue);
         rowPrefix = identity.Prefix("character"); columnPrefix = identity.Prefix("class");
         rows = new(so.Families.Select((r, i) => new GOOddCharacterFamily(identity, i, rank, r)));
         columns = new(so.ClassFamilies.Select((c, i) => new GOOddClassFamily(identity, i, c)));
