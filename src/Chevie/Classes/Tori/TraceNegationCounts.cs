@@ -1,0 +1,76 @@
+namespace Chevie;
+
+// ProjectiveTraceCounts.ts and ScalarOrbitCounts.ts (MIT, PROVENANCE.md).
+internal static class TraceNegationCounts
+{
+    internal static LaurentPolynomial FixedPool(int degree, int sign, MultiplierSquareClass branch, int residue)
+    {
+        if (degree == 1)
+        {
+            var square = residue == 1;
+            if (branch == MultiplierSquareClass.Nonsquare) square = !square;
+            return (sign == 1) == square ? LaurentPolynomial.One : LaurentPolynomial.Zero;
+        }
+        if (degree % 2 != 0 || sign == -1) return LaurentPolynomial.Zero;
+        var half = degree / 2;
+        var sum = LaurentPolynomial.Zero;
+        for (var r = 1; r <= half; r += 2)
+            if (half % r == 0) sum += TypeAJordanData.Mobius(r) * (LaurentPolynomial.Variable.Pow(half / r) - 1);
+        if (degree == 2 && branch == MultiplierSquareClass.Nonsquare) sum -= degree;
+        return sum * new Rational(1, degree);
+    }
+
+    internal static LaurentPolynomial ParityPool(int degree, int sign, int residue, int quadratic) =>
+        (ReciprocalCounts.OrbitCount(degree, sign, MultiplierSquareClass.Square) -
+            quadratic * FixedPool(degree, sign, MultiplierSquareClass.Square, residue)) * new Rational(1, 2);
+
+    internal static LaurentPolynomial Projective(GSpJordanClass lift, bool selfDualFixed, int scalarOrder, int residue)
+    {
+        if (!selfDualFixed) return scalarOrder == 1 ? lift.ClassMultiplicity : LaurentPolynomial.Zero;
+        var fixedCount = LaurentPolynomial.One;
+        foreach (var pool in lift.Primary.GroupBy(p => (p.Degree, p.Sign)))
+        {
+            var available = lift.Catalog.OrbitCount(pool.Key.Degree, pool.Key.Sign);
+            var fixedPool = FixedPool(pool.Key.Degree, pool.Key.Sign, lift.Catalog.MultiplierSquareClass, residue);
+            var pairedPool = (available - fixedPool) * new Rational(1, 2);
+            var colours = pool.GroupBy(p => string.Join(',', p.Partition)).Select(g => new Colour(g.Count())).ToArray();
+            fixedCount *= Invariant(colours, fixedPool, pairedPool);
+        }
+        return scalarOrder == 2 ? fixedCount : (lift.ClassMultiplicity - fixedCount) * new Rational(1, 2);
+    }
+
+    private sealed record Colour(int Required);
+
+    // For cycles of lengths one and two, allocate each complete negation pair
+    // to one partition colour. Both pools use the shared distinct-assignment
+    // arithmetic, so different partitions compete for the same irreducibles.
+    private static LaurentPolynomial Invariant(Colour[] colours, LaurentPolynomial fixedPool, LaurentPolynomial pairedPool)
+    {
+        var singles = new List<Colour>();
+        var pairs = new List<Colour>();
+        var sum = LaurentPolynomial.Zero;
+        Visit(0);
+        return sum;
+
+        void Visit(int index)
+        {
+            if (index == colours.Length)
+            {
+                sum += TypeAJordanData.CountAssignments(singles, fixedPool, ReferenceEquals) *
+                    TypeAJordanData.CountAssignments(pairs, pairedPool, ReferenceEquals);
+                return;
+            }
+            var colour = colours[index];
+            var oldSingles = singles.Count;
+            var oldPairs = pairs.Count;
+            for (var count = 0; 2 * count <= colour.Required; count++)
+            {
+                singles.AddRange(Enumerable.Repeat(colour, colour.Required - 2 * count));
+                pairs.AddRange(Enumerable.Repeat(colour, count));
+                Visit(index + 1);
+                singles.RemoveRange(oldSingles, singles.Count - oldSingles);
+                pairs.RemoveRange(oldPairs, pairs.Count - oldPairs);
+            }
+        }
+    }
+}

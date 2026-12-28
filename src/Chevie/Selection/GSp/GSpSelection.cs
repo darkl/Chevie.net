@@ -4,6 +4,8 @@ namespace Chevie;
 
 public sealed partial class GSpCharacterCatalog
 {
+    internal IEnumerable<GSpCharacterFamily> Families => rows.Replay();
+    internal IEnumerable<GSpClassFamily> ClassFamilies => columns.Replay();
     private readonly FamilyStream<GSpClassFamily> columns;
     private readonly string columnPrefix;
     private readonly LastExpression<(string Row, string Column, int Budget), GSpSelectedExpression> previous = new();

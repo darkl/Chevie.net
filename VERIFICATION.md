@@ -3,7 +3,7 @@
 Run `bash eng/verify.sh` with the .NET 10 SDK. The script runs the source
 tests, packs the library, installs it into a fresh cache and repeats the
 tests against that package. It then runs the package-only QuickStart
-and GSp class, character, ordinary value and selector examples.
+and the GSp and PGSp class, character, ordinary value and selector examples.
 [GitHub Actions](.github/workflows/ci.yml) runs the same script.
 
 | Checkpoint | Verified behavior |
@@ -222,6 +222,55 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Adjoint PGSp catalogs and exact descent
+
+The oracle is pinned at `30a4cb03a71fdbf96b6f1a8c6aa1644063a0b32e`.
+The same fixture catalogs, symbolic terms and marked values were also
+generated at `99d9c70a6a9c1b2b37bf02191a5955286cb2b61e` and agree
+exactly, including after the shared Weyl provider updates.
+
+```sh
+node eng/oracles/pgsp-selection.mjs "$TSCHEVIE"
+dotnet test tests/Chevie.Tests -c Release --filter 'FullyQualifiedName~PGSp'
+```
+
+The fixture contains 657 character and 365 class metadata records,
+341 selected symbolic pairs, 1,157 term windows and 885 marked values.
+Metadata is complete in ranks one through three on both odd residues.
+There are 9, 62 and 257 character families and 8, 44 and 130 class
+families, respectively. The selected rank-four case has a nonzero
+nonuniform negative correction. Marked values are also compared after
+transporting every scalar lift correctly.
+
+Tests compare native IDs and ordering, rooted profile normalization,
+joint rational-label orbits, exact scalar stabilizers, parity capacities,
+center constants/weights, positive degrees, multiplicity coefficients,
+formal dependent multiplier phases and exact cyclotomic values.
+Fields include 3, 5, 7, 9, 25 and 27, with family counts at 3^100 or
+3^101 on the appropriate residue.
+
+Independent checks recover the four PGL(2,q) degree families, q+2
+classes, and both involution sizes at q=9. Exact degree-square and class
+mass identities hold through rank two. PGSp(4,3) has order 51,840 and
+25 classes, matching U4(2).2. A nonuniform rank-four value is −12.
+Further tests exercise the solution-label transport when a unitary
+start changes by q+1, a scalar point at q=3^100, lazy rank-twenty
+prefixes, invalid scalar strata, name/orbit/branch guards, zero values
+and complete-expansion budgets with cache recovery.
+
+Alpha.89 source and fresh installed-package checks cover the new PGSp
+route and the existing GSp catalogs, values and selectors. API and
+parameter-name validation uses alpha.88. The package-only
+`examples/PGSpSelection` reproduces the documented PGL(2,9) example.
+These are finite checks of arbitrary-rank algorithms; they generate
+no full large-rank character table.
+
+Canonical decorated profiles and immutable supplied lifts are covered.
+Finite-field coordinates, matrix representative construction and the
+ordinary selector for the finite image Sp/{±I} remain separate.
+The existing `GreenTable.PSp`/`UnipotentValues.PSp` names continue to
+denote the adjoint PGSp convention.
+
 ## Common GSp selector and term pages
 
 Build the same pinned TsChevie revision
@@ -265,10 +314,9 @@ validation uses alpha.87 as its API and parameter-name baseline.
 example through the installed package. These finite comparisons preserve
 the arbitrary-rank domain without exhaustive table enumeration.
 
-The next projective symplectic dependency is the scalar-action class
-catalog and center-trivial dual multiplier branches. Odd-q PGSp is the
-rational adjoint group; Sp/{±I} is its index-two finite subgroup.
-Their ordinary selector APIs are not supplied by this GSp integration.
+Alpha.89 adds the adjoint PGSp scalar-action classes, center-trivial
+character branches and exact descent described above. The ordinary
+selector for the finite image Sp/{±I} remains separate.
 
 ## GSp ordinary values on supplied classes
 

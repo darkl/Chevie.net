@@ -5,6 +5,45 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Adjoint PGSp ordinary descent
+
+The PGSp selector follows the MIT
+[TsChevie revision 30a4cb03](https://github.com/darkl/TsChevie/tree/30a4cb03a71fdbf96b6f1a8c6aa1644063a0b32e/src/unipotent/class-functions).
+The projective catalogs and symplectic formulas are unchanged from
+`99d9c70a6a9c1b2b37bf02191a5955286cb2b61e`. The fixtures were regenerated
+at both revisions, including the current shared Weyl providers; their
+catalogs, symbolic expressions and marked values agree exactly.
+
+`catalogs/projective/{ProjectiveTraceCounts,ScalarOrbitCounts}.ts` supplies
+the exact trace-negation pools and colored invariant subsets.
+Fixed primaries are selected singly; each nonfixed negation pair
+receives one common partition. The C# counter reuses the existing
+`TypeAJordanData.CountAssignments` for the two pools, retaining the
+competition between different partition decorations.
+
+`ProjectiveSymplecticJordanData.ts` supplies root exchange through the
+single joint GSp similitude orbit. An unequal rooted profile is retained
+once with scalar-order-one count T, rather than T/2. A fixed rooted profile
+uses (T−F)/2 and F for scalar orders one and two. Rational centralizers
+are the GSp centralizer divided by q−1 and multiplied by the scalar order.
+The group is the full rational adjoint PGSp, of order |Sp|.
+
+`selection/{ReciprocalDescent,symplectic/Characters,symplectic/Values}.ts`
+supplies the parity pools, center equation, solution labels and dependent
+multiplier phase. Selected values reuse the existing GSp expression
+without a second Jordan or Green algorithm. Scalar-stratum validation
+follows `ProjectiveSymplecticMixedSpectrum.ts` on full partition decorations
+and the joint rational tuple.
+
+`eng/oracles/pgsp-selection.mjs` records complete native metadata in ranks
+one through three and a selected rank-four nonuniform row. Exact symbolic
+terms, term windows, marked values and transported scalar lifts come from
+the public selector. Independent tests use PGL(2,q) degree families and
+involution class sizes, polynomial degree/class mass identities, and the
+25 classes and order 51,840 of
+[the GAP3 table U4(2).2](https://github.com/jmichel7/gap3-jm/blob/64365f30757f5374c86511b377d7d98eb15c1e02/tbl/ctounit3.tbl#L1451).
+The existing GSp/Sp references and MIT attribution remain applicable.
+
 ## Common GSp ordinary selector
 
 Native class order, labels and multiplier-branch multiplicities follow

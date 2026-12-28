@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.88 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.89 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -663,10 +663,88 @@ Zero values still check all field, branch, name and orbit conditions.
 The [package-only selector example](examples/GSpSelection/Program.cs)
 reproduces the output above. Exact metadata fixtures are complete
 through rank three on both odd residues; selected values include mixed
-and nonuniform cases through rank five. Ordinary PGSp and finite-image
-PSp need their own scalar-action strata and center descent. The
-existing `GreenTable.PSp` and `UnipotentValues.PSp` continue to use
+and nonuniform cases through rank five. The adjoint PGSp selector below
+retains scalar-action strata and center descent. Finite-image PSp remains
+a separate ordinary variant. The existing `GreenTable.PSp` and `UnipotentValues.PSp` continue to use
 the [adjoint PGSp convention](#adjoint-psp-in-odd-characteristic).
+
+### Adjoint PGSp ordinary values
+
+`OrdinaryCharacterSelector.PGSp(n, qMod4)` opens the full rational adjoint
+group PGSp(2n,q), of order |Sp(2n,q)|. For odd q the finite image
+PSp = Sp/{±I} has index two in PGSp. This ordinary selector and the
+existing [adjoint table convention](#adjoint-psp-in-odd-characteristic)
+both concern PGSp.
+
+`Classes` and `Class(id)` retain the square/nonsquare multiplier branch,
+a canonical rooted profile and `ScalarOrder` one or two. Root exchange
+is normalized through one common GSp similitude orbit. A scalar must
+preserve complete primary partitions and the entire rational-label tuple.
+`SelfDualFixed` records this rooted-tuple condition. Multiplicities count
+fixed trace primaries singly and nonfixed primaries in complete negation
+pairs of the same partition. `CentralizerOrder` includes the scalar
+component exactly once; `ClassSize` is the size of one PGSp class.
+
+`Characters` records the positive/negative symbols, full free reciprocal
+orbits, their `QuadraticSigns` and the `MultiplierSolution`. A quadratic
+sign +1 requires an even determinant start, and −1 an odd start.
+`MultiplierConstant` and `ScalarWeights` keep the dependent exponent
+
+```text
+omega = (MultiplierConstant(q) − ScalarWeights · k) / 2.
+```
+
+The catalog retains the branches for which this is integral and trivial
+on the full GSp scalar center. A multiplier self-twist of order two
+identifies the two solutions; otherwise solutions zero and one remain
+separate native labels. Free moduli and the multiplier form a coupled
+group. Reducing a unitary start modulo q^d+1 can transport the solution
+label. Supply unreduced starts and preserve that transport.
+
+`Expression` and `ExpressionPage` reuse the GSp engine. Each term keeps
+the free formal `Arguments`, fixed `Powers` and an explicit dependent
+`Multiplier` with argument, constant, weights and solution. Nonuniform
+terms and native order are preserved. `Representative` validates the
+marked class scalar stratum and both orbit domains, copies the inputs,
+and exposes the resulting `MultiplierExponent`. `Specialize` evaluates
+the full sum exactly, independently of previously requested term windows.
+
+```csharp
+using Chevie;
+
+var selector = OrdinaryCharacterSelector.PGSp(1, qMod4: 1);
+Console.WriteLine(selector.GroupOrder.Evaluate(9));
+Console.WriteLine(selector.ClassCount(9));
+var row = selector.Characters(limit: 100).Items.Single(r =>
+    r.Orbits is [{ Degree: 1, Sign: -1 }] && r.MultiplierSolution == 0);
+var column = selector.Classes(limit: 100).Items.Single(c =>
+    c.MultiplierSquareClass == MultiplierSquareClass.Nonsquare &&
+    c.ScalarOrder == 1 && c.Orbits is [{ Degree: 1, Sign: -1 }]);
+var point = selector.Representative(row.Id, column.Id, 9,
+    new Dictionary<string, Rational> { ["mu"] = new(1, 8), ["x1"] = new(1, 80) }, [2]);
+Console.WriteLine(point.MultiplierExponent);
+var value = OrdinaryCharacterSelector.PGSp(1, qMod4: 1).Specialize(point);
+var z = Cyclotomic.RootOfUnity(10);
+Console.WriteLine(value.Value.Equals(-(z + z.Conjugate())));
+// 720
+// 11
+// -1
+// True
+```
+
+This is PGSp(2,9) = PGL(2,9). The [package-only example](examples/PGSpSelection/Program.cs)
+runs the same code. Scaling a marked lift by a base-field scalar z
+transports mu by z² and rho and every free eigenvalue by z. Correctly
+transported lifts give equal values; rational marks and scalar strata
+are validated even for zero expressions.
+
+The algorithms accept arbitrary rank, with `maximumTerms` bounding
+complete expansions. Counts use arbitrary-precision field sizes.
+Marked values use characteristic at most 2⁵³−1 and reduced cyclotomic
+conductors fitting Int32. Exact fixtures cover complete native catalogs
+through rank three and a nonzero nonuniform correction in rank four,
+including fields 9, 25 and 27. Canonical profiles and immutable supplied
+lifts do not construct finite-field coordinates or matrix representatives.
 
 ### Odd SO character values
 
@@ -957,11 +1035,12 @@ the algorithm's arbitrary-rank domain.
 | Special, projective and central type A | [Determinant family catalogs](#determinant-family-catalogs), [marked representatives](#marked-determinant-representatives), exact counts and [ordered character expressions](#determinant-character-expressions) with central phases and term pages | Named groups and explicit presentations. Automatic recognition from a based root datum remains open. |
 | Sp in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [symbolic values](#rational-jordan-classes-for-sp) and [exact specialization](#exact-sp-character-values) | Marked values require q ≤ 2⁵³ − 1. Symbolic expressions expose the full native terms or branches. |
 | GSp in odd characteristic | [Ordinary character catalogs](#gsp-ordinary-character-catalogs), exact degrees, multiplier stabilizers, [fixed-multiplier Jordan classes](#gsp-fixed-multiplier-jordan-catalogs) and [ordinary marked values](#gsp-ordinary-values-on-marked-classes) | Arbitrary rank n ≥ 1; explicit odd field residue. [Native class replay, term pages and immutable marked points](#gsp-selector-replay-and-term-pages) retain both multiplier branches and nonuniform rows. |
+| PGSp in odd characteristic | [Scalar-action classes, center-trivial character branches and ordinary marked values](#adjoint-pgsp-ordinary-values), with exact term pages | Full rational adjoint group, arbitrary rank n ≥ 1. Canonical decorated profiles and supplied lifts; finite-image PSp is distinct. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-Selection for general tori and projective symplectic groups, Sp and SO
-in characteristic two, spin families and exceptional groups remain
+Selection for general tori and finite-image PSp, Sp and SO in
+characteristic two, spin families and exceptional groups remain
 outside this coverage.
 The [unipotent tables](#tables-on-unipotent-classes)
 have separate coverage.
@@ -2778,7 +2857,7 @@ selector transport have separate source folders.
 
 | Folder under `src/Chevie` | Responsibility |
 | --- | --- |
-| `Classes/Sp`, `Classes/GSp`, `Classes/SOOdd`, `Classes/SOEven` | Supplied Jordan profiles, rational labels and group-specific torus facades |
+| `Classes/Sp`, `Classes/GSp`, `Classes/PGSp`, `Classes/SOOdd`, `Classes/SOEven` | Supplied Jordan profiles, rational labels and group-specific torus facades |
 | `Classes/Tori` | Shared torus charts, signed-cycle matching and local Sp/type-A Green providers |
 | `Ordinary/Sp`, `Ordinary/GSp`, `Ordinary/SOOdd`, `Ordinary/SOEven` | Ordinary series, localized Fourier/Jordan terms and group-specific value APIs |
 | `Ordinary` | Shared Jordan degrees, determinant collection, exact phase pairing and symbol Fourier machinery |
