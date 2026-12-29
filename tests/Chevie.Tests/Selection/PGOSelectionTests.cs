@@ -1,30 +1,11 @@
 using System.Numerics;
-using System.Text.Json;
+using static Chevie.Tests.ProjectiveOrthogonalFixture;
 using static Chevie.Tests.SymbolicFixture;
 
 namespace Chevie.Tests;
 
 public class PGOSelectionTests
 {
-    private sealed record Capacity(int Degree, int Sign, int Quadratic, int Required, string[] Available);
-    private sealed record Input(string Name, string[] Modulus);
-    private sealed record Variable(string Name, long Degree);
-    private sealed record Row(string[] Multiplicity, Capacity[] Capacities, string[] Counts, string[] Degree,
-        string[] Offset, string[] Constant, int[] Weights, int[] Signs, Input[] Inputs);
-    private sealed record Entry(string Suffix, string Label, int Lift, int Data);
-    private sealed record Column(string Suffix, string Label, string[] Multiplicity, Capacity[] Capacities,
-        string[] Counts, string Name, string[][] Representatives, string Branch, int Component, int Order,
-        bool Fixed, Variable[] Inputs, string[] Centralizer, string[] Size, string[] Fiber);
-    private sealed record Multiplier(JsonElement Argument, int Solution, string[] Constant, int[] Weights);
-    private sealed record Power(JsonElement Argument, string[] Exponent);
-    private sealed record Term(string[] Coefficient, JsonElement[] Arguments, Power[] Powers, Multiplier Multiplier);
-    private sealed record Page(int Offset, int? NextOffset, int[] Items);
-    private sealed record Point(string FieldSize, string[] Character, Dictionary<string, string> Eigenvalues,
-        Dictionary<string, string> Transported, Exact Value);
-    private sealed record Pair(int Row, int Column, int[] Terms, Page[] Pages, Point[] Points);
-    private sealed record Catalog(int Rank, int Witt, int Residue, string Prefix, string[] Sizes,
-        Entry[] Characters, Column[] Families, Pair[] Pairs);
-    private sealed record Fixture(string Revision, Catalog[] Catalogs, Row[] Rows, Term[] Terms);
     private static readonly Fixture Data = Read<Fixture>("pgo-selection.json").Single();
     public static TheoryData<int> Cases => new(Enumerable.Range(0, Data.Catalogs.Length));
 
@@ -111,13 +92,13 @@ public class PGOSelectionTests
             var expression = catalog.Expression(row, column);
             Assert.Same(expression, catalog.Expression(row, column));
             Assert.Equal(expression.Character.Degree, expression.Degree);
-            Check(pair.Terms, expression.Terms);
+            Check(Data, pair.Terms, expression.Terms);
             foreach (var p in pair.Pages)
             {
                 var window = catalog.ExpressionPage(row, column, p.Offset, 1);
                 Assert.Equal((row, column, s.Residue), (window.Character.Id, window.Class.Id, window.QMod4));
                 Assert.Equal(p.NextOffset, window.Terms.NextOffset);
-                Check(p.Items, window.Terms.Items);
+                Check(Data, p.Items, window.Terms.Items);
             }
             foreach (var point in pair.Points)
             {
@@ -138,28 +119,6 @@ public class PGOSelectionTests
                 Assert.Equal(point.Character.Select(BigInteger.Parse), snapshot.Exponents);
                 Assert.Equal(value.Value, reopened.Specialize(snapshot).Value);
             }
-        }
-    }
-
-    private static void Check(int[] expected, IReadOnlyList<PGOCharacterTerm> actual)
-    {
-        Assert.Equal(expected.Length, actual.Count);
-        foreach (var (i, b) in expected.Zip(actual))
-        {
-            var a = Data.Terms[i];
-            Assert.Equal(Polynomial(a.Coefficient), b.Coefficient);
-            Assert.Equal(a.Arguments.Length, b.Arguments.Count);
-            foreach (var (x, y) in a.Arguments.Zip(b.Arguments)) GSpValueTests.Argument(x, y);
-            Assert.Equal(a.Powers.Length, b.Powers.Count);
-            foreach (var (x, y) in a.Powers.Zip(b.Powers))
-            {
-                GSpValueTests.Argument(x.Argument, y.Argument);
-                Assert.Equal(Polynomial(x.Exponent), y.Exponent);
-            }
-            Assert.Equal(a.Multiplier.Solution, b.Multiplier.Solution);
-            Assert.Equal(a.Multiplier.Weights, b.Multiplier.Weights);
-            Assert.Equal(Polynomial(a.Multiplier.Constant), b.Multiplier.Constant);
-            GSpValueTests.Argument(a.Multiplier.Argument, b.Multiplier.Argument);
         }
     }
 }

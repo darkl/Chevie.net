@@ -42,7 +42,8 @@ public sealed partial class PGOCharacterCatalog
         classes = new(cover.ClassSource);
         var identity = FamilyIdentity.OddOrthogonal("PGO", dimension, wittSign, qMod4);
         rowPrefix = identity.Prefix("character");
-        rows = new(PGOCharacterFamily.Enumerate(cover, identity));
+        rows = new(ProjectiveOrthogonalDescent.Enumerate(identity, cover.Families, qMod4,
+            static r => r.Connected, static r => r.Label).Select(x => new PGOCharacterFamily(x.Lift, x.Descent)));
     }
 
     /// <summary>Pages center-trivial character families in parity, fixed-symbol and Clifford order.</summary>
@@ -73,7 +74,7 @@ public sealed partial class PGOCharacterCatalog
         ArgumentNullException.ThrowIfNull(id);
         SelectorFields.OddResidue(fieldSize, QMod4);
         return id.StartsWith(classes.Prefix, StringComparison.Ordinal) ?
-            Class(id).Class.Count(fieldSize) : Count(Character(id), fieldSize);
+            Class(id).Class.Count(fieldSize) : Character(id).Descent.Count(fieldSize);
     }
 
     /// <summary>Counts all irreducible characters without enumerating determinant starts.</summary>
@@ -81,14 +82,11 @@ public sealed partial class PGOCharacterCatalog
     public BigInteger CharacterCount(BigInteger fieldSize)
     {
         SelectorFields.OddResidue(fieldSize, QMod4);
-        return rows.Replay().Aggregate(BigInteger.Zero, (sum, row) => sum + Count(row, fieldSize));
+        return rows.Replay().Aggregate(BigInteger.Zero, (sum, row) => sum + row.Descent.Count(fieldSize));
     }
     /// <summary>Counts rational classes in both multiplier and determinant components.</summary>
     /// <param name="fieldSize">Compatible odd prime power of arbitrary precision.</param>
     public BigInteger ClassCount(BigInteger fieldSize) => classes.ClassCount(fieldSize);
-
-    private static BigInteger Count(PGOCharacterFamily r, BigInteger q) =>
-        FamilyCount.Evaluate(q, r.Multiplicity, r.Capacities.Select(c => (c.Required, c.Available)));
 
     /// <summary>Validates all determinant starts and returns the unreduced dependent omega of the selected lift.</summary>
     /// <param name="characterId">Native parity-marked character ID.</param>
@@ -98,7 +96,7 @@ public sealed partial class PGOCharacterCatalog
     {
         SelectorFields.OddResidue(fieldSize, QMod4);
         var row = Character(characterId);
-        var (digits, omega) = row.LiftDigits(fieldSize, exponents);
+        var (digits, omega) = row.Descent.LiftDigits(fieldSize, exponents);
         cover.ValidateParameters(row.Lift.Id, fieldSize, [.. digits, omega]);
         return omega;
     }

@@ -5,7 +5,7 @@ namespace Chevie;
 /// <summary>The marked multiplier argument and the exact exponent forced by scalar descent.</summary>
 public sealed class PGOMultiplierPower
 {
-    /// <summary>Original formal argument of the GO multiplier character.</summary>
+    /// <summary>Original formal argument of the GO or GSO multiplier character.</summary>
     public CharacterArgument Argument { get; }
     /// <summary>Native solution zero. The quadratic twist is already a connected Clifford choice.</summary>
     public int Solution { get; }
@@ -14,11 +14,11 @@ public sealed class PGOMultiplierPower
     /// <summary>Free determinant weights in the exponent (Constant − Weights·k)/2.</summary>
     public IReadOnlyList<int> Weights { get; }
 
-    internal PGOMultiplierPower(CharacterArgument argument, PGOCharacterFamily row) =>
-        (Argument, Solution, Constant, Weights) = (argument, row.MultiplierSolution, row.MultiplierConstant, row.ScalarWeights);
+    internal PGOMultiplierPower(CharacterArgument argument, ProjectiveOrthogonalDescent descent) =>
+        (Argument, Solution, Constant, Weights) = (argument, 0, descent.Constant, descent.Weights);
 }
 
-/// <summary>One ordered term of a center-trivial GO trace, with the multiplier separated from free inputs.</summary>
+/// <summary>One ordered term in the common PGO and PSO scalar quotient chart, with the multiplier separated from free inputs.</summary>
 public sealed class PGOCharacterTerm
 {
     /// <summary>Exact polynomial coefficient with the field residue sign resolved.</summary>
@@ -30,12 +30,13 @@ public sealed class PGOCharacterTerm
     /// <summary>Dependent multiplier phase retained on this term.</summary>
     public PGOMultiplierPower Multiplier { get; }
 
-    internal PGOCharacterTerm(GOCharacterTerm term, PGOCharacterFamily row)
+    internal PGOCharacterTerm(LaurentPolynomial coefficient, IReadOnlyList<CharacterArgument> arguments,
+        IReadOnlyList<GSpCharacterPower> powers, ProjectiveOrthogonalDescent descent)
     {
-        Coefficient = term.Coefficient;
-        Powers = term.Powers;
-        Arguments = Array.AsReadOnly(term.Arguments.Take(row.Inputs.Count).ToArray());
-        Multiplier = new(term.Arguments[^1], row);
+        Coefficient = coefficient;
+        Powers = powers;
+        Arguments = Array.AsReadOnly(arguments.Take(descent.Inputs.Count).ToArray());
+        Multiplier = new(arguments[^1], descent);
     }
 }
 
@@ -60,7 +61,8 @@ public sealed class PGOCharacterExpression
     {
         (this.cover, Character, Class) = (cover, row, column);
         Native = new(cover, row.Lift, column.Class.Lift, budget);
-        Terms = Array.AsReadOnly(Native.Terms.Select(t => new PGOCharacterTerm(t, row)).ToArray());
+        Terms = Array.AsReadOnly(Native.Terms.Select(t =>
+            new PGOCharacterTerm(t.Coefficient, t.Arguments, t.Powers, row.Descent)).ToArray());
     }
 
     /// <summary>Checks the lift and all unreduced determinant marks, then evaluates the complete exact trace.</summary>

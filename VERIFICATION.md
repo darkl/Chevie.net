@@ -222,6 +222,35 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Rational adjoint PSO in even dimension
+
+Alpha.106 uses TsChevie `757b97acffbc8475539b0c9904ef0e317461a08c`.
+The public selector checks cover 4,556 character families and 1,910
+class families in ranks 2–4, both Witt forms and residues 1 and 3
+modulo four. They compare all native IDs and ordered lifts, including
+44 families with scalar exchange. Exact counts include 3^100 and
+3^101. The degree-square and class-size sums give the group order as
+polynomials. Each multiplier branch accounts for half the class mass.
+
+The differential tests cover 922 selected pairs, 3,216 ordered terms
+and 1,230 marked points with a second scalar lift. They compare
+polynomial coefficients, phase arguments, fixed powers, dependent
+multiplier exponents and term windows before cyclotomic specialization
+at q = 3, 5, 7, 9 and 27. The larger field uses at most one degree-one
+class trace. To regenerate the fixture from a built source checkout, run
+`node eng/oracles/pgo-selection.mjs "$TSCHEVIE" --proper`.
+
+The split four-space tests over F₃ use S₄ × S₄ for PSO and the
+wreath product S₄ wr S₂ for PGO. They check all 625 and 400 entries
+respectively on both scalar lifts, with the two order-four outer
+classes distinguished by multiplier. Nonsplit tests include both
+orientations of the quadratic return at q = 9. A GSO character with
+nontrivial scalar action is rejected even on a vanishing trace.
+
+Focused source and installed-package checks cover both projective
+selectors. The package example compares the two proper lifts and
+replays a marked point. The API compatibility baseline is alpha.105.
+
 ## Full rational PGO in even dimension
 
 Alpha.105 uses TsChevie `0aff9a341c1a38decd51762a39ba7b89f8077a5a`.

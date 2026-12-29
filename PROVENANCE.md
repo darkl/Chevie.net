@@ -5,6 +5,26 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Rational adjoint PSO in even dimension
+
+The proper scalar quotient follows MIT
+[TsChevie 757b97a](https://github.com/darkl/TsChevie/tree/757b97acffbc8475539b0c9904ef0e317461a08c/src/unipotent/class-functions).
+The class and character selectors use
+`selection/orthogonal/{Frame,Similitudes,Isometries,Characters,Values}.ts`
+and `irreducible/gso/projective/{ProjectiveOrthogonalDescent,ProjectiveOrthogonalExpression}.ts`.
+The GSO orientations and multiplier character relations remain those
+of the proper vector frame. `eng/oracles/pgo-selection.mjs --proper`
+uses the pinned public PSO and GSO selectors to record ordered family
+metadata, lift correspondence, symbolic values and exact scalar transports.
+
+The independent split four-space regression uses the action on the
+two rulings of the determinant quadric, with transposition interchanging
+the rulings. See the [split orthogonal model](https://www.numdam.org/item/10.5802/jep.106.pdf#page=30)
+and the [GAP Character Table Library entry for S₄](https://www.math.rwth-aachen.de/~Thomas.Breuer/ctbllib/ctbltoc/data/s4.html).
+The tests form tensor products and wreath product characters from
+the five S₄ rows. They bind the two factors to signed eigenvalue
+starts, proper orientations, dual symbols and both Clifford choices.
+
 ## Full rational PGO in even dimension
 
 The odd-field class and character catalogs follow MIT

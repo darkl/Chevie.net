@@ -51,7 +51,8 @@ public sealed partial class GSOCharacterCatalog
         rowPrefix = identity.Prefix("character");
         columnPrefix = identity.Prefix("class");
         rows = new(Enumerate(identity));
-        columns = new(new GSOClassCatalog(dimension, wittSign, qMod4: qMod4).AllFamilies());
+        ClassSource = new(dimension, wittSign, qMod4: qMod4);
+        columns = new(ClassSource.AllFamilies());
     }
 
     /// <summary>Pages native character families with exact degrees, lift labels and input moduli.</summary>
@@ -135,6 +136,7 @@ public sealed partial class GSOCharacterCatalog
         orthogonal.ValidateParameters(row.Orthogonal.Id, q, new ArraySegment<BigInteger>(copy, 0, row.Orbits.Count));
         return copy;
     }
+    internal GSOClassCatalog ClassSource { get; }
     internal IEnumerable<GSOCharacterFamily> Families => rows.Replay();
 
     private static BigInteger Count(GSOCharacterFamily row, BigInteger q) => FamilyCount.Evaluate(q, row.Multiplicity,

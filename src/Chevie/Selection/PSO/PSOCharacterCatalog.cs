@@ -1,0 +1,102 @@
+using System.Numerics;
+
+namespace Chevie;
+
+public static partial class OrdinaryCharacterSelector
+{
+    /// <summary>Opens rational adjoint PSO±(2n,q) ordinary catalogs and marked values in odd characteristic.</summary>
+    /// <param name="rank">SO Lie rank n, at least two.</param><param name="wittSign">+1 split or −1 nonsplit.</param>
+    /// <param name="qMod4">Required odd residue one or three.</param>
+    /// <remarks>The quotient is GSO(q)/F_q^×. The image SO(q)/{±I} has index two.</remarks>
+    public static PSOCharacterCatalog PSOEven(int rank, int wittSign = 1, int qMod4 = 1)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(rank, 2);
+        return new(checked(2 * rank), wittSign, qMod4);
+    }
+}
+
+/// <summary>Lazy ordinary families and exact selected values for rational adjoint PSO±(2n,q) at odd q.</summary>
+public sealed partial class PSOCharacterCatalog
+{
+    private readonly GSOCharacterCatalog cover;
+    private readonly FamilyStream<PSOCharacterFamily> rows;
+    private readonly PSOClassCatalog classes;
+    private readonly string rowPrefix;
+    /// <summary>Even dimension of the underlying GSO vector frame.</summary>
+    public int Dimension => cover.Dimension;
+    /// <summary>SO Lie rank n.</summary>
+    public int Rank => cover.Rank;
+    /// <summary>+1 split or −1 nonsplit.</summary>
+    public int WittSign => cover.WittSign;
+    /// <summary>Required residue one or three modulo four.</summary>
+    public int QMod4 => cover.QMod4;
+    /// <summary>Order |SO±(2n,q)|, including both multiplier branches.</summary>
+    public LaurentPolynomial GroupOrder => classes.GroupOrder;
+
+    /// <summary>Opens the quotient catalogs without constructing any value table.</summary>
+    /// <param name="dimension">Even dimension at least four.</param><param name="wittSign">+1 split or −1 nonsplit.</param>
+    /// <param name="qMod4">Required odd residue one or three.</param>
+    public PSOCharacterCatalog(int dimension, int wittSign = 1, int qMod4 = 1)
+    {
+        cover = new(dimension, wittSign, qMod4);
+        classes = new(cover.ClassSource);
+        var identity = FamilyIdentity.OddOrthogonal("PSO", dimension, wittSign, qMod4);
+        rowPrefix = identity.Prefix("character");
+        rows = new(ProjectiveOrthogonalDescent.Enumerate(identity, cover.Families, qMod4,
+            static r => r, static r => r.Label).Select(x => new PSOCharacterFamily(x.Lift, x.Descent)));
+    }
+
+    /// <summary>Pages center-trivial character families in parity, fixed-symbol and Clifford order.</summary>
+    /// <param name="offset">Zero-based native offset or previous NextOffset.</param><param name="limit">Positive page size.</param>
+    public OrdinaryPage<PSOCharacterFamily> Characters(int offset = 0, int limit = 32) => rows.Page(offset, limit, static r => r);
+    /// <summary>Replays one exact PSO character ID within this form and residue.</summary>
+    /// <param name="id">ID returned by Characters.</param>
+    public PSOCharacterFamily Character(string id) => rows.Lookup(id, rowPrefix, static r => r.Id);
+    /// <summary>Pages all marked projective classes in native GSO lift order.</summary>
+    /// <param name="offset">Zero-based native offset or previous NextOffset.</param><param name="limit">Positive page size.</param>
+    public OrdinaryPage<PSOClassFamily> Classes(int offset = 0, int limit = 32) => classes.Classes(offset, limit);
+    /// <summary>Replays one exact PSO class ID in this dimension, form and residue.</summary>
+    /// <param name="id">ID returned by Classes.</param>
+    public PSOClassFamily Class(string id) => classes.Class(id);
+    /// <summary>Opens a filtered view of the same canonical class stream, preserving IDs.</summary>
+    /// <param name="multiplierSquareClass">Optional square or nonsquare branch.</param>
+    /// <param name="semisimpleOnly">Require identity unipotent factors.</param>
+    public PSOClassCatalog ClassCatalog(MultiplierSquareClass? multiplierSquareClass = null,
+        bool semisimpleOnly = false) => classes.Filter(multiplierSquareClass, semisimpleOnly);
+    /// <summary>Tests odd prime-power size and residue independently of marked-characteristic limits.</summary>
+    /// <param name="fieldSize">Arbitrary-precision field size.</param>
+    public bool Admits(BigInteger fieldSize) => cover.Admits(fieldSize);
+    /// <summary>Counts a selected family using its exact orbit capacities and quotient multiplicity.</summary>
+    /// <param name="id">Native character or class ID.</param><param name="fieldSize">Compatible odd prime power.</param>
+    public BigInteger Multiplicity(string id, BigInteger fieldSize)
+    {
+        ArgumentNullException.ThrowIfNull(id);
+        SelectorFields.OddResidue(fieldSize, QMod4);
+        return id.StartsWith(classes.Prefix, StringComparison.Ordinal) ?
+            Class(id).Class.Count(fieldSize) : Character(id).Descent.Count(fieldSize);
+    }
+
+    /// <summary>Counts all irreducible characters without enumerating determinant starts.</summary>
+    /// <param name="fieldSize">Compatible odd prime power of arbitrary precision.</param>
+    public BigInteger CharacterCount(BigInteger fieldSize)
+    {
+        SelectorFields.OddResidue(fieldSize, QMod4);
+        return rows.Replay().Aggregate(BigInteger.Zero, (sum, row) => sum + row.Descent.Count(fieldSize));
+    }
+    /// <summary>Counts rational classes in both multiplier branches.</summary>
+    /// <param name="fieldSize">Compatible odd prime power of arbitrary precision.</param>
+    public BigInteger ClassCount(BigInteger fieldSize) => classes.ClassCount(fieldSize);
+
+    /// <summary>Validates all determinant starts and returns the unreduced dependent omega of the selected lift.</summary>
+    /// <param name="characterId">Native parity-marked character ID.</param>
+    /// <param name="fieldSize">Compatible odd prime power with characteristic at most 2⁵³−1.</param>
+    /// <param name="exponents">Free determinant starts in character input order, without omega.</param>
+    public BigInteger MultiplierExponent(string characterId, BigInteger fieldSize, IReadOnlyList<BigInteger> exponents)
+    {
+        SelectorFields.OddResidue(fieldSize, QMod4);
+        var row = Character(characterId);
+        var (digits, omega) = row.Descent.LiftDigits(fieldSize, exponents);
+        cover.ValidateParameters(row.Lift.Id, fieldSize, [.. digits, omega]);
+        return omega;
+    }
+}

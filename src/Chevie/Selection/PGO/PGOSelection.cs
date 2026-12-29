@@ -28,7 +28,7 @@ public sealed class PGORepresentative
     {
         (Character, Class) = (row, column);
         SelectorFields.OddResidue(fieldSize, cover.QMod4);
-        var (digits, omega) = row.LiftDigits(fieldSize, exponents);
+        var (digits, omega) = row.Descent.LiftDigits(fieldSize, exponents);
         Lift = new(cover, row.Lift, column.Lift, fieldSize, eigenvalues, [.. digits, omega]);
         Exponents = Array.AsReadOnly(digits);
     }
@@ -102,7 +102,7 @@ public sealed partial class PGOCharacterCatalog
     {
         ArgumentNullException.ThrowIfNull(lift);
         var row = cover.Character(lift.Character.Id);
-        PGOCharacterFamily.RequireTrivialCenter(row, lift.FieldSize, lift.Exponents);
+        ProjectiveOrthogonalDescent.RequireTrivialCenter(row.Connected, lift.FieldSize, lift.Exponents);
         return cover.Specialize(lift, maximumTerms);
     }
 }
