@@ -37,6 +37,34 @@ internal static class TraceNegationCounts
         bool selfDualFixed, int scalarOrder, int residue)
     {
         if (!selfDualFixed) return scalarOrder == 1 ? total : LaurentPolynomial.Zero;
+        var fixedCount = FixedAssignments(primary, orbitCount, branch, residue);
+        return scalarOrder == 2 ? fixedCount : PairedOrbits(total, fixedCount);
+    }
+
+    // For a fixed rational label, both stabilizer strata use the same
+    // decorated fixed-point polynomial. Compute it once per lift.
+    internal static IEnumerable<(int Order, LaurentPolynomial Count)> IsometryOrbits(
+        ReciprocalProfile profile, bool selfDualFixed, int residue)
+    {
+        var total = profile.Supply.Multiplicity.Value;
+        if (!selfDualFixed)
+        {
+            if (!total.IsZero) yield return (1, total);
+            yield break;
+        }
+        var fixedCount = FixedAssignments(profile.Primary, ReciprocalFamilySelector.OrbitCount,
+            MultiplierSquareClass.Square, residue);
+        var paired = PairedOrbits(total, fixedCount);
+        if (!paired.IsZero) yield return (1, paired);
+        if (!fixedCount.IsZero) yield return (2, fixedCount);
+    }
+
+    private static LaurentPolynomial PairedOrbits(LaurentPolynomial total, LaurentPolynomial fixedCount) =>
+        (total - fixedCount) * new Rational(1, 2);
+
+    private static LaurentPolynomial FixedAssignments(IEnumerable<SpPrimary> primary,
+        Func<int, int, LaurentPolynomial> orbitCount, MultiplierSquareClass branch, int residue)
+    {
         var fixedCount = LaurentPolynomial.One;
         foreach (var pool in primary.GroupBy(p => (p.Degree, p.Sign)))
         {
@@ -46,7 +74,7 @@ internal static class TraceNegationCounts
             var colours = pool.GroupBy(p => string.Join(',', p.Partition)).Select(g => new Colour(g.Count())).ToArray();
             fixedCount *= Invariant(colours, fixedPool, pairedPool);
         }
-        return scalarOrder == 2 ? fixedCount : (total - fixedCount) * new Rational(1, 2);
+        return fixedCount;
     }
 
     private sealed record Colour(int Required);

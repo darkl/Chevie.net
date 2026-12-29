@@ -49,7 +49,7 @@ public sealed class SOEvenCharacterCatalog
     {
         var row = rows.Lookup(id, prefix, static r => r.Id);
         ReciprocalFamilySelector.ValidateField(fieldSize);
-        return FamilyCount.Evaluate(fieldSize, row.Multiplicity, row.Capacities.Select(c => (c.Required, c.Available)));
+        return row.Count(fieldSize);
     }
 
     /// <summary>Checks full, disjoint free dual orbits at supplied integer exponents.</summary>

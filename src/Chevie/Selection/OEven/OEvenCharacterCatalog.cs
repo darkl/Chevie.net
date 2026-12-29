@@ -92,7 +92,7 @@ public sealed partial class OEvenCharacterCatalog
         ArgumentNullException.ThrowIfNull(id);
         SelectorFields.OddResidue(fieldSize, QMod4);
         return id.StartsWith(columnPrefix, StringComparison.Ordinal)
-            ? Class(id).Class.Count.Evaluate(fieldSize) : Count(Character(id), fieldSize);
+            ? Class(id).Class.Count.Evaluate(fieldSize) : Character(id).Orthogonal.Count(fieldSize);
     }
 
     /// <summary>Counts all irreducibles with their exact orbit capacities and Clifford choices.</summary>
@@ -100,7 +100,7 @@ public sealed partial class OEvenCharacterCatalog
     public BigInteger CharacterCount(BigInteger fieldSize)
     {
         SelectorFields.OddResidue(fieldSize, QMod4);
-        return rows.Replay().Aggregate(BigInteger.Zero, (sum, row) => sum + Count(row, fieldSize));
+        return rows.Replay().Aggregate(BigInteger.Zero, (sum, row) => sum + row.Orthogonal.Count(fieldSize));
     }
 
     /// <summary>Counts all rational isometry classes across both determinant components.</summary>
@@ -141,9 +141,6 @@ public sealed partial class OEvenCharacterCatalog
         orthogonal.ValidateParameters(row.Orthogonal.Id, q, exponents);
     }
 
-    private static BigInteger Count(OEvenCharacterFamily row, BigInteger q) => FamilyCount.Evaluate(q,
-        row.Multiplicity, row.Capacities.Select(c => (c.Required, c.Available)));
-
     // Characters.ts and OuterExpression.ts (MIT, PROVENANCE.md). The SO
     // stream labels a two-element graph orbit by its two consecutive frames.
     // An SO constituent mark is fixed by this action, including either sign.
@@ -156,13 +153,13 @@ public sealed partial class OEvenCharacterCatalog
             var row = source.Current;
             if (row.Orientation == null)
             {
-                yield return new(identity, index++, [row], OEvenExtension.Positive);
-                yield return new(identity, index++, [row], OEvenExtension.Negative);
+                foreach (var extension in OrthogonalClifford<SOEvenCharacterFamily>.Extensions(row))
+                    yield return new(identity, index++, extension);
                 continue;
             }
             if (!source.MoveNext() || !row.IsFramePairWith(source.Current))
                 throw new ArithmeticException("An induced O character requires the ordered even and odd SO frames.");
-            yield return new(identity, index++, [row, source.Current], OEvenExtension.Induced);
+            yield return new(identity, index++, OrthogonalClifford<SOEvenCharacterFamily>.Induce(row, source.Current));
         }
     }
 }

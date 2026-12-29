@@ -9,10 +9,10 @@ internal static class OrthogonalScalarAction
 {
     private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    internal static (bool Canonical, bool SelfDualFixed) Profile(SOEvenJordanClass lift) =>
+    private static (bool Canonical, bool SelfDualFixed) Profile(SOEvenJordanClass lift) =>
         Compare(Key(lift.Positive), Key(lift.Negative));
 
-    internal static (bool Canonical, bool SelfDualFixed) Profile(OEvenJordanClass lift) => lift switch
+    private static (bool Canonical, bool SelfDualFixed) Profile(OEvenJordanClass lift) => lift switch
     {
         OEvenJordanClass.Proper proper => Profile(proper.Canonical),
         OEvenJordanClass.Outer outer => Compare(Key(outer.Positive, outer.PositiveDiscriminantSign),
@@ -34,16 +34,23 @@ internal static class OrthogonalScalarAction
     private static string Key(SOOddBlock b, int discriminant) => "0" + JsonSerializer.Serialize(
         new object?[] { b.Rank, null, b.Partition, b.UnipotentLabel, discriminant }, Json);
 
-    // Multiplicity uses the full decorated spectrum in both finite images.
-    // Only SO can require a subsequent proper-frame correction.
-    internal static IEnumerable<(int Order, LaurentPolynomial Multiplicity)> IsometryOrbits(
-        IEnumerable<SpPrimary> primary, LaurentPolynomial total, bool fixedLabels, int residue)
+    internal static IEnumerable<IsometryScalarOrbit> Orbits(OEvenJordanClass lift) =>
+        Orbits(lift.Profile, Profile(lift), lift.Catalog.QMod4, orientation: null);
+
+    internal static IEnumerable<IsometryScalarOrbit> Orbits(SOEvenJordanClass lift, int residue) =>
+        Orbits(lift.Profile, Profile(lift), residue, lift.Orientation);
+
+    // Full O admits either determinant frame. Only a proper SO lift can
+    // lose a scalar stabilizer when negation reverses the frame.
+    private static IEnumerable<IsometryScalarOrbit> Orbits(ReciprocalProfile profile,
+        (bool Canonical, bool SelfDualFixed) fixedSpaces, int residue, SOOrientation? orientation)
     {
-        for (var order = 1; order <= 2; order++)
+        if (!fixedSpaces.Canonical) yield break;
+        foreach (var (full, count) in TraceNegationCounts.IsometryOrbits(profile, fixedSpaces.SelfDualFixed, residue))
         {
-            var count = TraceNegationCounts.Projective(primary, total, ReciprocalFamilySelector.OrbitCount,
-                MultiplierSquareClass.Square, fixedLabels, order, residue);
-            if (!count.IsZero) yield return (order, count);
+            var order = orientation is { } frame ? ProperOrder(frame, full, profile.Primary) : full;
+            if (order != full && orientation == SOOrientation.Odd) continue;
+            yield return new(profile, fixedSpaces.SelfDualFixed, full, order, count);
         }
     }
 

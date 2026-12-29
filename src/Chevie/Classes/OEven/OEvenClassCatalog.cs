@@ -74,22 +74,8 @@ public sealed partial class OEvenClassCatalog
     private IEnumerable<OEvenJordanClass> Enumerate()
     {
         var so = new SOEvenClassCatalog(Dimension, WittSign);
-        using (var classes = so.Replay().GetEnumerator())
-        {
-            while (classes.MoveNext())
-            {
-                var first = classes.Current;
-                SOEvenJordanClass? second = null;
-                if (first.Orientation != SOOrientation.Unique)
-                {
-                    if (first.Orientation != SOOrientation.Even || !classes.MoveNext() ||
-                        classes.Current.Orientation != SOOrientation.Odd || classes.Current.OrthogonalName != first.OrthogonalName)
-                        throw new ArithmeticException("An oriented SO orbit requires consecutive even and odd frames.");
-                    second = classes.Current;
-                }
-                yield return new OEvenJordanClass.Proper(this, first, second);
-            }
-        }
+        foreach (var (first, second) in so.IsometryOrbits())
+            yield return new OEvenJordanClass.Proper(this, first, second);
 
         var cache = new Dictionary<int, SOOddBlock[]>();
         foreach (var (primary, plus, minus) in OrthogonalJordanBlocks.Distribute(Dimension / 2 - 1, Blocks))

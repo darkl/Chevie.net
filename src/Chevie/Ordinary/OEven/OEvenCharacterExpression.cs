@@ -8,13 +8,12 @@ namespace Chevie;
 /// enter the trace. A character induced from two frames vanishes there.</remarks>
 public sealed class OEvenCharacterExpression
 {
-    private readonly OEvenCharacterCatalog catalog;
     /// <summary>The selected character with its signed extension or induced pair.</summary>
     public OEvenCharacterFamily Character { get; }
     /// <summary>The supplied proper fiber or reversing class with its rational marks.</summary>
     public OEvenJordanClass Class { get; }
     /// <summary>Required odd residue of q modulo four.</summary>
-    public int QMod4 => catalog.QMod4;
+    public int QMod4 => Class.Catalog.QMod4;
     /// <summary>Generic degree, including the index of the SO graph stabilizer.</summary>
     public LaurentPolynomial Degree => Character.Degree;
     /// <summary>Class eigenvalue names x1, x2, … and containing field degrees in canonical orbit order.</summary>
@@ -31,7 +30,7 @@ public sealed class OEvenCharacterExpression
         if (label.Catalog.Dimension != catalog.Dimension || label.Catalog.WittSign != catalog.WittSign ||
             label.Catalog.QMod4 != catalog.QMod4)
             throw new ArgumentException("The supplied class must have the same dimension, Witt form and odd residue.", nameof(label));
-        (this.catalog, Character, Class) = (catalog, row, label);
+        (Character, Class) = (row, label);
         Terms = Localize(maximumTerms);
     }
 
@@ -62,16 +61,8 @@ public sealed class OEvenCharacterExpression
     /// <param name="eigenvalues">One rational turn per exact class variable name.</param>
     /// <param name="exponents">One integer per free dual orbit in character input order.</param>
     public void ValidateParameters(BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues,
-        IReadOnlyList<BigInteger> exponents) => _ = ValidatedPhases(fieldSize, eigenvalues, exponents);
-
-    private Rational[] ValidatedPhases(BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues,
-        IReadOnlyList<BigInteger> exponents)
-    {
-        catalog.ValidateParameters(Character.Id, fieldSize, exponents);
-        var phases = SelectorPhases.Named(eigenvalues, Variables.Count, i => Variables[i].Name);
-        Class.ValidatePhases(fieldSize, phases);
-        return phases;
-    }
+        IReadOnlyList<BigInteger> exponents) =>
+        _ = IsometryMarkedPoint.Create(Character, Class, fieldSize, eigenvalues, exponents);
 
     /// <summary>Checks all marks and evaluates every determinant and spinor phase exactly.</summary>
     /// <param name="fieldSize">Odd prime power on this branch with characteristic at most 2⁵³−1.</param>
@@ -81,9 +72,5 @@ public sealed class OEvenCharacterExpression
     /// <exception cref="OverflowException">A reduced cyclotomic conductor exceeds Int32.</exception>
     public (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Specialize(
         BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents) =>
-        SpecializeValidated(fieldSize, ValidatedPhases(fieldSize, eigenvalues, exponents), exponents);
-
-    internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) SpecializeValidated(
-        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents) =>
-        new SpSpecialization(Variables.Select(v => v.Name), fieldSize, phases, exponents).SumEvenOrthogonal(Degree, Terms);
+        IsometryMarkedPoint.Create(Character, Class, fieldSize, eigenvalues, exponents).EvaluateEven(Degree, Terms);
 }

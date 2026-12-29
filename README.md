@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.113 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.114 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -1211,16 +1211,16 @@ take the vector dimension.
 | [Odd O and finite images](#odd-dimensional-o-and-its-finite-images) | `OOdd(n)`, `POImageOdd(n)`, `PSOImageOdd(n)` | Both central and determinant signs in O, one normalized SO representative in either image |
 | [Odd GO and GSO](#odd-dimensional-go-and-gso) | `GOOdd(n)`, `GSOOdd(n)`, `GOOddClassCatalog(2*n+1)` | All q−1 scalars, with separate GO and GSO IDs |
 | [Even GSO](#even-dimensional-gso-ordinary-values) | `GSOEven(n)`, `GSOCharacterCatalog(2*n)` | All multipliers, retaining proper orientations |
-| [Full isometries](#even-dimensional-o-ordinary-values) | `OEven(n)`, `OEvenClassCatalog(2*n)` | Signed [character extensions and inductions](#even-dimensional-o-character-catalogs) on [both class components](#even-dimensional-o-class-catalogs) with rational discriminants |
+| [Even O](#even-dimensional-o-ordinary-values) | `OEven(n)`, `OEvenClassCatalog(2*n)` | Signed [character extensions and inductions](#even-dimensional-o-character-catalogs) on [both class components](#even-dimensional-o-class-catalogs) with rational discriminants |
 | [Proper classes](#even-dimensional-gso-fixed-multiplier-classes) | `GSOClassCatalog(2*n)` | One fixed multiplier under GSO conjugacy |
 | [Even GO](#even-dimensional-go-ordinary-values) | `GOEven(n)`, `GOCharacterCatalog(2*n)` | All multipliers and both determinant components, with [ordered restrictions and extensions](#even-dimensional-go-character-catalogs) |
 | [Full classes](#even-dimensional-go-fixed-multiplier-classes) | `GOClassCatalog(2*n)` | One fixed multiplier under GO conjugacy |
 | [Rational adjoint PSO](#even-dimensional-pso-ordinary-values) | `PSOEven(n)`, `PSOClassCatalog(2*n)` | GSO modulo rational scalars, including any orientation exchange |
-| [Finite image of SO](#finite-image-of-even-so) | `PSOImageEven(n)` | SO modulo ±I, retaining individual SO constituents and rational classes up to negation |
-| [Finite image of O](#finite-image-of-even-o) | `POImageEven(n)` | O modulo ±I, with both determinant components, discriminant marks and Clifford choices |
+| [Finite image of even SO](#finite-image-of-even-so) | `PSOImageEven(n)` | SO modulo ±I, retaining individual SO constituents and rational classes up to negation |
+| [Finite image of even O](#finite-image-of-even-o) | `POImageEven(n)` | O modulo ±I, with both determinant components, discriminant marks and Clifford choices |
 | [Full rational PGO](#even-dimensional-pgo-ordinary-values) | `PGOEven(n)`, `PGOClassCatalog(2*n)` | GO modulo rational scalars, with both multiplier square classes |
 
-For GO and GSO, `ClassCount(q)` on a fixed-multiplier catalog counts
+For even GO and GSO, `ClassCount(q)` on a fixed-multiplier catalog counts
 one multiplier. The default branch is square. Set `multiplierSquareClass`
 and `qMod4` for the desired field. `MultiplierBranchClassCount(q)`
 sums over all (q−1)/2 multipliers in that square class.
@@ -1229,6 +1229,32 @@ Class filters change page offsets. Family IDs keep their positions in
 the complete catalog. Use `Class(id)` to replay a family within the
 selected scope. A square-multiplier filter on `PSOEven` still uses
 adjoint conjugacy. Choose `PSOImageEven` for conjugacy by SO itself.
+
+### Replaying an isometry and comparing lifts
+
+Use `Representative` to copy the named eigenvalue turns and the
+ordered, unreduced character starts. Direct `Specialize` calls and
+replay pair the same input snapshot with every term, even when the
+trace vanishes. A family ID belongs to one group, dimension, Witt
+form and field branch. Reopen that selector to replay it.
+
+For a finite projective image, `SpecializeLift` takes a validated
+point from the covering selector. The effect of negating a lift depends
+on the parity of the dimension.
+
+| Image selector | Lift selector | Effect of g ↦ −g |
+| --- | --- | --- |
+| `POImageOdd`, `PSOImageOdd` | `OOdd` | Reverse `ScalarSign` and keep h = det(g) g. The character needs `CentralSign == 1`. |
+| `POImageEven` | `OEven` | Exchange the fixed spaces with their discriminants and translate free roots by half a turn. The determinant component stays fixed. |
+| `PSOImageEven` | `SOEven` | Exchange the fixed spaces and translate the roots. Transport the proper orientation as well. |
+
+In even dimension the two determinant extensions agree on −I.
+Their traces on the reversing component have opposite signs.
+`FullScalarOrder` measures symmetry of the marked spectrum under
+negation. The class size uses `ScalarOrder`, which can be smaller
+when negation exchanges proper SO frames. For conjugacy by rational
+similitudes use [PSO](#even-dimensional-pso-ordinary-values) or
+[PGO](#even-dimensional-pgo-ordinary-values).
 
 ### Odd-dimensional O and its finite images
 
@@ -4228,7 +4254,7 @@ selector transport have separate source folders.
 | `Ordinary/OEven`, `Selection/OEven` | Full isometry characters, ordered SO restrictions, reversing traces and exact marked replay |
 | `Ordinary` | Shared Jordan degrees, determinant collection, exact phase pairing and symbol Fourier machinery |
 | `Selection` | Family identity encoding, lazy streams, term windows and typed selector bindings |
-| `Specialization` | Immutable validated points and exact cyclotomic phase pairing |
+| `Specialization` | Validated isometry and similitude marks, immutable replay inputs and exact cyclotomic phase pairing |
 
 GL, GU, Sp, GSp, PSp, PGSp, SO and O selectors share the native versioned group-key and
 family-suffix encoding. Fixed field branches remain part of their

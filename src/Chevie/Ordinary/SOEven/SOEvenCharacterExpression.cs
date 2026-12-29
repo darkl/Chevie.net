@@ -42,16 +42,8 @@ public sealed class SOEvenCharacterExpression
     /// <param name="eigenvalues">Exactly the canonical class names x1, x2, … with rational turns modulo one.</param>
     /// <param name="exponents">One integer per free dual factor in Character.Factors order.</param>
     public void ValidateParameters(BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues,
-        IReadOnlyList<BigInteger> exponents) => _ = ValidatedPhases(fieldSize, eigenvalues, exponents);
-
-    private Rational[] ValidatedPhases(BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues,
-        IReadOnlyList<BigInteger> exponents)
-    {
-        var phases = SelectorPhases.Named(eigenvalues, Class.Primary.Count, i => Class.Primary[i].Orbit);
-        SpCharacterDomain.ValidateOrbits(Class.Primary, Character.Factors.Select(f => (f.Degree, f.Sign)).ToArray(),
-            fieldSize, phases, exponents);
-        return phases;
-    }
+        IReadOnlyList<BigInteger> exponents) =>
+        _ = new IsometryMarkedPoint(Character, Class.Primary, fieldSize, eigenvalues, exponents);
 
     /// <summary>Evaluates every determinant, spinor and residue phase with exact cyclotomic arithmetic.</summary>
     /// <param name="fieldSize">Odd prime power of arbitrary size, with characteristic at most 2^53 − 1.</param>
@@ -62,12 +54,5 @@ public sealed class SOEvenCharacterExpression
     /// <exception cref="OverflowException">A reduced cyclotomic conductor exceeds Int32.</exception>
     public (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Specialize(
         BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents) =>
-        SpecializeValidated(fieldSize, ValidatedPhases(fieldSize, eigenvalues, exponents), exponents);
-
-    internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) SpecializeValidated(
-        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
-    {
-        var pairing = new SpSpecialization(Class.Primary.Select(p => p.Orbit), fieldSize, phases, exponents);
-        return pairing.SumEvenOrthogonal(Degree, Terms);
-    }
+        new IsometryMarkedPoint(Character, Class.Primary, fieldSize, eigenvalues, exponents).EvaluateEven(Degree, Terms);
 }

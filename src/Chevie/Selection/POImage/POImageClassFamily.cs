@@ -1,5 +1,3 @@
-using System.Numerics;
-
 namespace Chevie;
 
 /// <summary>A scalar orbit of full isometry classes in O±(2n,q)/{±I} for odd q.</summary>
@@ -8,6 +6,7 @@ namespace Chevie;
 public sealed class POImageClassFamily
 {
     private readonly Lazy<LaurentPolynomial> centralizer, size;
+    internal IsometryScalarOrbit Orbit { get; }
     /// <summary>Native PO-image class ID, scoped to dimension, Witt form and residue.</summary>
     public string Id { get; }
     /// <summary>Canonical O label followed by the scalar stabilizer order.</summary>
@@ -19,11 +18,11 @@ public sealed class POImageClassFamily
     /// <summary>Whether the O lift contains both proper SO orientations before scalar descent.</summary>
     public bool FusedOrientations => Lift.Class is OEvenJordanClass.Proper { FusedOrientations: true };
     /// <summary>Whether exchanging the fixed spaces preserves their labels, including discriminants.</summary>
-    public bool SelfDualFixed { get; }
+    public bool SelfDualFixed => Orbit.SelfDualFixed;
     /// <summary>Order two if the O class is conjugate to its negative, and one otherwise.</summary>
-    public int ScalarOrder { get; }
+    public int ScalarOrder => Orbit.Order;
     /// <summary>Stabilizer in full isometry conjugacy. Every determinant frame is available in O.</summary>
-    public int FullScalarOrder => ScalarOrder;
+    public int FullScalarOrder => Orbit.FullOrder;
     /// <summary>Free signed primary orbits of the chosen lift.</summary>
     public IReadOnlyList<ReciprocalOrbit> Orbits => Lift.Class.Orbits;
     /// <summary>Named eigenvalue inputs and their field degrees.</summary>
@@ -32,41 +31,28 @@ public sealed class POImageClassFamily
     public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> Capacities =>
         Lift.Class.OrbitCapacities;
     /// <summary>Number of projective classes in this scalar stratum on the selected residue branch.</summary>
-    public LaurentPolynomial Multiplicity { get; }
+    public LaurentPolynomial Multiplicity => Orbit.Multiplicity;
     /// <summary>Order of the O centralizer multiplied by ScalarOrder/2.</summary>
     public LaurentPolynomial CentralizerOrder => centralizer.Value;
     /// <summary>Size of an O class divided by its scalar stabilizer order.</summary>
     public LaurentPolynomial ClassSize => size.Value;
 
-    internal OrthogonalClassCount Count => new(Multiplicity, Capacities);
+    internal OrthogonalClassCount Count => Orbit.Count;
 
-    private POImageClassFamily(FamilyIdentity identity, int index, OEvenClassFamily lift,
-        bool fixedLabels, int order, LaurentPolynomial count)
+    private POImageClassFamily(FamilyIdentity identity, int index, OEvenClassFamily lift, IsometryScalarOrbit orbit)
     {
-        (Lift, SelfDualFixed, ScalarOrder, Multiplicity) = (lift, fixedLabels, order, count);
-        Label = lift.Label + " scalar " + order;
+        (Lift, Orbit) = (lift, orbit);
+        Label = orbit.Label(lift.Label);
         Id = identity.Id("class", index, Label);
-        centralizer = new(() => lift.Class.CentralizerOrder * new Rational(order, 2));
-        size = new(() => lift.Class.ClassSize * new Rational(1, order));
+        centralizer = new(() => orbit.Centralizer(lift.Class.CentralizerOrder));
+        size = new(() => orbit.Size(lift.Class.ClassSize));
     }
 
     internal static IEnumerable<POImageClassFamily> Enumerate(FamilyIdentity identity, OEvenClassCatalog cover)
     {
         var index = 0;
         foreach (var lift in cover.ClassTypes)
-        {
-            var (canonical, fixedLabels) = OrthogonalScalarAction.Profile(lift.Class);
-            if (!canonical) continue;
-            foreach (var (order, count) in OrthogonalScalarAction.IsometryOrbits(
-                lift.Class.Primary, lift.Multiplicity, fixedLabels, cover.QMod4))
-                yield return new(identity, index++, lift, fixedLabels, order, count);
-        }
-    }
-
-    internal void ValidateStabilizer(BigInteger q, IReadOnlyDictionary<string, Rational> eigenvalues)
-    {
-        var primary = Lift.Class.Primary.Select((p, i) => (Inputs[i].Name, p));
-        var spectrum = ReciprocalScalarAction.Spectrum(primary, q, eigenvalues);
-        ReciprocalScalarAction.Validate(spectrum, SelfDualFixed, ScalarOrder, nameof(eigenvalues));
+        foreach (var orbit in OrthogonalScalarAction.Orbits(lift.Class))
+            yield return new(identity, index++, lift, orbit);
     }
 }

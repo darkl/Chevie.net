@@ -17,9 +17,13 @@ public sealed class SOEvenCharacterTerm
         (Coefficient, Arguments, QuadraticPowers, QuadraticMinusOne) = (coefficient,
             Array.AsReadOnly(arguments.Select(Array.AsReadOnly).ToArray()), Array.AsReadOnly(quadratic), minusOne);
 
-    internal SOEvenCharacterTerm AtResidue(int residue) => new(
-        residue == 3 && QuadraticMinusOne ? -Coefficient : Coefficient,
-        Arguments.Select(a => a.ToArray()).ToArray(), QuadraticPowers.ToArray(), false);
+    // Only the coefficient changes. Both branches can retain the immutable
+    // determinant arguments and fixed powers collected by the SO expression.
+    private SOEvenCharacterTerm(SOEvenCharacterTerm source, int residue) =>
+        (Coefficient, Arguments, QuadraticPowers, QuadraticMinusOne) =
+            (residue == 3 ? -source.Coefficient : source.Coefficient, source.Arguments, source.QuadraticPowers, false);
+
+    internal SOEvenCharacterTerm AtResidue(int residue) => QuadraticMinusOne ? new(this, residue) : this;
 }
 
 /// <summary>One residue case of the even-SO ordinary expression.</summary>

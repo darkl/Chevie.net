@@ -76,8 +76,7 @@ public sealed class SOEvenCharacterSelector
         ArgumentNullException.ThrowIfNull(id);
         ReciprocalFamily family = id.StartsWith(columnPrefix, StringComparison.Ordinal) ? Column(id) : rows.Row(id);
         CheckField(fieldSize, QMod4);
-        return FamilyCount.Evaluate(fieldSize, family.Multiplicity,
-            family.Capacities.Select(c => (c.Required, c.Available)));
+        return family.Count(fieldSize);
     }
 
     /// <summary>Prepares a complete exact value from replayable character and class IDs.</summary>

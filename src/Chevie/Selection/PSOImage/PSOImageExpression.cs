@@ -27,9 +27,7 @@ public sealed class PSOImageRepresentative
         SelectorFields.OddResidue(fieldSize, residue);
         Lift = new(row.Lift, column.Lift, fieldSize, eigenvalues, exponents);
         ReciprocalDescent.ValidateParity(row.QuadraticSigns, Exponents, nameof(exponents));
-        // The spectrum sees the full scalar order, even when −I exchanges proper frames.
-        var spectrum = ReciprocalScalarAction.Spectrum(column.Lift.Class.Primary, fieldSize, Eigenvalues);
-        ReciprocalScalarAction.Validate(spectrum, column.SelfDualFixed, column.FullScalarOrder, nameof(eigenvalues));
+        column.Orbit.ValidateStabilizer(fieldSize, Eigenvalues);
     }
 }
 

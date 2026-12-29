@@ -77,6 +77,6 @@ public sealed partial class OOddCharacterSelector
             throw new ArgumentException("Finite projective descent requires a full O lift with central sign +1.", nameof(lift));
         SelectorFields.OddResidue(lift.FieldSize, QMod4);
         var source = so.Expression(lift.Character.Orthogonal.Id, lift.Class.Orthogonal.Id, maximumTerms);
-        return source.SpecializeValidated(lift.FieldSize, lift.Phases, lift.Exponents);
+        return source.SpecializeValidated(lift.FieldSize, lift.Marks.Phases, lift.Exponents);
     }
 }

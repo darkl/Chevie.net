@@ -12,24 +12,18 @@ public sealed class SOEvenRepresentative
     /// <summary>Selected class family and its connected representatives.</summary>
     public SOEvenClassFamily Class { get; }
     /// <summary>Validated field size.</summary>
-    public BigInteger FieldSize { get; }
+    public BigInteger FieldSize => Marks.FieldSize;
     /// <summary>Copied rational turns in the named class chart, with no Frobenius or inversion relabeling.</summary>
-    public IReadOnlyDictionary<string, Rational> Eigenvalues { get; }
+    public IReadOnlyDictionary<string, Rational> Eigenvalues => Marks.Eigenvalues;
     /// <summary>Copied integer dual exponents in the character's declared orbit order.</summary>
-    public IReadOnlyList<BigInteger> Exponents { get; }
+    public IReadOnlyList<BigInteger> Exponents => Marks.Exponents;
 
-    internal IReadOnlyList<Rational> Phases { get; }
+    internal IsometryMarkedPoint Marks { get; }
 
     internal SOEvenRepresentative(SOEvenCharacterFamily row, SOEvenClassFamily column, BigInteger fieldSize,
         IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents)
     {
-        ArgumentNullException.ThrowIfNull(eigenvalues);
-        ArgumentNullException.ThrowIfNull(exponents);
-        (Character, Class, FieldSize) = (row, column, fieldSize);
-        (Eigenvalues, var phases) = SelectorPhases.Snapshot(eigenvalues, column.Orbits.Count, i => column.Orbits[i].Name);
-        Phases = Array.AsReadOnly(phases);
-        Exponents = Array.AsReadOnly(exponents.ToArray());
-        SpCharacterDomain.ValidateOrbits(column.Class.Primary, row.Orbits.Select(o => (o.Degree, o.Sign)).ToArray(),
-            fieldSize, phases, Exponents);
+        (Character, Class) = (row, column);
+        Marks = new(row, column.Class.Primary, fieldSize, eigenvalues, exponents);
     }
 }

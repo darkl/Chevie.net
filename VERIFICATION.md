@@ -222,6 +222,26 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Isometry selection and replay
+
+Alpha.114 checks the same signed O and finite-image fixtures as
+alpha.109–113. The SO class stream and the proper component of O
+use the same ordered orientation pairs. The PO and PSO image tests
+check scalar stabilizers before and after proper frame transport.
+Both Clifford extensions keep their native positions, including
+when they have identical degrees.
+
+Two regressions use a read-only view whose entries change after
+the first read. The even O and SO selectors must evaluate exactly
+the exponents they validated. Direct specialization over F₉ must
+reproduce each coefficient and phase of the saved representative.
+
+The focused source and installed-package checks include independent
+four-dimensional reflection and character tests in both Witt forms
+and the odd-dimensional direct product over F₃. The API and parameter
+name baseline is alpha.113. The reference data and generator revisions
+in the following sections are unchanged.
+
 ## Odd-dimensional O and its finite images
 
 Alpha.113 compares `OOdd`, `POImageOdd` and `PSOImageOdd` with

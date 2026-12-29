@@ -1,5 +1,3 @@
-using System.Numerics;
-
 namespace Chevie;
 
 /// <summary>A family of classes of SO±(2n,q)/{±I} in odd characteristic.</summary>
@@ -8,6 +6,7 @@ namespace Chevie;
 public sealed class PSOImageClassFamily
 {
     private readonly Lazy<LaurentPolynomial> centralizer, size;
+    internal IsometryScalarOrbit Orbit { get; }
     /// <summary>Replayable class ID in the finite image, scoped to dimension, form and residue.</summary>
     public string Id { get; }
     /// <summary>SO label followed by the scalar order in the full isometry group.</summary>
@@ -19,11 +18,11 @@ public sealed class PSOImageClassFamily
     /// <summary>Connected tuples of the selected lift in native order, with null for an absent space.</summary>
     public IReadOnlyList<(string? PlusOne, string? MinusOne)> Representatives => Lift.Representatives;
     /// <summary>Whether exchanging the fixed spaces preserves their full isometry labels.</summary>
-    public bool SelfDualFixed { get; }
+    public bool SelfDualFixed => Orbit.SelfDualFixed;
     /// <summary>Stabilizer order of the decorated spectrum under negation, before determinant transport.</summary>
-    public int FullScalarOrder { get; }
+    public int FullScalarOrder => Orbit.FullOrder;
     /// <summary>Order of the scalar stabilizer of the proper SO class, one or two.</summary>
-    public int ScalarOrder { get; }
+    public int ScalarOrder => Orbit.Order;
     /// <summary>Whether negation exchanges the two proper frames. The even frame then represents both.</summary>
     public bool FusedOrientations => ScalarOrder != FullScalarOrder;
     /// <summary>Signed reciprocal primaries in native order.</summary>
@@ -33,21 +32,22 @@ public sealed class PSOImageClassFamily
     /// <summary>Orbit supply conditions before the scalar stabilizer test.</summary>
     public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> Capacities => Lift.Capacities;
     /// <summary>Exact number of classes in this scalar stratum on the given residue branch.</summary>
-    public LaurentPolynomial Multiplicity { get; }
+    public LaurentPolynomial Multiplicity => Orbit.Multiplicity;
     /// <summary>Order of the SO centralizer multiplied by ScalarOrder/2.</summary>
     public LaurentPolynomial CentralizerOrder => centralizer.Value;
     /// <summary>Size of the SO class divided by its proper scalar stabilizer order.</summary>
     public LaurentPolynomial ClassSize => size.Value;
 
-    private PSOImageClassFamily(FamilyIdentity identity, int index, SOEvenClassFamily lift, bool fixedLabels,
-        int fullOrder, int properOrder, LaurentPolynomial count)
+    internal OrthogonalClassCount Count => Orbit.Count;
+
+    private PSOImageClassFamily(FamilyIdentity identity, int index, SOEvenClassFamily lift, IsometryScalarOrbit orbit)
     {
-        (Lift, SelfDualFixed, FullScalarOrder, ScalarOrder, Multiplicity) = (lift, fixedLabels, fullOrder, properOrder, count);
-        Label = lift.Label + " scalar " + fullOrder;
+        (Lift, Orbit) = (lift, orbit);
+        Label = orbit.Label(lift.Label);
         Id = identity.Id("class", index, Label);
         Inputs = Array.AsReadOnly(Orbits.Select(o => (o.Name, o.FieldDegree)).ToArray());
-        centralizer = new(() => lift.CentralizerOrder * new Rational(properOrder, 2));
-        size = new(() => lift.ClassSize * new Rational(1, properOrder));
+        centralizer = new(() => orbit.Centralizer(lift.CentralizerOrder));
+        size = new(() => orbit.Size(lift.ClassSize));
     }
 
     internal static IEnumerable<PSOImageClassFamily> Enumerate(FamilyIdentity identity,
@@ -55,20 +55,7 @@ public sealed class PSOImageClassFamily
     {
         var index = 0;
         foreach (var lift in classes)
-        {
-            var (canonical, fixedLabels) = OrthogonalScalarAction.Profile(lift.Class);
-            if (!canonical) continue;
-            var primary = lift.Class.Primary.Select(p => p.Block);
-            foreach (var (order, count) in OrthogonalScalarAction.IsometryOrbits(
-                primary, lift.Multiplicity, fixedLabels, residue))
-            {
-                var proper = OrthogonalScalarAction.ProperOrder(lift.Class.Orientation, order, primary);
-                if (proper != order && lift.Class.Orientation == SOOrientation.Odd) continue;
-                yield return new(identity, index++, lift, fixedLabels, order, proper, count);
-            }
-        }
+        foreach (var orbit in OrthogonalScalarAction.Orbits(lift.Class, residue))
+            yield return new(identity, index++, lift, orbit);
     }
-
-    internal BigInteger Count(BigInteger q) =>
-        FamilyCount.Evaluate(q, Multiplicity, Capacities.Select(c => (c.Required, c.Available)));
 }

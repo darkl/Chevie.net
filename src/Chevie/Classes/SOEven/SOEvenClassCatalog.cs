@@ -67,27 +67,26 @@ public sealed class SOEvenClassCatalog
 
     private IEnumerable<SOEvenJordanClass> Enumerate()
     {
+        foreach (var (first, second) in IsometryOrbits())
+        {
+            yield return first;
+            if (second != null) yield return second;
+        }
+    }
+
+    // Feed O the entire SO fiber directly. There is no second stream of
+    // cached SO labels to search for the opposite orientation.
+    internal IEnumerable<(SOEvenJordanClass First, SOEvenJordanClass? Second)> IsometryOrbits()
+    {
         var choices = new Dictionary<int, SOEvenBlock?[]> { [0] = [null] };
         var rank = Dimension / 2;
         foreach (var (primary, plus, minus) in OrthogonalJordanBlocks.Distribute(rank, Blocks))
         {
             if (SemisimpleOnly && primary.Any(p => p.Partition[0] != 1)) continue;
             if (SOEvenJordanClass.WittSignOf(primary, plus, minus) != WittSign) continue;
-            if (SOEvenJordanClass.HasOddPart(plus) || SOEvenJordanClass.HasOddPart(minus))
-                yield return new(Dimension, WittSign, primary, plus, minus);
-            else
-            {
-                if (plus == null && minus == null)
-                {
-                    yield return new(Dimension, WittSign, primary, orientation: SOOrientation.Even);
-                    yield return new(Dimension, WittSign, primary, orientation: SOOrientation.Odd);
-                }
-                else
-                {
-                    yield return new(Dimension, WittSign, primary, plus, minus);
-                    yield return new(Dimension, WittSign, primary, minus != null ? plus : plus!.At(1), minus?.At(1));
-                }
-            }
+            var first = new SOEvenJordanClass(Dimension, WittSign, primary, plus, minus,
+                plus == null && minus == null ? SOOrientation.Even : null);
+            yield return first.OrderedFrames();
         }
 
         SOEvenBlock?[] Blocks(int r)

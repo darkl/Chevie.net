@@ -18,20 +18,19 @@ public sealed class POImageRepresentative
     /// <summary>Copied determinant exponents in the O input order.</summary>
     public IReadOnlyList<BigInteger> Exponents => Lift.Exponents;
 
-    internal POImageRepresentative(OEvenCharacterCatalog cover, POImageCharacterFamily row, POImageClassFamily column,
+    internal POImageRepresentative(POImageCharacterFamily row, POImageClassFamily column,
         BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents)
     {
         (Character, Class) = (row, column);
-        Lift = cover.Representative(row.Lift.Id, column.Lift.Id, fieldSize, eigenvalues, exponents);
+        Lift = new(row.Lift, column.Lift, fieldSize, eigenvalues, exponents);
         ReciprocalDescent.ValidateParity(row.QuadraticSigns, Exponents, nameof(exponents));
-        column.ValidateStabilizer(fieldSize, Eigenvalues);
+        column.Orbit.ValidateStabilizer(fieldSize, Eigenvalues);
     }
 }
 
 /// <summary>A center-trivial O trace on a marked class of the finite projective isometry group.</summary>
 public sealed class POImageExpression
 {
-    private readonly OEvenCharacterCatalog cover;
     /// <summary>Selected character with its Clifford mark and free determinant parities.</summary>
     public POImageCharacterFamily Character { get; }
     /// <summary>Scalar orbit of the selected O class.</summary>
@@ -47,7 +46,7 @@ public sealed class POImageExpression
 
     internal POImageExpression(OEvenCharacterCatalog cover, POImageCharacterFamily row, POImageClassFamily column, int limit)
     {
-        (this.cover, Character, Class) = (cover, row, column);
+        (Character, Class) = (row, column);
         Native = cover.Expression(row.Lift.Id, column.Lift.Id, limit);
     }
 
@@ -59,7 +58,7 @@ public sealed class POImageExpression
     public (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Specialize(
         BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents)
     {
-        var point = new POImageRepresentative(cover, Character, Class, fieldSize, eigenvalues, exponents);
+        var point = new POImageRepresentative(Character, Class, fieldSize, eigenvalues, exponents);
         return Native.Replay(point.Lift);
     }
 }

@@ -33,7 +33,12 @@ public sealed class OEvenSelectedExpression
         Native.Specialize(fieldSize, eigenvalues, exponents);
 
     internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Replay(
-        OEvenRepresentative point) => Native.SpecializeValidated(point.FieldSize, point.Phases, point.Exponents);
+        OEvenRepresentative point)
+    {
+        if (point.Character.Id != Character.Id || point.Class.Id != Class.Id)
+            throw new ArgumentException("The marked O point belongs to a different selected pair.", nameof(point));
+        return point.Marks.EvaluateEven(Degree, Terms);
+    }
 }
 
 /// <summary>An ordered term window retaining both family IDs and the field branch.</summary>

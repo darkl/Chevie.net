@@ -7,8 +7,8 @@ namespace Chevie;
 /// An <see cref="Outer"/> family specifies both discriminants on its odd-dimensional fixed spaces.</remarks>
 public abstract class OEvenJordanClass
 {
-    private readonly ReciprocalProfile profile;
-    internal IReadOnlyList<SpPrimary> Primary => profile.Primary;
+    internal ReciprocalProfile Profile { get; }
+    internal IReadOnlyList<SpPrimary> Primary => Profile.Primary;
     private readonly Lazy<LaurentPolynomial> centralizer, size;
     /// <summary>Ambient dimension, Witt form, odd residue and selection scope.</summary>
     public OEvenClassCatalog Catalog { get; }
@@ -19,7 +19,7 @@ public abstract class OEvenJordanClass
     /// <summary>Whether the unipotent part on every primary space is the identity.</summary>
     public bool IsSemisimple { get; }
     /// <summary>Distinct orbits of roots under Frobenius and inversion, in native order.</summary>
-    public IReadOnlyList<ReciprocalOrbit> Orbits => profile.Orbits;
+    public IReadOnlyList<ReciprocalOrbit> Orbits => Profile.Orbits;
     /// <summary>Free eigenvalue names x1, x2, … and their extension degrees.</summary>
     public IReadOnlyList<(string Name, long FieldDegree)> Inputs { get; }
     /// <summary>Ordered formal summands of the traces x + x⁻¹.</summary>
@@ -27,9 +27,9 @@ public abstract class OEvenJordanClass
         Orbits.Select(o => o.TracePair());
     /// <summary>Required and available trace orbits in each signed degree.</summary>
     public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> OrbitCapacities =>
-        profile.Supply.Capacities;
+        Profile.Supply.Capacities;
     /// <summary>Exact number of classes in the family as a polynomial in q.</summary>
-    public LaurentPolynomial ClassMultiplicity => profile.Supply.Multiplicity.Value;
+    public LaurentPolynomial ClassMultiplicity => Profile.Supply.Multiplicity.Value;
     /// <summary>Order of the full isometry centralizer of one marked class.</summary>
     public LaurentPolynomial CentralizerOrder => centralizer.Value;
     /// <summary>Size of one conjugacy class under the full isometry group.</summary>
@@ -39,7 +39,7 @@ public abstract class OEvenJordanClass
     private OEvenJordanClass(OEvenClassCatalog catalog, int determinant, ReciprocalProfile profile,
         string label, bool semisimple, Func<LaurentPolynomial> centralizerOrder)
     {
-        (Catalog, DeterminantSign, this.profile, Label, IsSemisimple) = (catalog, determinant, profile, label, semisimple);
+        (Catalog, DeterminantSign, Profile, Label, IsSemisimple) = (catalog, determinant, profile, label, semisimple);
         Inputs = Array.AsReadOnly(Orbits.Select(o => (o.Name, o.FieldDegree)).ToArray());
         centralizer = new(centralizerOrder);
         size = new(() => catalog.GroupOrder.DivideExact(CentralizerOrder));
@@ -62,7 +62,7 @@ public abstract class OEvenJordanClass
     internal void ValidatePhases(BigInteger fieldSize, IReadOnlyList<Rational> phases)
     {
         SelectorFields.OddResidue(fieldSize, Catalog.QMod4);
-        profile.ValidateOrbits(fieldSize, phases);
+        Profile.ValidateOrbits(fieldSize, phases);
     }
 
     /// <summary>A proper isometry family with its complete fiber of rational SO classes.</summary>

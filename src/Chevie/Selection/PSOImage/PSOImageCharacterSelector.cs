@@ -21,8 +21,8 @@ public sealed partial class PSOImageCharacterSelector
 {
     private readonly SOEvenCharacterSelector cover;
     private readonly FamilyStream<PSOImageCharacterFamily> rows;
-    private readonly FamilyStream<PSOImageClassFamily> columns;
-    private readonly string rowPrefix, columnPrefix;
+    private readonly OrthogonalClassView<PSOImageClassFamily> columns;
+    private readonly string rowPrefix;
     private readonly Lazy<LaurentPolynomial> order;
 
     /// <summary>Lie rank of the underlying SO group.</summary>
@@ -42,10 +42,10 @@ public sealed partial class PSOImageCharacterSelector
         order = new(() => cover.GroupOrder * new Rational(1, 2));
         var identity = FamilyIdentity.OddOrthogonal("PSO-image", Dimension, wittSign, qMod4);
         rowPrefix = identity.Prefix("character");
-        columnPrefix = identity.Prefix("class");
         rows = new(ProjectiveOrthogonalDescent.Enumerate(identity, cover.CharacterCatalog.Families, qMod4,
             static r => r, static r => r.Label).Select(x => new PSOImageCharacterFamily(x.Lift, x.Descent)));
-        columns = new(PSOImageClassFamily.Enumerate(identity, cover.ClassFamilies, qMod4));
+        columns = new(identity, qMod4, new(PSOImageClassFamily.Enumerate(identity, cover.ClassFamilies, qMod4)),
+            static c => c.Id, static c => c.Count, includes: null);
     }
 
     /// <summary>Pages the center-trivial SO families in native parity and symbol order.</summary>
@@ -58,10 +58,10 @@ public sealed partial class PSOImageCharacterSelector
     /// <summary>Pages rational classes by canonical SO lift and full scalar order.</summary>
     /// <param name="offset">Zero-based offset or preceding NextOffset.</param><param name="limit">Positive page size.</param>
     public OrdinaryPage<PSOImageClassFamily> Classes(int offset = 0, int limit = 32) =>
-        columns.Page(offset, limit, static c => c);
+        columns.Page(offset, limit);
     /// <summary>Replays a finite-image class ID in this dimension, Witt form and residue.</summary>
     /// <param name="id">ID returned by Classes.</param>
-    public PSOImageClassFamily Class(string id) => columns.Lookup(id, columnPrefix, static c => c.Id);
+    public PSOImageClassFamily Class(string id) => columns.Lookup(id);
 
     /// <summary>Tests the odd prime-power and residue conditions for counting.</summary>
     /// <param name="fieldSize">Arbitrary-precision field size.</param>
@@ -72,8 +72,8 @@ public sealed partial class PSOImageCharacterSelector
     {
         ArgumentNullException.ThrowIfNull(id);
         SelectorFields.OddResidue(fieldSize, QMod4);
-        return id.StartsWith(columnPrefix, StringComparison.Ordinal)
-            ? Class(id).Count(fieldSize) : Character(id).Descent.Count(fieldSize);
+        return id.StartsWith(columns.Prefix, StringComparison.Ordinal)
+            ? Class(id).Count.Evaluate(fieldSize) : Character(id).Descent.Count(fieldSize);
     }
 
     /// <summary>Counts all irreducibles of the finite image without enumerating determinant starts.</summary>
@@ -86,11 +86,7 @@ public sealed partial class PSOImageCharacterSelector
 
     /// <summary>Counts all classes of the finite image without enumerating roots.</summary>
     /// <param name="fieldSize">Compatible odd prime power of arbitrary precision.</param>
-    public BigInteger ClassCount(BigInteger fieldSize)
-    {
-        SelectorFields.OddResidue(fieldSize, QMod4);
-        return columns.Replay().Aggregate(BigInteger.Zero, (sum, column) => sum + column.Count(fieldSize));
-    }
+    public BigInteger ClassCount(BigInteger fieldSize) => columns.Count(fieldSize);
 
     /// <summary>Checks the parity marks and full, disjoint signed orbits of the free dual starts.</summary>
     /// <param name="characterId">Finite-image character ID.</param>

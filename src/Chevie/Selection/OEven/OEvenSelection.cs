@@ -48,7 +48,7 @@ public sealed partial class OEvenCharacterCatalog
     /// <param name="exponents">One integer per free dual orbit in input order.</param>
     public OEvenRepresentative Representative(string characterId, string classId, BigInteger fieldSize,
         IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents) =>
-        new(Representative(characterId, fieldSize, exponents), Class(classId), eigenvalues);
+        new(Character(characterId), Class(classId), fieldSize, eigenvalues, exponents);
 
     /// <summary>Evaluates a selected ordinary character and every contribution in symbolic order.</summary>
     /// <param name="characterId">Native O character ID.</param>

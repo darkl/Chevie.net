@@ -13,13 +13,13 @@ internal static class GOCliffordFamilies
             switch (row.GraphAction)
             {
                 case OrthogonalGraphAction.Invariant:
-                    yield return new(identity, index++, [row], GOExtension.Positive);
-                    yield return new(identity, index++, [row], GOExtension.Negative);
+                    foreach (var extension in OrthogonalClifford<GSOCharacterFamily>.Extensions(row))
+                        yield return new(identity, index++, extension);
                     break;
                 case OrthogonalGraphAction.Multiplier:
                     RequireMarked(row);
                     var twist = NextTwist(source, row);
-                    yield return new(identity, index++, [row, twist], GOExtension.Induced);
+                    yield return new(identity, index++, OrthogonalClifford<GSOCharacterFamily>.Induce(row, twist));
                     break;
                 case OrthogonalGraphAction.Orientation:
                     RequireMarked(row);
@@ -30,8 +30,8 @@ internal static class GOCliffordFamilies
                     if (other.GraphAction != OrthogonalGraphAction.Orientation ||
                         !row.Orthogonal.IsFramePairWith(other.Orthogonal)) throw Invalid();
                     var oddTwist = NextTwist(source, other);
-                    yield return new(identity, index++, [row, other], GOExtension.Induced);
-                    yield return new(identity, index++, [evenTwist, oddTwist], GOExtension.Induced);
+                    yield return new(identity, index++, OrthogonalClifford<GSOCharacterFamily>.Induce(row, other));
+                    yield return new(identity, index++, OrthogonalClifford<GSOCharacterFamily>.Induce(evenTwist, oddTwist));
                     break;
                 default: throw Invalid();
             }

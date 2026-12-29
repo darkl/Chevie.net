@@ -10,12 +10,8 @@ public sealed partial class OEvenClassCatalog
         ArgumentNullException.ThrowIfNull(proper);
         if (proper.Dimension != Dimension || proper.WittSign != WittSign)
             throw new ArgumentException("The SO profile has a different dimension or Witt form.", nameof(proper));
-        return Checked(proper.Orientation switch
-        {
-            SOOrientation.Unique => new OEvenJordanClass.Proper(this, proper, null),
-            SOOrientation.Even => new OEvenJordanClass.Proper(this, proper, proper.OppositeOrientation()),
-            _ => new OEvenJordanClass.Proper(this, proper.OppositeOrientation(), proper)
-        });
+        var (first, second) = proper.OrderedFrames();
+        return Checked(new OEvenJordanClass.Proper(this, first, second));
     }
 
     /// <summary>Normalizes a proper isometry. With no fixed spaces the even SO frame comes first.</summary>

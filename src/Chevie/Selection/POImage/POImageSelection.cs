@@ -32,7 +32,7 @@ public sealed partial class POImageCharacterSelector
     /// <param name="exponents">Free dual exponents in input order.</param>
     public POImageRepresentative Representative(string characterId, string classId, BigInteger fieldSize,
         IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents) =>
-        new(cover, Character(characterId), Class(classId), fieldSize, eigenvalues, exponents);
+        new(Character(characterId), Class(classId), fieldSize, eigenvalues, exponents);
 
     /// <summary>Evaluates a marked value in the finite image, checking the scalar order even at a zero trace.</summary>
     /// <param name="characterId">Native PO-image character ID.</param><param name="classId">Native PO-image class ID.</param>

@@ -51,13 +51,11 @@ public sealed class OEvenCharacterFamily
     /// <summary>Generic irreducible degree, the sum of the degrees in the SO restriction.</summary>
     public LaurentPolynomial Degree => degree.Value;
 
-    internal OEvenCharacterFamily(FamilyIdentity identity, int index, SOEvenCharacterFamily[] restriction,
-        OEvenExtension extension)
+    internal OEvenCharacterFamily(FamilyIdentity identity, int index, OrthogonalClifford<SOEvenCharacterFamily> choice)
     {
-        Restriction = Array.AsReadOnly(restriction);
-        Extension = extension;
-        var mark = extension switch { OEvenExtension.Positive => "1", OEvenExtension.Negative => "-1", _ => "induced" };
-        Label = Orthogonal.Label + " outer " + mark;
+        Restriction = choice.Restriction;
+        Extension = (OEvenExtension)choice.Sign;
+        Label = choice.Label(Orthogonal.Label);
         Id = identity.Id("character", index, Label);
         Inputs = Array.AsReadOnly(Orbits.Select(o => (o.Name, o.Modulus)).ToArray());
         DistinctOrbitPairs = ReciprocalProfile.DistinctPairs(Orbits);

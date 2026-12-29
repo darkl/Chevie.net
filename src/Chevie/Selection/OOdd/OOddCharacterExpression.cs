@@ -72,7 +72,7 @@ public sealed class OOddCharacterExpression
     internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) SpecializeValidated(
         OOddRepresentative point)
     {
-        var result = Orthogonal.SpecializeValidated(point.FieldSize, point.Phases, point.Exponents);
+        var result = Orthogonal.SpecializeValidated(point.FieldSize, point.Marks.Phases, point.Exponents);
         if (Character.CentralSign != -1 || Class.ScalarSign != -1) return result;
         var terms = result.Terms.Select(t => new SpCharacterContribution(t.Coefficient, -t.Theta)).ToArray();
         return (result.Degree, -result.Value, Array.AsReadOnly(terms));

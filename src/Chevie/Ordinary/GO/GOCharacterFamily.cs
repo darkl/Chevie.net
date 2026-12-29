@@ -58,13 +58,12 @@ public sealed class GOCharacterFamily
     /// <summary>Positive generic GO degree, equal to the sum of the GSO restriction degrees.</summary>
     public LaurentPolynomial Degree => degree.Value;
 
-    internal GOCharacterFamily(FamilyIdentity identity, int index, GSOCharacterFamily[] restriction, GOExtension extension)
+    internal GOCharacterFamily(FamilyIdentity identity, int index, OrthogonalClifford<GSOCharacterFamily> choice)
     {
-        Restriction = Array.AsReadOnly(restriction);
-        OrthogonalRestriction = Array.AsReadOnly(restriction.SelectMany(r => r.Restriction).ToArray());
-        Extension = extension;
-        var sign = extension switch { GOExtension.Positive => "1", GOExtension.Negative => "-1", _ => "induced" };
-        Label = Connected.Label + " outer " + sign;
+        Restriction = choice.Restriction;
+        OrthogonalRestriction = Array.AsReadOnly(Restriction.SelectMany(r => r.Restriction).ToArray());
+        Extension = (GOExtension)choice.Sign;
+        Label = choice.Label(Connected.Label);
         Id = identity.Id("character", index, Label);
         degree = new(() => Restriction.Aggregate(LaurentPolynomial.Zero, (sum, r) => sum + r.Degree));
     }

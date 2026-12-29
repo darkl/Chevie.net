@@ -22,7 +22,7 @@ public sealed class SOEvenSelectedExpression
     {
         (Character, Class, QMod4) = (row, column, residue);
         Native = new(column.Class, row, limit);
-        Terms = Array.AsReadOnly(Native.Terms.Select(t => t.AtResidue(residue)).ToArray());
+        Terms = Native.Branches.Count == 0 ? Native.Terms : Native.Branches.Single(b => b.QMod4 == residue).Terms;
     }
 
     /// <summary>Checks the field branch and both marked domains, then evaluates the entire expression exactly.</summary>
@@ -42,7 +42,7 @@ public sealed class SOEvenSelectedExpression
     {
         if (point.Character.Id != Character.Id || point.Class.Id != Class.Id)
             throw new ArgumentException("The marked SO point belongs to a different selected pair.", nameof(point));
-        return Native.SpecializeValidated(point.FieldSize, point.Phases, point.Exponents);
+        return point.Marks.EvaluateEven(Degree, Terms);
     }
 }
 

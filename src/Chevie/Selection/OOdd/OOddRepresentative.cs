@@ -12,22 +12,18 @@ public sealed class OOddRepresentative
     /// <summary>Selected rational class family.</summary>
     public OOddClassFamily Class { get; }
     /// <summary>Validated field size.</summary>
-    public BigInteger FieldSize { get; }
+    public BigInteger FieldSize => Marks.FieldSize;
     /// <summary>Copied original eigenvalue turns of h in g = det(g) h.</summary>
-    public IReadOnlyDictionary<string, Rational> Eigenvalues { get; }
+    public IReadOnlyDictionary<string, Rational> Eigenvalues => Marks.Eigenvalues;
     /// <summary>Copied unreduced character exponents in SO input order.</summary>
-    public IReadOnlyList<BigInteger> Exponents { get; }
-    internal IReadOnlyList<Rational> Phases { get; }
+    public IReadOnlyList<BigInteger> Exponents => Marks.Exponents;
+    internal IsometryMarkedPoint Marks { get; }
 
     internal OOddRepresentative(OOddCharacterFamily row, OOddClassFamily column, int residue, BigInteger fieldSize,
         IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents)
     {
         SelectorFields.OddResidue(fieldSize, residue);
-        ArgumentNullException.ThrowIfNull(exponents);
-        var digits = exponents.ToArray();
-        var (copy, phases) = SelectorPhases.Snapshot(eigenvalues, column.Inputs.Count, i => column.Inputs[i].Name);
-        row.Source.ValidateOrbits(column.OrthogonalClass, fieldSize, phases, digits);
-        (Character, Class, FieldSize) = (row, column, fieldSize);
-        (Eigenvalues, Phases, Exponents) = (copy, Array.AsReadOnly(phases), Array.AsReadOnly(digits));
+        (Character, Class) = (row, column);
+        Marks = new(row.Orthogonal, column.OrthogonalClass.Primary, fieldSize, eigenvalues, exponents);
     }
 }

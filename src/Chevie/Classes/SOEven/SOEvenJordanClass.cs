@@ -135,6 +135,14 @@ public sealed class SOEvenJordanClass
         return new(Dimension, WittSign, primary, plus, minus);
     }
 
+    // The full isometry orbit always starts with the even frame when it splits.
+    internal (SOEvenJordanClass First, SOEvenJordanClass? Second) OrderedFrames() => Orientation switch
+    {
+        SOOrientation.Unique => (this, null),
+        SOOrientation.Even => (this, OppositeOrientation()),
+        _ => (OppositeOrientation(), this)
+    };
+
     /// <summary>Counts classes at an odd prime power, returning zero for insufficient orbit supply.</summary>
     /// <param name="fieldSize">An odd prime power of arbitrary precision.</param>
     /// <exception cref="ArgumentOutOfRangeException">The size is not an odd prime power.</exception>
