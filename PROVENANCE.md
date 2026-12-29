@@ -5,6 +5,23 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Spin character spectra and descent at odd q
+
+The ordered spectra, affine exponent charts and descent tests follow MIT
+[TsChevie 4f39462](https://github.com/darkl/TsChevie/tree/4f394629ff7c0f1f85aa1f3a98191cc1440f3ee7/src/unipotent/class-functions).
+In `irreducible/spin-catalog/rows`, `Spectra.ts`, `Selector.ts` and
+`Selection.ts` specify the fixed symbols, component and twist divisors,
+quarter-turn congruences and coordinate refinements.
+`irreducible/spin-exchange/ExchangeSpectrum.ts` gives the joined return
+weights. The volume and diagonal actions use `SpinConditions.ts`,
+`SpinOrbits.ts` and `ReturnAction.ts` in `irreducible/spin-central`.
+The ordinary replay order and labels follow `selection/spin/Catalog.ts`.
+
+`eng/oracles/spin-characters.mjs` records ordered symbolic pages and
+marked tuples. The rank-seven, mixed-return, kernel and repeated-pool
+checks adapt `test/spin-character-catalog.test.ts`, including its
+CTblLib 1.3.11 central sectors for Spin₈⁺(3).
+
 ## Spin central fusion and finite images at odd q
 
 These class algorithms follow MIT

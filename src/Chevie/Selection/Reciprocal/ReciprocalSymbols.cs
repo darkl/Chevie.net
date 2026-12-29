@@ -76,7 +76,7 @@ internal static class ReciprocalSymbols
         }
     }
 
-    private static ReciprocalSymbol[] Connected(int rank)
+    internal static ReciprocalSymbol[] Connected(int rank)
     {
         var symbols = BCCharacters.Symbols(rank, new SignedCharacters());
         if (rank == 1) Array.Reverse(symbols); // A₁ uses the partition order 11, 2.

@@ -40,8 +40,11 @@ internal sealed class FamilyIdentity
         "class" => columnPrefix,
         _ => throw new ArgumentException("Unknown family side.", nameof(side))
     };
-    internal string Id(string side, int index, string label) => Prefix(side) + Suffix(index, label);
-    internal string Suffix(int index, string label) => index.ToString(CultureInfo.InvariantCulture) + "/" +
+    internal string Id(string side, int index, string label) => Id(side, index, label, series);
+    internal string Id(string side, int index, string label, string familySeries) =>
+        Prefix(side) + Suffix(index, label, familySeries);
+    internal string Suffix(int index, string label) => Suffix(index, label, series);
+    private static string Suffix(int index, string label, string series) => index.ToString(CultureInfo.InvariantCulture) + "/" +
         Component(JsonSerializer.Serialize(new[] { series, label }, Json));
 
     private static string Component(string value) => Uri.EscapeDataString(value)

@@ -81,6 +81,14 @@ internal sealed class SpinOrbitStarts
         }
     }
 
+    internal static Rational Phase(BigInteger k, BigInteger modulus, Rational multiplier, int sign, bool exchanged)
+    {
+        var numerator = new Rational(k);
+        if (exchanged) numerator += Half;
+        if (sign == -1) numerator += multiplier;
+        return numerator / modulus;
+    }
+
     private bool Canonical(int i, BigInteger k, out Rational start)
     {
         start = default;
@@ -90,10 +98,7 @@ internal sealed class SpinOrbitStarts
         var separate = pool.QuadraticSign.HasValue && !pool.Exchanged;
         if (separate && k.IsEven != (pool.QuadraticSign == 1)) return false;
 
-        var numerator = new Rational(k);
-        if (pool.Exchanged) numerator += Half;
-        if (pool.Sign == -1) numerator += multiplier;
-        start = numerator / modulus;
+        start = Phase(k, modulus, multiplier, pool.Sign, pool.Exchanged);
 
         // Compare all four translates of each conjugate with the marked
         // start. Equality detects a short return or a two-point orbit.

@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.117 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.118 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -552,6 +552,59 @@ the lift in its own frame. `Classes(q)` streams all marked classes,
 while `ClassNumber` sums the symbolic multiplicities across the
 catalog. For a kernel K, the image centralizer order is the Spin
 centralizer order times the class stabilizer size divided by |K|.
+
+### Spin character spectra and central descent
+
+`SpinCharacterCatalog` gives ordinary irreducible labels, degrees
+and central characters for the [same finite images](#spin-center-and-finite-images).
+In the [package example](examples/SpinCharacters/Program.cs), seven
+characters of Spin₃(9) descend to PΩ₃(9). In the half-spin example
+the two starts in a GL₁(q²) slot require opposite proper frames.
+Both rows kill V₁.
+
+```csharp
+using Chevie;
+
+var spin = new SpinCharacterCatalog(3, qMod8: 1);
+var first = spin.Page(limit: 1).Items.Single();
+var row = spin.Family(first.Id).Representative(9);
+Console.WriteLine($"{row.Degree} {row.CoveringSign} {row.Mark.Spinor}"); // 5 1 1
+Console.WriteLine(spin.Rows(9).Count(r => r.ProjectiveOmega));          // 7
+
+var image = new SpinCharacterCatalog(8, qMod8: 1, image: SpinImage.HalfSpinImage1);
+var family = image.Families.First(f => f.Sources.Count == 2 &&
+    f.Sources[0].Exceptional.SequenceEqual([1, 1]) &&
+    f.Orbits.Coordinates is [{ Pool: { Degree: 2, Sign: 1 }, First: [1] }]);
+var a = family.Representative(9, [2]);
+var b = family.Representative(9, [3]);
+Console.WriteLine($"{a.Source.Orientation} {b.Source.Orientation}"); // -1 1
+Console.WriteLine($"{a.Volumes[0]} {a.Volumes[1]}");                 // -1 1
+```
+
+`Page` and `Family(id)` use the native selector order. Each entry
+represents one ordered member. `Degree` and `Multiplicity` are exact
+polynomials in q. `Count(q)` checks the primitive supplies using
+arbitrary-precision integers. Vector rows in PΩ and the half-spin
+images use quadratically marked pools. For complementary faithful
+frames, `Representative` selects the unique frame satisfying the
+volume condition on the supplied starts. The two frames contribute
+one family count.
+
+`Spectra` exposes the underlying packets before this refinement.
+`Orbits.Multiplicity` there counts starts before the `Eligibility`
+test. `Descent(image)` gives the covering and volume conditions for
+another kernel. Where V₀ is rational, its scalar is i raised to
+`Volume.Exponent(residues)`. V₁ acts by that scalar times the
+covering sign. `Rows(q)` streams spectra, canonical starts and members
+in that order. Marked points require characteristic at most 2⁵³ − 1.
+
+Each restriction retains its component choice. Paired rows retain
+their ordered pair number and spinor sign. Input names start at k1,
+while paired block names start at k0. On an unequal
+nonsquare type D return, `Specialize` leaves the diagonal action
+unmarked unless given a comparison bit. The ordinary selector uses
+`OrderedCocycle` for this comparison. Values on general conjugacy
+classes and the extra rational half-spin coset are outside this catalog.
 
 ### GSp fixed-multiplier Jordan catalogs
 
@@ -2562,7 +2615,7 @@ the algorithm's arbitrary-rank domain.
 | PSp in odd characteristic | [Finite-image catalogs and exact ordinary values](#finite-image-psp-ordinary-values), center-trivial individual Sp rows, decorated scalar strata and ordered term pages | Arbitrary rank n ≥ 1; order \|Sp\|/2. Individual Sp rational marks and ordered symbols remain distinct from PGSp fusion. |
 | O and finite projective images in odd dimension at odd q | [Signed families, exact values, term pages and descent](#odd-dimensional-o-and-its-finite-images) | Arbitrary rank n ≥ 1. Both images use the determinant-one lift with separate group IDs. |
 | GO/GSO in odd dimension at odd q | [Scalar class/character catalogs and ordinary values](#odd-dimensional-go-and-gso), native replay IDs and exact ordered term pages | Arbitrary SO rank n ≥ 1; explicit odd residue. Inputs use h and the actual scalar c in g=c h. Marked evaluation requires characteristic ≤ 2⁵³−1. |
-| Spin and GSpin, odd q | [Free orbit profiles](#spin-and-gspin-orbit-profiles), [signed vector projections and lift fibers](#spin-vector-projections-and-lift-fibers), [Spin central fusion and finite image classes](#spin-center-and-finite-images) | Odd q, dimension ≥ 3. Full rational half-spin classes and ordinary character evaluation remain separate. |
+| Spin and GSpin, odd q | [Free orbit profiles](#spin-and-gspin-orbit-profiles), [signed vector projections and lift fibers](#spin-vector-projections-and-lift-fibers), [Spin central fusion and finite image classes](#spin-center-and-finite-images), [Spin character spectra and descent](#spin-character-spectra-and-central-descent) | Odd q, dimension ≥ 3. Character catalogs cover Spin, Ω, PΩ and the finite half-spin images. General class values and full rational half-spin groups remain separate. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 | Even-dimensional GSO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-gso-fixed-multiplier-classes) and [ordinary character catalogs](#even-dimensional-gso-character-catalogs), [ordinary values](#even-dimensional-gso-ordinary-values), exact term pages and marked pair replay | Both Witt forms, n ≥ 2 and an explicit odd residue. Square/nonsquare branches, proper labels, Clifford lifts and nonuniform returns are retained. Characteristic ≤ 2⁵³−1; reduced cyclotomic conductor ≤ Int32. |
 | Even-dimensional GO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-go-fixed-multiplier-classes), full component marks, exact counts, centralizers, class sizes and native replay | Both Witt forms, n ≥ 1 and an explicit odd residue. Counts are per one fixed multiplier. Proper/improper classes and even/odd quadratic returns are distinct. |
@@ -4394,7 +4447,7 @@ selector transport have separate source folders.
 | `Classes/Sp`, `Classes/GSp`, `Classes/PGSp`, `Classes/SOOdd`, `Classes/SOEven`, `Classes/OEven` | Supplied Jordan profiles, rational labels and group-specific torus facades |
 | `Classes/Tori` | Shared torus charts, signed-cycle matching and local Sp/type-A Green providers |
 | `Ordinary/Sp`, `Ordinary/GSp`, `Ordinary/SOOdd`, `Ordinary/SOEven` | Ordinary series, localized Fourier/Jordan terms and group-specific value APIs |
-| `Selection/Spin`, `Classes/Spin` | Spin and GSpin orbit profiles, signed SO projections, central transport and finite Spin image classes |
+| `Selection/Spin`, `Classes/Spin` | Spin and GSpin orbit profiles, signed SO projections, central transport, finite Spin image classes and ordinary character spectra |
 | `Selection/OOdd`, `Selection/GOOdd` | Odd-dimensional isometry signs, finite projective images and similitude scalar coordinates over the SO families |
 | `Ordinary/OEven`, `Selection/OEven` | Full isometry characters, ordered SO restrictions, reversing traces and exact marked replay |
 | `Ordinary` | Shared Jordan degrees, determinant collection, exact phase pairing and symbol Fourier machinery |

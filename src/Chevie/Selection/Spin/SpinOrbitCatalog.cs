@@ -20,6 +20,8 @@ public sealed class SpinOrbitCatalog
     public int QMod8 => branch.QMod8;
     /// <summary>True for vector eigenvalues with intrinsic quadratic marks.</summary>
     public bool IsVector { get; }
+    /// <summary>True for vector profiles and for dual starts refined by a central descent test.</summary>
+    public bool HasQuadraticMarks { get; }
     /// <summary>+1 for a square multiplier, −1 for a nonsquare multiplier on the dual side.</summary>
     public int CoveringSign { get; }
     /// <summary>Quadratic character of −1 on this field branch.</summary>
@@ -27,17 +29,25 @@ public sealed class SpinOrbitCatalog
     /// <summary>Quadratic character of 2 on this field branch.</summary>
     public int TwoSign => branch.TwoSign;
 
-    private SpinOrbitCatalog(int rank, int qMod8, int coveringSign, bool vector)
+    private SpinOrbitCatalog(int rank, int qMod8, int coveringSign, bool vector, SpinOrbitFamily? source = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(rank);
         branch = new SpinField(qMod8);
         if (coveringSign is not (1 or -1)) throw new ArgumentOutOfRangeException(nameof(coveringSign));
         (Rank, CoveringSign, IsVector) = (rank, coveringSign, vector);
+        HasQuadraticMarks = vector || source != null;
         var side = vector ? "vector" : "dual";
-        prefix = FormattableString.Invariant($"spin-orbits/v1/{rank}/{qMod8}/{side}/{coveringSign}/");
-        families = new(SpinOrbitProfiles.Enumerate(this).Select((p, i) =>
+        prefix = source == null ? FormattableString.Invariant($"spin-orbits/v1/{rank}/{qMod8}/{side}/{coveringSign}/")
+            : source.Id + "/quadratic/";
+        var profiles = source == null ? SpinOrbitProfiles.Enumerate(this) : SpinOrbitProfiles.Refine(source, this);
+        families = new(profiles.Select((p, i) =>
             new SpinOrbitFamily(this, prefix, i, p.OppositeSize, p.Coordinates)));
     }
+
+    // A central quotient refines one square-multiplier profile at a time.
+    // The nested orbit IDs remain scoped to that source decoration.
+    internal static SpinOrbitCatalog Refine(SpinOrbitFamily source) =>
+        new(source.Catalog.Rank, source.Catalog.QMod8, 1, false, source);
 
     /// <summary>Opens dual profiles after normalization by norm twists.</summary>
     /// <param name="rank">Nonnegative remaining rank, including the exceptional pair.</param>
@@ -65,19 +75,19 @@ public sealed class SpinOrbitCatalog
     /// <param name="degree">Positive Frobenius period of the four-element set.</param>
     /// <param name="sign">+1 for direct return, −1 for multiplier reciprocal return.</param>
     /// <param name="exchanged">Whether the return is negated.</param>
-    /// <param name="quadraticSign">Omit on the dual side. On the vector side supply an admissible sign.
+    /// <param name="quadraticSign">Supply an admissible sign only when HasQuadraticMarks is true.
     /// Use +1 when negation changes the square class of a separate return.</param>
     public LaurentPolynomial Available(int degree, int sign, bool exchanged, int? quadraticSign = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(degree, 1);
         if (sign is not (1 or -1)) throw new ArgumentOutOfRangeException(nameof(sign));
         var pool = new SpinOrbitPool(degree, sign, exchanged, quadraticSign);
-        if (!IsVector && quadraticSign.HasValue)
-            throw new ArgumentException("Dual orbits have no quadratic refinement.", nameof(quadraticSign));
-        if (IsVector)
+        if (!HasQuadraticMarks && quadraticSign.HasValue)
+            throw new ArgumentException("This orbit catalog has no quadratic refinement.", nameof(quadraticSign));
+        if (HasQuadraticMarks)
         {
             if (quadraticSign is not (1 or -1))
-                throw new ArgumentOutOfRangeException(nameof(quadraticSign), "Supply a vector mark of +1 or −1.");
+                throw new ArgumentOutOfRangeException(nameof(quadraticSign), "Supply a quadratic mark of +1 or −1.");
             if (pool.RequiredSign(MinusOneSign) is int required && quadraticSign != required)
                 throw new ArgumentException("The return type forces the opposite quadratic sign.", nameof(quadraticSign));
         }

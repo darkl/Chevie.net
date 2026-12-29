@@ -51,6 +51,14 @@ internal static class SpinOrbitProfiles
         }
     }
 
+    internal static IEnumerable<(int OppositeSize, SpinOrbitCoordinate[] Coordinates)> Refine(
+        SpinOrbitFamily source, SpinOrbitCatalog catalog)
+    {
+        var slots = source.Coordinates.Select(c => new Slot(c.Pool,
+            new Bipartition(c.First.ToArray(), c.Second.ToArray()))).ToArray();
+        foreach (var coordinates in Mark(slots, catalog)) yield return (source.OppositeSize, coordinates);
+    }
+
     private static IEnumerable<SpinOrbitPool> Types(int rank)
     {
         int[] signs = [1, -1];
@@ -77,14 +85,14 @@ internal static class SpinOrbitProfiles
             var (pool, pair) = slots[i];
             foreach (var choice in Choices(i, pool))
             {
-                result[i] = new(choice, pair, i, i > 0 && result[i - 1].Pool == choice);
+                result[i] = new(choice, pair, i, i > 0 && result[i - 1].Pool == choice, catalog.IsVector);
                 foreach (var marked in Visit(i + 1)) yield return marked;
             }
         }
 
         IEnumerable<SpinOrbitPool> Choices(int i, SpinOrbitPool pool)
         {
-            if (!catalog.IsVector) yield return pool;
+            if (!catalog.HasQuadraticMarks) yield return pool;
             else if (pool.RequiredSign(catalog.MinusOneSign) is int sign)
                 yield return pool.WithSign(sign);
             else

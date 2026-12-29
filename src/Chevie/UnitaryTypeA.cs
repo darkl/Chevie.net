@@ -27,13 +27,13 @@ internal static class UnitaryTypeA
 
     // The two runners of an even-length beta-set give the 2-quotient.
     // Their charge determines the staircase 2-core and the relative series.
-    internal static string CharacterName(int[] partition)
+    internal static (int Core, int CoreSize, int Rank, List<int>[] Runners) TwoRunnerData(IReadOnlyList<int> partition)
     {
-        var length = partition.Length + partition.Length % 2;
+        var length = partition.Count + partition.Count % 2;
         List<int>[] runners = [[], []];
         for (var i = 0; i < length; i++)
         {
-            var beta = (i < partition.Length ? partition[i] : 0) + length - i - 1;
+            var beta = (i < partition.Count ? partition[i] : 0) + length - i - 1;
             runners[beta % 2].Add(beta / 2);
         }
 
@@ -41,6 +41,12 @@ internal static class UnitaryTypeA
         var core = charge > 0 ? charge - 1 : -charge;
         var size = core * (core + 1) / 2;
         var rank = (partition.Sum() - size) / 2;
+        return (core, size, rank, runners);
+    }
+
+    internal static string CharacterName(int[] partition)
+    {
+        var (core, size, rank, runners) = TwoRunnerData(partition);
         var cuspidal = FormattableString.Invariant($"^2A{size - 1}");
         if (rank == 0) return cuspidal;
 

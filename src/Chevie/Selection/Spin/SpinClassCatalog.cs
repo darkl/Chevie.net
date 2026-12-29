@@ -8,7 +8,9 @@ namespace Chevie;
 public sealed class SpinClassCatalog
 {
     private readonly FamilyStream<SpinClassFamily> families;
-    private readonly FamilyIdentity identity;
+    internal FamilyIdentity Identity { get; }
+    internal SpinCenter Center { get; }
+    internal SpinField Field => projections.Field;
     private readonly SpinProjectionCatalog projections;
     private readonly Lazy<LaurentPolynomial> number;
 
@@ -36,8 +38,8 @@ public sealed class SpinClassCatalog
     {
         projections = new(dimension, qMod8, wittSign);
         Image = image;
-        var center = new SpinCenter(dimension, projections.HasRationalVolume);
-        Kernel = center.Kernel(image);
+        Center = new SpinCenter(dimension, projections.HasRationalVolume);
+        Kernel = Center.Kernel(image);
         var series = image switch
         {
             SpinImage.Spin => "spin", SpinImage.Omega => "omega",
@@ -48,8 +50,8 @@ public sealed class SpinClassCatalog
             ["kind"] = series, ["dimension"] = dimension, ["qMod8"] = qMod8,
             ["form"] = wittSign == 1 ? "split" : "nonsplit"
         };
-        if (center.Quotient(image) is int index) group.Add("quotient", index);
-        identity = new(group, series);
+        if (Center.Quotient(image) is int index) group.Add("quotient", index);
+        Identity = new(group, series);
         GroupOrder = OrthogonalBlockChoice.FactorOrder(dimension / 2, dimension % 2 == 0 ? wittSign : null)
             * new Rational(1, Kernel.Count);
         families = new(Enumerate());
@@ -64,7 +66,7 @@ public sealed class SpinClassCatalog
         families.Page(offset, limit, static f => f);
 
     /// <summary>Resolves a native class ID within this image, dimension, form and field branch.</summary>
-    public SpinClassFamily Family(string id) => families.Lookup(id, identity.Prefix("class"), static f => f.Id);
+    public SpinClassFamily Family(string id) => families.Lookup(id, Identity.Prefix("class"), static f => f.Id);
 
     /// <summary>Streams actual classes at an odd prime power, in family and canonical residue order.</summary>
     /// <param name="fieldSize">Field size on this branch, characteristic at most 2⁵³ − 1.</param>
@@ -87,7 +89,7 @@ public sealed class SpinClassCatalog
             var branch = fusion.Select(reference.ReversalResidue, canonical: true);
             var quotient = branch.Quotient(Image);
             foreach (var orbit in quotient.Orbits)
-                yield return new SpinClassFamily(identity, index++, reference, branch, quotient, orbit, GroupOrder);
+                yield return new SpinClassFamily(Identity, index++, reference, branch, quotient, orbit, GroupOrder);
         }
     }
 }

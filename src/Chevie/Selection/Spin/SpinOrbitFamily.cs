@@ -11,7 +11,7 @@ public readonly record struct SpinOrbitPool
     public int Sign { get; }
     /// <summary>Negate the return and join the two sides into one primary of degree 2d.</summary>
     public bool Exchanged { get; }
-    /// <summary>Quadratic sign on the vector primary, or null on an unrefined dual orbit.</summary>
+    /// <summary>Quadratic sign on a marked start, or null on an unrefined dual orbit.</summary>
     public int? QuadraticSign { get; }
 
     internal SpinOrbitPool(int degree, int sign, bool exchanged, int? quadraticSign) =>
@@ -48,10 +48,10 @@ public sealed class SpinOrbitCoordinate
     internal string Label { get; }
     internal int Comparison { get; }
 
-    internal SpinOrbitCoordinate(SpinOrbitPool pool, Bipartition pair, int index, bool increasing)
+    internal SpinOrbitCoordinate(SpinOrbitPool pool, Bipartition pair, int index, bool increasing, bool vector)
     {
         (Pool, Increasing) = (pool, increasing);
-        Name = OrdinaryCharacterSelector.Name(pool.QuadraticSign.HasValue ? 'x' : 'k', index);
+        Name = OrdinaryCharacterSelector.Name(vector ? 'x' : 'k', index);
         Modulus = LaurentPolynomial.Variable.Pow(pool.Degree) - pool.Sign;
         First = Array.AsReadOnly(pair.Positive);
         Second = pool.Exchanged ? First : Array.AsReadOnly(pair.Negative);
@@ -99,7 +99,7 @@ public sealed class SpinOrbitFamily
     {
         (Catalog, OppositeSize, Coordinates) = (catalog, oppositeSize, Array.AsReadOnly(coordinates));
         Label = string.Join(' ', coordinates.Select(c => c.Label));
-        var marks = catalog.IsVector ? string.Concat(coordinates.Select(c => c.Pool.QuadraticSign == 1 ? '+' : '-')) : "";
+        var marks = catalog.HasQuadraticMarks ? string.Concat(coordinates.Select(c => c.Pool.QuadraticSign == 1 ? '+' : '-')) : "";
         Id = prefix + FormattableString.Invariant($"{index}/i{oppositeSize}{marks}:{Uri.EscapeDataString(Label)}");
         SideComparison = coordinates.Select(c => c.Comparison).FirstOrDefault(c => c != 0);
         NegationReversals = oppositeSize + coordinates.Where(c => c.Pool is { Exchanged: true, Sign: -1 })

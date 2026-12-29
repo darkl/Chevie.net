@@ -222,6 +222,27 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Spin character spectra and central descent
+
+Alpha.118 checks seven ordered pages with 43 symbolic entries and
+42 marked points against
+[TsChevie 4f39462](https://github.com/darkl/TsChevie/commit/4f394629ff7c0f1f85aa1f3a98191cc1440f3ee7).
+The fixture compares native IDs, degree and multiplicity coefficients,
+affine exponents, kernel tests, fourth roots and diagonal actions.
+It covers all four odd residues modulo eight, both even Witt forms
+and both finite half-spin images. Build the pinned TypeScript source
+and run `node eng/oracles/spin-characters.mjs /path/to/TsChevie`
+to regenerate `spin-characters.json`.
+
+Symbolic class counts and degree-square sums use the rank-one and
+rank-two identifications with SL₂. Additional checks use the double
+covers of A₅ and A₆, the two factor centers of split Spin₄(3), and
+the four central sectors of Spin₈⁺(3). A rank-seven identity compares
+odd and even proper frames. Other tests cover repeated starts at
+q = 3⁶⁴, residue and kernel rejection, replay, and distinct choices of
+diagonal cocycle. The package example uses consecutive starts at
+q = 9 with complementary frames. The API baseline is alpha.117.
+
 ## Spin center and finite images
 
 Alpha.117 compares exact fusion data with
