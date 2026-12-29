@@ -222,6 +222,26 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Even-dimensional full isometry classes
+
+Alpha.109 compares `OEvenClassCatalog` with the odd-field O selector
+at TsChevie `74606d63e64ec9fba7da38d7e88b0ff3bd4156cd`.
+Across ranks 2–4, both Witt forms and both odd residues, the fixture
+contains 1,596 proper families and 1,320 reversing families. Of the
+proper families, 276 fuse two SO frames. The checks include native
+IDs, ordered representatives, signed primaries, both discriminants,
+exact centralizer and class-size polynomials, and orbit capacities.
+Each component accounts for half the group order as a polynomial.
+Realized counts include q = 3, 5, 7, 9, 3^100 and 3^101.
+
+Regenerate from the built revision with
+`node eng/oracles/o-even-classes.mjs "$TSCHEVIE"`. Independent reflection
+groups in dimension four over F₃ have orders 1,152 and 1,440 and
+give the complete class-size distributions in each component. The
+split group has 15 proper and 10 reversing classes. The nonsplit group
+has 12 proper and 10 reversing classes. These are finite regression
+ranges for the general catalog. The compatibility baseline is alpha.108.
+
 ## Orthogonal scalar quotients and replay
 
 Alpha.108 retains the GO, GSO, PGO, PSO and finite-image fixtures.

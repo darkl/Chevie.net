@@ -67,7 +67,7 @@ public sealed class GOJordanClass
                 return new GOClassMark.Square(m.Positive == null ? null : new(m.Positive),
                     m.Negative == null ? null : new(m.Negative), profile.FirstOrientation);
             var beta = m.MinusDiscriminant!.Value;
-            var alpha = (2 - catalog.QMod4) * catalog.WittSign * ReciprocalSupply.ProfileWittSign(profile.Primary) * beta;
+            var alpha = OrthogonalJordanBlocks.PositiveDiscriminant(catalog.QMod4, catalog.WittSign, profile.Primary, beta);
             return new GOClassMark.SquareOuter(new(m.Positive!), new(m.Negative!), alpha, beta);
         }
     }

@@ -5,6 +5,23 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Even-dimensional full isometry classes in odd characteristic
+
+The O±(2n,q) catalog follows MIT
+[TsChevie 74606d6](https://github.com/darkl/TsChevie/tree/74606d63e64ec9fba7da38d7e88b0ff3bd4156cd/src/unipotent/class-functions).
+`selection/orthogonal/{Frame,Isometries,Columns}.ts` supplies the
+component order, isometry fusion, discriminant transport and native
+labels. The ordered fixed spaces and centralizer factors follow
+`catalogs/orthogonal/OrthogonalJordanData.ts`. The catalog reuses
+the even SO classes and signed reciprocal trace supplies.
+
+`eng/oracles/o-even-classes.mjs` records the public O selector output.
+It obtains the full isometry order by dividing the GO order by q−1
+and uses exact polynomial division for class sizes. A separate
+four-space test constructs reflections over F₃ directly from the
+two quadratic forms and computes conjugacy orbits on the generated
+groups.
+
 ## Finite image of even SO in odd characteristic
 
 The selector for SO±(2n,q)/{±I} follows MIT

@@ -18,14 +18,14 @@ public sealed class SOEvenClassFamily : ReciprocalFamily
         Orbits.Select(o => o.TracePair());
 
     internal SOEvenClassFamily(FamilyIdentity identity, int index, SOEvenJordanClass label)
-        : this(identity, index, label, new(label.Primary.Select(p => p.Block).ToArray(), 'x')) { }
+        : this(identity, index, label, label.Profile) { }
 
     private SOEvenClassFamily(FamilyIdentity identity, int index, SOEvenJordanClass label, ReciprocalProfile profile)
         : base(identity.Id("class", index, Title(label, profile.Shape)), Title(label, profile.Shape), profile) => Class = label;
 
     // The public title uses the full-isometry local label; Representatives
     // retains the actual connected tuple in the selected proper frame.
-    private static string Title(SOEvenJordanClass label, string shape)
+    internal static string Title(SOEvenJordanClass label, string shape)
     {
         var parts = new List<string> { "proper" };
         foreach (var (block, sign) in new[] { (label.Positive, "+"), (label.Negative, "−") })

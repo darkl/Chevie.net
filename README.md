@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.108 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.109 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -1210,6 +1210,7 @@ take the vector dimension.
 | --- | --- | --- |
 | [Odd GO and GSO](#odd-dimensional-go-and-gso) | `GOOdd(n)`, `GSOOdd(n)`, `GOOddClassCatalog(2*n+1)` | All q−1 scalars, with separate GO and GSO IDs |
 | [Even GSO](#even-dimensional-gso-ordinary-values) | `GSOEven(n)`, `GSOCharacterCatalog(2*n)` | All multipliers, retaining proper orientations |
+| [Full isometries](#even-dimensional-o-class-catalogs) | `OEvenClassCatalog(2*n)` | Both determinants under O conjugacy, retaining the odd-space discriminants |
 | [Proper classes](#even-dimensional-gso-fixed-multiplier-classes) | `GSOClassCatalog(2*n)` | One fixed multiplier under GSO conjugacy |
 | [Even GO](#even-dimensional-go-ordinary-values) | `GOEven(n)`, `GOCharacterCatalog(2*n)` | All multipliers and both determinant components, with [ordered restrictions and extensions](#even-dimensional-go-character-catalogs) |
 | [Full classes](#even-dimensional-go-fixed-multiplier-classes) | `GOClassCatalog(2*n)` | One fixed multiplier under GO conjugacy |
@@ -1911,6 +1912,51 @@ each reduced cyclotomic conductor must fit Int32. The expansion
 budget applies before paging. Exact reference checks cover ranks 2–4
 in both Witt forms and both odd residues.
 
+### Even-dimensional O class catalogs
+
+`OEvenClassCatalog(2*n, wittSign, qMod4)` describes the full isometry
+group O±(2n,q) for n ≥ 2 and odd q. Choose +1 for the split form or
+−1 for the nonsplit form, and 1 or 3 for q modulo four. The catalog
+lists proper classes first, then determinant-reversing classes.
+
+* `OEvenJordanClass.Proper` keeps one SO class or a pair of classes
+  exchanged by determinant reversal. `ConnectedClasses` lists the
+  even frame before the odd frame. This includes very-even labels
+  and pairs with neither +1 nor −1 as an eigenvalue.
+* `OEvenJordanClass.Outer` has two odd-dimensional fixed spaces.
+  Supply the discriminant sign on the −1 space. The Witt form,
+  residue and signed reciprocal factors determine the other sign.
+  A common similitude can reverse both signs. The two O classes
+  remain separate.
+
+In the split four-space over F₃, two very-even SO classes give one
+proper O class. Each discriminant choice for a reflection gives a
+class of size 12.
+
+```csharp
+using Chevie;
+
+var group = new OEvenClassCatalog(4, wittSign: 1, qMod4: 3);
+Console.WriteLine(group.ClassCount(3)); // 25
+var pair = group.ClassInfo([], new SOEvenBlock(2, 1, "11,2"));
+Console.WriteLine(string.Join(" / ", pair.ConnectedClasses
+    .Select(c => c.Positive!.UnipotentLabel))); // 11,2 / 2,11
+
+var reflection = group.ClassInfo([], new SOOddBlock(1, "11"), new SOOddBlock(0, "1"),
+    negativeDiscriminantSign: 1);
+Console.WriteLine(reflection.PositiveDiscriminantSign); // -1
+Console.WriteLine(reflection.ClassSize.Evaluate(3)); // 12
+```
+
+`Classes(offset, limit)` pages the symbolic families. The optional
+`determinantSign` and `semisimpleOnly` filters preserve their replay
+IDs. `Specialize(q)` streams the nonempty families with exact counts,
+and `ClassCount(q)` sums those counts using arbitrary-precision q.
+`ClassInfo` also accepts a supplied `SOEvenJordanClass` in either
+frame. The [package example](examples/OEvenClasses/Program.cs)
+checks ID replay and validates a free reciprocal pair in rational turns.
+This entry point covers classes only.
+
 ### Even SO classes and determinant orientation
 
 `SOEvenClassCatalog(2 * n, wittSign)` supplies the split (+1) and
@@ -2161,9 +2207,10 @@ the algorithm's arbitrary-rank domain.
 | Even-dimensional PSO at odd q | [Proper adjoint classes, center-trivial characters and ordinary values](#even-dimensional-pso-ordinary-values) with ordered GSO lifts | Both Witt forms, n ≥ 2. Adjoint conjugacy includes both multiplier branches. |
 | Finite image of even SO at odd q | [SO/{±I} classes, parity-marked characters and ordinary values](#finite-image-of-even-so) with exact SO lift replay | Both Witt forms, n ≥ 2. Only scalar negation identifies SO classes. |
 | Even-dimensional PGO at odd q | [Scalar-quotient classes, center-trivial characters and ordinary values](#even-dimensional-pgo-ordinary-values) with exact term pages and immutable replay | Both Witt forms, n ≥ 2. The full rational quotient includes both multiplier branches and both relative determinant components. |
+| Even O in odd characteristic | [Full isometry class catalogs](#even-dimensional-o-class-catalogs), proper SO fibers, reversing discriminants, exact counts and class sizes | Both Witt forms, n ≥ 2 and both odd residues. Class selection only. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-The finite image of the full orthogonal group, ordinary SO selection
+Ordinary values for even O and its finite projective image, ordinary SO selection
 in characteristic two, general tori, spin families and exceptional groups
 remain outside this ordinary-value coverage.
 The [unipotent tables](#tables-on-unipotent-classes)
@@ -3981,7 +4028,7 @@ selector transport have separate source folders.
 
 | Folder under `src/Chevie` | Responsibility |
 | --- | --- |
-| `Classes/Sp`, `Classes/GSp`, `Classes/PGSp`, `Classes/SOOdd`, `Classes/SOEven` | Supplied Jordan profiles, rational labels and group-specific torus facades |
+| `Classes/Sp`, `Classes/GSp`, `Classes/PGSp`, `Classes/SOOdd`, `Classes/SOEven`, `Classes/OEven` | Supplied Jordan profiles, rational labels and group-specific torus facades |
 | `Classes/Tori` | Shared torus charts, signed-cycle matching and local Sp/type-A Green providers |
 | `Ordinary/Sp`, `Ordinary/GSp`, `Ordinary/SOOdd`, `Ordinary/SOEven` | Ordinary series, localized Fourier/Jordan terms and group-specific value APIs |
 | `Ordinary` | Shared Jordan degrees, determinant collection, exact phase pairing and symbol Fourier machinery |

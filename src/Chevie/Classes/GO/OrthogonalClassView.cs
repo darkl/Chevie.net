@@ -33,7 +33,7 @@ internal sealed class OrthogonalClassView<T>
     {
         var family = All.Lookup(id, Prefix, idOf);
         if (includes != null && !includes(family))
-            throw new ArgumentException("The class lies outside the selected multiplier, component or scope.", nameof(id));
+            throw new ArgumentException("The class lies outside the selected catalog scope.", nameof(id));
         return family;
     }
 

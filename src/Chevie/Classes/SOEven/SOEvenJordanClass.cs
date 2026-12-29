@@ -9,7 +9,8 @@ namespace Chevie;
 public sealed class SOEvenJordanClass
 {
     private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-    private readonly ReciprocalSupply supply;
+    private readonly Lazy<ReciprocalProfile> profile;
+    internal ReciprocalProfile Profile => profile.Value;
     private readonly Lazy<LaurentPolynomial> centralizer;
     private readonly Lazy<LaurentPolynomial> connected;
     private readonly Lazy<LaurentPolynomial> size;
@@ -39,9 +40,9 @@ public sealed class SOEvenJordanClass
     /// <summary>Whether all primary Jordan partitions consist of ones.</summary>
     public bool IsSemisimple { get; }
     /// <summary>Required and available distinct reciprocal trace orbits.</summary>
-    public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> OrbitCapacities => supply.Capacities;
+    public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> OrbitCapacities => Profile.Supply.Capacities;
     /// <summary>Number of classes in this marked family as a polynomial in q.</summary>
-    public LaurentPolynomial ClassMultiplicity => supply.Multiplicity.Value;
+    public LaurentPolynomial ClassMultiplicity => Profile.Supply.Multiplicity.Value;
     /// <summary>Order of the identity component of the semisimple centralizer.</summary>
     public LaurentPolynomial ConnectedOrder => connected.Value;
     /// <summary>Full rational centralizer order of the marked mixed class.</summary>
@@ -75,7 +76,7 @@ public sealed class SOEvenJordanClass
         WittSign = wittSign;
         var sorted = primary.Order(Comparer<SpPrimary>.Create(SpPrimary.Compare)).ToArray();
         Primary = Array.AsReadOnly(sorted.Select((p, i) => (OrdinaryCharacterSelector.Name('x', i), p)).ToArray());
-        supply = new(sorted);
+        profile = new(() => new ReciprocalProfile(sorted, 'x'));
         if (positive == null && negative == null)
         {
             if (orientation is not (SOOrientation.Even or SOOrientation.Odd))

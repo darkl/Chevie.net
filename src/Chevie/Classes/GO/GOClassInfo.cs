@@ -1,3 +1,5 @@
+using static Chevie.OrthogonalJordanBlocks;
+
 namespace Chevie;
 
 public sealed partial class GOClassCatalog
@@ -67,12 +69,4 @@ public sealed partial class GOClassCatalog
 
     private GOJordanClass Checked(GOJordanClass c) => Contains(c) ? c :
         throw new ArgumentException("The supplied GO class is outside this multiplier, component or scope.");
-    private static SpPrimary[] Sorted(SpPrimary[] primary)
-    {
-        ArgumentNullException.ThrowIfNull(primary);
-        foreach (var p in primary) ArgumentNullException.ThrowIfNull(p, nameof(primary));
-        return primary.Order(Comparer<SpPrimary>.Create(SpPrimary.Compare)).ToArray();
-    }
-    private static long Rank(IEnumerable<SpPrimary> primary) =>
-        primary.Aggregate(0L, (sum, p) => checked(sum + (long)p.Degree * p.Multiplicity));
 }

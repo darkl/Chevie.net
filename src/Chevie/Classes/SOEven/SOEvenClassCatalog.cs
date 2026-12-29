@@ -69,11 +69,7 @@ public sealed class SOEvenClassCatalog
     {
         var choices = new Dictionary<int, SOEvenBlock?[]> { [0] = [null] };
         var rank = Dimension / 2;
-        for (var i = 0; i <= rank; i++)
-        foreach (var plus in Blocks(i))
-        for (var j = 0; j <= rank - i; j++)
-        foreach (var minus in Blocks(j))
-        foreach (var primary in PrimaryProfiles.Enumerate(rank - i - j, true, static (d, s, p) => new SpPrimary(d, s, p)))
+        foreach (var (primary, plus, minus) in OrthogonalJordanBlocks.Distribute(rank, Blocks))
         {
             if (SemisimpleOnly && primary.Any(p => p.Partition[0] != 1)) continue;
             if (SOEvenJordanClass.WittSignOf(primary, plus, minus) != WittSign) continue;

@@ -92,11 +92,7 @@ internal sealed class GOProfiles(int rank, int witt)
 
     private IEnumerable<GOProfile> SquareProfiles(int remaining, bool odd)
     {
-        for (var i = 0; i <= remaining; i++)
-        foreach (var plus in Blocks(i))
-        for (var j = 0; j <= remaining - i; j++)
-        foreach (var minus in Blocks(j))
-        foreach (var primary in PrimaryProfiles.Enumerate(remaining - i - j, true, static (d, s, p) => new SpPrimary(d, s, p)))
+        foreach (var (primary, plus, minus) in OrthogonalJordanBlocks.Distribute(remaining, Blocks))
         {
             if (!odd && ReciprocalSupply.ProfileWittSign(primary, (plus?.WittSign ?? 1) * (minus?.WittSign ?? 1)) != witt) continue;
             var selection = Square(primary, plus, minus);
