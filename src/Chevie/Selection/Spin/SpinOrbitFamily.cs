@@ -21,9 +21,11 @@ public readonly record struct SpinOrbitPool
 
     // A separate return changes square class under negation precisely when
     // q^d − sign is 2 mod 4. For a joined return take the character in degree 2d.
+    internal int NegationSign(int minusOneSign) => Degree % 2 == 0 ? Sign : Sign * minusOneSign;
+
     internal int? RequiredSign(int minusOneSign)
     {
-        var change = Degree % 2 == 0 ? Sign : Sign * minusOneSign;
+        var change = NegationSign(minusOneSign);
         return Exchanged ? -change : change == -1 ? 1 : null;
     }
 }
@@ -57,13 +59,16 @@ public sealed class SpinOrbitCoordinate
         var exchange = pool.Exchanged ? "*" : "";
         var parts = PartitionLabels.Cycles(pair.Positive) + "|" + PartitionLabels.Cycles(pair.Negative);
         Label = FormattableString.Invariant($"{kind}{pool.Degree}{exchange}[{parts}]");
-        for (var i = 0; i < Math.Min(First.Count, Second.Count); i++)
-            if (First[i] != Second[i])
-            {
-                Comparison = First[i] - Second[i];
-                return;
-            }
-        Comparison = First.Count - Second.Count;
+        Comparison = CompareParts(First, Second);
+    }
+
+    // Both signed fixed forms and four-set coordinates use the first
+    // differing part, then length. Preserve the actual difference.
+    internal static int CompareParts(IReadOnlyList<int> left, IReadOnlyList<int> right)
+    {
+        for (var i = 0; i < Math.Min(left.Count, right.Count); i++)
+            if (left[i] != right[i]) return left[i] - right[i];
+        return left.Count - right.Count;
     }
 }
 

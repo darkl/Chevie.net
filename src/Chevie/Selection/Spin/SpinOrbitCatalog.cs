@@ -12,26 +12,27 @@ public sealed class SpinOrbitCatalog
     private readonly FamilyStream<SpinOrbitFamily> families;
     private readonly ConcurrentDictionary<SpinOrbitPool, LaurentPolynomial> supplies = new();
     private readonly string prefix;
+    private readonly SpinField branch;
 
     /// <summary>Rank left after the two fixed factors have been removed.</summary>
     public int Rank { get; }
     /// <summary>Required field size modulo eight.</summary>
-    public int QMod8 { get; }
+    public int QMod8 => branch.QMod8;
     /// <summary>True for vector eigenvalues with intrinsic quadratic marks.</summary>
     public bool IsVector { get; }
     /// <summary>+1 for a square multiplier, −1 for a nonsquare multiplier on the dual side.</summary>
     public int CoveringSign { get; }
     /// <summary>Quadratic character of −1 on this field branch.</summary>
-    public int MinusOneSign => QMod8 % 4 == 1 ? 1 : -1;
+    public int MinusOneSign => branch.MinusOneSign;
     /// <summary>Quadratic character of 2 on this field branch.</summary>
-    public int TwoSign => QMod8 is 1 or 7 ? 1 : -1;
+    public int TwoSign => branch.TwoSign;
 
     private SpinOrbitCatalog(int rank, int qMod8, int coveringSign, bool vector)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(rank);
-        if (qMod8 is not (1 or 3 or 5 or 7)) throw new ArgumentOutOfRangeException(nameof(qMod8));
+        branch = new SpinField(qMod8);
         if (coveringSign is not (1 or -1)) throw new ArgumentOutOfRangeException(nameof(coveringSign));
-        (Rank, QMod8, CoveringSign, IsVector) = (rank, qMod8, coveringSign, vector);
+        (Rank, CoveringSign, IsVector) = (rank, coveringSign, vector);
         var side = vector ? "vector" : "dual";
         prefix = FormattableString.Invariant($"spin-orbits/v1/{rank}/{qMod8}/{side}/{coveringSign}/");
         families = new(SpinOrbitProfiles.Enumerate(this).Select((p, i) =>
@@ -86,10 +87,5 @@ public sealed class SpinOrbitCatalog
     internal LaurentPolynomial Supply(SpinOrbitPool pool) =>
         supplies.GetOrAdd(pool, static (p, c) => SpinOrbitCounts.Available(p, c), this);
 
-    internal void CheckField(BigInteger fieldSize, bool native)
-    {
-        PrimePower.Validate(fieldSize, native);
-        if (fieldSize % 8 != QMod8)
-            throw new ArgumentOutOfRangeException(nameof(fieldSize), "Use a field on this residue branch modulo eight.");
-    }
+    internal void CheckField(BigInteger fieldSize, bool native) => branch.Check(fieldSize, native);
 }

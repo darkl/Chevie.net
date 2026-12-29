@@ -222,6 +222,30 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Spin vector projections and lift fibers
+
+Alpha.116 compares 1,619 ordered profiles in 40 catalogs against
+[TsChevie 4c958b1](https://github.com/darkl/TsChevie/commit/4c958b14cd759aeb6cb729f856951ec0b33d3b76).
+These include dimensions three through six, both even Witt forms and
+all odd residues modulo eight. The tests compare the exact centralizer
+and multiplicity coefficients, ordered Cayley signs, orientations and
+all four transporter and lift choices. The fixture includes 701
+profiles with a marked point at the chosen field, including q = 9
+and 27. Other profiles are checked for empty supply there.
+
+Independent tests compute the transporter and covering signs in
+PGL₂ and SL₂ over F₃, F₅ and F₉. They check the regular unipotent
+centralizers in both forms of Spin₄ via SL₂(q) × SL₂(q) and SL₂(q²).
+Class-size sums in dimensions four through six give half of SO for
+each spinor norm and all of Spin for the lifts. Replay tests check
+scope, orientation and immutable input marks. The package example
+uses a four-class fiber and a projection outside Ω. The API and
+parameter-name baseline is alpha.115.
+
+To regenerate the exact fixture, build the pinned TypeScript
+checkout and run `node eng/oracles/spin-projections.mjs /path/to/TsChevie`
+from this repository.
+
 ## Spin and GSpin orbit profiles
 
 Alpha.115 checks the shared rank-three orbit profiles against

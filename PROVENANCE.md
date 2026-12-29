@@ -5,6 +5,22 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Spin vector projections and lift fibers at odd q
+
+The signed projection and lift conventions follow MIT
+[TsChevie 4c958b1](https://github.com/darkl/TsChevie/tree/4c958b14cd759aeb6cb729f856951ec0b33d3b76/src/unipotent/class-functions/irreducible).
+`spin-catalog/classes/ClassLabels.ts` orders the fixed and free
+primaries and compares opposite proper frames. `signed/OrdinaryFlags.ts`
+and `signed/SignedSpinDomain.ts` specify the Cayley signs, quadratic
+marks, phase checks and support tests. The stabilizer and ordered
+cosets follow `spin-central/SpinClassFibre.ts`. The SO centralizer
+uses the fixed and free factors in `spin-central/SpinClassFusion.ts`.
+
+`eng/oracles/spin-projections.mjs` records the ordered labels,
+multiplicities, centralizer polynomials, signed representatives and
+lift indices. The C# projection IDs identify these profiles before
+any central fusion between different vector classes.
+
 ## Spin and GSpin orbit profiles at odd q
 
 The four-element orbit catalogs follow MIT
