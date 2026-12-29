@@ -222,6 +222,33 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Finite image of even O
+
+Alpha.112 compares `POImageEven` with TsChevie
+`c2b5e0797f0fb11f37b659d092ad4627fbb89b21` in ranks 2–4, both Witt
+forms and both odd residues. The fixtures check 3,440 character
+families and 1,832 class families in native order, including their
+O lifts, scalar stabilizers, capacities and degree or centralizer
+polynomials. Count checks include 3^100 and 3^101. The class sizes
+sum to half the group order in each determinant component, and
+the degree squares sum to the group order with multiplicities.
+
+The 3,184 selected expressions contain 14,845 ordered terms. Tests
+compare 9,552 term windows and 4,556 marked specializations over
+fields of sizes 3, 5, 7 and 9, including scalar transport and replay.
+Rank four includes the distinct rational labels on both fixed
+four-spaces. Finite examples use free orbits of degrees at most two
+and keep mixed norm-one conductors small.
+
+The four-space reflection model over F₃ independently gives the
+sizes and scalar stabilizers of all 16 split and 11 nonsplit quotient
+classes. Tests over F₉ isolate the discriminant condition for a pair
+of fixed lines when negation exchanges the two free roots.
+
+Regenerate with `node eng/oracles/po-image.mjs "$TSCHEVIE"` from the
+built revision. The focused filter is `FullyQualifiedName~Chevie.Tests.POImage`.
+The API compatibility baseline is alpha.111.
+
 ## Even-dimensional full isometry values
 
 Alpha.111 checks both determinant components of O±(2n,q) against

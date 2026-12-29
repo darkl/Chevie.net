@@ -6,7 +6,7 @@ namespace Chevie;
 internal static class ReciprocalScalarAction
 {
     internal static IEnumerable<(Rational Phase, IReadOnlyList<int> Partition)> Spectrum(
-        IReadOnlyList<(string Orbit, SpPrimary Block)> primary, BigInteger q, IReadOnlyDictionary<string, Rational> values)
+        IEnumerable<(string Orbit, SpPrimary Block)> primary, BigInteger q, IReadOnlyDictionary<string, Rational> values)
     {
         foreach (var (name, block) in primary)
             for (var j = 0; j < block.Degree; j++)

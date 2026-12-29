@@ -1,24 +1,12 @@
 using System.Numerics;
 using static Chevie.Tests.SOEvenTermFixture;
 using static Chevie.Tests.SymbolicFixture;
-using Capacity = Chevie.Tests.ProjectiveOrthogonalFixture.Capacity;
-using Input = Chevie.Tests.ProjectiveOrthogonalFixture.Input;
+using static Chevie.Tests.IsometryImageFixture;
 
 namespace Chevie.Tests;
 
 public class PSOImageSelectionTests
 {
-    private sealed record Data(string[] Multiplicity, string[] Counts, Capacity[] Capacities,
-        string[]? Degree, int[]? Signs, int[]? Weights, string[]? Offset, Input[]? Inputs, string[]? Centralizer);
-    private sealed record Row(string Suffix, string Label, int Lift, int Data);
-    private sealed record Column(string Suffix, string Label, int Lift, int Data, int Opposite, bool Fixed,
-        int Order, int FullOrder, bool Fused, string Orientation, string[][] Representatives, string[] Inputs);
-    private sealed record Page(int Offset, int? NextOffset, int[] Items);
-    private sealed record Point(string FieldSize, string[] Character, Dictionary<string, string> Eigenvalues, Exact Value);
-    private sealed record Pair(int Row, int Column, int[] Terms, Page[] Pages, Point[] Points);
-    private sealed record Catalog(int Rank, int Witt, int Residue, string Prefix, string[] Sizes,
-        Row[] Characters, Column[] Classes, Pair[] Pairs);
-    private sealed record Fixture(string Revision, Catalog[] Catalogs, Data[] Data, Term[] Atoms);
     private static readonly Fixture Samples = Read<Fixture>("pso-image.json").Single();
     public static TheoryData<int> Cases => new(Enumerable.Range(0, Samples.Catalogs.Length));
 
@@ -68,6 +56,7 @@ public class PSOImageSelectionTests
             Assert.Equal((entry.Order, entry.FullOrder, entry.Fused, entry.Fixed),
                 (column.ScalarOrder, column.FullScalarOrder, column.FusedOrientations, column.SelfDualFixed));
             Assert.Equal(entry.Orientation, column.Orientation.ToString().ToLowerInvariant());
+            Assert.NotNull(entry.Representatives);
             Assert.Equal(entry.Representatives.Length, column.Representatives.Count);
             foreach (var (a, b) in entry.Representatives.Zip(column.Representatives))
                 Assert.Equal(a, new[] { b.PlusOne, b.MinusOne }.OfType<string>());

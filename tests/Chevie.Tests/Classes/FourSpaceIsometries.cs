@@ -10,6 +10,25 @@ internal static class FourSpaceIsometries
     internal static List<(int Sign, int Size)> ClassSizes(int witt) =>
         Classes(witt).Select(c => (c.Sign, c.Members.Count)).ToList();
 
+    // Negatives act on e_i as the original isometry does on 2e_i.
+    // Join the conjugacy classes of g and −g, then count scalar pairs.
+    internal static IEnumerable<(int Sign, int Stabilizer, int Size)> ProjectiveClasses(int witt)
+    {
+        var classes = Classes(witt);
+        var owners = new Dictionary<Frame, int>();
+        for (var i = 0; i < classes.Count; i++)
+            foreach (var g in classes[i].Members) owners.Add(new(g[1], g[3], g[9], g[27]), i);
+        for (var i = 0; i < classes.Count; i++)
+        {
+            var (sign, members) = classes[i];
+            var g = members[0];
+            var opposite = owners[new(g[2], g[6], g[18], g[54])];
+            if (opposite < i) continue;
+            var fixedClass = opposite == i;
+            yield return (sign, fixedClass ? 2 : 1, fixedClass ? members.Count / 2 : members.Count);
+        }
+    }
+
     // Entry [k,i,j] counts the x in class k with g_i x in class j.
     // Each slice k acts by the corresponding class sum on class functions.
     internal static (int[] Signs, int[] Sizes, int[] Inverse, int[,,] Products) ClassAlgebra(int witt)

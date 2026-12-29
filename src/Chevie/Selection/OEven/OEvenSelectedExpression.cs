@@ -31,6 +31,9 @@ public sealed class OEvenSelectedExpression
     public (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Specialize(
         BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents) =>
         Native.Specialize(fieldSize, eigenvalues, exponents);
+
+    internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Replay(
+        OEvenRepresentative point) => Native.SpecializeValidated(point.FieldSize, point.Phases, point.Exponents);
 }
 
 /// <summary>An ordered term window retaining both family IDs and the field branch.</summary>

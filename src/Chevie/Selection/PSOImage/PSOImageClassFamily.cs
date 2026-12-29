@@ -59,11 +59,9 @@ public sealed class PSOImageClassFamily
             var (canonical, fixedLabels) = OrthogonalScalarAction.Profile(lift.Class);
             if (!canonical) continue;
             var primary = lift.Class.Primary.Select(p => p.Block);
-            for (var order = 1; order <= 2; order++)
+            foreach (var (order, count) in OrthogonalScalarAction.IsometryOrbits(
+                primary, lift.Multiplicity, fixedLabels, residue))
             {
-                var count = TraceNegationCounts.Projective(primary, lift.Multiplicity, ReciprocalFamilySelector.OrbitCount,
-                    MultiplierSquareClass.Square, fixedLabels, order, residue);
-                if (count.IsZero) continue;
                 var proper = OrthogonalScalarAction.ProperOrder(lift.Class.Orientation, order, primary);
                 if (proper != order && lift.Class.Orientation == SOOrientation.Odd) continue;
                 yield return new(identity, index++, lift, fixedLabels, order, proper, count);

@@ -25,6 +25,7 @@ public sealed partial class OEvenCharacterCatalog
     private readonly FamilyStream<OEvenCharacterFamily> rows;
     private readonly string rowPrefix, columnPrefix;
     private readonly Lazy<LaurentPolynomial> total;
+    internal IEnumerable<OEvenCharacterFamily> Families => rows.Replay();
 
     /// <summary>Dimension of the quadratic space, at least four.</summary>
     public int Dimension => classes.Dimension;

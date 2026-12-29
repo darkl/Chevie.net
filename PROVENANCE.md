@@ -5,6 +5,23 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Finite image of even O in odd characteristic
+
+The selector for O±(2n,q)/{±I} follows MIT
+[TsChevie c2b5e07](https://github.com/darkl/TsChevie/tree/c2b5e0797f0fb11f37b659d092ad4627fbb89b21/src/unipotent/class-functions).
+`selection/orthogonal/{Frame,Isometries,Characters,Values}.ts` defines
+the PO-image labels, discriminants and scalar action. The orbit counts
+use `catalogs/projective/ProjectiveTraceCounts.ts`. The parity conditions
+and O lift use `selection/ReciprocalDescent.ts` and
+`irreducible/gso/projective/{ProjectiveOrthogonalDescent,ProjectiveOrthogonalVariants}.ts`.
+
+`eng/oracles/po-image.mjs` records exact public selector output.
+The shared isometry fixture generator binds each covering character by
+its symbols, free slots, constituent, frame and Clifford choice. It
+checks the opposite scalar lift by exchanging the marked fixed spaces
+and translating the free turns. Independent tests take the scalar
+quotient of the four-dimensional reflection groups over F₃.
+
 ## Even-dimensional full isometry values in odd characteristic
 
 The O±(2n,q) ordinary value selector follows MIT

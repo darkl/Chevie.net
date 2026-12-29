@@ -69,7 +69,6 @@ public sealed partial class OEvenCharacterCatalog
         OEvenRepresentative point, int maximumTerms = 100_000)
     {
         ArgumentNullException.ThrowIfNull(point);
-        return Expression(point.Character.Id, point.Class.Id, maximumTerms).Native
-            .SpecializeValidated(point.FieldSize, point.Phases, point.Exponents);
+        return Expression(point.Character.Id, point.Class.Id, maximumTerms).Replay(point);
     }
 }
