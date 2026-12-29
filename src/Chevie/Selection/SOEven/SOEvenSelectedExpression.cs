@@ -36,6 +36,14 @@ public sealed class SOEvenSelectedExpression
         SOEvenCharacterSelector.CheckField(fieldSize, QMod4);
         return Native.Specialize(fieldSize, eigenvalues, exponents);
     }
+
+    internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Specialize(
+        SOEvenRepresentative point)
+    {
+        if (point.Character.Id != Character.Id || point.Class.Id != Class.Id)
+            throw new ArgumentException("The marked SO point belongs to a different selected pair.", nameof(point));
+        return Native.SpecializeValidated(point.FieldSize, point.Phases, point.Exponents);
+    }
 }
 
 /// <summary>One ordered term window with the full selected families and field branch.</summary>

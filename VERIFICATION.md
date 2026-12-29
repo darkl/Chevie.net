@@ -222,6 +222,30 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Finite image of even SO
+
+Alpha.107 compares the public `PSOImageEven` selector with TsChevie
+`757b97acffbc8475539b0c9904ef0e317461a08c`. In ranks 2–4, both
+Witt forms and both odd residues, the fixture checks 2,644 ordered
+character families and 1,342 class families, including 12 where
+negation exchanges the proper frames. Both mass sums give |SO|/2
+as a polynomial. Counts include 3^100 and 3^101.
+
+The tests compare 1,328 selected expressions and 10,679 ordered
+terms with exact coefficients, determinant arguments and quadratic
+powers. At 1,531 points over fields of sizes 3, 5, 7 and 9 they check
+cyclotomic values, the negative SO lift and immutable replay. The
+standard fixture specializes mixed trace pools containing a degree-two
+norm-one factor at 3 and 5 to keep the cyclotomic fields small.
+Regenerate from the built source revision with
+`node eng/oracles/pso-image.mjs "$TSCHEVIE"`.
+
+Independent checks compare degrees, class sizes and ordered constituent
+values for the equal-sign subgroup of S₄ × S₄ and for A₆. They also
+test the two order-five classes of A₆, the split six-space spinor
+norm at q = 13 and a split torus value at q = 3^100. The package
+compatibility baseline is alpha.106.
+
 ## Rational adjoint PSO in even dimension
 
 Alpha.106 uses TsChevie `757b97acffbc8475539b0c9904ef0e317461a08c`.

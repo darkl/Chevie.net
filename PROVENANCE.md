@@ -5,6 +5,19 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Finite image of even SO in odd characteristic
+
+The selector for SO±(2n,q)/{±I} follows MIT
+[TsChevie 757b97a](https://github.com/darkl/TsChevie/tree/757b97acffbc8475539b0c9904ef0e317461a08c/src/unipotent/class-functions).
+The proper frames, negation action, parity order and selected SO traces
+use `selection/orthogonal/{Frame,Isometries,Characters,Values}.ts`,
+`selection/ReciprocalDescent.ts` and the scalar weight in
+`irreducible/gso/projective/ProjectiveOrthogonalDescent.ts`.
+`eng/oracles/pso-image.mjs` records exact selector output and compares
+both SO lifts by their signed primaries, fixed spaces and proper frame.
+The four-space regressions use the equal-sign subgroup in the split
+model below and PSL₂(9) ≅ A₆ in the nonsplit case.
+
 ## Rational adjoint PSO in even dimension
 
 The proper scalar quotient follows MIT

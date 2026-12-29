@@ -61,9 +61,12 @@ public sealed class SOEvenCharacterExpression
     /// <exception cref="ArgumentException">The marks violate a field, period, signed-return or separation condition.</exception>
     /// <exception cref="OverflowException">A reduced cyclotomic conductor exceeds Int32.</exception>
     public (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Specialize(
-        BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents)
+        BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents) =>
+        SpecializeValidated(fieldSize, ValidatedPhases(fieldSize, eigenvalues, exponents), exponents);
+
+    internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) SpecializeValidated(
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
     {
-        var phases = ValidatedPhases(fieldSize, eigenvalues, exponents);
         var pairing = new SpSpecialization(Class.Primary.Select(p => p.Orbit), fieldSize, phases, exponents);
         return pairing.Sum(Degree, Terms.Select(t => (
             t.QuadraticMinusOne && fieldSize % 4 == 3 ? -t.Coefficient : t.Coefficient,

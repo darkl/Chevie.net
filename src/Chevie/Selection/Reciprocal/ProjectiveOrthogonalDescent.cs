@@ -2,9 +2,9 @@ using System.Numerics;
 
 namespace Chevie;
 
-// Characters.ts and ProjectiveOrthogonalDescent.ts (MIT). The connected
-// extension already records the quadratic twist. The same scalar equation
-// applies before and after taking the outer graph orbits.
+// Characters.ts and ProjectiveOrthogonalDescent.ts (MIT). The SO weight
+// determines the sign on −I. On GSO and GO the connected extension also
+// records the quadratic twist and omega supplies the remaining weight.
 internal sealed class ProjectiveOrthogonalDescent
 {
     internal string Id { get; }
@@ -17,32 +17,32 @@ internal sealed class ProjectiveOrthogonalDescent
     internal LaurentPolynomial Constant { get; }
     internal LaurentPolynomial Multiplicity { get; }
 
-    private ProjectiveOrthogonalDescent(FamilyIdentity identity, int index, string label, GSOCharacterFamily lift,
+    private ProjectiveOrthogonalDescent(FamilyIdentity identity, int index, string label, SOEvenCharacterFamily lift,
         ReciprocalDescent.Assignment parity, LaurentPolynomial offset, int[] weights)
     {
         (Offset, Constant, Multiplicity) = (offset, -offset, parity.Multiplicity);
         Weights = Array.AsReadOnly(weights);
         Signs = Array.AsReadOnly(parity.Signs);
         Capacities = Array.AsReadOnly(parity.Capacities);
-        Inputs = Array.AsReadOnly(lift.Inputs.Take(lift.Orbits.Count).ToArray());
+        Inputs = Array.AsReadOnly(lift.Orbits.Select(o => (o.Name, o.Modulus)).ToArray());
         Label = label;
         if (Signs.Count != 0)
         {
             var marks = string.Join(',', Signs.Select(s => s == 1 ? "even" : "odd"));
-            Label = label.Insert(lift.Orthogonal.PrimaryLabelLength, " " + marks);
+            Label = label.Insert(lift.PrimaryLabelLength, " " + marks);
         }
         Id = identity.Id("character", index, Label);
     }
 
     internal static IEnumerable<(T Lift, ProjectiveOrthogonalDescent Descent)> Enumerate<T>(FamilyIdentity identity,
-        IEnumerable<T> families, int residue, Func<T, GSOCharacterFamily> connected, Func<T, string> label)
+        IEnumerable<T> families, int residue, Func<T, SOEvenCharacterFamily> orthogonal, Func<T, string> label)
     {
         var index = 0;
-        foreach (var (lift, parity) in ReciprocalDescent.AssignedLifts(families, r => connected(r).Orbits, residue))
+        foreach (var (lift, parity) in ReciprocalDescent.AssignedLifts(families, r => orthogonal(r).Orbits, residue))
         {
-            var row = connected(lift);
-            var offset = GSOArguments.ScalarOffset(row.Orthogonal);
-            var weights = row.Orthogonal.Factors.Select(f => f.Multiplicity).ToArray();
+            var row = orthogonal(lift);
+            var offset = GSOArguments.ScalarOffset(row);
+            var weights = row.Factors.Select(f => f.Multiplicity).ToArray();
             if (ReciprocalDescent.CenterTrivial(offset, weights, parity.Signs, residue))
                 yield return (lift, new(identity, index++, label(lift), row, parity, offset, weights));
         }
@@ -59,13 +59,25 @@ internal sealed class ProjectiveOrthogonalDescent
         return (digits, omega);
     }
 
+    private static BigInteger ScalarWeight(SOEvenCharacterFamily row, BigInteger q, IReadOnlyList<BigInteger> digits)
+    {
+        var weight = GSOArguments.ScalarOffset(row).Evaluate(q).Numerator;
+        for (var i = 0; i < row.Factors.Count; i++)
+            weight += row.Factors[i].Multiplicity * digits[i];
+        return weight;
+    }
+
+    internal static void RequireTrivialOnNegation(SOEvenCharacterFamily lift, BigInteger q, IReadOnlyList<BigInteger> digits)
+    {
+        if (!ScalarWeight(lift, q, digits).IsEven)
+            throw new ArgumentException("The SO character acts nontrivially on −I.", nameof(lift));
+    }
+
     // Supplied lifts can use either solution of the congruence. Evaluate
     // their original Clifford choice and omega together, even on zero traces.
     internal static void RequireTrivialCenter(GSOCharacterFamily lift, BigInteger q, IReadOnlyList<BigInteger> digits)
     {
-        var weight = GSOArguments.ScalarOffset(lift.Orthogonal).Evaluate(q).Numerator + 2 * digits[^1];
-        for (var i = 0; i < lift.Orthogonal.Factors.Count; i++)
-            weight += lift.Orthogonal.Factors[i].Multiplicity * digits[i];
+        var weight = ScalarWeight(lift.Orthogonal, q, digits) + 2 * digits[^1];
         if (weight % (q - 1) != 0)
             throw new ArgumentException("The character acts nontrivially on rational scalars.", nameof(lift));
     }

@@ -41,10 +41,7 @@ public sealed class SOEvenCharacterSelector
         if (qMod4 is not (1 or 3)) throw new ArgumentOutOfRangeException(nameof(qMod4));
         (Rank, WittSign, QMod4, this.maximumTerms) = (rank, wittSign, qMod4, maximumTerms);
         var dimension = checked(2 * rank);
-        var identity = new FamilyIdentity(new Dictionary<string, object> {
-            ["kind"] = "orthogonal", ["group"] = "SO", ["dimension"] = dimension,
-            ["form"] = wittSign == 1 ? "split" : "nonsplit", ["characteristic"] = 0, ["qMod4"] = qMod4
-        }, "SO");
+        var identity = FamilyIdentity.OddOrthogonal("SO", dimension, wittSign, qMod4);
         rows = new(dimension, wittSign, maximumTerms, identity);
         var classes = new SOEvenClassCatalog(dimension, wittSign);
         columnPrefix = identity.Prefix("class");
@@ -59,6 +56,8 @@ public sealed class SOEvenCharacterSelector
     /// <param name="offset">Zero-based family index, or a preceding page's NextOffset.</param>
     /// <param name="limit">Positive page size. The default is 32.</param>
     public OrdinaryPage<SOEvenClassFamily> Classes(int offset = 0, int limit = 32) => columns.Page(offset, limit, static c => c);
+    internal SOEvenCharacterCatalog CharacterCatalog => rows;
+    internal IEnumerable<SOEvenClassFamily> ClassFamilies => columns.Replay();
     private SOEvenClassFamily Column(string id) => columns.Lookup(id, columnPrefix, static c => c.Id);
 
     /// <summary>Tests the odd prime-power and residue condition. Non-prime-powers are rejected.</summary>
@@ -139,6 +138,6 @@ public sealed class SOEvenCharacterSelector
     public (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Specialize(SOEvenRepresentative point)
     {
         ArgumentNullException.ThrowIfNull(point);
-        return Specialize(point.Character.Id, point.Class.Id, point.FieldSize, point.Eigenvalues, point.Exponents);
+        return Expression(point.Character.Id, point.Class.Id).Specialize(point);
     }
 }

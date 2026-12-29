@@ -17,7 +17,7 @@ internal static class PGSpScalarAction
 
     internal static void Validate(PGSpClassFamily column, BigInteger q, IReadOnlyDictionary<string, Rational> values)
     {
-        SymplecticScalarAction.Validate(Spectrum(), column.SelfDualFixed, column.ScalarOrder, nameof(values));
+        ReciprocalScalarAction.Validate(Spectrum(), column.SelfDualFixed, column.ScalarOrder, nameof(values));
 
         IEnumerable<(Rational, IReadOnlyList<int>)> Spectrum()
         {

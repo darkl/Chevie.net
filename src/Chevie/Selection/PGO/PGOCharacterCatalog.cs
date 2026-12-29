@@ -43,7 +43,7 @@ public sealed partial class PGOCharacterCatalog
         var identity = FamilyIdentity.OddOrthogonal("PGO", dimension, wittSign, qMod4);
         rowPrefix = identity.Prefix("character");
         rows = new(ProjectiveOrthogonalDescent.Enumerate(identity, cover.Families, qMod4,
-            static r => r.Connected, static r => r.Label).Select(x => new PGOCharacterFamily(x.Lift, x.Descent)));
+            static r => r.Connected.Orthogonal, static r => r.Label).Select(x => new PGOCharacterFamily(x.Lift, x.Descent)));
     }
 
     /// <summary>Pages center-trivial character families in parity, fixed-symbol and Clifford order.</summary>

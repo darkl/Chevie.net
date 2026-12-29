@@ -89,8 +89,8 @@ public sealed class GSOJordanClass
             .Concat(Primary.Select(p => (p.Name, p.FieldDegree))).ToArray());
         Representatives = branch == MultiplierSquareClass.Nonsquare && first.Exchanged == null ?
             Array.Empty<IReadOnlyList<string>>() : Array.AsReadOnly(profile.Marks.SelectMany(m => Tuples(m, orientation)).ToArray());
-        var reverses = (profile.Exchanged?.WittSign == -1 ? 1 : 0) + profile.Primary.Sum(p => p.Degree * p.Multiplicity);
-        ScalarOrder = orientation != SOOrientation.Unique && scalarOrder == 2 && reverses % 2 != 0 ? 1 : scalarOrder;
+        ScalarOrder = OrthogonalScalarAction.ProperOrder(orientation, scalarOrder, profile.Primary,
+            nonsplitReturn: profile.Exchanged?.WittSign == -1);
         IsSemisimple = new[] { profile.Positive, profile.Negative, profile.Exchanged }.All(b => b?.Identity ?? true) &&
             profile.Primary.All(p => p.Partition[0] == 1);
         SourceName = GOProfileName.Create(profile.Full, scalarOrder);

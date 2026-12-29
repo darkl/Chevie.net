@@ -22,7 +22,7 @@ internal static class OrthogonalSimilitudeDomain
             throw Invalid("The marked root must have its prescribed rational or quadratic Frobenius return.");
         var traceMultiplier = square ? Rational.Zero : mu;
         GSpValueDomain.ValidatePrimary(primary, q, values, traceMultiplier);
-        SymplecticScalarAction.Validate(Spectrum(), selfDualFixed, scalarOrder, nameof(eigenvalues));
+        ReciprocalScalarAction.Validate(Spectrum(), selfDualFixed, scalarOrder, nameof(eigenvalues));
         return values;
 
         IEnumerable<(Rational, IReadOnlyList<int>)> Spectrum()

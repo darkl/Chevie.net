@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Text.Json;
+using static Chevie.Tests.SOEvenTermFixture;
 using static Chevie.Tests.SymbolicFixture;
 
 namespace Chevie.Tests;
@@ -12,8 +13,6 @@ public class SOEvenSelectorTests
         string[] Multiplicity, string[]? Degree, string[]? Centralizer, Capacity[] Capacities, Input[] Inputs,
         FieldCount[] Counts);
     private sealed record FieldCount(string FieldSize, string Count);
-    private sealed record Power(string Orbit, string[] Exponent);
-    private sealed record Term(string[] Coefficient, SpTorusFixture.Power[][] Arguments, Power[] Powers);
     private sealed record Page(int Offset, int Limit, int? NextOffset, Term[] Items);
     private sealed record Point(string FieldSize, string[] Character, Dictionary<string, string> Eigenvalues, Exact Value);
     private sealed record Pair(int Row, int Column, string CharacterId, string ClassId, string[] Degree,
@@ -159,18 +158,5 @@ public class SOEvenSelectorTests
             Assert.Equal(Polynomial(a.Available), b.Available);
         }
         foreach (var c in e.Counts) Assert.Equal(BigInteger.Parse(c.Count), count(e.Id, BigInteger.Parse(c.FieldSize)));
-    }
-
-    private static void Check(Term[] expected, IReadOnlyList<SOEvenCharacterTerm> actual)
-    {
-        Assert.Equal(expected.Length, actual.Count);
-        foreach (var (a, b) in expected.Zip(actual))
-        {
-            Assert.Equal(Polynomial(a.Coefficient), b.Coefficient);
-            Assert.False(b.QuadraticMinusOne);
-            Assert.Equal(a.Arguments.Length, b.Arguments.Count);
-            foreach (var (x, y) in a.Arguments.Zip(b.Arguments)) Assert.Equal(x.Select(p => p.Value()), y);
-            Assert.Equal(a.Powers.Select(p => new SpQuadraticPower(p.Orbit, Polynomial(p.Exponent))), b.QuadraticPowers);
-        }
     }
 }

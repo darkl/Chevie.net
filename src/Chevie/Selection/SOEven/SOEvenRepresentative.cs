@@ -18,6 +18,8 @@ public sealed class SOEvenRepresentative
     /// <summary>Copied integer dual exponents in the character's declared orbit order.</summary>
     public IReadOnlyList<BigInteger> Exponents { get; }
 
+    internal IReadOnlyList<Rational> Phases { get; }
+
     internal SOEvenRepresentative(SOEvenCharacterFamily row, SOEvenClassFamily column, BigInteger fieldSize,
         IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents)
     {
@@ -25,6 +27,7 @@ public sealed class SOEvenRepresentative
         ArgumentNullException.ThrowIfNull(exponents);
         (Character, Class, FieldSize) = (row, column, fieldSize);
         (Eigenvalues, var phases) = SelectorPhases.Snapshot(eigenvalues, column.Orbits.Count, i => column.Orbits[i].Name);
+        Phases = Array.AsReadOnly(phases);
         Exponents = Array.AsReadOnly(exponents.ToArray());
         SpCharacterDomain.ValidateOrbits(column.Class.Primary, row.Orbits.Select(o => (o.Degree, o.Sign)).ToArray(),
             fieldSize, phases, Exponents);
