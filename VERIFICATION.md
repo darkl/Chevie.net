@@ -222,6 +222,36 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Odd-dimensional O and its finite images
+
+Alpha.113 compares `OOdd`, `POImageOdd` and `PSOImageOdd` with
+TsChevie `952529d6ad27e3e27cf618d2855dde93cb8e0867`.
+The 18 catalogs cover ranks 1–3, both odd residues and all three
+targets. Checks include 1,432 ordered families on each side, native
+IDs, sign order, input moduli, orbit capacities, multiplicities,
+degrees and centralizers. Counts include 3¹⁰⁰ and 3¹⁰¹. Weighted
+degree squares and class sizes each sum to the group order as
+polynomials in q.
+
+All rank-one pairs and selected higher-rank pairs give 8,616
+expressions, 10,320 ordered terms and 25,848 term windows. Tests
+check 14,850 marked values over fields of sizes 3, 5, 7 and 9,
+including each of the 17,046 specialized coefficient and phase
+pairs. To keep the fixture small, the generator samples points
+whose input turns have common denominator at most 96. This is a
+fixture constraint only.
+
+Independent checks recover all 100 entries of O(3,3) from the
+S₄ actions on four singular lines and their three pairings, with
+the two central signs. Both images agree on the two lifts of each
+class for all descending rows. A mixed rank-three example checks
+the two ordered eighth-root phases over F₉ and rejects descent of
+the negative central character even when the value vanishes over F₅.
+
+Regenerate with `node eng/oracles/o-odd.mjs "$TSCHEVIE"` from the
+built revision. Use the filter `FullyQualifiedName~Chevie.Tests.OOdd`
+for source or package tests. The API compatibility baseline is alpha.112.
+
 ## Finite image of even O
 
 Alpha.112 compares `POImageEven` with TsChevie

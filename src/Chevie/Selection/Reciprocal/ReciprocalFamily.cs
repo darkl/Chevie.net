@@ -92,6 +92,9 @@ public abstract class ReciprocalFamily
     /// <summary>Family size in q, dividing out permutations of equally decorated orbits.</summary>
     public LaurentPolynomial Multiplicity => profile.Supply.Multiplicity.Value;
 
+    internal BigInteger Count(BigInteger fieldSize) =>
+        FamilyCount.Evaluate(fieldSize, Multiplicity, Capacities.Select(c => (c.Required, c.Available)));
+
     /// <summary>Checks signed returns, full periods and disjointness without evaluating a character.</summary>
     /// <param name="fieldSize">A prime power in the family's selected characteristic.</param>
     /// <param name="phases">Rational turns in orbit order. For a dual exponent k use k/(qᵈ − sign).</param>

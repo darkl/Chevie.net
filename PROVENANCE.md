@@ -5,6 +5,22 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Odd-dimensional isometries and finite projective images at odd q
+
+The signed O selector and the PO-image and PSO-image selectors follow
+MIT [TsChevie 952529d](https://github.com/darkl/TsChevie/tree/952529d6ad27e3e27cf618d2855dde93cb8e0867/src/unipotent/class-functions).
+`selection/orthogonal/OddDimension.ts` supplies the sign order, labels,
+multiplicities and centralizer factors over the SO families from
+`selection/Reciprocal.ts`. The fixed scalar powers and their exact
+specialization follow
+`irreducible/orthogonal-variants/OrthogonalVariantExpression.ts`.
+
+`eng/oracles/o-odd.mjs` records the public selector's native IDs,
+symbolic terms and exact marked values. It checks the ordered phases
+against the corresponding SO or signed O expression. The independent
+O(3,3) checks use the permutation characters of S₄ and the direct
+factor {±I}.
+
 ## Finite image of even O in odd characteristic
 
 The selector for O±(2n,q)/{±I} follows MIT

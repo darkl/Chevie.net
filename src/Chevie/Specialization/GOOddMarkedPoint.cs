@@ -15,8 +15,7 @@ internal sealed record GOOddMarkedPoint(string CharacterId, string ClassName, in
         var (copy, phases) = SelectorPhases.Snapshot(values, label.Inputs.Count, i => label.Inputs[i].Name);
         if (!(phases[^1] * (q - 1)).IsInteger)
             throw new ArgumentException("The actual scalar c must belong to the base-field multiplicative group.", nameof(values));
-        SpCharacterDomain.ValidateOrbits(label.OrthogonalClass.Primary, row.Orbits.Select(o => (o.Degree, o.Sign)).ToArray(),
-            q, phases[..^1], digits[..^1]);
+        row.Source.ValidateOrbits(label.OrthogonalClass, q, phases[..^1], digits[..^1]);
         return new(row.Id, label.TypeName, residue, q, copy, Array.AsReadOnly(phases), Array.AsReadOnly(digits));
     }
     internal void RequireScope(GOOddCharacterFamily row, GOOddJordanClass label, int residue)

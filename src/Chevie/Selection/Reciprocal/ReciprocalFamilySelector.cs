@@ -66,8 +66,7 @@ public partial class ReciprocalFamilySelector
         ArgumentNullException.ThrowIfNull(id);
         ReciprocalFamily family = id.StartsWith(rowPrefix, StringComparison.Ordinal) ? Row(id) : Column(id);
         ValidateField(fieldSize);
-        return FamilyCount.Evaluate(fieldSize, family.Multiplicity,
-            family.Capacities.Select(c => (c.Required, c.Available)));
+        return family.Count(fieldSize);
     }
 
     internal static void ValidateField(BigInteger fieldSize)

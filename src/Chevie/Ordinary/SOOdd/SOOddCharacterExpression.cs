@@ -19,8 +19,10 @@ public sealed class SOOddCharacterTerm
         (Coefficient, Arguments, QuadraticPowers, QuadraticMinusOne) = (coefficient,
             Array.AsReadOnly(arguments.Select(Array.AsReadOnly).ToArray()), Array.AsReadOnly(quadratic), minusOne);
 
-    internal SOOddCharacterTerm AtResidue(int residue) => new(
-        residue == 3 && QuadraticMinusOne ? -Coefficient : Coefficient,
+    internal LaurentPolynomial CoefficientAt(int residue) =>
+        residue == 3 && QuadraticMinusOne ? -Coefficient : Coefficient;
+
+    internal SOOddCharacterTerm AtResidue(int residue) => new(CoefficientAt(residue),
         Arguments.Select(a => a.ToArray()).ToArray(), QuadraticPowers.ToArray(), false);
 }
 
@@ -110,9 +112,16 @@ public sealed class SOOddCharacterExpression
         BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
     {
         ValidateParameters(fieldSize, phases, exponents);
+        return SpecializeValidated(fieldSize, phases, exponents);
+    }
+
+    internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) SpecializeValidated(
+        BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
+    {
+        var residue = (int)(fieldSize % 4);
         var pairing = new SpSpecialization(Class.Primary.Select(p => p.Orbit), fieldSize, phases, exponents);
         return pairing.Sum(Degree, Terms.Select(t => (
-            t.QuadraticMinusOne && fieldSize % 4 == 3 ? -t.Coefficient : t.Coefficient,
+            t.CoefficientAt(residue),
             pairing.DeterminantPhase(t.Arguments) + pairing.QuadraticPhase(t.QuadraticPowers))));
     }
 }

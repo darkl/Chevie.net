@@ -24,17 +24,13 @@ public sealed class GOOddCharacterExpression
     internal GOOddCharacterExpression(GOOddCharacterFamily row, GOOddJordanClass label, int residue, int budget)
     {
         ArgumentNullException.ThrowIfNull(label);
-        if (label.Dimension / 2 != row.Rank) throw new ArgumentException("Character and class vector dimensions must agree.", nameof(label));
         (Character, Class, QMod4) = (row, label, residue);
-        Orthogonal = new(label.OrthogonalClass, row.Factors, Residual(row.PositiveSymbol), Residual(row.NegativeSymbol),
-            maximumTerms: budget);
+        Orthogonal = row.Source.Expression(label.OrthogonalClass, budget);
         var scalar = new SpDeterminantPower(label.ScalarName, 1, 0, null, null, null, false, 1);
         Terms = Array.AsReadOnly(Orthogonal.Terms.Select(t => new SOOddCharacterTerm(
-            residue == 3 && t.QuadraticMinusOne ? -t.Coefficient : t.Coefficient,
+            t.CoefficientAt(residue),
             [.. t.Arguments.Select(a => a.ToArray()), new[] { scalar }], t.QuadraticPowers.ToArray(), false)).ToArray());
     }
-    private static SpResidualCharacter? Residual(ReciprocalSymbol? symbol) =>
-        symbol is null || symbol.Rank == 0 ? null : new(symbol.Rank, symbol.Index);
     /// <summary>Checks SO marks, the actual scalar period and all character inputs without evaluating roots.</summary>
     /// <param name="fieldSize">Odd prime power on QMod4, with characteristic at most 2^53−1.</param>
     /// <param name="eigenvalues">Exactly Variables, with rational turns for h and c.</param>

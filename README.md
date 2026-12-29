@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.112 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.113 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -1208,6 +1208,7 @@ take the vector dimension.
 
 | Group or class scope | Entry point | What the catalog counts |
 | --- | --- | --- |
+| [Odd O and finite images](#odd-dimensional-o-and-its-finite-images) | `OOdd(n)`, `POImageOdd(n)`, `PSOImageOdd(n)` | Both central and determinant signs in O, one normalized SO representative in either image |
 | [Odd GO and GSO](#odd-dimensional-go-and-gso) | `GOOdd(n)`, `GSOOdd(n)`, `GOOddClassCatalog(2*n+1)` | All q−1 scalars, with separate GO and GSO IDs |
 | [Even GSO](#even-dimensional-gso-ordinary-values) | `GSOEven(n)`, `GSOCharacterCatalog(2*n)` | All multipliers, retaining proper orientations |
 | [Full isometries](#even-dimensional-o-ordinary-values) | `OEven(n)`, `OEvenClassCatalog(2*n)` | Signed [character extensions and inductions](#even-dimensional-o-character-catalogs) on [both class components](#even-dimensional-o-class-catalogs) with rational discriminants |
@@ -1228,6 +1229,49 @@ Class filters change page offsets. Family IDs keep their positions in
 the complete catalog. Use `Class(id)` to replay a family within the
 selected scope. A square-multiplier filter on `PSOEven` still uses
 adjoint conjugacy. Choose `PSOImageEven` for conjugacy by SO itself.
+
+### Odd-dimensional O and its finite images
+
+For odd q and n ≥ 1, every g in O(2n+1,q) has a unique decomposition
+g = c h with c = det(g) in {+1, −1} and h in SO. Open
+`OrdinaryCharacterSelector.OOdd(n, qMod4)` with residue 1 or 3.
+Each SO row occurs twice, ordered by `CentralSign` +1 then −1.
+This is the action of −I on the representation. Each SO class occurs
+in both determinant components, ordered by `ScalarSign` +1 then −1.
+The class size and row degree agree with SO. Each O centralizer has
+twice the order of its SO factor.
+
+All free marks describe h and its SO character. On a row with
+`CentralSign == -1`, each term ends with the fixed power c¹ in
+`Powers`. This keeps the scalar separate from the polynomial
+coefficient and the free character exponents. For example, evaluate
+the determinant character on I and −I in O(3,3).
+
+```csharp
+using Chevie;
+
+var group = OrdinaryCharacterSelector.OOdd(1, qMod4: 3);
+var determinant = group.Characters().Items.Single(r =>
+    r.CentralSign == -1 && r.NegativeSymbol is null && r.Degree == LaurentPolynomial.One);
+var lifts = group.Classes().Items.Where(c => c.Orthogonal.Label == "+ 11").ToArray();
+var roots = new Dictionary<string, Rational>();
+foreach (var c in lifts)
+    Console.WriteLine(group.Specialize(determinant.Id, c.Id, 3, roots, []).Value);
+```
+
+The output is `1` followed by `-1`. Use `POImageOdd(n, qMod4)`
+for O/{±I} and `PSOImageOdd(n, qMod4)` for the projective image of
+SO. Both identify a projective class by its unique determinant-one
+lift h. SO has trivial scalar kernel here. Each selector keeps its
+own IDs, with both sign properties null. The `Orthogonal` properties
+give the common SO families.
+
+`SpecializeLift` on either image accepts an O representative with
+central sign +1. It checks this condition even at a zero of the
+character. The [package example](examples/OOddSelection/Program.cs)
+evaluates both lifts, then replays a projective point and reads a
+term page. [Odd SO field and conductor limits](#odd-so-character-values)
+apply to marked values.
 
 ### Odd-dimensional GO and GSO
 
@@ -2347,6 +2391,7 @@ the algorithm's arbitrary-rank domain.
 | GSp in odd characteristic | [Ordinary character catalogs](#gsp-ordinary-character-catalogs), exact degrees, multiplier stabilizers, [fixed-multiplier Jordan classes](#gsp-fixed-multiplier-jordan-catalogs) and [ordinary marked values](#gsp-ordinary-values-on-marked-classes) | Arbitrary rank n ≥ 1; explicit odd field residue. [Native class replay, term pages and immutable marked points](#gsp-selector-replay-and-term-pages) retain both multiplier branches and nonuniform rows. |
 | PGSp in odd characteristic | [Scalar-action classes, center-trivial character branches and ordinary marked values](#adjoint-pgsp-ordinary-values), with exact term pages | Full rational adjoint group, arbitrary rank n ≥ 1. Canonical decorated profiles and supplied lifts; finite-image PSp is distinct. |
 | PSp in odd characteristic | [Finite-image catalogs and exact ordinary values](#finite-image-psp-ordinary-values), center-trivial individual Sp rows, decorated scalar strata and ordered term pages | Arbitrary rank n ≥ 1; order \|Sp\|/2. Individual Sp rational marks and ordered symbols remain distinct from PGSp fusion. |
+| O and finite projective images in odd dimension at odd q | [Signed families, exact values, term pages and descent](#odd-dimensional-o-and-its-finite-images) | Arbitrary rank n ≥ 1. Both images use the determinant-one lift with separate group IDs. |
 | GO/GSO in odd dimension at odd q | [Scalar class/character catalogs and ordinary values](#odd-dimensional-go-and-gso), native replay IDs and exact ordered term pages | Arbitrary SO rank n ≥ 1; explicit odd residue. Inputs use h and the actual scalar c in g=c h. Marked evaluation requires characteristic ≤ 2⁵³−1. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 | Even-dimensional GSO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-gso-fixed-multiplier-classes) and [ordinary character catalogs](#even-dimensional-gso-character-catalogs), [ordinary values](#even-dimensional-gso-ordinary-values), exact term pages and marked pair replay | Both Witt forms, n ≥ 2 and an explicit odd residue. Square/nonsquare branches, proper labels, Clifford lifts and nonuniform returns are retained. Characteristic ≤ 2⁵³−1; reduced cyclotomic conductor ≤ Int32. |
@@ -4179,6 +4224,7 @@ selector transport have separate source folders.
 | `Classes/Sp`, `Classes/GSp`, `Classes/PGSp`, `Classes/SOOdd`, `Classes/SOEven`, `Classes/OEven` | Supplied Jordan profiles, rational labels and group-specific torus facades |
 | `Classes/Tori` | Shared torus charts, signed-cycle matching and local Sp/type-A Green providers |
 | `Ordinary/Sp`, `Ordinary/GSp`, `Ordinary/SOOdd`, `Ordinary/SOEven` | Ordinary series, localized Fourier/Jordan terms and group-specific value APIs |
+| `Selection/OOdd`, `Selection/GOOdd` | Odd-dimensional isometry signs, finite projective images and similitude scalar coordinates over the SO families |
 | `Ordinary/OEven`, `Selection/OEven` | Full isometry characters, ordered SO restrictions, reversing traces and exact marked replay |
 | `Ordinary` | Shared Jordan degrees, determinant collection, exact phase pairing and symbol Fourier machinery |
 | `Selection` | Family identity encoding, lazy streams, term windows and typed selector bindings |

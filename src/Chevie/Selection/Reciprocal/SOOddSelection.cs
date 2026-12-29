@@ -18,11 +18,7 @@ public static class SOOddSelection
         var column = selector.Column(classId);
         if (column.OddClass == null) throw new ArgumentException("An odd SO selector is required.", nameof(selector));
         return selector.OddExpression.Get((row.Id, column.Id, maximumTerms), () =>
-            new(column.OddClass.Value, row.Orbits.Select(p => new SpCharacterFactor(p.Name, p.Degree, p.Sign,
-                p.Partition.ToArray())).ToArray(), Residual(row.Positive), Residual(row.Negative), maximumTerms: maximumTerms));
-
-        static SpResidualCharacter? Residual(ReciprocalSymbol? s) =>
-            s is null || s.Rank == 0 ? null : new(s.Rank, s.Index);
+            new OddOrthogonalRow(selector.Rank, row).Expression(column.OddClass.Value, maximumTerms));
     }
 
     /// <summary>Checks supplied class turns and dual exponents, then evaluates a selected odd SO value exactly.</summary>

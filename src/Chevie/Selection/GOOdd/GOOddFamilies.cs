@@ -14,10 +14,8 @@ public enum OddOrthogonalSimilitudeKind
 /// <summary>An ordinary SO Jordan family with an independent actual-scalar character.</summary>
 public sealed class GOOddCharacterFamily
 {
-    internal ReciprocalCharacterFamily Orthogonal { get; }
-    internal int Rank { get; }
-    internal IReadOnlyList<SpCharacterFactor> Factors { get; }
-    private readonly Lazy<LaurentPolynomial> degree;
+    internal OddOrthogonalRow Source { get; }
+    private ReciprocalCharacterFamily Orthogonal => Source.Family;
     /// <summary>Native group, rank, residue and character identity.</summary>
     public string Id { get; }
     /// <summary>Native ordered fixed symbols and signed primary shapes.</summary>
@@ -33,15 +31,14 @@ public sealed class GOOddCharacterFamily
     /// <summary>Exact multiplicity over all independent scalar characters.</summary>
     public LaurentPolynomial Multiplicity => (LaurentPolynomial.Variable - 1) * Orthogonal.Multiplicity;
     /// <summary>SO degree, independent of the scalar character.</summary>
-    public LaurentPolynomial Degree => degree.Value;
+    public LaurentPolynomial Degree => Source.Degree;
     /// <summary>Full disjoint reciprocal-orbit capacity conditions on the SO factors.</summary>
     public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> Capacities => Orthogonal.Capacities;
     internal GOOddCharacterFamily(FamilyIdentity identity, int index, int rank, ReciprocalCharacterFamily orthogonal)
     {
-        (Orthogonal, Rank) = (orthogonal, rank); Id = identity.Id("character", index, orthogonal.Label);
-        Factors = Array.AsReadOnly(Orbits.Select(o => new SpCharacterFactor(o.Name, o.Degree, o.Sign, o.Partition.ToArray())).ToArray());
+        Source = new(rank, orthogonal);
+        Id = identity.Id("character", index, orthogonal.Label);
         Inputs = Array.AsReadOnly(Orbits.Select(o => (o.Name, o.Modulus)).Append(("scalar", LaurentPolynomial.Variable - 1)).ToArray());
-        degree = new(() => JordanDegree.OddOrthogonal(rank, PositiveSymbol, NegativeSymbol, Factors));
     }
 }
 
