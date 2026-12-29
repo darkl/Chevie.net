@@ -5,6 +5,21 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Spin and GSpin orbit profiles at odd q
+
+The four-element orbit catalogs follow MIT
+[TsChevie 4c958b1](https://github.com/darkl/TsChevie/tree/4c958b14cd759aeb6cb729f856951ec0b33d3b76/src/unipotent/class-functions).
+`irreducible/spin-catalog/DualOrbits.ts` specifies the partition order,
+signed returns, Möbius counts and quadratic refinements.
+`OrbitStarts.ts`, `CatalogDomain.ts`, `irreducible/paired/PairedSpectrum.ts`
+and `irreducible/signed/SignedSpinDomain.ts` give the field checks and
+canonical turns. The return labels and ordered slots follow
+`selection/spin/Catalog.ts`.
+
+`eng/oracles/spin-orbits.mjs` records exact polynomial coefficients,
+ordered profiles and marked tuples from those modules. The C# orbit
+IDs identify profiles before the group-specific selection step.
+
 ## Odd-dimensional isometries and finite projective images at odd q
 
 The signed O selector and the PO-image and PSO-image selectors follow

@@ -222,6 +222,28 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Spin and GSpin orbit profiles
+
+Alpha.115 checks the shared rank-three orbit profiles against
+[TsChevie 4c958b1](https://github.com/darkl/TsChevie/commit/4c958b14cd759aeb6cb729f856951ec0b33d3b76).
+The twelve catalogs cover both normalized dual signs and the marked
+vector side on all four residues modulo eight. The fixture checks
+2,736 ordered profiles, exact capacities and multiplicities. After
+sharing identical ordered pools it records 1,075 accepted tuples and
+1,339 rejections. Additional coefficient checks include periods
+4, 6, 8 and 9 without enumerating large catalogs.
+
+Independent tests follow Frobenius on cyclic grids at q = 3, 5, 7,
+9, 25 and 27. They compare periods one and two with both exchange
+choices, including the quadratic character on the joined primary.
+A direct replay at q = 3¹⁰⁰ checks a large extension without scanning
+earlier residues. The package example exercises both vector and dual
+profiles. The API and parameter-name baseline is alpha.114.
+
+To regenerate the fixture, build the pinned TypeScript checkout and
+run `node eng/oracles/spin-orbits.mjs /path/to/TsChevie` from this
+repository.
+
 ## Isometry selection and replay
 
 Alpha.114 checks the same signed O and finite-image fixtures as

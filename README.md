@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.114 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.115 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -409,6 +409,53 @@ For Sp, `Expression(row.Id, column.Id)` returns the degree and either
 the `Levi` expansion or the `Orthogonal` branches. The second case
 retains the ordered dual −1 symbol. `Specialize` uses named class turns
 and ordered dual exponents, with the existing [Sp limits](#exact-sp-character-values).
+
+### Spin and GSpin orbit profiles
+
+For odd q, `SpinOrbitCatalog` lists the Frobenius orbits of
+{y, −y, μ/y, −μ/y} used in Spin and GSpin parameters. Supply the
+**remaining rank** after removing the fixed factors with y² = μ.
+Rank zero is allowed. `OppositeSize` reserves rank for y² = −μ.
+The other coordinates retain both partitions and their order.
+
+`Dual` takes covering sign +1 or −1, giving multiplier turn 0 or
+1/(q−1). `Vector` uses μ = 1 and records the quadratic character of
+each primary. The field branch is q modulo eight, one of 1, 3, 5 or 7.
+
+```csharp
+using Chevie;
+
+var catalog = SpinOrbitCatalog.Dual(rank: 2, qMod8: 1, coveringSign: -1);
+var family = catalog.Families.Single(f => f.Label == "U1*[1|1]");
+var point = catalog.Family(family.Id).Representative(9, [1]);
+Console.WriteLine(family.Count(9));   // 2
+Console.WriteLine(point.Multiplier); // 1/8
+Console.WriteLine(point.Phases[0]);  // 13/80
+
+var vector = SpinOrbitCatalog.Vector(rank: 1, qMod8: 7);
+var split = vector.Families.Single(f => f.Label == "GL1[1|]");
+Console.WriteLine(split.Representatives(7).Single().Phases[0]); // 1/3
+```
+
+In `U1*[1|1]`, U takes the multiplier reciprocal and the star negates
+the return. At q = 9 the marked turn is (1 + 1/2 + 1/8)/(9 + 1).
+In the vector example negation exchanges square classes. The least
+start on the square side is 1/3, even though the full orbit contains 1/6.
+
+Use `Page` to read profiles in order. `Family(id)` replays a profile
+within its rank, field branch, side and covering sign. `Available`
+computes a primitive supply directly for any positive period.
+`Multiplicity` is a polynomial in q with rational coefficients.
+`Count(q)` checks each supply before multiplying the binomial counts.
+The residues must increase within each pool, including when adjacent
+slots have different partitions. `Representative` checks supplied
+residues directly. `Representatives` streams them in canonical order.
+
+Counts accept arbitrary-precision prime powers. Marked tuples require
+characteristic at most 2⁵³ − 1. The [package example](examples/SpinOrbits/Program.cs)
+uses both routes. These profiles precede the choice of Witt form,
+fixed factors, central lifts and character packets. Ordinary Spin and
+GSpin class and character selectors remain separate work.
 
 ### GSp fixed-multiplier Jordan catalogs
 
@@ -2419,6 +2466,7 @@ the algorithm's arbitrary-rank domain.
 | PSp in odd characteristic | [Finite-image catalogs and exact ordinary values](#finite-image-psp-ordinary-values), center-trivial individual Sp rows, decorated scalar strata and ordered term pages | Arbitrary rank n ≥ 1; order \|Sp\|/2. Individual Sp rational marks and ordered symbols remain distinct from PGSp fusion. |
 | O and finite projective images in odd dimension at odd q | [Signed families, exact values, term pages and descent](#odd-dimensional-o-and-its-finite-images) | Arbitrary rank n ≥ 1. Both images use the determinant-one lift with separate group IDs. |
 | GO/GSO in odd dimension at odd q | [Scalar class/character catalogs and ordinary values](#odd-dimensional-go-and-gso), native replay IDs and exact ordered term pages | Arbitrary SO rank n ≥ 1; explicit odd residue. Inputs use h and the actual scalar c in g=c h. Marked evaluation requires characteristic ≤ 2⁵³−1. |
+| Spin and GSpin, odd q | [Free orbit profiles](#spin-and-gspin-orbit-profiles), exact counts and canonical starts | Orbit data only. Fixed factors, central fusion and ordinary values remain outside this catalog. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 | Even-dimensional GSO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-gso-fixed-multiplier-classes) and [ordinary character catalogs](#even-dimensional-gso-character-catalogs), [ordinary values](#even-dimensional-gso-ordinary-values), exact term pages and marked pair replay | Both Witt forms, n ≥ 2 and an explicit odd residue. Square/nonsquare branches, proper labels, Clifford lifts and nonuniform returns are retained. Characteristic ≤ 2⁵³−1; reduced cyclotomic conductor ≤ Int32. |
 | Even-dimensional GO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-go-fixed-multiplier-classes), full component marks, exact counts, centralizers, class sizes and native replay | Both Witt forms, n ≥ 1 and an explicit odd residue. Counts are per one fixed multiplier. Proper/improper classes and even/odd quadratic returns are distinct. |
@@ -4250,6 +4298,7 @@ selector transport have separate source folders.
 | `Classes/Sp`, `Classes/GSp`, `Classes/PGSp`, `Classes/SOOdd`, `Classes/SOEven`, `Classes/OEven` | Supplied Jordan profiles, rational labels and group-specific torus facades |
 | `Classes/Tori` | Shared torus charts, signed-cycle matching and local Sp/type-A Green providers |
 | `Ordinary/Sp`, `Ordinary/GSp`, `Ordinary/SOOdd`, `Ordinary/SOEven` | Ordinary series, localized Fourier/Jordan terms and group-specific value APIs |
+| `Selection/Spin` | Free Spin and GSpin orbit profiles, primitive counts and canonical marked representatives |
 | `Selection/OOdd`, `Selection/GOOdd` | Odd-dimensional isometry signs, finite projective images and similitude scalar coordinates over the SO families |
 | `Ordinary/OEven`, `Selection/OEven` | Full isometry characters, ordered SO restrictions, reversing traces and exact marked replay |
 | `Ordinary` | Shared Jordan degrees, determinant collection, exact phase pairing and symbol Fourier machinery |
