@@ -21,7 +21,7 @@ public readonly record struct SpinOrbitPool
 
     // A separate return changes square class under negation precisely when
     // q^d − sign is 2 mod 4. For a joined return take the character in degree 2d.
-    internal int NegationSign(int minusOneSign) => Degree % 2 == 0 ? Sign : Sign * minusOneSign;
+    internal int NegationSign(int minusOneSign) => SpinField.NegationSign(Degree, Sign, minusOneSign);
 
     internal int? RequiredSign(int minusOneSign)
     {

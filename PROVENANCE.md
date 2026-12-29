@@ -5,6 +5,23 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Spin central fusion and finite images at odd q
+
+These class algorithms follow MIT
+[TsChevie 4f39462](https://github.com/darkl/TsChevie/tree/4f394629ff7c0f1f85aa1f3a98191cc1440f3ee7/src/unipotent/class-functions).
+In `irreducible/spin-central`, `SpinCentre.ts` fixes the lattice
+and volume indices. `SpinClassTransport.ts` and `SpinClassFusion.ts`
+give the signed matching guards, two-frame action and quotient
+stabilizers. The reduced half powers use the conventions of
+`irreducible/spin-expressions/SpinPhases.ts`. Family order and
+labels follow `irreducible/spin-catalog/classes/SpinClassCatalog.ts`
+and `selection/spin/Catalog.ts`.
+
+`eng/oracles/spin-fusion.mjs` adapts marked cases from
+`test/spin-class-fusion.test.ts` and records symbolic results and
+selector IDs. The six- and eight-dimensional centralizer checks
+use its CTblLib 1.3.11 references for 4.U4(3) and O8+(3).
+
 ## Spin vector projections and lift fibers at odd q
 
 The signed projection and lift conventions follow MIT

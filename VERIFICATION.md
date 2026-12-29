@@ -222,6 +222,31 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Spin center and finite images
+
+Alpha.117 compares exact fusion data with
+[TsChevie 4f39462](https://github.com/darkl/TsChevie/commit/4f394629ff7c0f1f85aa1f3a98191cc1440f3ee7).
+The fixture covers 33 branches on 22 marked inputs, including the
+cyclic order-four center, both very-even frames, changed origins,
+a unitary wrap over F₉ and an inverse half-period return. The tests
+compare ordered negation guards, half powers, translations,
+stabilizers, class indices and exact centralizer coefficients.
+Twelve class pages check 351 native IDs and labels with multiplicity
+and class-size polynomials. The first admissible tuple is checked
+for each of the 129 entries with a point at the selected field.
+
+The independent split four-space check enumerates conjugation in
+SL₂(3) and forms class products with each scalar kernel. Streaming
+tests check group orders and replay in dimensions three and four,
+including the two realizations of SL₂(9). The large-field check
+binds opposite starts over F_(3¹⁰⁰). The package example follows V₀
+through both frames and replays the first PΩ₄⁺(3) class. Package
+compatibility uses alpha.116 as its baseline.
+
+Build the pinned TypeScript checkout and run
+`node eng/oracles/spin-fusion.mjs /path/to/TsChevie` to regenerate
+`spin-fusion.json` and `spin-image-classes.json`.
+
 ## Spin vector projections and lift fibers
 
 Alpha.116 compares 1,619 ordered profiles in 40 catalogs against

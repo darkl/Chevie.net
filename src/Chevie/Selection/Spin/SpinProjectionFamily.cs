@@ -25,8 +25,7 @@ public sealed class SpinProjectionFamily
     {
         (Orbits, Projection, FreeParameters, ReversalResidue) = (orbits, projection, parameters, reversal);
         var frame = projection.Orientation.ToString().ToLowerInvariant();
-        var fixedLabels = projection.Primary.OfType<SpinFixedPrimary>().Select(b =>
-            FormattableString.Invariant($"{b.Eigenvalue}:[{Parts(b.Partition)}]({Parts(b.Signs)})"));
+        var fixedLabels = FixedLabels(projection);
         if (HasOrderFour)
         {
             var opposite = projection.Primary.OfType<SpinFreePrimary>().First();
@@ -34,9 +33,13 @@ public sealed class SpinProjectionFamily
         }
         var key = string.Join(' ', fixedLabels.Append(frame));
         Id = prefix + FormattableString.Invariant($"{index}/{Uri.EscapeDataString(key)}/{orbits.Id}");
-
-        static string Parts(IReadOnlyList<int> p) => PartitionLabels.Cycles(p.ToArray());
     }
+
+    private static string Parts(IReadOnlyList<int> p) => PartitionLabels.Cycles(p.ToArray());
+
+    internal static IEnumerable<string> FixedLabels(SpinVectorClass projection) =>
+        projection.Primary.OfType<SpinFixedPrimary>().Select(b =>
+            FormattableString.Invariant($"{b.Eigenvalue}:[{Parts(b.Partition)}]({Parts(b.Signs)})"));
 
     /// <summary>Checks the canonical starts and expands them in signed primary order.</summary>
     /// <param name="fieldSize">Odd prime power in the catalog branch, characteristic at most 2⁵³ − 1.</param>
@@ -45,10 +48,16 @@ public sealed class SpinProjectionFamily
     public SpinVectorRepresentative Representative(BigInteger fieldSize, IReadOnlyList<BigInteger> residues)
     {
         var starts = Orbits.Representative(fieldSize, residues);
+        return Resolve(starts, out _);
+    }
+
+    internal SpinVectorRepresentative Resolve(SpinOrbitRepresentative starts, out Dictionary<string, Rational> values)
+    {
         var phases = Orbits.Coordinates.Select((c, i) => (c.Name, Phase: starts.Phases[i]))
             .ToDictionary(p => p.Name, p => p.Phase);
         if (HasOrderFour) phases["i"] = new Rational(1, 4);
         var free = FreeParameters.Select(p => p.Negated ? phases[p.Name] + new Rational(1, 2) : phases[p.Name]);
-        return new(Projection, fieldSize, free.ToArray(), starts);
+        values = phases;
+        return new(Projection, starts.FieldSize, free.ToArray(), starts);
     }
 }

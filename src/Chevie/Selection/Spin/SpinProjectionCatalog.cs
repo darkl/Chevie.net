@@ -21,7 +21,7 @@ public sealed class SpinProjectionCatalog
     /// <summary>Determinant square class of the reference quadratic space.</summary>
     public int DeterminantSign => Dimension % 2 == 0 ? WittSign * Field.MinusPower(Dimension / 2) : 1;
     /// <summary>Whether a rational volume element projects to −I and can compare opposite classes.</summary>
-    public bool HasRationalVolume => Dimension % 2 == 0 && DeterminantSign == 1;
+    public bool HasRationalVolume => SpinCenter.HasVolumes(Dimension, DeterminantSign);
 
     /// <summary>Opens a lazy stream of vector profiles with marked Cayley factors.</summary>
     /// <param name="dimension">Dimension of the vector representation, at least three.</param>

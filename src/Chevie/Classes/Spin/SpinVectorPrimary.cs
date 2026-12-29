@@ -103,6 +103,8 @@ public sealed class SpinFreePrimary : SpinVectorPrimary
     public SpPrimary Block { get; }
     /// <summary>Quadratic character of the eigenvalue on the torus of order qᵈ − s.</summary>
     public int QuadraticSign { get; }
+    internal int OppositeSign(SpinField field) =>
+        QuadraticSign * SpinField.NegationSign(Block.Degree, Block.Sign, field.MinusOneSign);
     internal int SpinorContribution => Block.Multiplicity % 2 == 0 ? 1 : QuadraticSign;
 
     /// <summary>Declares a full reciprocal orbit away from ±1, conditional on its existence.</summary>
