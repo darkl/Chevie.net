@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.109 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.110 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -1200,7 +1200,7 @@ conductors must fit `Int32`, and dense exact arithmetic
 can be costly at smaller conductors. Family counts continue to
 accept arbitrary-precision prime powers.
 
-### Orthogonal similitude entry points
+### Orthogonal isometries and similitudes
 
 For odd q, choose the conjugating group first. The factories on
 `OrdinaryCharacterSelector` take Lie rank n. Standalone class catalogs
@@ -1210,7 +1210,7 @@ take the vector dimension.
 | --- | --- | --- |
 | [Odd GO and GSO](#odd-dimensional-go-and-gso) | `GOOdd(n)`, `GSOOdd(n)`, `GOOddClassCatalog(2*n+1)` | All q−1 scalars, with separate GO and GSO IDs |
 | [Even GSO](#even-dimensional-gso-ordinary-values) | `GSOEven(n)`, `GSOCharacterCatalog(2*n)` | All multipliers, retaining proper orientations |
-| [Full isometries](#even-dimensional-o-class-catalogs) | `OEvenClassCatalog(2*n)` | Both determinants under O conjugacy, retaining the odd-space discriminants |
+| [Full isometries](#even-dimensional-o-character-catalogs) | `OEven(n)`, `OEvenClassCatalog(2*n)` | SO graph orbits with signed extensions or induction, [both class components](#even-dimensional-o-class-catalogs) with rational discriminants |
 | [Proper classes](#even-dimensional-gso-fixed-multiplier-classes) | `GSOClassCatalog(2*n)` | One fixed multiplier under GSO conjugacy |
 | [Even GO](#even-dimensional-go-ordinary-values) | `GOEven(n)`, `GOCharacterCatalog(2*n)` | All multipliers and both determinant components, with [ordered restrictions and extensions](#even-dimensional-go-character-catalogs) |
 | [Full classes](#even-dimensional-go-fixed-multiplier-classes) | `GOClassCatalog(2*n)` | One fixed multiplier under GO conjugacy |
@@ -1955,7 +1955,51 @@ and `ClassCount(q)` sums those counts using arbitrary-precision q.
 `ClassInfo` also accepts a supplied `SOEvenJordanClass` in either
 frame. The [package example](examples/OEvenClasses/Program.cs)
 checks ID replay and validates a free reciprocal pair in rational turns.
-This entry point covers classes only.
+
+### Even-dimensional O character catalogs
+
+`OrdinaryCharacterSelector.OEven(n, wittSign, qMod4)` opens both
+catalogs of O±(2n,q) for odd q and n ≥ 2. The constructor
+`OEvenCharacterCatalog(2*n, wittSign, qMod4)` takes the vector
+dimension. Use `Character(id)` and `Class(id)` to replay a family
+in the same form and residue.
+
+* A graph-invariant SO row has two extensions, `Positive` then
+  `Negative`, related by the determinant character. When both
+  fixed symbols are nondegenerate, each SO constituent keeps
+  its own pair of extensions.
+* When both symbols are degenerate, counting an empty symbol as
+  degenerate, determinant reversal exchanges the two SO frames.
+  The single `Induced` row has twice the SO degree. Its `Restriction`
+  lists the even frame first.
+
+In split dimension four, the degenerate positive symbol with an
+empty negative symbol gives the following degree-six row over F₃.
+
+```csharp
+using Chevie;
+
+var group = OrdinaryCharacterSelector.OEven(2, wittSign: 1, qMod4: 3);
+Console.WriteLine(group.CharacterCount(3)); // 25
+var rows = group.Characters(limit: 64).Items;
+var induced = rows.Single(r => r.Orthogonal.Positive?.IsDegenerate == true
+    && r.Orthogonal.Negative == null);
+Console.WriteLine(induced.Extension); // Induced
+Console.WriteLine(string.Join(", ", induced.Restriction.Select(r => r.Orientation))); // Even, Odd
+Console.WriteLine(group.Representative(induced.Id, 3, []).Degree); // 6
+```
+
+`Degree` and `Multiplicity` are exact polynomials in q. The method
+`Multiplicity(id, q)` checks orbit availability and counts the
+shared parameters of an induced pair once. Field sizes for counts
+use `BigInteger`. A marked `Representative` takes one integer
+per free dual orbit in `Inputs` order and preserves the supplied
+exponents. The characteristic for marked inputs is at most 2⁵³−1.
+
+The [package example](examples/OEvenCharacters/Program.cs) also
+shows the four extensions over two ordered SO constituents and
+replays a character with a free exponent. This selector covers
+characters and classes. Evaluation on a class is still pending.
 
 ### Even SO classes and determinant orientation
 
@@ -2207,7 +2251,7 @@ the algorithm's arbitrary-rank domain.
 | Even-dimensional PSO at odd q | [Proper adjoint classes, center-trivial characters and ordinary values](#even-dimensional-pso-ordinary-values) with ordered GSO lifts | Both Witt forms, n ≥ 2. Adjoint conjugacy includes both multiplier branches. |
 | Finite image of even SO at odd q | [SO/{±I} classes, parity-marked characters and ordinary values](#finite-image-of-even-so) with exact SO lift replay | Both Witt forms, n ≥ 2. Only scalar negation identifies SO classes. |
 | Even-dimensional PGO at odd q | [Scalar-quotient classes, center-trivial characters and ordinary values](#even-dimensional-pgo-ordinary-values) with exact term pages and immutable replay | Both Witt forms, n ≥ 2. The full rational quotient includes both multiplier branches and both relative determinant components. |
-| Even O in odd characteristic | [Full isometry class catalogs](#even-dimensional-o-class-catalogs), proper SO fibers, reversing discriminants, exact counts and class sizes | Both Witt forms, n ≥ 2 and both odd residues. Class selection only. |
+| Even O in odd characteristic | [Class catalogs](#even-dimensional-o-class-catalogs) with rational marks and [character catalogs](#even-dimensional-o-character-catalogs) with ordered SO restrictions, exact counts and degrees | Both Witt forms, n ≥ 2 and both odd residues. Ordinary values remain open. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
 Ordinary values for even O and its finite projective image, ordinary SO selection
@@ -4031,11 +4075,12 @@ selector transport have separate source folders.
 | `Classes/Sp`, `Classes/GSp`, `Classes/PGSp`, `Classes/SOOdd`, `Classes/SOEven`, `Classes/OEven` | Supplied Jordan profiles, rational labels and group-specific torus facades |
 | `Classes/Tori` | Shared torus charts, signed-cycle matching and local Sp/type-A Green providers |
 | `Ordinary/Sp`, `Ordinary/GSp`, `Ordinary/SOOdd`, `Ordinary/SOEven` | Ordinary series, localized Fourier/Jordan terms and group-specific value APIs |
+| `Ordinary/OEven`, `Selection/OEven` | Full isometry characters, ordered SO restrictions and marked catalog selection |
 | `Ordinary` | Shared Jordan degrees, determinant collection, exact phase pairing and symbol Fourier machinery |
 | `Selection` | Family identity encoding, lazy streams, term windows and typed selector bindings |
 | `Specialization` | Immutable validated points and exact cyclotomic phase pairing |
 
-GL, GU, Sp, GSp, PSp, PGSp and SO selectors share the native versioned group-key and
+GL, GU, Sp, GSp, PSp, PGSp, SO and O selectors share the native versioned group-key and
 family-suffix encoding. Fixed field branches remain part of their
 existing scopes. Determinant presentations retain their separate
 central-lattice ID conventions. Existing exact fixtures check replay

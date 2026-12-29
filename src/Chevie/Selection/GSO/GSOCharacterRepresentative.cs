@@ -19,11 +19,6 @@ public sealed class GSOCharacterRepresentative
     internal GSOCharacterRepresentative(GSOCharacterFamily character, BigInteger q, BigInteger[] digits)
     {
         (Character, FieldSize, Exponents) = (character, q, Array.AsReadOnly(digits));
-        degree = new(() =>
-        {
-            var value = character.Degree.Evaluate(q);
-            if (!value.IsInteger || value.Numerator.Sign <= 0) throw new ArithmeticException("Expected a positive integral GSO degree.");
-            return value.Numerator;
-        });
+        degree = new(() => JordanDegree.Evaluate(character.Degree, q));
     }
 }

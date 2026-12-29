@@ -23,15 +23,12 @@ internal static class GOCliffordFamilies
                     break;
                 case OrthogonalGraphAction.Orientation:
                     RequireMarked(row);
-                    if (row.Orthogonal.Orientation != SOOrientation.Even) throw Invalid();
                     var evenTwist = NextTwist(source, row);
                     if (!source.MoveNext()) throw Invalid();
                     var other = source.Current;
                     RequireMarked(other);
-                    if (other.GraphAction != OrthogonalGraphAction.Orientation || other.Orthogonal.Orientation != SOOrientation.Odd ||
-                        !ReferenceEquals(row.Orthogonal.Positive, other.Orthogonal.Positive) ||
-                        !ReferenceEquals(row.Orthogonal.Negative, other.Orthogonal.Negative) ||
-                        !ReferenceEquals(row.Orbits, other.Orbits)) throw Invalid();
+                    if (other.GraphAction != OrthogonalGraphAction.Orientation ||
+                        !row.Orthogonal.IsFramePairWith(other.Orthogonal)) throw Invalid();
                     var oddTwist = NextTwist(source, other);
                     yield return new(identity, index++, [row, other], GOExtension.Induced);
                     yield return new(identity, index++, [evenTwist, oddTwist], GOExtension.Induced);

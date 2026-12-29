@@ -222,6 +222,33 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Even-dimensional full isometry characters
+
+Alpha.110 compares `OrdinaryCharacterSelector.OEven` with TsChevie
+`892791ded7757462ca32fa365c5282be3c69c1a5`. The fixture contains
+2,916 ordinary families at ranks 2–4 over both Witt forms and both
+odd residues. It checks 1,320 extension pairs and 276 induced rows,
+including the ordered SO restrictions, spinor twists, native IDs,
+exact degree and multiplicity coefficients and reciprocal orbit
+conditions. The sum of squared degrees weighted by multiplicity
+equals the order polynomial. The character and class count
+polynomials agree. Field tests include 3^100, 3^101 and 2^61−1.
+A separate rank-six check uses the first page only.
+
+For an independent degree check, the four-space reflection model
+over F₃ gives the class sum operators K on class functions.
+By character orthogonality, the sum of (|G|/|K|) K K⁻¹ over classes
+acts on a degree d character by (|G|/d)². Here K⁻¹ denotes the sum
+of the inverse class. Tensoring with the determinant exchanges the
+extensions in each pair and fixes the induced rows. Traces of powers
+on both determinant eigenspaces determine the degree multisets for
+each Clifford type, covering 25 split and 22 nonsplit characters.
+
+Regenerate the fixture from the built revision with
+`node eng/oracles/o-even-characters.mjs "$TSCHEVIE"`. The focused
+test filter is `FullyQualifiedName~Chevie.Tests.OEvenCharacter`.
+The package compatibility baseline is alpha.109.
+
 ## Even-dimensional full isometry classes
 
 Alpha.109 compares `OEvenClassCatalog` with the odd-field O selector

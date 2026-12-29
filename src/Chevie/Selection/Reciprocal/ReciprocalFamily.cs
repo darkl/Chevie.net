@@ -45,6 +45,16 @@ internal sealed class ReciprocalProfile(SpPrimary[] primary, char prefix, bool c
 
     internal string NativeShape => string.Join(' ', primary.Select(p => ReciprocalLabels.Primary(p.Degree, p.Sign, p.Partition)));
 
+    // Only equal signed return types can share a full reciprocal orbit.
+    internal static IReadOnlyList<(int Left, int Right)> DistinctPairs(IReadOnlyList<ReciprocalOrbit> orbits)
+    {
+        var distinct = new List<(int, int)>();
+        for (var i = 0; i < orbits.Count; i++)
+            for (var j = i + 1; j < orbits.Count; j++)
+                if (orbits[i].Degree == orbits[j].Degree && orbits[i].Sign == orbits[j].Sign) distinct.Add((i, j));
+        return distinct.AsReadOnly();
+    }
+
     internal void ValidateOrbits(BigInteger fieldSize, IReadOnlyList<Rational> phases)
     {
         ArgumentNullException.ThrowIfNull(phases);

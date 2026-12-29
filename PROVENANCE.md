@@ -5,6 +5,26 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Even-dimensional full isometry characters in odd characteristic
+
+The O±(2n,q) character catalog follows MIT
+[TsChevie 892791d](https://github.com/darkl/TsChevie/tree/892791ded7757462ca32fa365c5282be3c69c1a5/src/unipotent/class-functions).
+`selection/orthogonal/{Frame,Characters}.ts` gives the native SO
+orbit order, labels and extension choices. The graph stabilizer and
+the opposite frame of an induced pair follow
+`irreducible/full-orthogonal/OuterExpression.ts` and
+`irreducible/orthogonal-variants/OrthogonalSimilitudeSource.ts`.
+The C# selector uses the existing SO fixed symbols, reciprocal
+orbit supplies and Jordan degree computation.
+
+`eng/oracles/o-even-characters.mjs` records both public selectors
+and matches SO rows by their complete dual labels. It checks
+extension choices and records the coordinate conditions and
+exponent tests from `irreducible/orthogonal/OrthogonalCharacterDomain.ts`
+and `irreducible/even-symplectic/EvenCharacterSpecialization.ts`.
+The independent degree tests use the class algebra of the two
+reflection groups in dimension four over F₃.
+
 ## Even-dimensional full isometry classes in odd characteristic
 
 The O±(2n,q) catalog follows MIT

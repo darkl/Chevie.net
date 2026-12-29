@@ -62,6 +62,13 @@ public sealed class SOEvenCharacterFamily : ReciprocalFamily
         expansion = new(() => SOEvenJordanExpansion.Expand(this, maximumTerms));
     }
 
+    // Opposite frames are consecutive in the native SO stream and share
+    // both fixed symbols and the same ordered reciprocal profile.
+    internal bool IsFramePairWith(SOEvenCharacterFamily next) =>
+        Orientation == SOOrientation.Even && next.Orientation == SOOrientation.Odd &&
+        ReferenceEquals(Positive, next.Positive) && ReferenceEquals(Negative, next.Negative) &&
+        ReferenceEquals(Orbits, next.Orbits);
+
     private LaurentPolynomial ComputeDegree()
     {
         var cores = new[] { Positive, Negative }.OfType<SOEvenFixedCharacter>()

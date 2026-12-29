@@ -18,11 +18,6 @@ public sealed class GOCharacterRepresentative
     internal GOCharacterRepresentative(GOCharacterFamily character, BigInteger fieldSize, BigInteger[] exponents)
     {
         (Character, FieldSize, Exponents) = (character, fieldSize, Array.AsReadOnly(exponents));
-        degree = new(() =>
-        {
-            var value = character.Degree.Evaluate(fieldSize);
-            if (!value.IsInteger || value.Numerator.Sign <= 0) throw new ArithmeticException("Expected a positive integral GO degree.");
-            return value.Numerator;
-        });
+        degree = new(() => JordanDegree.Evaluate(character.Degree, fieldSize));
     }
 }

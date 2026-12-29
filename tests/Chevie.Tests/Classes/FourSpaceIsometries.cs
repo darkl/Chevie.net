@@ -7,7 +7,37 @@ internal static class FourSpaceIsometries
 {
     private readonly record struct Frame(int A, int B, int C, int D);
 
-    internal static List<(int Sign, int Size)> ClassSizes(int witt)
+    internal static List<(int Sign, int Size)> ClassSizes(int witt) =>
+        Classes(witt).Select(c => (c.Sign, c.Members.Count)).ToList();
+
+    // Entry [k,i,j] counts the x in class k with g_i x in class j.
+    // Each slice k acts by the corresponding class sum on class functions.
+    internal static (int[] Signs, int[] Sizes, int[] Inverse, int[,,] Products) ClassAlgebra(int witt)
+    {
+        var classes = Classes(witt);
+        var index = new Dictionary<Frame, int>();
+        var n = classes.Count;
+        for (var i = 0; i < n; i++)
+            foreach (var g in classes[i].Members) index.Add(new(g[1], g[3], g[9], g[27]), i);
+
+        var inverse = new int[n];
+        var products = new int[n, n, n];
+        for (var i = 0; i < n; i++)
+        {
+            var g = classes[i].Members[0];
+            int Preimage(int v) => Array.IndexOf(g, v);
+            inverse[i] = index[new(Preimage(1), Preimage(3), Preimage(9), Preimage(27))];
+            for (var k = 0; k < n; k++)
+            foreach (var x in classes[k].Members)
+            {
+                var product = new Frame(g[x[1]], g[x[3]], g[x[9]], g[x[27]]);
+                products[k, i, index[product]]++;
+            }
+        }
+        return (classes.Select(c => c.Sign).ToArray(), classes.Select(c => c.Members.Count).ToArray(), inverse, products);
+    }
+
+    private static List<(int Sign, List<int[]> Members)> Classes(int witt)
     {
         var vectors = Enumerable.Range(0, 81).ToArray();
         var reflections = Reflections(vectors, witt).ToArray();
@@ -30,16 +60,16 @@ internal static class FourSpaceIsometries
 
         // Conjugation by the same generating reflections partitions the group.
         var seen = new HashSet<Frame>();
-        var result = new List<(int, int)>();
+        var result = new List<(int, List<int[]>)>();
         foreach (var start in group.Keys)
         {
             if (!seen.Add(start)) continue;
             queue.Enqueue(start);
-            var size = 0;
+            var members = new List<int[]>();
             while (queue.TryDequeue(out var frame))
             {
-                size++;
                 var g = group[frame].Action;
+                members.Add(g);
                 foreach (var r in reflections)
                 {
                     int Image(int v) => r[g[r[v]]];
@@ -47,7 +77,7 @@ internal static class FourSpaceIsometries
                     if (seen.Add(conjugate)) queue.Enqueue(conjugate);
                 }
             }
-            result.Add((group[start].Sign, size));
+            result.Add((group[start].Sign, members));
         }
         return result;
     }

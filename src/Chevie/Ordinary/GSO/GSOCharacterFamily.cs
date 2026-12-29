@@ -11,14 +11,14 @@ public enum GSOExtension
     Induced = 0
 }
 
-/// <summary>Action of a determinant-reversing isometry on a connected GSO character.</summary>
+/// <summary>Action of a determinant-reversing isometry on an SO or GSO character.</summary>
 public enum OrthogonalGraphAction
 {
     /// <summary>The connected character is fixed.</summary>
     Invariant,
     /// <summary>The two proper SO embeddings are exchanged.</summary>
     Orientation,
-    /// <summary>The marked lift and its quadratic multiplier twist are exchanged.</summary>
+    /// <summary>The marked GSO lift and its quadratic multiplier twist are exchanged.</summary>
     Multiplier
 }
 
@@ -103,11 +103,7 @@ public sealed class GSOCharacterFamily
         var half = (LaurentPolynomial.Variable - 1) * new Rational(1, 2);
         Inputs = Array.AsReadOnly(Coordinates.Select((c, i) =>
             (c.Name, i == Coordinates.Count - 1 ? half : c.Modulus)).ToArray());
-        var distinct = new List<(int, int)>();
-        for (var i = 0; i < Orbits.Count; i++)
-            for (var j = i + 1; j < Orbits.Count; j++)
-                if (Orbits[i].Degree == Orbits[j].Degree && Orbits[i].Sign == Orbits[j].Sign) distinct.Add((i, j));
-        DistinctOrbitPairs = distinct.AsReadOnly();
+        DistinctOrbitPairs = ReciprocalProfile.DistinctPairs(Orbits);
         degree = new(() => Restriction.Aggregate(LaurentPolynomial.Zero, (sum, row) => sum + row.Degree));
         multiplicity = new(() => Orthogonal.Multiplicity * half);
     }

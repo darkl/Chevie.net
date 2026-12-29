@@ -1,9 +1,19 @@
+using System.Numerics;
+
 namespace Chevie;
 
 // SymplecticCharacterExpression.ts and the orthogonal Jordan degree product
 // in TsChevie (MIT, see PROVENANCE.md).
 internal static class JordanDegree
 {
+    internal static BigInteger Evaluate(LaurentPolynomial degree, BigInteger fieldSize)
+    {
+        var value = degree.Evaluate(fieldSize);
+        if (!value.IsInteger || value.Numerator.Sign <= 0)
+            throw new ArithmeticException("Expected a positive integral character degree.");
+        return value.Numerator;
+    }
+
     private static LaurentPolynomial PrimeToP(LaurentPolynomial order) =>
         order * LaurentPolynomial.Variable.Pow(-order.Valuation);
 
