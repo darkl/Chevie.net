@@ -37,20 +37,17 @@ internal static class GOValueLocalization
                 foreach (var t in GOOuterOrdinary.Compute(row.Connected, (int)row.Extension, label, budget)) Add(t);
             else
             {
+                var mark = (GOClassMark.SquareOuter)label.RationalMarks[0];
                 var root = new CharacterArgument.Eigenvalue("c", 1);
                 var offset = GSOArguments.ScalarOffset(row.Orthogonal);
                 foreach (var orthogonal in row.Connected.Restriction)
                 {
                     var extension = (int)row.Extension *
                         (orthogonal.Constituent == 1 && orthogonal.SpinorTwist ? -1 : 1);
-                    foreach (var t in GOOuterIsometry.Compute(orthogonal, extension, label, budget))
-                    {
-                        var arguments = t.Arguments.Select((a, i) => CharacterArguments.Product(a,
-                            CharacterArguments.Power(root, orthogonal.Factors[i].Multiplicity))).Append(GSOArguments.Mu).ToArray();
-                        var powers = t.Powers.AsEnumerable();
-                        if (!offset.IsZero) powers = powers.Append(new(root, offset));
-                        Add(new(t.Coefficient, arguments, powers.ToArray(), t.MinusOne));
-                    }
+                    var traces = OEvenOuterTraces.Collect(orthogonal, extension, label.Profile.Primary,
+                        mark.Positive, mark.Negative, mark.NegativeDiscriminantSign, budget);
+                    foreach (var t in traces.EvenTerms())
+                        Add(GSOValueLocalization.ScaleSquare(t, orthogonal, label.Primary, root, offset));
                 }
             }
         }

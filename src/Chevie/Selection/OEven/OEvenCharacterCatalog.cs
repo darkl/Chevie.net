@@ -4,7 +4,7 @@ namespace Chevie;
 
 public static partial class OrdinaryCharacterSelector
 {
-    /// <summary>Opens ordinary character and class catalogs of the full isometry group O±(2n,q) at odd q.</summary>
+    /// <summary>Selects ordinary families and exact marked values of the full isometry group O±(2n,q) at odd q.</summary>
     /// <param name="rank">SO Lie rank n, at least two.</param>
     /// <param name="wittSign">+1 for split or −1 for nonsplit.</param>
     /// <param name="qMod4">Required residue of q modulo four, 1 or 3.</param>
@@ -18,7 +18,7 @@ public static partial class OrdinaryCharacterSelector
 /// <summary>Lazy ordinary character and rational class families of O±(2n,q) in odd characteristic.</summary>
 /// <remarks>The character stream follows the SO graph orbits. The class stream includes both
 /// determinant components and retains the individual discriminants on the two odd fixed spaces.</remarks>
-public sealed class OEvenCharacterCatalog
+public sealed partial class OEvenCharacterCatalog
 {
     private readonly OEvenClassCatalog classes;
     private readonly SOEvenCharacterCatalog orthogonal;

@@ -8,6 +8,7 @@ namespace Chevie;
 public abstract class OEvenJordanClass
 {
     private readonly ReciprocalProfile profile;
+    internal IReadOnlyList<SpPrimary> Primary => profile.Primary;
     private readonly Lazy<LaurentPolynomial> centralizer, size;
     /// <summary>Ambient dimension, Witt form, odd residue and selection scope.</summary>
     public OEvenClassCatalog Catalog { get; }
@@ -56,9 +57,12 @@ public abstract class OEvenJordanClass
     /// <param name="fieldSize">Odd prime power in the catalog residue branch.</param>
     /// <param name="eigenvalues">Rational multiplicative turns under exactly the names in <see cref="Inputs"/>.</param>
     public void ValidateRepresentative(BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues)
+        => ValidatePhases(fieldSize, SelectorPhases.Named(eigenvalues, Orbits.Count, i => Orbits[i].Name));
+
+    internal void ValidatePhases(BigInteger fieldSize, IReadOnlyList<Rational> phases)
     {
         SelectorFields.OddResidue(fieldSize, Catalog.QMod4);
-        profile.ValidateOrbits(fieldSize, SelectorPhases.Named(eigenvalues, Orbits.Count, i => Orbits[i].Name));
+        profile.ValidateOrbits(fieldSize, phases);
     }
 
     /// <summary>A proper isometry family with its complete fiber of rational SO classes.</summary>

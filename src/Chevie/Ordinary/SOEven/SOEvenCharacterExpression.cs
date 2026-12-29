@@ -68,8 +68,6 @@ public sealed class SOEvenCharacterExpression
         BigInteger fieldSize, IReadOnlyList<Rational> phases, IReadOnlyList<BigInteger> exponents)
     {
         var pairing = new SpSpecialization(Class.Primary.Select(p => p.Orbit), fieldSize, phases, exponents);
-        return pairing.Sum(Degree, Terms.Select(t => (
-            t.QuadraticMinusOne && fieldSize % 4 == 3 ? -t.Coefficient : t.Coefficient,
-            pairing.DeterminantPhase(t.Arguments) + pairing.QuadraticPhase(t.QuadraticPowers))));
+        return pairing.SumEvenOrthogonal(Degree, Terms);
     }
 }

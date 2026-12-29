@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.110 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.111 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -1210,7 +1210,7 @@ take the vector dimension.
 | --- | --- | --- |
 | [Odd GO and GSO](#odd-dimensional-go-and-gso) | `GOOdd(n)`, `GSOOdd(n)`, `GOOddClassCatalog(2*n+1)` | All q−1 scalars, with separate GO and GSO IDs |
 | [Even GSO](#even-dimensional-gso-ordinary-values) | `GSOEven(n)`, `GSOCharacterCatalog(2*n)` | All multipliers, retaining proper orientations |
-| [Full isometries](#even-dimensional-o-character-catalogs) | `OEven(n)`, `OEvenClassCatalog(2*n)` | SO graph orbits with signed extensions or induction, [both class components](#even-dimensional-o-class-catalogs) with rational discriminants |
+| [Full isometries](#even-dimensional-o-ordinary-values) | `OEven(n)`, `OEvenClassCatalog(2*n)` | Signed [character extensions and inductions](#even-dimensional-o-character-catalogs) on [both class components](#even-dimensional-o-class-catalogs) with rational discriminants |
 | [Proper classes](#even-dimensional-gso-fixed-multiplier-classes) | `GSOClassCatalog(2*n)` | One fixed multiplier under GSO conjugacy |
 | [Even GO](#even-dimensional-go-ordinary-values) | `GOEven(n)`, `GOCharacterCatalog(2*n)` | All multipliers and both determinant components, with [ordered restrictions and extensions](#even-dimensional-go-character-catalogs) |
 | [Full classes](#even-dimensional-go-fixed-multiplier-classes) | `GOClassCatalog(2*n)` | One fixed multiplier under GO conjugacy |
@@ -1998,8 +1998,59 @@ exponents. The characteristic for marked inputs is at most 2⁵³−1.
 
 The [package example](examples/OEvenCharacters/Program.cs) also
 shows the four extensions over two ordered SO constituents and
-replays a character with a free exponent. This selector covers
-characters and classes. Evaluation on a class is still pending.
+replays a character with a free exponent.
+
+### Even-dimensional O ordinary values
+
+For odd q and n ≥ 2, `OrdinaryCharacterSelector.OEven(n, wittSign, qMod4)`
+evaluates the marked characters of both Witt forms on either determinant
+component. Pass a character ID and a class ID to `Expression`, or supply
+an `OEvenJordanClass` from the [class catalog](#even-dimensional-o-class-catalogs).
+
+On a proper class, the two extensions agree. An induced row sums the
+two SO characters in frame order on a single class representative.
+On a reversing class, induction gives zero and the two extensions
+have opposite traces. The odd fixed spaces retain their rational
+labels and discriminants throughout the Fourier and Green sums.
+
+For example, the positive extension of the spinor twist of the
+Steinberg character distinguishes the two reflection classes
+of O⁺(4,9) by the discriminant of the reflecting line.
+
+```csharp
+using Chevie;
+
+var group = OrdinaryCharacterSelector.OEven(2, wittSign: 1, qMod4: 1);
+var rows = group.Characters(limit: 64).Items;
+var row = rows.Single(r => r.Extension == OEvenExtension.Positive
+    && r.Orthogonal.SpinorTwist && r.Degree == LaurentPolynomial.Variable.Pow(2));
+foreach (var beta in new[] { 1, -1 })
+{
+    var reflection = group.ClassCatalog().ClassInfo([], new SOOddBlock(1, "11"),
+        new SOOddBlock(0, "1"), negativeDiscriminantSign: beta);
+    var trace = group.Expression(row.Id, reflection);
+    var value = trace.Specialize(9, new Dictionary<string, Rational>(), []);
+    Console.WriteLine($"{trace.Terms.Single().Coefficient} at 9 gives {value.Value}");
+}
+// q at 9 gives 9
+// -q at 9 gives -9
+```
+
+`Terms` lists exact polynomial coefficients, ordered determinant
+arguments and fixed quadratic powers. The selector applies the
+quadratic sign of −1 for the chosen residue after collecting like
+terms. `ExpressionPage` uses a zero-based offset. The default
+`maximumTerms` of 100,000 bounds the full expansion and localization
+independently of page size.
+
+`Representative(characterId, classId, q, eigenvalues, exponents)`
+copies the class turns under their exact names and retains the
+integer exponents in input order. `Specialize(point)` returns the
+degree, cyclotomic value and ordered contributions. Both marked
+domains are checked even for zero traces. The characteristic must
+be at most 2⁵³−1 and each reduced cyclotomic conductor must fit
+`Int32`. The [package example](examples/OEvenValues/Program.cs)
+also pages an induced row and replays a marked pair in a new catalog.
 
 ### Even SO classes and determinant orientation
 
@@ -2251,11 +2302,11 @@ the algorithm's arbitrary-rank domain.
 | Even-dimensional PSO at odd q | [Proper adjoint classes, center-trivial characters and ordinary values](#even-dimensional-pso-ordinary-values) with ordered GSO lifts | Both Witt forms, n ≥ 2. Adjoint conjugacy includes both multiplier branches. |
 | Finite image of even SO at odd q | [SO/{±I} classes, parity-marked characters and ordinary values](#finite-image-of-even-so) with exact SO lift replay | Both Witt forms, n ≥ 2. Only scalar negation identifies SO classes. |
 | Even-dimensional PGO at odd q | [Scalar-quotient classes, center-trivial characters and ordinary values](#even-dimensional-pgo-ordinary-values) with exact term pages and immutable replay | Both Witt forms, n ≥ 2. The full rational quotient includes both multiplier branches and both relative determinant components. |
-| Even O in odd characteristic | [Class catalogs](#even-dimensional-o-class-catalogs) with rational marks and [character catalogs](#even-dimensional-o-character-catalogs) with ordered SO restrictions, exact counts and degrees | Both Witt forms, n ≥ 2 and both odd residues. Ordinary values remain open. |
+| Even O in odd characteristic | [Class catalogs](#even-dimensional-o-class-catalogs), [ordered SO restrictions](#even-dimensional-o-character-catalogs) and [ordinary values](#even-dimensional-o-ordinary-values) with term pages and exact marked replay | Both Witt forms, n ≥ 2, both determinant components and odd residues. Reversing classes retain both discriminants. |
 | Even SO in odd characteristic | [Rational class catalogs and oriented torus values](#even-so-classes-and-determinant-orientation), [ordinary dual symbols and Fourier/Jordan expansions](#even-so-dual-symbols-and-fourier-expansion), [ordinary marked values](#even-so-ordinary-values-on-marked-classes), both Witt forms | Dimension 2n ≥ 4 at odd q. [Common selector IDs and term pages](#even-so-family-selection-and-term-pages) retain intrinsic representatives and nonuniform terms, with exact specialization. Field residue 1 or 3 is explicit. |
 
-Ordinary values for even O and its finite projective image, ordinary SO selection
-in characteristic two, general tori, spin families and exceptional groups
+Ordinary values for the finite projective image of even O, ordinary SO
+selection in characteristic two, general tori, spin families and exceptional groups
 remain outside this ordinary-value coverage.
 The [unipotent tables](#tables-on-unipotent-classes)
 have separate coverage.
@@ -4075,7 +4126,7 @@ selector transport have separate source folders.
 | `Classes/Sp`, `Classes/GSp`, `Classes/PGSp`, `Classes/SOOdd`, `Classes/SOEven`, `Classes/OEven` | Supplied Jordan profiles, rational labels and group-specific torus facades |
 | `Classes/Tori` | Shared torus charts, signed-cycle matching and local Sp/type-A Green providers |
 | `Ordinary/Sp`, `Ordinary/GSp`, `Ordinary/SOOdd`, `Ordinary/SOEven` | Ordinary series, localized Fourier/Jordan terms and group-specific value APIs |
-| `Ordinary/OEven`, `Selection/OEven` | Full isometry characters, ordered SO restrictions and marked catalog selection |
+| `Ordinary/OEven`, `Selection/OEven` | Full isometry characters, ordered SO restrictions, reversing traces and exact marked replay |
 | `Ordinary` | Shared Jordan degrees, determinant collection, exact phase pairing and symbol Fourier machinery |
 | `Selection` | Family identity encoding, lazy streams, term windows and typed selector bindings |
 | `Specialization` | Immutable validated points and exact cyclotomic phase pairing |

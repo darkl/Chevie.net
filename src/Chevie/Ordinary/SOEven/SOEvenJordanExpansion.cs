@@ -72,21 +72,39 @@ internal static class SOEvenJordanExpansion
                 reverse: a.ReverseOrthogonalFrame ^ b.ReverseOrthogonalFrame);
         }
         if (first.IsDegenerate && second.IsDegenerate) yield break;
-        var secondFourier = constituent == 1 ? new SpSymbolFourier(second.Symbol.Lower, second.Symbol.Upper) : second.Fourier;
+        foreach (var term in OrderedColumns(first, second, constituent, outer: false, limit))
+        {
+            if (++count > limit) throw Budget();
+            yield return term;
+        }
+        static InvalidOperationException Budget() => new("The paired Fourier expansion exceeds maximumTerms.");
+    }
+
+    // OrthogonalPairedExpansion.ts. Simultaneous transposition gives the
+    // same weighted trace. On SO the torus projection already covers h=k=0.
+    // On the reversing component choose the representative with h+k positive.
+    internal static IEnumerable<SOEvenFourierTerm> OrderedColumns(SOEvenFixedCharacter? first,
+        SOEvenFixedCharacter? second, int? constituent, bool outer, int limit)
+    {
+        var firstFourier = first?.Fourier ?? new SpSymbolFourier([], []);
+        var secondFourier = constituent == 1 && second != null
+            ? new SpSymbolFourier(second.Symbol.Lower, second.Symbol.Upper) : second?.Fourier ?? new([], []);
         var weyl = new SignedCharacters();
-        foreach (var (x, h, a) in first.Fourier.Columns(limit))
+        foreach (var (x, h, a) in firstFourier.Columns(limit))
         foreach (var (y, k, b) in secondFourier.Columns(limit))
         {
-            if ((h + k) % 2 != 0 || h < 0 || h == 0 && k <= 0) continue;
+            if (outer)
+            {
+                if ((h + k) % 2 == 0 || h + k < 0) continue;
+            }
+            else if ((h + k) % 2 != 0 || h < 0 || h == 0 && k <= 0) continue;
             foreach (var (cx, wx) in SignedCharacterExpansion.Terms(weyl, x, h < 0))
             foreach (var (cy, wy) in SignedCharacterExpansion.Terms(weyl, y, k < 0))
             {
-                if (++count > limit) throw Budget();
                 yield return new(2 * a * b * wx * wy,
                     SOEvenExpansionCycle.From(cx, -2).Concat(SOEvenExpansionCycle.From(cy, -1)),
                     defects: [h + k, h - k]);
             }
         }
-        static InvalidOperationException Budget() => new("The paired Fourier expansion exceeds maximumTerms.");
     }
 }

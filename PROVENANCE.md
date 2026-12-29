@@ -5,6 +5,25 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Even-dimensional full isometry values in odd characteristic
+
+The O±(2n,q) ordinary value selector follows MIT
+[TsChevie 892791d](https://github.com/darkl/TsChevie/tree/892791ded7757462ca32fa365c5282be3c69c1a5/src/unipotent/class-functions).
+`selection/orthogonal/Values.ts` resolves the field residue after
+`irreducible/orthogonal-variants/FullOrthogonalExpression.ts` and
+`OrthogonalSimilitudeSource.ts` combine the ordered SO sources.
+The reversing component follows the marked Waldspurger extension
+in `irreducible/full-orthogonal/{OuterExpression,OddFieldTraces}.ts`
+and the ordered symbol expansion in
+`irreducible/orthogonal/OrthogonalPairedExpansion.ts`.
+GO at square multiplier shares the normalized odd-space trace
+and adds its own scalar and multiplier phases.
+
+`eng/oracles/o-even-values.mjs` records the public O selector's
+expressions, term windows and specializations. It also reads the
+individual signed coefficients and cyclotomic phases from the
+native isometry sum. All recorded values are test inputs.
+
 ## Even-dimensional full isometry characters in odd characteristic
 
 The O±(2n,q) character catalog follows MIT

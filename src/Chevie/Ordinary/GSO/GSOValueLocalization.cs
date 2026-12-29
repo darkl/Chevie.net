@@ -9,6 +9,21 @@ internal static class GSOValueLocalization
             t.MinusOne && residue == 3 ? -t.Coefficient : t.Coefficient, t.Arguments, t.Powers)).ToArray());
 
     internal sealed record Trace(LaurentPolynomial Coefficient, CharacterArgument[] Arguments, GSpCharacterPower[] Powers, bool MinusOne);
+
+    // Both determinant components use the same scalar transport once
+    // the normalized isometry trace has been computed in its own frame.
+    internal static Trace ScaleSquare(SOEvenCharacterTerm term, SOEvenCharacterFamily row,
+        IReadOnlyList<GSpTraceOrbit> primary, CharacterArgument root, LaurentPolynomial offset)
+    {
+        var arguments = term.Arguments.Select((a, i) => CharacterArguments.Product(
+            CharacterArguments.Multiply(a.Select(GSOArguments.FromPower)),
+            CharacterArguments.Power(root, row.Factors[i].Multiplicity))).Append(GSOArguments.Mu).ToArray();
+        var powers = term.QuadraticPowers.Select(p => new GSpCharacterPower(
+            new CharacterArgument.Eigenvalue(p.Orbit, primary.Single(o => o.Name == p.Orbit).FieldDegree), p.Exponent)).ToList();
+        if (!offset.IsZero) powers.Add(new(root, offset));
+        return new(term.Coefficient, arguments, powers.ToArray(), term.QuadraticMinusOne);
+    }
+
     internal static IReadOnlyList<Trace> Native(GSOCharacterFamily character, GSOJordanClass label, int budget)
     {
         var flags = new Dictionary<string, bool>(StringComparer.Ordinal);
@@ -34,13 +49,8 @@ internal static class GSOValueLocalization
                 foreach (var term in new SOEvenCharacterExpression(shape, row, budget).Terms)
                 {
                     if (++used > budget) throw new InvalidOperationException("The complete square GSO expression exceeds maximumTerms.");
-                    var arguments = term.Arguments.Select((a, i) => CharacterArguments.Product(
-                        CharacterArguments.Multiply(a.Select(GSOArguments.FromPower)),
-                        CharacterArguments.Power(root, row.Factors[i].Multiplicity))).Append(GSOArguments.Mu).ToArray();
-                    var powers = term.QuadraticPowers.Select(p => new GSpCharacterPower(
-                        new CharacterArgument.Eigenvalue(p.Orbit, label.Primary.Single(o => o.Name == p.Orbit).FieldDegree), p.Exponent)).ToList();
-                    if (!offset.IsZero) powers.Add(new(root, offset));
-                    Add(term.Coefficient, arguments, powers.ToArray(), term.QuadraticMinusOne);
+                    var scaled = ScaleSquare(term, row, label.Primary, root, offset);
+                    Add(scaled.Coefficient, scaled.Arguments, scaled.Powers, scaled.MinusOne);
                 }
         }
         void Nonsquare()

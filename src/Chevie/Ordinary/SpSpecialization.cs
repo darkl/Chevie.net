@@ -96,6 +96,11 @@ internal sealed class SpSpecialization
     internal Rational DeterminantPhase(IReadOnlyList<IReadOnlyList<SpDeterminantPower>> arguments) =>
         pairing.Pair(arguments, Phase);
 
+    internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) SumEvenOrthogonal(
+        LaurentPolynomial degree, IReadOnlyList<SOEvenCharacterTerm> terms) => Sum(degree, terms.Select(t => (
+            t.QuadraticMinusOne && q % 4 == 3 ? -t.Coefficient : t.Coefficient,
+            DeterminantPhase(t.Arguments) + QuadraticPhase(t.QuadraticPowers))));
+
     internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Sum(
         LaurentPolynomial degree, IEnumerable<(LaurentPolynomial Coefficient, Rational Phase)> terms) =>
         pairing.Sum(degree, terms, static (coefficient, theta) => new SpCharacterContribution(coefficient, theta));

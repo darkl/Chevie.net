@@ -11,6 +11,7 @@ public sealed class SOEvenCharacterFamily : ReciprocalFamily
     // and primaries, before the frame, constituent and Clifford suffixes.
     internal int PrimaryLabelLength { get; }
     private readonly Lazy<IReadOnlyList<SOEvenFourierTerm>> expansion;
+    private readonly int expansionLimit;
 
     /// <summary>Vector dimension of the ambient SO group.</summary>
     public int Dimension { get; }
@@ -59,8 +60,14 @@ public sealed class SOEvenCharacterFamily : ReciprocalFamily
         var leviRank = fixedRank + Factors.Sum(f => f.Sign == 1 ? f.Multiplicity : f.Multiplicity / 2);
         InductionSign = (dimension / 2 - (witt == -1 ? 1 : 0) - leviRank) % 2 == 0 ? 1 : -1;
         degree = new(ComputeDegree);
-        expansion = new(() => SOEvenJordanExpansion.Expand(this, maximumTerms));
+        expansionLimit = maximumTerms;
+        expansion = new(() => SOEvenJordanExpansion.Expand(this, expansionLimit));
     }
+
+    // An explicit budget may differ from the catalog default. A failed
+    // low-budget expansion must leave the default lazy expansion usable.
+    internal IReadOnlyList<SOEvenFourierTerm> ExpansionFor(int limit) =>
+        limit == expansionLimit ? Expansion : SOEvenJordanExpansion.Expand(this, limit);
 
     // Opposite frames are consecutive in the native SO stream and share
     // both fixed symbols and the same ordered reciprocal profile.

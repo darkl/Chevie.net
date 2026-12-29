@@ -1,6 +1,6 @@
 namespace Chevie;
 
-/// <summary>A localized even-SO coefficient with marked determinant and quadratic arguments.</summary>
+/// <summary>An even-dimensional SO or O coefficient with marked determinant and quadratic arguments.</summary>
 public sealed class SOEvenCharacterTerm
 {
     /// <summary>Exact polynomial in q before the optional quadratic sign of −1.</summary>

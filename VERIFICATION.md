@@ -222,6 +222,32 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Even-dimensional full isometry values
+
+Alpha.111 checks both determinant components of O±(2n,q) against
+TsChevie `892791ded7757462ca32fa365c5282be3c69c1a5`. The fixture
+covers all compressed pairs at rank two and selected pairs at ranks
+three and five, in both Witt forms and both odd residues.
+It compares 7,570 symbolic expressions, 23,030 ordered term windows
+and 11,173 exact specializations. The 17,947 individual contributions
+are checked by coefficient and cyclotomic phase. Rank five includes
+mixed proper classes and the rational labels of the partition
+(5,3,1) on either odd fixed space of a reversing class.
+
+Independent checks over F₃ realize every signed reciprocal orbit
+in dimension four. Class-size weighted row products give the
+orthogonality relations for all 25 split and 22 nonsplit characters.
+Over F₃ and F₉ the reflection checks use the fixed conic of singular
+lines, the determinant twist and the spinor norm of the reflecting
+line. The split tests also cover both very-even frames and the
+signed permutations of two free pairs. These regression ranges
+are separate from the rank domain n ≥ 2.
+
+Regenerate from the built revision with
+`node eng/oracles/o-even-values.mjs "$TSCHEVIE"`. The focused test
+filter is `FullyQualifiedName~Chevie.Tests.OEvenValue`. The package
+compatibility baseline is alpha.110.
+
 ## Even-dimensional full isometry characters
 
 Alpha.110 compares `OrdinaryCharacterSelector.OEven` with TsChevie

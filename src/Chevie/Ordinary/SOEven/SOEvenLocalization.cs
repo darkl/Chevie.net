@@ -4,13 +4,15 @@ namespace Chevie;
 internal static class SOEvenLocalization
 {
     internal static IReadOnlyList<SOEvenCharacterTerm> Compute(SOEvenJordanClass label,
-        SOEvenCharacterFamily row, int maximumTerms)
+        SOEvenCharacterFamily row, int maximumTerms) => Collect(label, row, maximumTerms).EvenTerms();
+
+    internal static OrthogonalCharacterSums Collect(SOEvenJordanClass label, SOEvenCharacterFamily row, int maximumTerms)
     {
         var green = new OrthogonalGreen();
         var linear = new SpTorusGreen();
         var degrees = label.Primary.ToDictionary(p => p.Orbit, p => p.Block.Degree);
         var sums = new OrthogonalCharacterSums(maximumTerms);
-        var expansion = row.Expansion;
+        var expansion = row.ExpansionFor(maximumTerms);
         if (expansion.Count > maximumTerms)
             throw new InvalidOperationException("The Fourier/Jordan expansion exceeds maximumTerms.");
         var count = 0;
@@ -45,7 +47,7 @@ internal static class SOEvenLocalization
                 sums.Add(key, column.Coefficient * match.Coefficient * sign, arguments, powers, minusOne);
             }
         }
-        return sums.Finish(t => new SOEvenCharacterTerm(t.Coefficient, t.Arguments, t.Powers, t.MinusOne));
+        return sums;
     }
 
     private static IReadOnlyList<SpDeligneLusztigTerm> Traces(SOEvenJordanClass label, SOEvenFourierTerm column,

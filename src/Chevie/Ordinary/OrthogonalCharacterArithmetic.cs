@@ -50,19 +50,45 @@ internal static class OrthogonalCharacterArithmetic
 // Preserve encounter order even when later additions cancel a marked tuple.
 internal sealed class OrthogonalCharacterSums(int limit)
 {
-    internal sealed record Entry(LaurentPolynomial Coefficient, SpDeterminantPower[][] Arguments,
+    internal readonly record struct Entry(LaurentPolynomial Coefficient, SpDeterminantPower[][] Arguments,
         SpQuadraticPower[] Powers, bool MinusOne);
+    private int sourceTerms;
     private readonly Dictionary<string, Entry> sums = new(StringComparer.Ordinal);
 
     internal void Add(string argumentKey, LaurentPolynomial coefficient, SpDeterminantPower[][] arguments,
         SpQuadraticPower[] powers, bool minusOne)
     {
         var key = argumentKey + "|" + minusOne + "|" + string.Join(",", powers.Select(p => p.Orbit));
-        if (sums.TryGetValue(key, out var prior)) coefficient += prior.Coefficient;
+        Add(key, new(coefficient, arguments, powers, minusOne));
+    }
+
+    // Collect each SO restriction first. Cancelled tuples in the first
+    // frame must not reserve positions in the full isometry sum.
+    internal void AddSource(OrthogonalCharacterSums source)
+    {
+        foreach (var (key, term) in source.sums)
+        {
+            if (term.Coefficient.IsZero) continue;
+            if (++sourceTerms > limit)
+                throw new InvalidOperationException("The combined orthogonal expression exceeds maximumTerms.");
+            Add(key, term);
+        }
+    }
+
+    private void Add(string key, Entry term)
+    {
+        if (sums.TryGetValue(key, out var prior))
+            term = term with { Coefficient = prior.Coefficient + term.Coefficient };
         else if (sums.Count >= limit)
             throw new InvalidOperationException("The number of marked argument tuples exceeds maximumTerms.");
-        sums[key] = new(coefficient, arguments, powers, minusOne);
+        sums[key] = term;
     }
+
+    // The sign of −1 distinguishes tuples during collection, even when
+    // the eventual field residue gives both tuples the same sign.
+    internal IReadOnlyList<SOEvenCharacterTerm> EvenTerms(int? residue = null) => Finish(t =>
+        new SOEvenCharacterTerm(residue == 3 && t.MinusOne ? -t.Coefficient : t.Coefficient,
+            t.Arguments, t.Powers, residue == null && t.MinusOne));
 
     internal IReadOnlyList<T> Finish<T>(Func<Entry, T> create) =>
         Array.AsReadOnly(sums.Values.Where(t => !t.Coefficient.IsZero).Select(create).ToArray());
