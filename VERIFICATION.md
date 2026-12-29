@@ -222,6 +222,26 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Spin vector character values
+
+Alpha.119 compares 54 ordered selections with
+[TsChevie f8c346a](https://github.com/darkl/TsChevie/commit/f8c346a041444ea5b225691394159fd2fdf32876).
+The checks cover dimensions three through eight, both Witt forms,
+all four odd residues modulo eight, both finite half-spin images
+and 174 terms before and after substitution. For 53 marked points the
+fixture includes both the polynomial with cyclotomic coefficients
+and its value. The remaining class family is empty at the chosen q.
+Run `node eng/oracles/spin-vector-values.mjs /path/to/TsChevie` after
+building the pinned source to regenerate `spin-vector-values.json`.
+
+Independent checks use the permutation actions of A₅ and A₆, the
+two rulings of a split four-dimensional quadric and an elliptic torus
+in Spin₃(9). Other cases check the degree at q = 3⁴², both connected
+labels above a very-even negative block, ordered disconnected
+constituents, source rejection, canonical starts and replay across
+finite images. The package example uses the elliptic sum at q = 9.
+The API baseline is alpha.118.
+
 ## Spin character spectra and central descent
 
 Alpha.118 checks seven ordered pages with 43 symbolic entries and

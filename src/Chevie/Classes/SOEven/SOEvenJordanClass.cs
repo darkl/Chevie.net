@@ -60,6 +60,11 @@ public sealed class SOEvenJordanClass
     /// <exception cref="ArgumentException">The dimensions, Witt signs or orientation are inconsistent.</exception>
     public SOEvenJordanClass(int dimension, int wittSign, SpPrimary[] primary,
         SOEvenBlock? positive = null, SOEvenBlock? negative = null, SOOrientation? orientation = null)
+        : this(dimension, wittSign, primary, positive, negative, orientation, preserveOrder: false) { }
+
+    // Spin restrictions retain the supplied order of the signed cycles.
+    internal SOEvenJordanClass(int dimension, int wittSign, SpPrimary[] primary,
+        SOEvenBlock? positive, SOEvenBlock? negative, SOOrientation? orientation, bool preserveOrder)
     {
         ValidateGroup(dimension, wittSign);
         ArgumentNullException.ThrowIfNull(primary);
@@ -74,9 +79,10 @@ public sealed class SOEvenJordanClass
         if (WittSignOf(primary, positive, negative) != wittSign) throw new ArgumentException("The local Witt signs must multiply to the ambient form.");
         Dimension = dimension;
         WittSign = wittSign;
-        var sorted = primary.Order(Comparer<SpPrimary>.Create(SpPrimary.Compare)).ToArray();
-        Primary = Array.AsReadOnly(sorted.Select((p, i) => (OrdinaryCharacterSelector.Name('x', i), p)).ToArray());
-        profile = new(() => new ReciprocalProfile(sorted, 'x'));
+        var blocks = preserveOrder ? primary.ToArray() :
+            primary.Order(Comparer<SpPrimary>.Create(SpPrimary.Compare)).ToArray();
+        Primary = Array.AsReadOnly(blocks.Select((p, i) => (OrdinaryCharacterSelector.Name('x', i), p)).ToArray());
+        profile = new(() => new ReciprocalProfile(blocks, 'x'));
         if (positive == null && negative == null)
         {
             if (orientation is not (SOOrientation.Even or SOOrientation.Odd))
@@ -104,11 +110,11 @@ public sealed class SOEvenJordanClass
         Negative = negative?.At(second);
         ComponentGroupOrder = positive != null && negative != null ? 2 : 1;
         ComponentStabilizerOrder = ComponentGroupOrder == 2 && labels.Count == 1 ? 2 : 1;
-        IsSemisimple = (positive?.Choice.Identity ?? true) && (negative?.Choice.Identity ?? true) && sorted.All(p => p.Partition[0] == 1);
-        Name = ProfileKey(sorted, Positive, Negative, Orientation);
-        OrthogonalName = ProfileKey(sorted, positive?.At(0), negative?.At(0), null);
-        connected = new(() => Order(sorted, semisimple: true));
-        centralizer = new(() => ComponentStabilizerOrder * Order(sorted, semisimple: false));
+        IsSemisimple = (positive?.Choice.Identity ?? true) && (negative?.Choice.Identity ?? true) && blocks.All(p => p.Partition[0] == 1);
+        Name = ProfileKey(blocks, Positive, Negative, Orientation);
+        OrthogonalName = ProfileKey(blocks, positive?.At(0), negative?.At(0), null);
+        connected = new(() => Order(blocks, semisimple: true));
+        centralizer = new(() => ComponentStabilizerOrder * Order(blocks, semisimple: false));
         size = new(() => OrthogonalBlockChoice.FactorOrder(dimension / 2, wittSign).DivideExact(CentralizerOrder));
 
         LaurentPolynomial Order(SpPrimary[] parts, bool semisimple) =>

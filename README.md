@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.118 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.119 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -603,8 +603,54 @@ their ordered pair number and spinor sign. Input names start at k1,
 while paired block names start at k0. On an unequal
 nonsquare type D return, `Specialize` leaves the diagonal action
 unmarked unless given a comparison bit. The ordinary selector uses
-`OrderedCocycle` for this comparison. Values on general conjugacy
-classes and the extra rational half-spin coset are outside this catalog.
+`OrderedCocycle` for this comparison.
+
+### Spin vector character values
+
+[This example](examples/SpinVectorValues/Program.cs) evaluates an
+elliptic row of Spin₃(9). The class start 2 selects an element of
+order five in the torus of order ten. The two terms give the negative
+sum of a fifth root of unity and its inverse.
+
+```csharp
+using Chevie;
+
+var spin = OrdinaryCharacterSelector.Spin(3, qMod8: 1);
+var row = spin.Page(3, 1).Items.Single();             // U1[1|]
+var column = spin.Classes.Page(6, 1).Items.Single();  // U1[1|], positive lift
+var e = spin.Expression(row.Id, column.Id);
+var point = e.Representative(9, character: [1], classCoordinates: [2]);
+var value = spin.Specialize(point);
+var z = Cyclotomic.RootOfUnity(5);
+Console.WriteLine($"{value.Degree} {e.Terms.Count}"); // 8 2
+Console.WriteLine(value.Value == -(z + z.Pow(4)));   // True
+```
+
+Use `row.Sources[0].Kind == SpinCharacterKind.Vector` to select
+individual restrictions from SO. This works for Spin, Ω, PΩ and the
+two finite half-spin images in the catalog. Each image uses its own
+IDs and canonical starts. A positive covering sign alone also occurs
+in paired packets. Values for paired and faithful rows and the extra
+coset of rational half-spin points remain outside this evaluator.
+
+`SourceTerms` retains the SO determinant products and quadratic signs.
+`Terms` substitutes the affine character weights in the same order.
+A power with a coordinate uses the corresponding zero-based row
+start. A power without a coordinate is fixed. The class starts refer
+to the reference projection even when the chosen lift projects to
+its negative. The letter i has turn 1/4.
+
+The proper orientation fixes the even-dimensional SO labels. In odd
+dimension, `MinusOneChoices` lists the connected labels of the negative
+space. The default is the first label. Supply `minusOneLabel` to keep
+the other very-even choice on replay. Both choices give the same
+SO trace in this case.
+
+`ExpressionPage` reads consecutive terms using `Terms.NextOffset`.
+The default expansion budget of 100,000 applies to the complete SO
+calculation. `Specialize` checks both tuples even for an empty sum.
+`Polynomial` retains formal q after resolving the phases, and `Value`
+evaluates q as well. Each reduced cyclotomic conductor must fit Int32.
 
 ### GSp fixed-multiplier Jordan catalogs
 
@@ -2615,7 +2661,7 @@ the algorithm's arbitrary-rank domain.
 | PSp in odd characteristic | [Finite-image catalogs and exact ordinary values](#finite-image-psp-ordinary-values), center-trivial individual Sp rows, decorated scalar strata and ordered term pages | Arbitrary rank n ≥ 1; order \|Sp\|/2. Individual Sp rational marks and ordered symbols remain distinct from PGSp fusion. |
 | O and finite projective images in odd dimension at odd q | [Signed families, exact values, term pages and descent](#odd-dimensional-o-and-its-finite-images) | Arbitrary rank n ≥ 1. Both images use the determinant-one lift with separate group IDs. |
 | GO/GSO in odd dimension at odd q | [Scalar class/character catalogs and ordinary values](#odd-dimensional-go-and-gso), native replay IDs and exact ordered term pages | Arbitrary SO rank n ≥ 1; explicit odd residue. Inputs use h and the actual scalar c in g=c h. Marked evaluation requires characteristic ≤ 2⁵³−1. |
-| Spin and GSpin, odd q | [Free orbit profiles](#spin-and-gspin-orbit-profiles), [signed vector projections and lift fibers](#spin-vector-projections-and-lift-fibers), [Spin central fusion and finite image classes](#spin-center-and-finite-images), [Spin character spectra and descent](#spin-character-spectra-and-central-descent) | Odd q, dimension ≥ 3. Character catalogs cover Spin, Ω, PΩ and the finite half-spin images. General class values and full rational half-spin groups remain separate. |
+| Spin and GSpin, odd q | [Free orbit profiles](#spin-and-gspin-orbit-profiles), [signed vector projections and lift fibers](#spin-vector-projections-and-lift-fibers), [Spin central fusion and finite image classes](#spin-center-and-finite-images), [Spin character spectra and descent](#spin-character-spectra-and-central-descent), [vector character values](#spin-vector-character-values) | Odd q, dimension ≥ 3. Spin, Ω, PΩ and finite half-spin images have character catalogs and vector-source values. Paired and faithful values and full rational half-spin cosets remain separate. |
 | SO(2n + 1) in odd characteristic | [Reciprocal family pages](#reciprocal-orbit-catalogs), exact counts and centralizers, [ordinary marked values](#odd-so-character-values) including both nonuniform dual factors and spinor twists | Arbitrary supplied Jordan profiles and field sizes, with characteristic ≤ 2⁵³ − 1. Exact fixtures cover ranks one through four, six and eight. |
 | Even-dimensional GSO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-gso-fixed-multiplier-classes) and [ordinary character catalogs](#even-dimensional-gso-character-catalogs), [ordinary values](#even-dimensional-gso-ordinary-values), exact term pages and marked pair replay | Both Witt forms, n ≥ 2 and an explicit odd residue. Square/nonsquare branches, proper labels, Clifford lifts and nonuniform returns are retained. Characteristic ≤ 2⁵³−1; reduced cyclotomic conductor ≤ Int32. |
 | Even-dimensional GO at odd q | [Fixed-multiplier class catalogs](#even-dimensional-go-fixed-multiplier-classes), full component marks, exact counts, centralizers, class sizes and native replay | Both Witt forms, n ≥ 1 and an explicit odd residue. Counts are per one fixed multiplier. Proper/improper classes and even/odd quadratic returns are distinct. |

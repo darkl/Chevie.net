@@ -27,16 +27,24 @@ public sealed class SOOddSelfDualBlock
     /// <param name="wittSign">Required only at −1, where +1 means split and −1 means nonsplit.</param>
     /// <exception cref="ArgumentException">The label, rank, root or form is incompatible.</exception>
     public SOOddSelfDualBlock(int root, int rank, string unipotentLabel, int? wittSign = null)
+        : this(root, Select(root, rank, unipotentLabel, wittSign)) { }
+
+    internal SOOddSelfDualBlock(int root, OrthogonalBlockChoice choice)
+    {
+        Choice = choice;
+        Root = root;
+        Partition = Array.AsReadOnly(Choice.Partition);
+    }
+
+    private static OrthogonalBlockChoice Select(int root, int rank, string unipotentLabel, int? wittSign)
     {
         ArgumentNullException.ThrowIfNull(unipotentLabel);
         if (root is not (1 or -1) || rank < (root == 1 ? 0 : 1) ||
             (root == 1 ? wittSign != null : wittSign is not (1 or -1)))
             throw new ArgumentException("Specify an odd positive space or a positive-rank even negative space with its Witt sign.");
-        Choice = OrthogonalBlockChoice.Enumerate(rank, wittSign)
+        return OrthogonalBlockChoice.Enumerate(rank, wittSign)
             .FirstOrDefault(c => c.Labels.Contains(unipotentLabel))
             ?? throw new ArgumentException("Unknown rational label in the specified fixed space.", nameof(unipotentLabel));
-        Root = root;
-        Partition = Array.AsReadOnly(Choice.Partition);
     }
 }
 
@@ -71,6 +79,11 @@ public sealed class SOOddJordanClass
     /// <exception cref="ArgumentException">The fixed roots or total dimension are incompatible.</exception>
     public SOOddJordanClass(int dimension, SpPrimary[] primary, SOOddSelfDualBlock positive,
         SOOddSelfDualBlock? negative = null)
+        : this(dimension, primary, positive, negative, preserveOrder: false) { }
+
+    // Spin restrictions retain the supplied order of the signed cycles.
+    internal SOOddJordanClass(int dimension, SpPrimary[] primary, SOOddSelfDualBlock positive,
+        SOOddSelfDualBlock? negative, bool preserveOrder)
     {
         ArgumentNullException.ThrowIfNull(primary);
         ArgumentNullException.ThrowIfNull(positive);
@@ -87,13 +100,14 @@ public sealed class SOOddJordanClass
         Dimension = dimension;
         Positive = positive;
         Negative = negative;
-        var sorted = primary.Order(Comparer<SpPrimary>.Create(SpPrimary.Compare)).ToArray();
-        Primary = Array.AsReadOnly(sorted.Select((p, i) => (OrdinaryCharacterSelector.Name('x', i), p)).ToArray());
+        var blocks = preserveOrder ? primary.ToArray() :
+            primary.Order(Comparer<SpPrimary>.Create(SpPrimary.Compare)).ToArray();
+        Primary = Array.AsReadOnly(blocks.Select((p, i) => (OrdinaryCharacterSelector.Name('x', i), p)).ToArray());
         var discriminant = negative?.WittSign ?? 1;
-        foreach (var p in sorted)
+        foreach (var p in blocks)
             if (p.Sign == -1 && p.Multiplicity % 2 != 0) discriminant *= -1;
         PositiveDiscriminantSign = discriminant;
-        supply = new(sorted);
-        centralizer = new(() => OrthogonalBlockChoice.JordanCentralizer(positive.Choice, negative?.Choice, sorted));
+        supply = new(blocks);
+        centralizer = new(() => OrthogonalBlockChoice.JordanCentralizer(positive.Choice, negative?.Choice, blocks));
     }
 }

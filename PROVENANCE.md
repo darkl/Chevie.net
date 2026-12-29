@@ -5,6 +5,19 @@ The arithmetic and Coxeter foundations were written from mathematical
 definitions. The classical group implementations and test data
 use the following additional sources.
 
+## Spin vector restrictions at odd q
+
+The vector restriction and phase conventions follow MIT
+[TsChevie f8c346a](https://github.com/darkl/TsChevie/tree/f8c346a041444ea5b225691394159fd2fdf32876/src/unipotent/class-functions).
+In `irreducible`, `ordinary-return/ReturnPoint.ts` and
+`spin-packets/PacketShape.ts` give the connected Cayley columns.
+`spin-catalog/rows/ImageValues.ts` and `assembly/VectorSpinCharacter.ts`
+give the SO restrictions. The affine substitution uses
+`spin-exchange/ExchangeOrdinary.ts`, `spin-expressions/SpinPhases.ts`,
+`spin-packets/PacketTerms.ts` and `selection/spin/Phases.ts`.
+`eng/oracles/spin-vector-values.mjs` records the source contributions
+and the public selector results at the same ordered marks.
+
 ## Spin character spectra and descent at odd q
 
 The ordered spectra, affine exponent charts and descent tests follow MIT

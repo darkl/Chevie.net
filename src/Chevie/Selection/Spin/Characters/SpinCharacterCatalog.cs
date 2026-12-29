@@ -6,7 +6,7 @@ namespace Chevie;
 /// <remarks>Use <see cref="Families"/> for selector order and exact counts after descent.
 /// <see cref="Rows"/> instead follows the spectrum, canonical tuple and packet member order.
 /// Half-spin targets describe images of rational Spin points before adjoining diagonal cosets.</remarks>
-public sealed class SpinCharacterCatalog
+public sealed partial class SpinCharacterCatalog
 {
     private readonly FamilyStream<SpinSpectrum> spectra;
     private readonly FamilyStream<SpinCharacterFamily> families;

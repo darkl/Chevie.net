@@ -51,11 +51,17 @@ public sealed class SpinProjectionFamily
         return Resolve(starts, out _);
     }
 
-    internal SpinVectorRepresentative Resolve(SpinOrbitRepresentative starts, out Dictionary<string, Rational> values)
+    internal Dictionary<string, Rational> Eigenvalues(SpinOrbitRepresentative starts)
     {
         var phases = Orbits.Coordinates.Select((c, i) => (c.Name, Phase: starts.Phases[i]))
             .ToDictionary(p => p.Name, p => p.Phase);
         if (HasOrderFour) phases["i"] = new Rational(1, 4);
+        return phases;
+    }
+
+    internal SpinVectorRepresentative Resolve(SpinOrbitRepresentative starts, out Dictionary<string, Rational> values)
+    {
+        var phases = Eigenvalues(starts);
         var free = FreeParameters.Select(p => p.Negated ? phases[p.Name] + new Rational(1, 2) : phases[p.Name]);
         values = phases;
         return new(Projection, starts.FieldSize, free.ToArray(), starts);
