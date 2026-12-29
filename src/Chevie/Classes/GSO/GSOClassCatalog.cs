@@ -3,15 +3,15 @@ using System.Numerics;
 namespace Chevie;
 
 /// <summary>Lazy fixed-multiplier GSO±(2n,q) rational Jordan catalogs in odd characteristic.</summary>
-/// <remarks>Both Witt forms use one marked square root c of μ. Counts are per one multiplier.
-/// Native family multiplicities additionally sum over the (q−1)/2 multipliers in their square class.
+/// <remarks>Both Witt forms use one marked square root c of μ. <see cref="ClassCount"/> counts
+/// classes for one multiplier. <see cref="GSOClassFamily.Multiplicity"/> includes all (q−1)/2
+/// multipliers in the selected square class.
 /// Class IDs retain the common GSO selector's full native ordering, including after branch or scope filtering.</remarks>
 public sealed class GSOClassCatalog
 {
-    private readonly FamilyStream<GSOClassFamily> all, selected;
+    private readonly OrthogonalClassView<GSOClassFamily> view;
     private readonly GSOProfiles profiles;
-    private readonly string prefix;
-    private readonly Lazy<LaurentPolynomial> count, order;
+    private readonly Lazy<LaurentPolynomial> order;
     /// <summary>Even defining dimension, at least four.</summary>
     public int Dimension { get; }
     /// <summary>+1 for split and −1 for nonsplit.</summary>
@@ -25,9 +25,9 @@ public sealed class GSOClassCatalog
     /// <summary>Order (q−1)|SO±(2n,q)| of the full proper similitude group.</summary>
     public LaurentPolynomial GroupOrder => order.Value;
     /// <summary>Reiterable native class families in this multiplier branch and scope.</summary>
-    public IEnumerable<GSOClassFamily> ClassTypes => selected.Replay();
+    public IEnumerable<GSOClassFamily> ClassTypes => view.Families;
     /// <summary>Total class-count polynomial per one fixed multiplier, with the residue already selected.</summary>
-    public LaurentPolynomial ClassCountFormula => count.Value;
+    public LaurentPolynomial ClassCountFormula => view.CountFormula;
 
     /// <summary>Opens an odd-field catalog without choosing eigenvalues or enumerating classes.</summary>
     /// <param name="dimension">Even vector dimension at least four.</param><param name="wittSign">+1 split or −1 nonsplit.</param>
@@ -45,24 +45,17 @@ public sealed class GSOClassCatalog
         order = new(() => (LaurentPolynomial.Variable - 1) * OrthogonalBlockChoice.FactorOrder(dimension / 2, wittSign));
         profiles = new(dimension / 2, wittSign);
         var identity = FamilyIdentity.OddOrthogonal("GSO", dimension, wittSign, qMod4);
-        prefix = identity.Prefix("class");
-        all = new(Enumerate(identity));
-        selected = new(all.Replay().Where(f => Contains(f.Class)));
-        count = new(() => ClassTypes.Aggregate(LaurentPolynomial.Zero, (sum, f) => sum + f.Class.ClassMultiplicity));
+        view = new(identity, QMod4, new(Enumerate(identity)), static f => f.Id,
+            static f => f.Class.Domain.FixedMultiplier, f => Contains(f.Class));
     }
 
     /// <summary>Pages native families without constructing group elements or character values.</summary>
     /// <param name="offset">Nonnegative offset in this filtered stream.</param><param name="limit">Positive page size.</param>
-    public OrdinaryPage<GSOClassFamily> Classes(int offset = 0, int limit = 32) => selected.Page(offset, limit, static c => c);
+    public OrdinaryPage<GSOClassFamily> Classes(int offset = 0, int limit = 32) => view.Page(offset, limit);
 
     /// <summary>Replays a native GSO class ID and checks this branch and semisimple scope.</summary>
     /// <param name="id">Exact ID from a compatible GSO dimension, form and odd residue.</param>
-    public GSOClassFamily Class(string id)
-    {
-        var family = all.Lookup(id, prefix, static c => c.Id);
-        if (!Contains(family.Class)) throw new ArgumentException("The class lies outside this multiplier branch or scope.", nameof(id));
-        return family;
-    }
+    public GSOClassFamily Class(string id) => view.Lookup(id);
 
     /// <summary>Normalizes a supplied SO isometry profile for a square-multiplier class g=c h.</summary>
     /// <param name="orthogonal">An intrinsically marked SO class in this dimension and Witt form.</param>
@@ -104,30 +97,19 @@ public sealed class GSOClassCatalog
 
     /// <summary>Streams nonempty families and exact counts per one fixed multiplier.</summary>
     /// <param name="fieldSize">Arbitrary-precision odd prime power on QMod4.</param>
-    public IEnumerable<(GSOClassFamily Family, BigInteger ClassMultiplicity)> Specialize(BigInteger fieldSize)
-    {
-        ValidateField(fieldSize);
-        return Visit();
-        IEnumerable<(GSOClassFamily, BigInteger)> Visit()
-        {
-            foreach (var family in ClassTypes)
-            {
-                var n = family.Class.Multiplicity(fieldSize);
-                if (n > 0) yield return (family, n);
-            }
-        }
-    }
+    public IEnumerable<(GSOClassFamily Family, BigInteger ClassMultiplicity)> Specialize(BigInteger fieldSize) =>
+        view.Specialize(fieldSize);
 
     /// <summary>Counts classes at one fixed multiplier, retaining small-field existence conditions.</summary>
     /// <param name="fieldSize">Compatible odd prime power, with no machine-size restriction on q.</param>
-    public BigInteger ClassCount(BigInteger fieldSize) => Specialize(fieldSize).Aggregate(BigInteger.Zero, (sum, c) => sum + c.ClassMultiplicity);
+    public BigInteger ClassCount(BigInteger fieldSize) => view.Count(fieldSize);
 
     /// <summary>Counts the same families over every multiplier in their square class.</summary>
     /// <param name="fieldSize">Compatible odd prime power.</param>
     public BigInteger MultiplierBranchClassCount(BigInteger fieldSize) => ClassCount(fieldSize) * (fieldSize - 1) / 2;
 
     internal void ValidateField(BigInteger fieldSize) => SelectorFields.OddResidue(fieldSize, QMod4);
-    internal IEnumerable<GSOClassFamily> AllFamilies() => all.Replay();
+    internal FamilyStream<GSOClassFamily> AllFamilies => view.All;
     private bool Contains(GSOJordanClass c) => c.Catalog.MultiplierSquareClass == MultiplierSquareClass && (!SemisimpleOnly || c.IsSemisimple);
     private GSOJordanClass Checked(GSOJordanClass c)
     {
@@ -140,9 +122,8 @@ public sealed class GSOClassCatalog
         var index = 0;
         GSOClassCatalog? otherBranch = null;
         foreach (var p in profiles.Enumerate())
-            foreach (var order in new[] { 1, 2 })
+            for (var order = 1; order <= (p.SelfDualFixed ? 2 : 1); order++)
             {
-                if (order == 2 && !p.SelfDualFixed) continue;
                 // Both branches share one native ID sequence. Each class owns its actual branch domain.
                 var domain = p.Branch == MultiplierSquareClass ? this :
                     otherBranch ??= new GSOClassCatalog(Dimension, WittSign, p.Branch, QMod4);

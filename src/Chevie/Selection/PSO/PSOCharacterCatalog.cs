@@ -95,8 +95,8 @@ public sealed partial class PSOCharacterCatalog
     {
         SelectorFields.OddResidue(fieldSize, QMod4);
         var row = Character(characterId);
-        var (digits, omega) = row.Descent.LiftDigits(fieldSize, exponents);
-        cover.ValidateParameters(row.Lift.Id, fieldSize, [.. digits, omega]);
-        return omega;
+        var (_, full) = row.Descent.LiftDigits(fieldSize, exponents);
+        cover.ValidateParameters(row.Lift.Id, fieldSize, full);
+        return full[^1];
     }
 }

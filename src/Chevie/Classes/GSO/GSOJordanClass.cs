@@ -22,12 +22,13 @@ public sealed class GSORationalMark
 /// The marked rational root c is retained even if neither root is an eigenvalue.</remarks>
 public sealed class GSOJordanClass
 {
-    private readonly ReciprocalSupply supply;
-    private readonly Lazy<LaurentPolynomial> centralizer, size, multiplicity;
+    internal OrthogonalSimilitudeDomain Domain { get; }
+    internal OrthogonalLiftKey Key => new(TypeName, Catalog.Dimension, Catalog.WittSign, Catalog.QMod4, Catalog.MultiplierSquareClass);
+    private readonly Lazy<LaurentPolynomial> centralizer, size;
     /// <summary>Fixed-multiplier domain and native residue convention.</summary>
     public GSOClassCatalog Catalog { get; }
     /// <summary>Free primaries in native order, with the multiplier appropriate to their chart.</summary>
-    public IReadOnlyList<GSpTraceOrbit> Primary { get; }
+    public IReadOnlyList<GSpTraceOrbit> Primary => Domain.Primary;
     /// <summary>Canonical connected positive-root label in the selected proper frame.</summary>
     public SOEvenBlock? Positive { get; }
     /// <summary>Canonical connected negative-root label in the selected proper frame.</summary>
@@ -37,7 +38,7 @@ public sealed class GSOJordanClass
     /// <summary>Unique, even or odd determinant orientation, retaining split proper classes.</summary>
     public SOOrientation Orientation { get; }
     /// <summary>Canonical full-GO profile key from the native source, before choosing the GSO orientation.</summary>
-    public string SourceName { get; }
+    public string SourceName => Domain.SourceName;
     /// <summary>Canonical profile key with the selected proper orientation in this dimension and form.</summary>
     public string TypeName { get; }
     /// <summary>One or two isometry-orbit tuples joined by the common diagonal similitude action.</summary>
@@ -45,19 +46,19 @@ public sealed class GSOJordanClass
     /// <summary>Equivalent connected tuples in this proper frame, in native order.</summary>
     public IReadOnlyList<IReadOnlyList<string>> Representatives { get; }
     /// <summary>Whether swapping both roots preserves their joint rational-mark orbit.</summary>
-    public bool SelfDualFixed { get; }
+    public bool SelfDualFixed => Domain.SelfDualFixed;
     /// <summary>Scalar stabilizer order in GSO. Negation can exchange two proper orientations.</summary>
     public int ScalarOrder { get; }
     /// <summary>Scalar stabilizer order in full GO, used by the native decorated-trace stratum.</summary>
-    public int FullScalarOrder { get; }
+    public int FullScalarOrder => Domain.FullScalarOrder;
     /// <summary>Whether every local unipotent factor is the identity.</summary>
-    public bool IsSemisimple { get; }
+    public bool IsSemisimple => Domain.IsSemisimple;
     /// <summary>Case-sensitive eigenvalue input names: mu, c, then x1, x2, … with their containing field degrees.</summary>
-    public IReadOnlyList<(string Name, long FieldDegree)> Inputs { get; }
+    public IReadOnlyList<(string Name, long FieldDegree)> Inputs => Domain.Inputs;
     /// <summary>Required and available distinct trace orbits in each signed degree.</summary>
-    public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> OrbitCapacities => supply.Capacities;
+    public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> OrbitCapacities => Domain.Capacities;
     /// <summary>Exact family multiplicity per one fixed multiplier, on the catalog's odd residue.</summary>
-    public LaurentPolynomial ClassMultiplicity => multiplicity.Value;
+    public LaurentPolynomial ClassMultiplicity => Domain.FixedMultiplier.Formula;
     /// <summary>Full rational centralizer order in GSO, including its multiplier image.</summary>
     public LaurentPolynomial CentralizerOrder => centralizer.Value;
     /// <summary>Exact size polynomial of one rational GSO conjugacy class.</summary>
@@ -70,8 +71,7 @@ public sealed class GSOJordanClass
         if (!Enum.IsDefined(orientation) || (profile.FirstOrientation == SOOrientation.Unique) != (orientation == SOOrientation.Unique))
             throw new ArgumentException("The proper orientation must agree with the occupied fixed partitions.", nameof(orientation));
         Orientation = orientation;
-        FullScalarOrder = scalarOrder;
-        SelfDualFixed = profile.SelfDualFixed;
+        Domain = new(profile.Full, scalarOrder, catalog.QMod4);
         RationalMarks = profile.Marks;
         var first = profile.Marks[0];
         var positive = first.Positive; var negative = first.Negative;
@@ -82,21 +82,11 @@ public sealed class GSOJordanClass
         }
         Positive = positive; Negative = negative; Exchanged = first.Exchanged;
         var branch = catalog.MultiplierSquareClass;
-        var primaryMultiplier = branch == MultiplierSquareClass.Square ? GSpMultiplier.One : new GSpMultiplier("mu");
-        Primary = Array.AsReadOnly(profile.Primary.Select((p, i) =>
-            new GSpTraceOrbit(p, OrdinaryCharacterSelector.Name('x', i), primaryMultiplier)).ToArray());
-        Inputs = Array.AsReadOnly(new[] { ("mu", 1L), ("c", branch == MultiplierSquareClass.Square ? 1L : 2L) }
-            .Concat(Primary.Select(p => (p.Name, p.FieldDegree))).ToArray());
         Representatives = branch == MultiplierSquareClass.Nonsquare && first.Exchanged == null ?
             Array.Empty<IReadOnlyList<string>>() : Array.AsReadOnly(profile.Marks.SelectMany(m => Tuples(m, orientation)).ToArray());
         ScalarOrder = OrthogonalScalarAction.ProperOrder(orientation, scalarOrder, profile.Primary,
             nonsplitReturn: profile.Exchanged?.WittSign == -1);
-        IsSemisimple = new[] { profile.Positive, profile.Negative, profile.Exchanged }.All(b => b?.Identity ?? true) &&
-            profile.Primary.All(p => p.Partition[0] == 1);
-        SourceName = GOProfileName.Create(profile.Full, scalarOrder);
         TypeName = SourceName + "|" + orientation.ToString().ToLowerInvariant();
-        supply = new(profile.Primary, catalog.OrbitCount);
-        multiplicity = new(() => GOProfiles.FixedMultiplierCount(profile.Full, supply, catalog.OrbitCount, scalarOrder, catalog.QMod4));
         centralizer = new(() => GOProfiles.Centralizer(profile.Full) * new Rational(1, orientation == SOOrientation.Unique ? 2 : 1));
         size = new(() => catalog.GroupOrder.DivideExact(CentralizerOrder));
     }
@@ -106,7 +96,7 @@ public sealed class GSOJordanClass
     public BigInteger Multiplicity(BigInteger fieldSize)
     {
         Catalog.ValidateField(fieldSize);
-        return FamilyCount.Evaluate(fieldSize, ClassMultiplicity, OrbitCapacities.Select(c => (c.Required, c.Available)));
+        return Domain.FixedMultiplier.Evaluate(fieldSize);
     }
 
     /// <summary>Tests whether this family has members at a compatible odd prime power.</summary>
@@ -118,7 +108,7 @@ public sealed class GSOJordanClass
     /// <param name="eigenvalues">Exact multiplicative phases in turns, with precisely the case-sensitive names in Inputs.</param>
     /// <exception cref="ArgumentException">A field, root, orbit, rational scalar order or input name is incompatible.</exception>
     public void ValidateRepresentative(BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues) =>
-        GSOClassDomain.Validate(this, fieldSize, eigenvalues);
+        _ = Domain.Marked(fieldSize, eigenvalues);
 
     private static IEnumerable<IReadOnlyList<string>> Tuples(GSORationalMark m, SOOrientation orientation)
     {
@@ -129,5 +119,4 @@ public sealed class GSOJordanClass
         }
         foreach (var tuple in OrthogonalConnectedTuples.Read(m.Positive, m.Negative, orientation)) yield return tuple;
     }
-
 }

@@ -46,7 +46,7 @@ public sealed partial class GOCharacterCatalog
         rowPrefix = identity.Prefix("character"); columnPrefix = identity.Prefix("class");
         rows = new(GOCliffordFamilies.Enumerate(proper, identity));
         ClassSource = new(dimension, wittSign, qMod4: qMod4);
-        columns = new(ClassSource.AllFamilies());
+        columns = ClassSource.AllFamilies;
     }
 
     /// <summary>Pages exact native ordinary families in connected-lift and outer-extension order.</summary>
@@ -101,7 +101,7 @@ public sealed partial class GOCharacterCatalog
     /// <param name="fieldSize">Compatible odd prime power; marked characteristic at most 2⁵³−1.</param>
     /// <param name="exponents">Unreduced determinant starts and omega in Inputs order.</param>
     public void ValidateParameters(string id, BigInteger fieldSize, IReadOnlyList<BigInteger> exponents) =>
-        _ = proper.Parameters(Character(id).Connected, fieldSize, exponents);
+        _ = Parameters(Character(id), fieldSize, exponents);
 
     /// <summary>Copies and validates original character marks without preparing a class value.</summary>
     /// <param name="id">Native GO character ID.</param>
@@ -110,7 +110,7 @@ public sealed partial class GOCharacterCatalog
     public GOCharacterRepresentative Representative(string id, BigInteger fieldSize, IReadOnlyList<BigInteger> exponents)
     {
         var row = Character(id);
-        return new(row, fieldSize, proper.Parameters(row.Connected, fieldSize, exponents));
+        return new(row, fieldSize, Parameters(row, fieldSize, exponents));
     }
     /// <summary>Replays a copied marked character in an identical reopened catalog.</summary>
     /// <param name="point">Character-side snapshot preserving its original exponents and Clifford choices.</param>
@@ -119,6 +119,9 @@ public sealed partial class GOCharacterCatalog
         ArgumentNullException.ThrowIfNull(point);
         return Representative(point.Character.Id, point.FieldSize, point.Exponents);
     }
+
+    internal BigInteger[] Parameters(GOCharacterFamily row, BigInteger q, IReadOnlyList<BigInteger> exponents) =>
+        proper.Parameters(row.Connected, q, exponents);
 
     internal IEnumerable<GOCharacterFamily> Families => rows.Replay();
     internal GOClassCatalog ClassSource { get; }

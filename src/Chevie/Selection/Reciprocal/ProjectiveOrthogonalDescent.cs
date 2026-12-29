@@ -51,12 +51,14 @@ internal sealed class ProjectiveOrthogonalDescent
     internal BigInteger Count(BigInteger q) =>
         FamilyCount.Evaluate(q, Multiplicity, Capacities.Select(c => (c.Required, c.Available)));
 
-    internal (BigInteger[] Free, BigInteger Omega) LiftDigits(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents)
+    // Only similitude quotients append the dependent multiplier character.
+    // Solve on the original starts before any reduction by torus periods.
+    internal (BigInteger[] Free, BigInteger[] Full) LiftDigits(BigInteger fieldSize, IReadOnlyList<BigInteger> exponents)
     {
         ArgumentNullException.ThrowIfNull(exponents);
         var digits = exponents.ToArray();
         var omega = ReciprocalDescent.MultiplierExponent(fieldSize, digits, Signs, Weights, Constant);
-        return (digits, omega);
+        return (digits, [.. digits, omega]);
     }
 
     private static BigInteger ScalarWeight(SOEvenCharacterFamily row, BigInteger q, IReadOnlyList<BigInteger> digits)

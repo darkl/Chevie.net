@@ -20,6 +20,10 @@ internal static class OrthogonalScalarAction
             new object?[] { b.Rank, b.WittSign == 1 ? "split" : "nonsplit", b.Partition, b.Labels[0], null }, Json);
     }
 
+    // A scalar orbit of similitude classes has size (q−1)/s in the chosen group.
+    internal static LaurentPolynomial Fiber(int scalarOrder) =>
+        (LaurentPolynomial.Variable - 1) * new Rational(1, scalarOrder);
+
     // On a negation-stable trace set only zero can reverse an odd number
     // of pairs. A nonsplit quadratic return contributes one more reversal.
     internal static int ProperOrder(SOOrientation orientation, int fullOrder, IEnumerable<SpPrimary> primary,

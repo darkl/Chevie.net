@@ -3,8 +3,10 @@ using System.Numerics;
 namespace Chevie;
 
 /// <summary>A proper adjoint class profile on a marked GSO lift over an odd field.</summary>
-/// <remarks>FullScalarOrder determines the decorated trace stratum. ScalarOrder is the
-/// stabilizer in the proper group. They differ precisely when negation exchanges orientations.</remarks>
+/// <remarks>The multiplicity per fixed multiplier on one GSO lift is multiplied by
+/// <see cref="FullScalarOrder"/>/2 to count projective classes. The proper stabilizer
+/// <see cref="ScalarOrder"/> determines the fiber and class size. The two orders differ
+/// precisely when negation exchanges orientations.</remarks>
 public sealed class PSOJordanClass
 {
     private readonly Lazy<LaurentPolynomial> centralizer, size;
@@ -29,7 +31,7 @@ public sealed class PSOJordanClass
     /// <summary>Required and available signed primary orbits.</summary>
     public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> OrbitCapacities => Lift.OrbitCapacities;
     /// <summary>Exact multiplicity of this projective family on the selected odd residue.</summary>
-    public LaurentPolynomial ClassMultiplicity { get; }
+    public LaurentPolynomial ClassMultiplicity => Lift.Domain.Projective.Formula;
     /// <summary>Order of the rational adjoint centralizer.</summary>
     public LaurentPolynomial CentralizerOrder => centralizer.Value;
     /// <summary>Size of one conjugacy class under the proper adjoint group.</summary>
@@ -38,16 +40,12 @@ public sealed class PSOJordanClass
     internal PSOJordanClass(GSOJordanClass lift)
     {
         Lift = lift;
-        ScalarFiber = (LaurentPolynomial.Variable - 1) * new Rational(1, ScalarOrder);
-        // Each orientation covers (q−1)/2 multipliers. An exchanged pair
-        // supplies both orientations but has half the full scalar stabilizer.
-        ClassMultiplicity = lift.ClassMultiplicity * new Rational(FullScalarOrder, 2);
+        ScalarFiber = OrthogonalScalarAction.Fiber(ScalarOrder);
         centralizer = new(() => lift.CentralizerOrder.DivideExact(ScalarFiber));
         size = new(() => lift.ClassSize * new Rational(1, ScalarOrder));
         Representatives = FusedOrientations && (lift.Positive != null || lift.Negative != null)
             ? Array.AsReadOnly(lift.RationalMarks.SelectMany(m =>
-                OrthogonalConnectedTuples.Read(m.Positive, m.Negative, SOOrientation.Even)
-                    .Concat(OrthogonalConnectedTuples.Read(m.Positive, m.Negative, SOOrientation.Odd))).ToArray())
+                OrthogonalConnectedTuples.Fused(m.Positive, m.Negative)).ToArray())
             : lift.Representatives;
     }
 
@@ -59,8 +57,7 @@ public sealed class PSOJordanClass
         return Count(fieldSize);
     }
 
-    internal BigInteger Count(BigInteger q) =>
-        FamilyCount.Evaluate(q, ClassMultiplicity, OrbitCapacities.Select(c => (c.Required, c.Available)));
+    internal BigInteger Count(BigInteger q) => Lift.Domain.Projective.Evaluate(q);
 
     /// <summary>Checks the lift, including the full decorated scalar order before proper descent.</summary>
     /// <param name="fieldSize">Compatible odd prime power with characteristic at most 2⁵³−1.</param>

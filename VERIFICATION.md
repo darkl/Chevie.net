@@ -222,6 +222,21 @@ Field size and cyclotomic conductor bounds are checked separately.
 The characteristic bound is 2⁵³ − 1. Arbitrary based-root-datum Type A
 recognition remains a separate task.
 
+## Orthogonal scalar quotients and replay
+
+Alpha.108 retains the GO, GSO, PGO, PSO and finite-image fixtures.
+The corresponding orthogonal selection and localization sources are
+unchanged between TsChevie `757b97acffbc8475539b0c9904ef0e317461a08c`
+and `2e4733aa5ed5da97fcd920009ae962a97be2500c`.
+
+The orthogonal similitude tests check fixed-multiplier counts, marked
+phases and ordered restrictions. The quotient tests check scalar
+stabilizers, proper orientation exchange and replay across filtered
+pages. In split dimension four over F₃ the independent S₄ product
+and wreath product models check all 625 adjoint PSO entries and
+400 PGO entries. Separate finite-image tests use conjugacy inside
+SO/{±I}. The package compatibility baseline is alpha.107.
+
 ## Finite image of even SO
 
 Alpha.107 compares the public `PSOImageEven` selector with TsChevie

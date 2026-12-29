@@ -50,7 +50,7 @@ public sealed class GSOCharacterExpression
     /// <param name="eigenvalues">Exactly Variables, as original rational multiplicative turns.</param>
     /// <param name="exponents">Unreduced determinant starts followed by omega.</param>
     public void ValidateParameters(BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues,
-        IReadOnlyList<BigInteger> exponents) => _ = GSOMarkedPoint.Create(catalog, Character, Class, fieldSize, eigenvalues, exponents);
+        IReadOnlyList<BigInteger> exponents) => _ = OrthogonalMarkedPoint.Create(catalog, Character, Class, fieldSize, eigenvalues, exponents);
 
     /// <summary>Specializes every coefficient and coupled formal phase using exact cyclotomic arithmetic.</summary>
     /// <param name="fieldSize">Compatible odd prime power with characteristic at most 2⁵³−1.</param>
@@ -60,22 +60,9 @@ public sealed class GSOCharacterExpression
     /// <exception cref="OverflowException">A reduced cyclotomic conductor exceeds Int32.</exception>
     public (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) Specialize(
         BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues, IReadOnlyList<BigInteger> exponents) =>
-        SpecializeValidated(GSOMarkedPoint.Create(catalog, Character, Class, fieldSize, eigenvalues, exponents));
+        SpecializeValidated(OrthogonalMarkedPoint.Create(catalog, Character, Class, fieldSize, eigenvalues, exponents));
 
-    internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) SpecializeValidated(GSOMarkedPoint point)
-    {
-        point.RequireScope(Character, Class);
-        var pairing = new CharacterPhases(point.FieldSize);
-        Rational Phase(GSOCharacterTerm term)
-        {
-            var phase = Rational.Zero;
-            for (var i = 0; i < term.Arguments.Count; i++)
-                phase += CharacterArguments.Phase(term.Arguments[i], point.Values, point.FieldSize) * point.Digits[i];
-            foreach (var p in term.Powers)
-                phase += CharacterArguments.Phase(p.Argument, point.Values, point.FieldSize) * p.Exponent.Evaluate(point.FieldSize);
-            return phase;
-        }
-        return pairing.Sum(Degree, Terms.Select(t => (t.Coefficient, Phase(t))),
-            static (coefficient, theta) => new SpCharacterContribution(coefficient, theta));
-    }
+    internal (BigInteger Degree, Cyclotomic Value, IReadOnlyList<SpCharacterContribution> Terms) SpecializeValidated(
+        OrthogonalMarkedPoint point) => point.Evaluate(Character.Id, Class.Key, Degree,
+            Terms.Select(static t => (t.Coefficient, t.Arguments, t.Powers)));
 }

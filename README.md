@@ -10,7 +10,7 @@ examples requires the .NET 10 SDK.
 ```sh
 bash eng/verify.sh
 # In a consuming project, install the package produced by verification.
-dotnet add package Chevie.Net --version 0.1.0-alpha.107 --source /absolute/path/to/Chevie.Net/artifacts
+dotnet add package Chevie.Net --version 0.1.0-alpha.108 --source /absolute/path/to/Chevie.Net/artifacts
 ```
 
 The verification script tests both the source project and a freshly installed
@@ -1202,26 +1202,30 @@ accept arbitrary-precision prime powers.
 
 ### Orthogonal similitude entry points
 
-These APIs use odd prime powers. Selector factories take Lie rank n;
-class catalogs take the vector dimension shown below.
+For odd q, choose the conjugating group first. The factories on
+`OrdinaryCharacterSelector` take Lie rank n. Standalone class catalogs
+take the vector dimension.
 
-| Domain | Entry point | Count convention and guide |
+| Group or class scope | Entry point | What the catalog counts |
 | --- | --- | --- |
-| Odd-dimensional GO/GSO | `GOOdd(n)`, `GSOOdd(n)`; `GOOddClassCatalog(2*n+1)` | [Scalar chart](#odd-dimensional-go-and-gso): all q−1 scalars, with distinct GO/GSO IDs |
-| Even-dimensional GSO values | `GSOEven(n)`, `GSOCharacterCatalog(2*n)` | [Character/class selection and exact values](#even-dimensional-gso-ordinary-values): all multipliers |
-| Proper fixed-multiplier classes | `GSOClassCatalog(2*n)` | [GSO classes](#even-dimensional-gso-fixed-multiplier-classes): one multiplier, with separate proper orientations |
-| Even-dimensional GO characters | `GOEven(n)`, `GOCharacterCatalog(2*n)` | [Clifford catalogs](#even-dimensional-go-character-catalogs): all multipliers, ordered connected restrictions and determinant extensions |
-| Full fixed-multiplier classes | `GOClassCatalog(2*n)` | [GO classes](#even-dimensional-go-fixed-multiplier-classes): one multiplier, both determinant components and their actual fusion |
-| Even-dimensional PSO | `PSOEven(n)`, `PSOClassCatalog(2*n)` | [Proper adjoint classes and values](#even-dimensional-pso-ordinary-values) with scalar orientation exchange |
-| Finite image of even SO | `PSOImageEven(n)` | [SO modulo ±I](#finite-image-of-even-so) with individual SO constituents and rational labels |
-| Even-dimensional PGO | `PGOEven(n)`, `PGOClassCatalog(2*n)` | [Scalar quotient and marked values](#even-dimensional-pgo-ordinary-values) over both multiplier branches |
+| [Odd GO and GSO](#odd-dimensional-go-and-gso) | `GOOdd(n)`, `GSOOdd(n)`, `GOOddClassCatalog(2*n+1)` | All q−1 scalars, with separate GO and GSO IDs |
+| [Even GSO](#even-dimensional-gso-ordinary-values) | `GSOEven(n)`, `GSOCharacterCatalog(2*n)` | All multipliers, retaining proper orientations |
+| [Proper classes](#even-dimensional-gso-fixed-multiplier-classes) | `GSOClassCatalog(2*n)` | One fixed multiplier under GSO conjugacy |
+| [Even GO](#even-dimensional-go-ordinary-values) | `GOEven(n)`, `GOCharacterCatalog(2*n)` | All multipliers and both determinant components, with [ordered restrictions and extensions](#even-dimensional-go-character-catalogs) |
+| [Full classes](#even-dimensional-go-fixed-multiplier-classes) | `GOClassCatalog(2*n)` | One fixed multiplier under GO conjugacy |
+| [Rational adjoint PSO](#even-dimensional-pso-ordinary-values) | `PSOEven(n)`, `PSOClassCatalog(2*n)` | GSO modulo rational scalars, including any orientation exchange |
+| [Finite image of SO](#finite-image-of-even-so) | `PSOImageEven(n)` | SO modulo ±I, retaining individual SO constituents and rational classes up to negation |
+| [Full rational PGO](#even-dimensional-pgo-ordinary-values) | `PGOEven(n)`, `PGOClassCatalog(2*n)` | GO modulo rational scalars, with both multiplier square classes |
 
-The GO and GSO fixed-multiplier class catalogs default to a square multiplier.
-Choose `multiplierSquareClass` and `qMod4` explicitly for another
-branch. `MultiplierBranchClassCount(q)` sums the fixed-multiplier
-count over the (q−1)/2 multipliers in that square class.
-[GO character catalogs](#even-dimensional-go-character-catalogs) are available
-through GOEven, including [ordinary values](#even-dimensional-go-ordinary-values).
+For GO and GSO, `ClassCount(q)` on a fixed-multiplier catalog counts
+one multiplier. The default branch is square. Set `multiplierSquareClass`
+and `qMod4` for the desired field. `MultiplierBranchClassCount(q)`
+sums over all (q−1)/2 multipliers in that square class.
+
+Class filters change page offsets. Family IDs keep their positions in
+the complete catalog. Use `Class(id)` to replay a family within the
+selected scope. A square-multiplier filter on `PSOEven` still uses
+adjoint conjugacy. Choose `PSOImageEven` for conjugacy by SO itself.
 
 ### Odd-dimensional GO and GSO
 

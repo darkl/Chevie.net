@@ -28,9 +28,9 @@ public sealed class PSORepresentative
     {
         (Character, Class) = (row, column);
         SelectorFields.OddResidue(fieldSize, cover.QMod4);
-        var (digits, omega) = row.Descent.LiftDigits(fieldSize, exponents);
-        Lift = new(cover, row.Lift, column.Lift, fieldSize, eigenvalues, [.. digits, omega]);
-        Exponents = Array.AsReadOnly(digits);
+        var (free, full) = row.Descent.LiftDigits(fieldSize, exponents);
+        Lift = new(cover, row.Lift, column.Lift, fieldSize, eigenvalues, full);
+        Exponents = Array.AsReadOnly(free);
     }
 }
 

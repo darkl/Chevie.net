@@ -25,7 +25,7 @@ public sealed class PGOJordanClass
     /// <summary>Distinct signed trace orbits required by the primary decorations.</summary>
     public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> OrbitCapacities => Lift.OrbitCapacities;
     /// <summary>Exact family multiplicity in the full scalar quotient on this residue branch.</summary>
-    public LaurentPolynomial ClassMultiplicity { get; }
+    public LaurentPolynomial ClassMultiplicity => Lift.Domain.Projective.Formula;
     /// <summary>Projective centralizer order, including scalar stabilizers of the lift.</summary>
     public LaurentPolynomial CentralizerOrder => centralizer.Value;
     /// <summary>Size of a single rational PGO conjugacy class.</summary>
@@ -34,9 +34,6 @@ public sealed class PGOJordanClass
     internal PGOJordanClass(GOJordanClass lift)
     {
         Lift = lift;
-        // GO records the count per fixed multiplier. There are (q−1)/2
-        // multipliers on the branch, and each class projects with fiber (q−1)/s.
-        ClassMultiplicity = lift.ClassMultiplicity * new Rational(ScalarOrder, 2);
         centralizer = new(() => lift.CentralizerOrder.DivideExact(ScalarFiber));
         size = new(() => lift.ClassSize * new Rational(1, ScalarOrder));
     }
@@ -49,8 +46,7 @@ public sealed class PGOJordanClass
         return Count(fieldSize);
     }
 
-    internal BigInteger Count(BigInteger q) =>
-        FamilyCount.Evaluate(q, ClassMultiplicity, OrbitCapacities.Select(c => (c.Required, c.Available)));
+    internal BigInteger Count(BigInteger q) => Lift.Domain.Projective.Evaluate(q);
 
     /// <summary>Checks the marked GO lift, including its root, trace orbits and scalar stabilizer.</summary>
     /// <param name="fieldSize">Compatible odd prime power with characteristic at most 2⁵³−1.</param>

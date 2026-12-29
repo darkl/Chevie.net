@@ -5,7 +5,7 @@ namespace Chevie;
 /// <summary>An immutable GO character/class pair with original multiplier, root, orientation and dual starts.</summary>
 public sealed class GORepresentative
 {
-    internal GOMarkedPoint Marked { get; }
+    internal OrthogonalMarkedPoint Marked { get; }
     /// <summary>Native character family, including its Clifford extension.</summary>
     public GOCharacterFamily Character { get; }
     /// <summary>Native class family, including its rational marks.</summary>
@@ -20,6 +20,6 @@ public sealed class GORepresentative
         BigInteger q, IReadOnlyDictionary<string, Rational> values, IReadOnlyList<BigInteger> digits)
     {
         (Character, Class) = (row, column);
-        Marked = GOMarkedPoint.Create(catalog, row, column.Class, q, values, digits);
+        Marked = OrthogonalMarkedPoint.Create(catalog, row, column.Class, q, values, digits);
     }
 }

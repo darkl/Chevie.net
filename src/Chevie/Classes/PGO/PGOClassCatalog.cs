@@ -4,13 +4,14 @@ namespace Chevie;
 
 /// <summary>Lazy full rational PGO±(2n,q) class families for n ≥ 2 in odd characteristic.</summary>
 /// <remarks>Both multiplier square classes occur in GO(q)/F_q^×. The finite image O(q)/{±I}
-/// occupies the square branch. Filters preserve the IDs of the complete catalog.</remarks>
+/// occupies the square branch. A filter changes page offsets while retaining PGO conjugacy.
+/// Class IDs follow the complete catalog and replay only within the selected scope.</remarks>
 public sealed class PGOClassCatalog
 {
     private readonly GOClassCatalog source;
-    private readonly FamilyStream<PGOClassFamily> all, selected;
-    private readonly Lazy<LaurentPolynomial> count, order;
-    internal string Prefix { get; }
+    private readonly OrthogonalClassView<PGOClassFamily> view;
+    private readonly Lazy<LaurentPolynomial> order;
+    internal string Prefix => view.Prefix;
     /// <summary>Dimension of the covering vector space.</summary>
     public int Dimension => source.Dimension;
     /// <summary>+1 split or −1 nonsplit.</summary>
@@ -26,9 +27,9 @@ public sealed class PGOClassCatalog
     /// <summary>Order 2|SO±(2n,q)| of the full rational scalar quotient.</summary>
     public LaurentPolynomial GroupOrder => order.Value;
     /// <summary>Reiterable native families in the selected scope.</summary>
-    public IEnumerable<PGOClassFamily> ClassTypes => selected.Replay();
+    public IEnumerable<PGOClassFamily> ClassTypes => view.Families;
     /// <summary>Sum of the selected quotient multiplicities on this residue branch.</summary>
-    public LaurentPolynomial ClassCountFormula => count.Value;
+    public LaurentPolynomial ClassCountFormula => view.CountFormula;
 
     /// <summary>Opens a projective class catalog over the marked GO vector frame.</summary>
     /// <param name="dimension">Even dimension at least four.</param><param name="wittSign">+1 split or −1 nonsplit.</param>
@@ -50,16 +51,14 @@ public sealed class PGOClassCatalog
         this.source = source;
         (MultiplierSquareClass, DeterminantSign, SemisimpleOnly) = (multiplierSquareClass, determinantSign, semisimpleOnly);
         var identity = FamilyIdentity.OddOrthogonal("PGO", Dimension, WittSign, QMod4);
-        Prefix = identity.Prefix("class");
-        all = shared ?? new(source.AllFamilies().Select((lift, index) => new PGOClassFamily(identity, index, lift)));
-        selected = multiplierSquareClass == null && determinantSign == null && !semisimpleOnly ? all :
-            new(all.Replay().Where(c => Contains(c.Lift.Class)));
+        var all = shared ?? new(source.AllFamilies.Replay().Select((lift, index) => new PGOClassFamily(identity, index, lift)));
+        view = new(identity, QMod4, all, static f => f.Id, static f => f.Lift.Class.Domain.Projective,
+            multiplierSquareClass == null && determinantSign == null && !semisimpleOnly ? null : f => Contains(f.Lift.Class));
         order = new(() => source.GroupOrder.DivideExact(LaurentPolynomial.Variable - 1));
-        count = new(() => ClassTypes.Aggregate(LaurentPolynomial.Zero, (sum, f) => sum + f.Multiplicity));
     }
 
     internal PGOClassCatalog Filter(MultiplierSquareClass? branch, int? component, bool semisimple) =>
-        branch == null && component == null && !semisimple ? this : new(source, all, branch, component, semisimple);
+        branch == null && component == null && !semisimple ? this : new(source, view.All, branch, component, semisimple);
 
     private bool Contains(GOJordanClass lift) =>
         (MultiplierSquareClass == null || MultiplierSquareClass == lift.Catalog.MultiplierSquareClass) &&
@@ -67,16 +66,11 @@ public sealed class PGOClassCatalog
 
     /// <summary>Pages the selected families in the order of their canonical GO lifts.</summary>
     /// <param name="offset">Zero-based filtered offset.</param><param name="limit">Positive page size.</param>
-    public OrdinaryPage<PGOClassFamily> Classes(int offset = 0, int limit = 32) => selected.Page(offset, limit, static c => c);
+    public OrdinaryPage<PGOClassFamily> Classes(int offset = 0, int limit = 32) => view.Page(offset, limit);
 
     /// <summary>Replays a projective class ID, checking all frame and filter marks.</summary>
     /// <param name="id">Exact native PGO class ID.</param>
-    public PGOClassFamily Class(string id)
-    {
-        var family = all.Lookup(id, Prefix, static f => f.Id);
-        if (!Contains(family.Lift.Class)) throw new ArgumentException("The PGO class is outside the selected scope.", nameof(id));
-        return family;
-    }
+    public PGOClassFamily Class(string id) => view.Lookup(id);
 
     /// <summary>Projects a supplied canonical GO profile without searching the class stream.</summary>
     /// <param name="lift">GO profile in the same dimension, form, residue and selected scope.</param>
@@ -91,15 +85,10 @@ public sealed class PGOClassCatalog
 
     /// <summary>Streams realized families and their exact quotient multiplicities.</summary>
     /// <param name="fieldSize">Arbitrary-precision compatible odd prime power.</param>
-    public IEnumerable<(PGOClassFamily Family, BigInteger ClassMultiplicity)> Specialize(BigInteger fieldSize)
-    {
-        SelectorFields.OddResidue(fieldSize, QMod4);
-        return ClassTypes.Select(f => (Family: f, ClassMultiplicity: f.Class.Count(fieldSize)))
-            .Where(x => x.ClassMultiplicity > 0);
-    }
+    public IEnumerable<(PGOClassFamily Family, BigInteger ClassMultiplicity)> Specialize(BigInteger fieldSize) =>
+        view.Specialize(fieldSize);
 
     /// <summary>Counts the rational classes in the selected scope.</summary>
     /// <param name="fieldSize">Arbitrary-precision compatible odd prime power.</param>
-    public BigInteger ClassCount(BigInteger fieldSize) =>
-        Specialize(fieldSize).Aggregate(BigInteger.Zero, (sum, x) => sum + x.ClassMultiplicity);
+    public BigInteger ClassCount(BigInteger fieldSize) => view.Count(fieldSize);
 }

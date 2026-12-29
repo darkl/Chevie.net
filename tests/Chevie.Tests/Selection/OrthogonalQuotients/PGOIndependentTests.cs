@@ -19,7 +19,7 @@ public class PGOIndependentTests
             Assert.True(degree.IsInteger);
             actual[degree.Numerator] = actual.GetValueOrDefault(degree.Numerator) + count;
         }
-        Assert.Equal(FourSpaceDegrees(q, witt).OrderBy(p => p.Key), actual.OrderBy(p => p.Key));
+        Assert.Equal(PGOFourSpaceModel.Degrees(q, witt).OrderBy(p => p.Key), actual.OrderBy(p => p.Key));
         var t = LaurentPolynomial.Variable;
         var expected = (t.Pow(2) + (witt == 1 ? 7 : 3) * t + (witt == 1 ? 10 : 8)) * new Rational(1, 2);
         Assert.Equal(expected, catalog.ClassCatalog().ClassCountFormula);
@@ -41,43 +41,6 @@ public class PGOIndependentTests
                 }
                 Assert.Equal(order * new Rational(1, 4), mass);
             }
-    }
-
-    private static Dictionary<BigInteger, BigInteger> FourSpaceDegrees(int q, int witt)
-    {
-        var counts = new Dictionary<BigInteger, BigInteger>();
-        void Add(int d, int n)
-        {
-            if (n > 0) counts[d] = counts.GetValueOrDefault(d) + n;
-        }
-        if (witt == 1)
-        {
-            // PGL2(q) wr S2. Each diagonal tensor has two extensions. Off the
-            // diagonal there is one induced row per unordered pair.
-            var degrees = new[] { 1, 1, q, q }.Concat(Enumerable.Repeat(q + 1, (q - 3) / 2))
-                .Concat(Enumerable.Repeat(q - 1, (q - 1) / 2)).ToArray();
-            for (var i = 0; i < degrees.Length; i++)
-            {
-                Add(degrees[i] * degrees[i], 2);
-                for (var j = 0; j < i; j++) Add(2 * degrees[i] * degrees[j], 1);
-            }
-        }
-        else
-        {
-            // PGL2(q²) extended by q-Frobenius. On either torus a parameter
-            // modulo inversion is fixed just when qk = ±k modulo its order.
-            var field = q * q;
-            Add(1, 4); Add(field, 4);
-            foreach (var sign in new[] { 1, -1 })
-            {
-                var period = field - sign;
-                var fixedRows = Enumerable.Range(1, period / 2 - 1)
-                    .Count(k => (q - 1) * k % period == 0 || (q + 1) * k % period == 0);
-                Add(field + sign, 2 * fixedRows);
-                Add(2 * (field + sign), (period / 2 - 1 - fixedRows) / 2);
-            }
-        }
-        return counts;
     }
 
     [Fact]

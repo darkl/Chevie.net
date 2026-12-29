@@ -52,7 +52,7 @@ public sealed partial class GSOCharacterCatalog
         columnPrefix = identity.Prefix("class");
         rows = new(Enumerate(identity));
         ClassSource = new(dimension, wittSign, qMod4: qMod4);
-        columns = new(ClassSource.AllFamilies());
+        columns = ClassSource.AllFamilies;
     }
 
     /// <summary>Pages native character families with exact degrees, lift labels and input moduli.</summary>

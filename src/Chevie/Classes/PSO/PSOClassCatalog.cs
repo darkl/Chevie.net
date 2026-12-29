@@ -4,13 +4,15 @@ namespace Chevie;
 
 /// <summary>Rational adjoint PSO±(2n,q) class families for odd q and n ≥ 2.</summary>
 /// <remarks>The group is GSO(q)/F_q^×. Filtering to square multipliers selects
-/// classes inside the index-two image SO(q)/{±I}, retaining adjoint conjugacy.</remarks>
+/// classes inside the index-two image SO(q)/{±I}, retaining adjoint conjugacy.
+/// Use <see cref="OrdinaryCharacterSelector.PSOImageEven"/> for conjugacy within the image.
+/// Page offsets refer to the filtered sequence and IDs refer to the complete catalog.</remarks>
 public sealed class PSOClassCatalog
 {
     private readonly GSOClassCatalog source;
-    private readonly FamilyStream<PSOClassFamily> all, selected;
-    private readonly Lazy<LaurentPolynomial> count, order;
-    internal string Prefix { get; }
+    private readonly OrthogonalClassView<PSOClassFamily> view;
+    private readonly Lazy<LaurentPolynomial> order;
+    internal string Prefix => view.Prefix;
     /// <summary>Even dimension of the covering vector space.</summary>
     public int Dimension => source.Dimension;
     /// <summary>+1 split or −1 nonsplit.</summary>
@@ -24,9 +26,9 @@ public sealed class PSOClassCatalog
     /// <summary>Order |SO±(2n,q)| of the rational adjoint group.</summary>
     public LaurentPolynomial GroupOrder => order.Value;
     /// <summary>Native class families in the selected scope, preserving unfiltered IDs.</summary>
-    public IEnumerable<PSOClassFamily> ClassTypes => selected.Replay();
+    public IEnumerable<PSOClassFamily> ClassTypes => view.Families;
     /// <summary>Total rational class count polynomial in the selected scope.</summary>
-    public LaurentPolynomial ClassCountFormula => count.Value;
+    public LaurentPolynomial ClassCountFormula => view.CountFormula;
 
     /// <summary>Opens an adjoint catalog without enumerating eigenvalues.</summary>
     /// <param name="dimension">Even dimension at least four.</param><param name="wittSign">+1 split or −1 nonsplit.</param>
@@ -43,31 +45,25 @@ public sealed class PSOClassCatalog
         if (branch.HasValue && !Enum.IsDefined(branch.Value)) throw new ArgumentOutOfRangeException(nameof(branch));
         (this.source, MultiplierSquareClass, SemisimpleOnly) = (source, branch, semisimple);
         var identity = FamilyIdentity.OddOrthogonal("PSO", Dimension, WittSign, QMod4);
-        Prefix = identity.Prefix("class");
-        all = shared ?? new(PSOClassFamily.Enumerate(identity, source.AllFamilies()));
-        selected = branch == null && !semisimple ? all : new(all.Replay().Where(f => Contains(f.Class.Lift)));
+        var all = shared ?? new(PSOClassFamily.Enumerate(identity, source.AllFamilies.Replay()));
+        view = new(identity, QMod4, all, static f => f.Id, static f => f.Lift.Class.Domain.Projective,
+            branch == null && !semisimple ? null : f => Contains(f.Lift.Class));
         order = new(() => source.GroupOrder.DivideExact(LaurentPolynomial.Variable - 1));
-        count = new(() => ClassTypes.Aggregate(LaurentPolynomial.Zero, (sum, f) => sum + f.Multiplicity));
     }
 
     internal PSOClassCatalog Filter(MultiplierSquareClass? branch, bool semisimple) =>
-        branch == null && !semisimple ? this : new(source, all, branch, semisimple);
+        branch == null && !semisimple ? this : new(source, view.All, branch, semisimple);
 
     private bool Contains(GSOJordanClass c) => (!SemisimpleOnly || c.IsSemisimple) &&
         (MultiplierSquareClass == null || MultiplierSquareClass == c.Catalog.MultiplierSquareClass);
 
     /// <summary>Pages the selected quotient families in native order.</summary>
     /// <param name="offset">Zero-based filtered offset.</param><param name="limit">Positive page size.</param>
-    public OrdinaryPage<PSOClassFamily> Classes(int offset = 0, int limit = 32) => selected.Page(offset, limit, static c => c);
+    public OrdinaryPage<PSOClassFamily> Classes(int offset = 0, int limit = 32) => view.Page(offset, limit);
 
     /// <summary>Replays a native class ID in the selected scope.</summary>
     /// <param name="id">Exact PSO class ID.</param>
-    public PSOClassFamily Class(string id)
-    {
-        var family = all.Lookup(id, Prefix, static f => f.Id);
-        if (!Contains(family.Class.Lift)) throw new ArgumentException("The PSO class is outside the selected scope.", nameof(id));
-        return family;
-    }
+    public PSOClassFamily Class(string id) => view.Lookup(id);
 
     /// <summary>Projects an individual GSO profile while recording its original proper orientation.</summary>
     /// <param name="lift">GSO profile in this dimension, Witt form, field residue and selected scope.</param>
@@ -82,15 +78,10 @@ public sealed class PSOClassCatalog
 
     /// <summary>Streams the nonempty adjoint families and their exact realized multiplicities.</summary>
     /// <param name="fieldSize">Arbitrary-precision compatible odd prime power.</param>
-    public IEnumerable<(PSOClassFamily Family, BigInteger ClassMultiplicity)> Specialize(BigInteger fieldSize)
-    {
-        source.ValidateField(fieldSize);
-        return ClassTypes.Select(f => (Family: f, ClassMultiplicity: f.Class.Count(fieldSize)))
-            .Where(x => x.ClassMultiplicity > 0);
-    }
+    public IEnumerable<(PSOClassFamily Family, BigInteger ClassMultiplicity)> Specialize(BigInteger fieldSize) =>
+        view.Specialize(fieldSize);
 
     /// <summary>Counts the rational classes in the selected scope.</summary>
     /// <param name="fieldSize">Compatible odd prime power of arbitrary precision.</param>
-    public BigInteger ClassCount(BigInteger fieldSize) =>
-        Specialize(fieldSize).Aggregate(BigInteger.Zero, (sum, x) => sum + x.ClassMultiplicity);
+    public BigInteger ClassCount(BigInteger fieldSize) => view.Count(fieldSize);
 }

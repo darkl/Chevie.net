@@ -5,7 +5,7 @@ namespace Chevie;
 /// <summary>An immutable GSO character/class pair with original multiplier, root, orientation and dual starts.</summary>
 public sealed class GSORepresentative
 {
-    internal GSOMarkedPoint Marked { get; }
+    internal OrthogonalMarkedPoint Marked { get; }
     /// <summary>Native character family, including its Clifford extension.</summary>
     public GSOCharacterFamily Character { get; }
     /// <summary>Native class family, including its proper rational marks.</summary>
@@ -20,6 +20,6 @@ public sealed class GSORepresentative
         BigInteger q, IReadOnlyDictionary<string, Rational> values, IReadOnlyList<BigInteger> digits)
     {
         (Character, Class) = (row, column);
-        Marked = GSOMarkedPoint.Create(catalog, row, column.Class, q, values, digits);
+        Marked = OrthogonalMarkedPoint.Create(catalog, row, column.Class, q, values, digits);
     }
 }

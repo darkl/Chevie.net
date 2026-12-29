@@ -7,17 +7,18 @@ namespace Chevie;
 /// The full group fuses proper orientations and acts on both fixed-space marks together.</remarks>
 public sealed class GOJordanClass
 {
-    private readonly ReciprocalSupply supply;
-    private readonly Lazy<LaurentPolynomial> count, centralizer, size;
+    internal OrthogonalSimilitudeDomain Domain { get; }
+    internal OrthogonalLiftKey Key => new(TypeName, Catalog.Dimension, Catalog.WittSign, Catalog.QMod4, Catalog.MultiplierSquareClass);
+    private readonly Lazy<LaurentPolynomial> centralizer, size;
     internal GOProfile Profile { get; }
     /// <summary>Fixed multiplier, vector form and odd residue for this family.</summary>
     public GOClassCatalog Catalog { get; }
     /// <summary>Canonical profile key, independent of the scalar root and chosen isometry mark.</summary>
-    public string TypeName { get; }
+    public string TypeName => Domain.SourceName;
     /// <summary>Relative determinant det(g)/μ^n, +1 proper or −1 improper.</summary>
     public int DeterminantSign => Profile.DeterminantSign;
     /// <summary>Native free reciprocal primaries, with case-sensitive names x1, x2, …</summary>
-    public IReadOnlyList<GSpTraceOrbit> Primary { get; }
+    public IReadOnlyList<GSpTraceOrbit> Primary => Domain.Primary;
     /// <summary>One or two isometry marks joined by a common similitude, retaining all connected labels.</summary>
     public IReadOnlyList<GOClassMark> RationalMarks { get; }
     /// <summary>Canonical proper orientation, or null on an improper chart.</summary>
@@ -28,19 +29,19 @@ public sealed class GOJordanClass
     /// <summary>Connected label tuples in native order; improper square tuples end with the negative discriminant.</summary>
     public IReadOnlyList<IReadOnlyList<string>> Representatives { get; }
     /// <summary>Whether exchanging the roots preserves their joint isometry-mark orbit.</summary>
-    public bool SelfDualFixed => Profile.SelfDualFixed;
+    public bool SelfDualFixed => Domain.SelfDualFixed;
     /// <summary>One or two, the rational scalar stabilizer in full GO.</summary>
-    public int ScalarOrder { get; }
+    public int ScalarOrder => Domain.FullScalarOrder;
     /// <summary>Number (q−1)/ScalarOrder of full GO classes over one rational projective class.</summary>
     public LaurentPolynomial ScalarFiber { get; }
     /// <summary>Whether all local unipotent factors are identities.</summary>
-    public bool IsSemisimple { get; }
+    public bool IsSemisimple => Domain.IsSemisimple;
     /// <summary>Exact input names and containing field degrees: mu, c, then x1, x2, …</summary>
-    public IReadOnlyList<(string Name, long FieldDegree)> Inputs { get; }
+    public IReadOnlyList<(string Name, long FieldDegree)> Inputs => Domain.Inputs;
     /// <summary>Required and available distinct signed trace orbits.</summary>
-    public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> OrbitCapacities => supply.Capacities;
+    public IReadOnlyList<(int Degree, int Sign, int Required, LaurentPolynomial Available)> OrbitCapacities => Domain.Capacities;
     /// <summary>Exact number of classes at one fixed multiplier on this odd residue.</summary>
-    public LaurentPolynomial ClassMultiplicity => count.Value;
+    public LaurentPolynomial ClassMultiplicity => Domain.FixedMultiplier.Formula;
     /// <summary>Full rational GO centralizer, including the component and common multiplier image.</summary>
     public LaurentPolynomial CentralizerOrder => centralizer.Value;
     /// <summary>Exact size of one rational GO conjugacy class.</summary>
@@ -49,20 +50,11 @@ public sealed class GOJordanClass
     internal GOJordanClass(GOClassCatalog catalog, GOProfile profile, int scalarOrder)
     {
         if (scalarOrder is not (1 or 2)) throw new ArgumentOutOfRangeException(nameof(scalarOrder));
-        (Catalog, Profile, ScalarOrder) = (catalog, profile, scalarOrder);
-        var multiplier = profile.Branch == MultiplierSquareClass.Square ? GSpMultiplier.One : new GSpMultiplier("mu");
-        Primary = Array.AsReadOnly(profile.Primary.Select((p, i) =>
-            new GSpTraceOrbit(p, OrdinaryCharacterSelector.Name('x', i), multiplier)).ToArray());
-        Inputs = Array.AsReadOnly(new[] { ("mu", 1L), ("c", profile.Branch == MultiplierSquareClass.Square ? 1L : 2L) }
-            .Concat(Primary.Select(p => (p.Name, p.FieldDegree))).ToArray());
+        (Catalog, Profile) = (catalog, profile);
+        Domain = new(profile, scalarOrder, catalog.QMod4);
         RationalMarks = Array.AsReadOnly(profile.Marks.Select(Mark).ToArray());
         Representatives = Array.AsReadOnly(RationalMarks.SelectMany(Tuples).ToArray());
-        TypeName = GOProfileName.Create(profile, scalarOrder);
-        ScalarFiber = (LaurentPolynomial.Variable - 1) * new Rational(1, scalarOrder);
-        IsSemisimple = new[] { profile.Positive, profile.Negative, profile.Exchanged }.All(b => b?.Identity ?? true) &&
-            profile.Primary.All(p => p.Partition[0] == 1);
-        supply = new(profile.Primary, catalog.OrbitCount);
-        count = new(() => GOProfiles.FixedMultiplierCount(profile, supply, catalog.OrbitCount, scalarOrder, catalog.QMod4));
+        ScalarFiber = OrthogonalScalarAction.Fiber(scalarOrder);
         centralizer = new(() => GOProfiles.Centralizer(profile));
         size = new(() => catalog.GroupOrder.DivideExact(CentralizerOrder));
 
@@ -85,7 +77,7 @@ public sealed class GOJordanClass
     public BigInteger Multiplicity(BigInteger fieldSize)
     {
         Catalog.ValidateField(fieldSize);
-        return FamilyCount.Evaluate(fieldSize, ClassMultiplicity, OrbitCapacities.Select(c => (c.Required, c.Available)));
+        return Domain.FixedMultiplier.Evaluate(fieldSize);
     }
 
     /// <summary>Tests field availability without choosing eigenvalues.</summary>
@@ -96,16 +88,16 @@ public sealed class GOJordanClass
     /// <param name="fieldSize">Compatible odd prime power; marked characteristic is at most 2⁵³−1.</param>
     /// <param name="eigenvalues">Exactly Inputs, as rational multiplicative turns under case-sensitive names.</param>
     public void ValidateRepresentative(BigInteger fieldSize, IReadOnlyDictionary<string, Rational> eigenvalues) =>
-        _ = OrthogonalSimilitudeDomain.Marked(fieldSize, Catalog.QMod4, Profile.Branch, Inputs, Primary,
-            SelfDualFixed, ScalarOrder, eigenvalues);
+        _ = Domain.Marked(fieldSize, eigenvalues);
 
     private static IEnumerable<IReadOnlyList<string>> Tuples(GOClassMark mark)
     {
         if (mark is GOClassMark.Square square)
         {
-            foreach (var tuple in OrthogonalConnectedTuples.Read(square.Positive, square.Negative, square.Orientations[0])) yield return tuple;
-            if (square.Orientations.Count == 2 && (square.Positive != null || square.Negative != null))
-                foreach (var tuple in OrthogonalConnectedTuples.Read(square.Positive, square.Negative, SOOrientation.Odd)) yield return tuple;
+            var tuples = square.Orientations.Count == 2
+                ? OrthogonalConnectedTuples.Fused(square.Positive, square.Negative)
+                : OrthogonalConnectedTuples.Read(square.Positive, square.Negative, square.Orientations[0]);
+            foreach (var tuple in tuples) yield return tuple;
         }
         else if (mark is GOClassMark.SquareOuter outer)
             yield return Array.AsReadOnly(new[] { outer.Positive.UnipotentLabel, outer.Negative.UnipotentLabel,
